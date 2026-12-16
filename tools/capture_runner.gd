@@ -144,6 +144,8 @@ func run() -> void:
 					cp.facility_id = String(e["facility"])
 					cp._select(String(e["id"]))
 					break
+		if m == "shop":
+			await _wait(40)   # 아이템 미리보기 그림이 다 그려질 때까지
 		await _shot("menu_" + m)
 		main.close_all_modals()
 		await _wait(3)

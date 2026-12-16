@@ -1,11 +1,17 @@
 class_name ToastLayer
 extends Control
-## 짧은 알림(레벨 업·업적·저장 복구 등). 오른쪽 아래에서 쌓였다가 사라진다. 최대 4개.
+## 짧은 알림(레벨 업·업적·저장 복구 등). 평소에는 오른쪽 위에서 쌓였다가 사라진다(최대 4개).
+## 창(퀴즈·시설·상점 등)이 열려 있으면 창 아래 빈 띠(가운데)에 한 줄로 하나씩 차례로 보여 준다.
+## 예전에는 창이 열려 있어도 오른쪽 위에 떠서 창 내용(문제·버튼)을 가렸다(품질 점검 2026-12-16).
 
 const MAX := 4
 const LIFE := 4.0
+const MODAL_LIFE := 2.6
+const MODAL_WIDTH := 760.0
 
 var _box: VBoxContainer
+var _modal := false
+var _pending: Array = []   # 창이 열려 있는 동안 차례를 기다리는 알림 [text, kind]
 
 
 func _ready() -> void:
@@ -13,18 +19,70 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_box = VBoxContainer.new()
 	add_child(_box)
-	_box.custom_minimum_size = Vector2(420, 0)
-	_box.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE)
-	_box.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_box.offset_right = -16
-	_box.offset_left = -436
-	_box.offset_top = 120
 	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_box.add_theme_constant_override("separation", 8)
+	_place()
 	EventBus.toast.connect(show_toast)
+	EventBus.ui_modal_changed.connect(_on_modal_changed)
+
+
+func _place() -> void:
+	if _modal:
+		# 창(1040×620)은 화면 가운데에 있고 아래로 약 50px 빈 띠가 남는다. 그 띠에 맞춘다.
+		_box.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+		_box.alignment = BoxContainer.ALIGNMENT_END
+		_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_box.custom_minimum_size = Vector2(MODAL_WIDTH, 0)
+		_box.offset_left = -MODAL_WIDTH / 2.0
+		_box.offset_right = MODAL_WIDTH / 2.0
+		_box.offset_top = -6
+		_box.offset_bottom = -6
+	else:
+		_box.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		_box.alignment = BoxContainer.ALIGNMENT_BEGIN
+		_box.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		_box.grow_vertical = Control.GROW_DIRECTION_END
+		_box.custom_minimum_size = Vector2(420, 0)
+		_box.offset_right = -16
+		_box.offset_left = -436
+		_box.offset_top = 120
+		_box.offset_bottom = 120
+
+
+func is_modal_mode() -> bool:
+	return _modal
+
+
+func _on_modal_changed(open: bool) -> void:
+	if open == _modal:
+		return
+	_modal = open
+	# 자리를 옮길 때는 떠 있던 알림을 정리하고, 남은 차례는 새 자리에서 이어 보여 준다
+	for ch in _box.get_children():
+		if ch.has_meta("text"):
+			_pending.push_front([String(ch.get_meta("text")), String(ch.get_meta("kind"))])
+		_box.remove_child(ch)
+		ch.queue_free()
+	_place()
+	_flush()
 
 
 func show_toast(text: String, kind: String = "info") -> void:
+	if _modal and _box.get_child_count() >= 1:
+		_pending.append([text, kind])
+		return
+	_spawn(text, kind)
+
+
+func _flush() -> void:
+	var limit := 1 if _modal else MAX
+	while not _pending.is_empty() and _box.get_child_count() < limit:
+		var p: Array = _pending.pop_front()
+		_spawn(String(p[0]), String(p[1]), false)
+
+
+func _spawn(text: String, kind: String, sound: bool = true) -> void:
 	while _box.get_child_count() >= MAX:
 		var old := _box.get_child(0)
 		_box.remove_child(old)
@@ -38,21 +96,38 @@ func show_toast(text: String, kind: String = "info") -> void:
 		"warn":
 			color_key = "warn"
 	var pc := PanelContainer.new()
-	var sb := UiTheme.box(UiTheme.c("bg"), UiTheme.c(color_key), 12, 4, 12)
+	pc.set_meta("text", text)
+	pc.set_meta("kind", kind)
+	var sb := UiTheme.box(UiTheme.c("bg"), UiTheme.c(color_key), 12, 4, 6 if _modal else 12)
 	pc.add_theme_stylebox_override("panel", sb)
 	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var l := UiTheme.label(text, -2, "ink", "bold")
-	l.custom_minimum_size = Vector2(390, 0)
+	if _modal:
+		l.autowrap_mode = TextServer.AUTOWRAP_OFF
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.custom_minimum_size = Vector2(MODAL_WIDTH - 20, 0)
+	else:
+		l.custom_minimum_size = Vector2(390, 0)
 	pc.add_child(l)
 	_box.add_child(pc)
-	if kind == "achievement":
-		Audio.play_sfx("achievement")
-	elif kind in ["codex", "mission"]:
-		Audio.play_sfx("pop")
+	if sound:
+		if kind == "achievement":
+			Audio.play_sfx("achievement")
+		elif kind in ["codex", "mission"]:
+			Audio.play_sfx("pop")
 	var tw := pc.create_tween()
 	if not Settings.reduce_motion:
 		pc.modulate.a = 0.0
 		tw.tween_property(pc, "modulate:a", 1.0, 0.2)
-	tw.tween_interval(LIFE + text.length() * 0.03)
+	tw.tween_interval((MODAL_LIFE if _modal else LIFE) + text.length() * 0.03)
 	tw.tween_property(pc, "modulate:a", 0.0, 0.4)
-	tw.tween_callback(pc.queue_free)
+	tw.tween_callback(_expire.bind(pc))
+
+
+func _expire(pc: Control) -> void:
+	if is_instance_valid(pc):
+		if pc.get_parent() == _box:
+			_box.remove_child(pc)
+		pc.queue_free()
+	_flush()

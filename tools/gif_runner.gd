@@ -237,10 +237,10 @@ func run() -> void:
 	main.world.player.global_position = site.global_position + Vector3(4.5, 0, 4.5)
 	var focus := Node3D.new()
 	main.world.add_child(focus)
-	focus.global_position = site.global_position + Vector3(1.5, 1.5, 1.5)
+	focus.global_position = site.global_position + Vector3(1.5, 3.6, 1.5)
 	var old_target = main.world.rig.target
 	main.world.rig.target = focus
-	main.world.rig.zoom = 15.0
+	main.world.rig.zoom = 17.0
 	await _wait(20)
 	_start("04_restore")
 	await _wait(10)

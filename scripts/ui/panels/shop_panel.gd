@@ -37,14 +37,17 @@ func _item_card(it: Dictionary) -> Control:
 	card.custom_minimum_size = Vector2(320, 0)
 	var v := UiTheme.vbox(6)
 	card.add_child(v)
-	var top := UiTheme.hbox(8)
+	var top := UiTheme.hbox(10)
 	v.add_child(top)
 	var col := Color(String(it.get("params", {}).get("color", "#bdbdbd")))
-	top.add_child(UiTheme.badge(String(it["name"]).substr(0, 1), col, 44))
-	top.add_child(UiTheme.label(String(it["name"]), 2, "ink", "bold"))
+	top.add_child(_preview(it, col))
+	var info := UiTheme.vbox(4)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(info)
+	info.add_child(UiTheme.label(String(it["name"]), 2, "ink", "bold"))
 	var price := int(it.get("price", 0))
 	var lvl := int(it.get("level", 1))
-	v.add_child(UiTheme.label("%d 코인" % price + ("" if lvl <= 1 else " · 레벨 %d부터" % lvl), -2, "ink_soft"))
+	info.add_child(UiTheme.label("%d 코인" % price + ("" if lvl <= 1 else " · 레벨 %d부터" % lvl), -2, "ink_soft"))
 	var owned := Game.has_item(iid)
 	if owned and kind != "decor":
 		var b := UiTheme.ghost_button("가지고 있어요", Callable(), -2)
@@ -56,6 +59,51 @@ func _item_card(it: Dictionary) -> Control:
 		b.disabled = Game.coins() < price or Game.level() < lvl
 		v.add_child(b)
 	return card
+
+
+## 아이템 미리보기 그림(실제 게임 모델). 그림을 만들 수 없는 환경이면 예전처럼 글자 동그라미.
+func _preview(it: Dictionary, col: Color) -> Control:
+	if not ItemThumbStudio.can_render():
+		return UiTheme.badge(String(it["name"]).substr(0, 1), col, 44)
+	var holder := PanelContainer.new()
+	holder.add_theme_stylebox_override("panel", UiTheme.box(UiTheme.c("bg"), col.darkened(0.1), 16, 2, 0))
+	holder.custom_minimum_size = Vector2(84, 84)
+	holder.tooltip_text = String(it["name"])
+	# 그림이 준비되기 전 잠깐은 첫 글자를 보여 준다(빈 칸이 보이지 않게)
+	var letter := UiTheme.label(String(it["name"]).substr(0, 1), 8, "ink_soft", "title")
+	letter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	letter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	holder.add_child(letter)
+	var t := Thumb.new()
+	t.placeholder = letter
+	t.setup(it)
+	holder.add_child(t)
+	return holder
+
+
+class Thumb extends TextureRect:
+	var key := ""
+	var placeholder: Control
+
+	func setup(it: Dictionary) -> void:
+		expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		custom_minimum_size = Vector2(80, 80)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		key = ItemThumbStudio.key_for(it)
+		texture = ItemThumbStudio.cached(it)
+		if texture and placeholder:
+			placeholder.visible = false
+		if texture == null:
+			var st := ItemThumbStudio.studio(Engine.get_main_loop() as SceneTree)
+			st.thumb_ready.connect(_on_ready)
+			st.request(it)
+
+	func _on_ready(k: String, tex: Texture2D) -> void:
+		if k == key:
+			texture = tex
+			if placeholder and is_instance_valid(placeholder):
+				placeholder.visible = false
 
 
 func _set_kind(k: String) -> void:

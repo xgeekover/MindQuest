@@ -53,55 +53,209 @@ func _build() -> void:
 	add_child(_light)
 
 
+## 장식(지붕 위 상징물)의 위치·높이. 이름표는 장식 꼭대기보다 위에 둔다(예전엔 이름표가 장식을 가렸다).
+var _orn_pos := Vector3(0, 6.4, -0.2)
+var _orn_top := 7.6
+
+
+## 시설마다 몸체 모양이 다르다(품질 점검 2026-12-16: 여섯 곳이 같은 집이라 멀리서 구분이 안 됐다).
+## 몸체는 한 메시로 굽고, 빛나는 창은 같은 재질끼리 하나로 묶인다(NFR-02).
 func _rebuild_shell(lit: bool) -> void:
 	UiTheme.clear(_shell)
+	var id := String(facility["id"])
 	var base := _color if lit else Color("#8a8a8a")
 	var wall := base.lightened(0.55) if lit else Color("#9e9e9e")
+	var trim := Color("#fff8ec") if lit else Color("#a8a8a8")
+	var glass := Color("#fff3b0") if lit else Color("#455a64")
+	var glow := 0.9 if lit else 0.0
 	var body := Node3D.new()
 	body.add_child(MeshKit.box(Vector3(8, 0.4, 6), Color("#d7ccc8") if lit else Color("#8d8d8d"), Vector3(0, 0.2, 0)))
-	body.add_child(MeshKit.box(Vector3(7.6, 4.2, 5.6), wall, Vector3(0, 2.5, -0.2)))
-	body.add_child(MeshKit.prism(Vector3(8.4, 1.8, 6.2), base, Vector3(0, 5.5, -0.2)))
-	# 문
-	body.add_child(MeshKit.box(Vector3(1.6, 2.4, 0.2), base.darkened(0.35), Vector3(0, 1.6, 2.65)))
-	body.add_child(MeshKit.box(Vector3(2.4, 0.25, 1.4), Color("#bcaaa4"), Vector3(0, 0.12, 3.3)))
-	# 창문
-	for x in [-2.6, 2.6]:
-		for y in [1.9, 3.5]:
-			var w := MeshKit.box(Vector3(1.3, 0.9, 0.1), Color("#fff3b0") if lit else Color("#455a64"), Vector3(x, y, 2.62), 0.9 if lit else 0.0)
-			body.add_child(w)
-	# 벽·지붕·문·창은 한 메시로 굽는다(빛나는 창은 따로 남는다, NFR-02)
+	match id:
+		"math":
+			_body_math(body, base, wall, trim, glass, glow)
+		"science":
+			_body_science(body, base, wall, trim, glass, glow)
+		"museum":
+			_body_museum(body, base, wall, trim, lit)
+		"digital":
+			_body_digital(body, base, wall, trim, lit)
+		"workshop":
+			_body_workshop(body, base, wall, trim, glass, glow)
+		_:
+			_body_library(body, base, wall, trim, glass, glow)
 	_shell.add_child(MeshKit.bake(body))
-	# 시설마다 다른 지붕 장식
-	var orn := _ornament(String(facility["id"]), base, lit)
-	orn.position = Vector3(0, 6.4, -0.2)
+	var orn := MeshKit.bake(_ornament(id, base, lit, stage >= 3))
+	orn.position = _orn_pos
 	orn.name = "Ornament"
 	_shell.add_child(orn)
+	_sign.position = Vector3(_orn_pos.x, _orn_top + 1.9, _orn_pos.z)
+	_stage_label.position = Vector3(_orn_pos.x, _orn_top + 1.15, _orn_pos.z)
+	_light.position = Vector3(0, 4.2, 4.0)   # 지붕에 하얀 얼룩이 생기지 않게 입구 앞 낮은 곳에서 비춘다
 
 
-func _ornament(id: String, color: Color, lit: bool) -> Node3D:
+func _door(body: Node3D, color: Color, z: float, width: float = 1.6, height: float = 2.4) -> void:
+	body.add_child(MeshKit.box(Vector3(width, height, 0.2), color, Vector3(0, 0.4 + height / 2.0, z)))
+	body.add_child(MeshKit.box(Vector3(width + 0.3, 0.15, 0.22), color.darkened(0.2), Vector3(0, 0.4 + height + 0.07, z + 0.02)))
+	body.add_child(MeshKit.box(Vector3(width + 0.8, 0.25, 1.4), Color("#bcaaa4"), Vector3(0, 0.12, z + 0.65)))
+
+
+func _window(body: Node3D, size: Vector2, pos: Vector3, glass: Color, glow: float, frame: Color) -> void:
+	body.add_child(MeshKit.box(Vector3(size.x + 0.2, size.y + 0.2, 0.08), frame, pos - Vector3(0, 0, 0.02)))
+	body.add_child(MeshKit.box(Vector3(size.x, size.y, 0.1), glass, pos, glow))
+
+
+## 수학 아카데미: 평지붕 2층 건물 + 계단처럼 쌓인 블록
+func _body_math(body: Node3D, base: Color, wall: Color, trim: Color, glass: Color, glow: float) -> void:
+	body.add_child(MeshKit.box(Vector3(7.6, 3.8, 5.6), wall, Vector3(0, 2.3, -0.2)))
+	body.add_child(MeshKit.box(Vector3(8.0, 0.3, 6.0), base, Vector3(0, 4.35, -0.2)))
+	body.add_child(MeshKit.box(Vector3(4.4, 1.6, 3.6), base.lightened(0.15), Vector3(0, 5.3, -0.6)))
+	body.add_child(MeshKit.box(Vector3(4.6, 0.2, 3.8), base, Vector3(0, 6.2, -0.6)))
+	for x in [-3.2, 3.2]:
+		body.add_child(MeshKit.box(Vector3(0.9, 0.9, 0.9), base.darkened(0.15), Vector3(x, 4.95, 2.0)))
+		body.add_child(MeshKit.box(Vector3(0.6, 0.6, 0.6), base.lightened(0.3), Vector3(x, 5.7, 2.0)))
+	for x in [-2.6, -1.5, 1.5, 2.6]:
+		for y in [1.9, 3.3]:
+			_window(body, Vector2(0.8, 0.8), Vector3(x, y, 2.62), glass, glow, trim)
+	_window(body, Vector2(3.4, 0.5), Vector3(0, 5.3, 1.22), glass, glow, trim)
+	_door(body, base.darkened(0.35), 2.65)
+	_orn_pos = Vector3(0, 6.3, -0.6)
+	_orn_top = 7.5
+
+
+## 과학 연구소: 둥근 건물 + 관측 돔
+func _body_science(body: Node3D, base: Color, wall: Color, trim: Color, glass: Color, glow: float) -> void:
+	body.add_child(MeshKit.cylinder(3.0, 3.8, wall, Vector3(0, 2.3, -0.2), -1.0, 28))
+	body.add_child(MeshKit.cylinder(3.15, 0.3, trim, Vector3(0, 4.25, -0.2), -1.0, 28))
+	var dome := MeshKit.sphere(2.95, base, Vector3(0, 4.2, -0.2), 0.0, 28)
+	dome.scale = Vector3(1, 0.72, 1)
+	body.add_child(dome)
+	var slot := MeshKit.box(Vector3(0.8, 1.6, 0.4), base.darkened(0.45), Vector3(0, 5.5, 1.7))
+	slot.rotation_degrees = Vector3(-40, 0, 0)
+	body.add_child(slot)
+	# 옆 실험동
+	body.add_child(MeshKit.box(Vector3(2.0, 2.4, 2.6), wall.darkened(0.06), Vector3(2.9, 1.6, -1.4)))
+	body.add_child(MeshKit.box(Vector3(2.2, 0.2, 2.8), base, Vector3(2.9, 2.9, -1.4)))
+	for ang in [-40.0, 40.0]:
+		var r := deg_to_rad(ang)
+		var w := Node3D.new()
+		w.position = Vector3(sin(r) * 3.0, 2.6, -0.2 + cos(r) * 3.0)
+		w.rotation.y = r
+		_window(w, Vector2(0.9, 1.1), Vector3.ZERO, glass, glow, trim)
+		body.add_child(w)
+	_door(body, base.darkened(0.35), 2.75)
+	_orn_pos = Vector3(0, 6.3, -0.2)
+	_orn_top = 7.9
+
+
+## 지식 도서관: 가파른 박공지붕 + 높은 아치 창 + 굴뚝
+func _body_library(body: Node3D, base: Color, wall: Color, trim: Color, glass: Color, glow: float) -> void:
+	body.add_child(MeshKit.box(Vector3(7.6, 3.8, 5.6), wall, Vector3(0, 2.3, -0.2)))
+	body.add_child(MeshKit.box(Vector3(7.8, 0.25, 5.8), trim, Vector3(0, 4.25, -0.2)))
+	body.add_child(MeshKit.prism(Vector3(8.4, 2.4, 6.2), base.darkened(0.1), Vector3(0, 5.55, -0.2)))
+	body.add_child(MeshKit.box(Vector3(0.6, 1.8, 0.6), Color("#a1887f") if glow > 0.0 else Color("#8d8d8d"), Vector3(2.3, 6.0, -1.4)))
+	for x in [-3.0, -1.9, 1.9, 3.0]:
+		_window(body, Vector2(0.7, 1.8), Vector3(x, 2.2, 2.62), glass, glow, trim)
+		var arch := MeshKit.cylinder(0.35, 0.1, glass, Vector3(x, 3.1, 2.62), -1.0, 12, glow)
+		arch.rotation_degrees = Vector3(90, 0, 0)
+		body.add_child(arch)
+	# 박공 둥근 창
+	var rose := MeshKit.cylinder(0.45, 0.1, glass, Vector3(0, 5.0, 2.86), -1.0, 16, glow)
+	rose.rotation_degrees = Vector3(90, 0, 0)
+	body.add_child(rose)
+	_door(body, base.darkened(0.35), 2.65)
+	_orn_pos = Vector3(0, 6.6, -0.2)
+	_orn_top = 7.5
+
+
+## 역사 박물관: 계단 기단 + 앞 기둥 + 삼각 박공(신전 모양)
+func _body_museum(body: Node3D, base: Color, wall: Color, trim: Color, lit: bool) -> void:
+	var stone := Color("#f2efe9") if lit else Color("#a5a5a5")
+	body.add_child(MeshKit.box(Vector3(7.4, 0.3, 5.4), stone.darkened(0.08), Vector3(0, 0.55, -0.1)))
+	body.add_child(MeshKit.box(Vector3(6.6, 3.3, 3.8), wall, Vector3(0, 2.35, -1.0)))
+	for x in [-2.85, -0.95, 0.95, 2.85]:
+		body.add_child(MeshKit.cylinder(0.3, 3.3, stone, Vector3(x, 2.35, 2.0), 0.26, 14))
+		body.add_child(MeshKit.box(Vector3(0.75, 0.2, 0.75), stone.darkened(0.05), Vector3(x, 4.1, 2.0)))
+	body.add_child(MeshKit.box(Vector3(7.4, 0.5, 5.4), stone, Vector3(0, 4.45, -0.1)))
+	body.add_child(MeshKit.box(Vector3(7.42, 0.16, 0.06), base, Vector3(0, 4.45, 2.62)))
+	body.add_child(MeshKit.prism(Vector3(7.6, 1.3, 5.6), base, Vector3(0, 5.35, -0.1)))
+	_door(body, base.darkened(0.35), 0.95)
+	_orn_pos = Vector3(0, 6.0, -0.1)
+	_orn_top = 7.4
+
+
+## 디지털 센터: 유리 띠를 두른 낮은 건물 + 옆 탑 + 접시 안테나
+func _body_digital(body: Node3D, base: Color, wall: Color, trim: Color, lit: bool) -> void:
+	var screen := Color("#9ff3ff") if lit else Color("#455a64")
+	var g := 0.9 if lit else 0.0
+	body.add_child(MeshKit.box(Vector3(7.6, 2.8, 5.6), wall, Vector3(0, 1.8, -0.2)))
+	body.add_child(MeshKit.box(Vector3(7.64, 0.9, 5.64), screen, Vector3(0, 2.3, -0.2), g))
+	body.add_child(MeshKit.box(Vector3(7.8, 0.2, 5.8), base, Vector3(0, 3.3, -0.2)))
+	body.add_child(MeshKit.box(Vector3(3.0, 2.8, 3.0), base, Vector3(1.9, 4.8, -1.0)))
+	for y in [4.0, 4.8, 5.6]:
+		body.add_child(MeshKit.box(Vector3(3.04, 0.22, 3.04), screen, Vector3(1.9, y, -1.0), g))
+	body.add_child(MeshKit.box(Vector3(3.2, 0.15, 3.2), trim, Vector3(1.9, 6.25, -1.0)))
+	body.add_child(MeshKit.cylinder(0.06, 0.8, Color("#90a4ae"), Vector3(-2.3, 3.8, -0.8), -1.0, 6))
+	var dish := MeshKit.sphere(0.7, trim, Vector3(-2.3, 4.3, -0.8), 0.0, 14)
+	dish.scale = Vector3(1, 0.3, 1)
+	dish.rotation_degrees = Vector3(-50, 0, 0)
+	body.add_child(dish)
+	_door(body, base.darkened(0.35), 2.65, 1.8, 2.0)
+	_orn_pos = Vector3(1.9, 6.3, -1.0)
+	_orn_top = 7.6
+
+
+## 창작 공방: 톱니 지붕 + 굴뚝 + 넓은 작업장 문 + 둥근 창
+func _body_workshop(body: Node3D, base: Color, wall: Color, trim: Color, glass: Color, glow: float) -> void:
+	body.add_child(MeshKit.box(Vector3(7.6, 3.4, 5.6), wall, Vector3(0, 2.1, -0.2)))
+	body.add_child(MeshKit.box(Vector3(7.8, 0.2, 5.8), trim, Vector3(0, 3.85, -0.2)))
+	for i in 3:
+		var x := -2.55 + 2.55 * i
+		body.add_child(MeshKit.prism(Vector3(2.6, 1.4, 6.0), base if i % 2 == 0 else base.lightened(0.18), Vector3(x, 4.65, -0.2)))
+	body.add_child(MeshKit.cylinder(0.35, 2.4, Color("#6d4c41") if glow > 0.0 else Color("#7a7a7a"), Vector3(-3.0, 4.9, -1.9), 0.3, 12))
+	for x in [-2.6, 2.6]:
+		var w := MeshKit.cylinder(0.55, 0.1, glass, Vector3(x, 2.3, 2.62), -1.0, 16, glow)
+		w.rotation_degrees = Vector3(90, 0, 0)
+		body.add_child(w)
+		var f := MeshKit.cylinder(0.66, 0.08, trim, Vector3(x, 2.3, 2.58), -1.0, 16)
+		f.rotation_degrees = Vector3(90, 0, 0)
+		body.add_child(f)
+	_door(body, base.darkened(0.35), 2.65, 2.4, 2.6)
+	for k in 3:
+		body.add_child(MeshKit.box(Vector3(2.4, 0.06, 0.22), base.darkened(0.5), Vector3(0, 1.3 + k * 0.7, 2.66)))
+	_orn_pos = Vector3(0, 5.4, 1.2)
+	_orn_top = 6.9
+
+
+func _ornament(id: String, color: Color, lit: bool, shine: bool) -> Node3D:
 	var n := Node3D.new()
-	var glow := 0.0
+	var glow := 1.2 if shine else 0.0   # 완전 복구 때는 대표 색 조각만 빛난다
 	var accent := color.lightened(0.3)
+	var grey := Color("#9e9e9e")
 	match id:
 		"math":
 			n.add_child(MeshKit.box(Vector3(1.4, 0.35, 0.35), accent, Vector3(0, 0.5, 0), glow))
 			n.add_child(MeshKit.box(Vector3(0.35, 1.4, 0.35), accent, Vector3(0, 0.5, 0), glow))
 		"science":
-			n.add_child(MeshKit.cylinder(0.25, 0.8, accent, Vector3(0, 0.4, 0), 0.25, 12))
-			n.add_child(MeshKit.sphere(0.55, accent, Vector3(0, 1.1, 0), glow))
+			n.add_child(MeshKit.cylinder(0.25, 0.8, accent, Vector3(0, 0.4, 0), 0.25, 12, glow))
+			n.add_child(MeshKit.sphere(0.55, accent, Vector3(0, 1.1, 0), glow, 14))
 		"library":
 			for i in 3:
-				n.add_child(MeshKit.box(Vector3(1.4 - i * 0.2, 0.28, 1.0), [Color("#e57373"), Color("#64b5f6"), Color("#81c784")][i] if lit else Color("#9e9e9e"), Vector3(0, 0.15 + i * 0.3, 0)))
+				n.add_child(MeshKit.box(Vector3(1.4 - i * 0.2, 0.28, 1.0), [Color("#e57373"), Color("#64b5f6"), Color("#81c784")][i] if lit else grey, Vector3(0, 0.15 + i * 0.3, 0)))
+			n.add_child(MeshKit.box(Vector3(0.1, 0.3, 0.06), accent, Vector3(0.3, 0.95, 0.4), glow))   # 책갈피
 		"museum":
-			for x in [-0.8, 0.0, 0.8]:
-				n.add_child(MeshKit.cylinder(0.16, 1.0, Color("#eeeeee") if lit else Color("#9e9e9e"), Vector3(x, 0.5, 0), -1.0, 10))
-			n.add_child(MeshKit.prism(Vector3(2.2, 0.5, 0.8), accent, Vector3(0, 1.25, 0)))
+			# 항아리: 받침·몸통·목·입구
+			n.add_child(MeshKit.cylinder(0.3, 0.15, Color("#eeeeee") if lit else grey, Vector3(0, 0.08, 0), -1.0, 12))
+			var belly := MeshKit.sphere(0.5, accent, Vector3(0, 0.6, 0), glow, 14)
+			belly.scale = Vector3(1, 0.9, 1)
+			n.add_child(belly)
+			n.add_child(MeshKit.cylinder(0.22, 0.4, accent, Vector3(0, 1.15, 0), 0.3, 12, glow))
+			n.add_child(MeshKit.cylinder(0.34, 0.08, Color("#eeeeee") if lit else grey, Vector3(0, 1.38, 0), -1.0, 12))
 		"digital":
-			n.add_child(MeshKit.box(Vector3(1.6, 1.0, 0.15), Color("#263238"), Vector3(0, 0.7, 0)))
-			n.add_child(MeshKit.box(Vector3(1.4, 0.8, 0.05), accent if lit else Color("#37474f"), Vector3(0, 0.7, 0.09)))
-			n.add_child(MeshKit.cylinder(0.04, 0.8, Color("#90a4ae"), Vector3(0.6, 1.6, 0), -1.0, 6))
+			n.add_child(MeshKit.box(Vector3(1.6, 1.0, 0.15), Color("#263238"), Vector3(0, 0.6, 0)))
+			n.add_child(MeshKit.box(Vector3(1.4, 0.8, 0.05), accent if lit else Color("#37474f"), Vector3(0, 0.6, 0.09), glow))
+			n.add_child(MeshKit.cylinder(0.04, 0.2, Color("#90a4ae"), Vector3(0, 0.0, 0), -1.0, 6))
 		"workshop":
-			var pal := MeshKit.cylinder(0.8, 0.12, Color("#ffe0b2") if lit else Color("#9e9e9e"), Vector3(0, 0.6, 0), -1.0, 20)
+			var pal := MeshKit.cylinder(0.8, 0.12, Color("#ffe0b2") if lit else grey, Vector3(0, 0.6, 0), -1.0, 20, glow)
 			pal.rotation_degrees = Vector3(70, 0, 0)
 			n.add_child(pal)
 			if lit:
@@ -111,6 +265,65 @@ func _ornament(id: String, color: Color, lit: bool) -> Node3D:
 					n.add_child(MeshKit.sphere(0.13, dots[i], Vector3(cos(a) * 0.45, 0.6 + sin(a) * 0.42, 0.25), 0.0, 8))
 		_:
 			n.add_child(MeshKit.sphere(0.5, accent))
+	return n
+
+
+## 완전 복구(3단계) 소품: 입구 양쪽 등불, 깃대 사이 삼각 깃발 줄, 시설마다 다른 소품 하나.
+## 등불과 지붕 위 고리는 같은 빛 재질이라 한 번에 그려진다.
+func _stage3_props(id: String) -> Node3D:
+	var n := Node3D.new()
+	var lamp := Color("#ffd54f")
+	for side in [-1.0, 1.0]:
+		n.add_child(MeshKit.cylinder(0.07, 1.6, Color("#5d4037"), Vector3(side * 1.7, 0.8, 4.3), -1.0, 6))
+		n.add_child(MeshKit.box(Vector3(0.36, 0.08, 0.36), Color("#5d4037"), Vector3(side * 1.7, 1.62, 4.3)))
+		n.add_child(MeshKit.sphere(0.2, lamp, Vector3(side * 1.7, 1.85, 4.3), 1.5, 10))
+	var flags := [Color("#ff6f91"), Color("#ffd54f"), Color("#4fc3f7"), Color("#81c784")]
+	for i in 11:
+		var t := float(i) / 10.0
+		var x := lerpf(-4.4, 4.4, t)
+		var y := 2.9 - sin(t * PI) * 0.5
+		var f := MeshKit.prism(Vector3(0.36, 0.42, 0.03), flags[i % flags.size()], Vector3(x, y, 3.0))
+		f.rotation_degrees = Vector3(0, 0, 180)
+		n.add_child(f)
+	var spot := Vector3(3.3, 0, 4.7)
+	match id:
+		"math":
+			var cols := [Color("#e53935"), Color("#1e88e5"), Color("#fdd835")]
+			for i in 3:
+				n.add_child(MeshKit.box(Vector3(0.55, 0.55, 0.55), cols[i], spot + Vector3(0.3 * (i % 2), 0.28 + 0.55 * i, 0)))
+		"science":
+			for k in 3:
+				var a := TAU * float(k) / 3.0
+				var leg := MeshKit.cylinder(0.04, 1.3, Color("#5d4037"), spot + Vector3(cos(a) * 0.3, 0.62, sin(a) * 0.3), -1.0, 6)
+				leg.rotation_degrees = Vector3(sin(a) * 12.0, 0, -cos(a) * 12.0)
+				n.add_child(leg)
+			var tube := MeshKit.cylinder(0.13, 1.2, Color("#eceff1"), spot + Vector3(0, 1.45, 0), 0.09, 12)
+			tube.rotation_degrees = Vector3(-55, 0, 0)
+			n.add_child(tube)
+		"library":
+			n.add_child(MeshKit.box(Vector3(1.4, 0.12, 0.5), Color("#8d6e63"), spot + Vector3(0, 0.45, 0)))
+			for x in [-0.55, 0.55]:
+				n.add_child(MeshKit.box(Vector3(0.1, 0.45, 0.45), Color("#6d4c41"), spot + Vector3(x, 0.22, 0)))
+			for i in 3:
+				n.add_child(MeshKit.box(Vector3(0.5, 0.12, 0.35), [Color("#e57373"), Color("#64b5f6"), Color("#81c784")][i], spot + Vector3(-0.3, 0.57 + 0.12 * i, 0)))
+		"museum":
+			n.add_child(MeshKit.box(Vector3(0.7, 0.9, 0.7), Color("#eeeeee"), spot + Vector3(0, 0.45, 0)))
+			n.add_child(MeshKit.cylinder(0.2, 0.7, Color("#bdbdbd"), spot + Vector3(0, 1.25, 0), 0.15, 10))
+			n.add_child(MeshKit.sphere(0.2, Color("#bdbdbd"), spot + Vector3(0, 1.75, 0), 0.0, 10))
+		"digital":
+			n.add_child(MeshKit.box(Vector3(0.6, 0.6, 0.5), Color("#b0bec5"), spot + Vector3(0, 0.45, 0)))
+			n.add_child(MeshKit.box(Vector3(0.5, 0.4, 0.45), Color("#cfd8dc"), spot + Vector3(0, 0.98, 0)))
+			n.add_child(MeshKit.box(Vector3(0.36, 0.14, 0.04), Color("#263238"), spot + Vector3(0, 1.0, 0.23)))
+			for x in [-0.08, 0.08]:
+				n.add_child(MeshKit.sphere(0.035, Color("#80deea"), spot + Vector3(x, 1.0, 0.26), 0.0, 6))
+		"workshop":
+			for x in [-0.3, 0.3]:
+				var l := MeshKit.cylinder(0.04, 1.6, Color("#8d6e63"), spot + Vector3(x, 0.78, 0), -1.0, 6)
+				l.rotation_degrees = Vector3(-10, 0, 0)
+				n.add_child(l)
+			n.add_child(MeshKit.box(Vector3(0.9, 0.7, 0.05), Color("#fffde7"), spot + Vector3(0, 1.2, 0.12)))
+			n.add_child(MeshKit.sphere(0.16, Color("#e53935"), spot + Vector3(-0.15, 1.25, 0.16), 0.0, 8))
+			n.add_child(MeshKit.sphere(0.12, Color("#1e88e5"), spot + Vector3(0.18, 1.1, 0.16), 0.0, 8))
 	return n
 
 
@@ -131,13 +344,9 @@ func set_stage(new_stage: int, animate: bool = true) -> void:
 			deco.add_child(MeshKit.box(Vector3(0.9, 0.55, 0.04), _color, Vector3(side * 4.4 + 0.47 * side, 2.7, 3.0)))
 		_extras.add_child(MeshKit.bake(deco))
 	if stage >= 3:
-		var orn := _shell.get_node_or_null("Ornament")
-		if orn:
-			for ch in orn.get_children():
-				if ch is MeshInstance3D:
-					var m: StandardMaterial3D = (ch as MeshInstance3D).material_override
-					ch.material_override = MeshKit.mat(m.albedo_color, 1.2)
-		_extras.add_child(MeshKit.torus(0.9, 1.05, Color("#ffd54f"), Vector3(0, 7.0, -0.2), 1.5))
+		var props := _stage3_props(String(facility["id"]))
+		props.add_child(MeshKit.torus(0.9, 1.05, Color("#ffd54f"), _orn_pos + Vector3(0, 0.6, 0), 1.5))
+		_extras.add_child(MeshKit.bake(props))
 	_light.light_color = _color.lightened(0.4)
 	_light.light_energy = [0.0, 0.6, 1.0, 1.6][stage]
 	_stage_label.text = ["불 꺼짐", "복구 1단계", "복구 2단계", "완전 복구"][stage]

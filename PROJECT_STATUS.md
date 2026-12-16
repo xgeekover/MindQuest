@@ -15,7 +15,7 @@
 | 4 | 성장·가방·업적·상점·마을 발전·도감·진도 | PASS | test_josa_shop, test_ui_smoke, 스크린샷 22~27 |
 | 5 | 과학·도서관·박물관·공방 + 활동 6종 | PASS | test_content(79주제 전체 풀이), 스크린샷 12~17, 20~21 |
 | 6 | UI/UX·애니메이션·사운드·접근성·튜토리얼 | PASS (부분 미검증 1건) | 스크린샷 28~30. 소리 읽어주기(TTS)는 이 환경에 음성 엔진이 없어 실제 발화는 확인 못 함(Q-04) |
-| 7 | 통합 테스트·성능·안정화 | PASS | 46개 테스트 2,597검사 실패 0, 드로우콜 231(목표 300 이하), TEST_REPORT.md |
+| 7 | 통합 테스트·성능·안정화 | PASS | 47개 테스트 2,612검사 실패 0, 드로우콜 167·상점 창 234(목표 300 이하, 품질 수정 후 재확인), TEST_REPORT.md |
 | 8 | Windows 빌드·실행 검증·문서·릴리스 준비 | 부분 검증 | Windows exe 생성 완료. 실제 Windows 실행은 미검증(Q-02). 같은 소스의 Linux 빌드는 실행 점검 PASS |
 
 "부분 검증"은 실행으로 확인하지 못한 항목이 남았다는 뜻이다. 확인하지 않은 것을 PASS로 적지 않았다.
@@ -24,8 +24,8 @@
 
 | 항목 | 위치 |
 |---|---|
-| Windows 실행 파일 | `../build/windows/MindQuest.exe` (113,836,224바이트, SHA-256 `6050b18de96fb3863724a16131558f35fcc7c427505d7627e17d724b4b7c1f9a`) |
-| Linux 실행 파일(검증용) | `../build/linux/MindQuest.x86_64` (85,119,424바이트, SHA-256 `fcc902fd016f22eee394fa673d722192f0136c6095dfcd234e06f99591f419a2`) |
+| Windows 실행 파일 | `../build/windows/MindQuest.exe` (113,857,128바이트, SHA-256 `6667ff43ccff277de6ce6b03859de2ba225c4911b2600145d9d9112118cde3ff`) |
+| Linux 실행 파일(검증용) | `../build/linux/MindQuest.x86_64` (85,140,328바이트, SHA-256 `524d4fb055b9f4060ca8d77bfdc00fcf8db67ca8870020721c53a77ced2a3449`) |
 | 소스 | `scripts/`, `scenes/`, `content/`, `assets/`, `project.godot`, `export_presets.cfg` |
 | 콘텐츠 원본(작성 스크립트) | `tools/authoring/q_*.py`, `tools/build_static_content.py` |
 | 설계 문서 | `docs/00_REQUIREMENTS.md` ~ `docs/05_UI_UX.md`, `docs/adr/` |

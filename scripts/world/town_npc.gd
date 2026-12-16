@@ -12,6 +12,9 @@ var _rng := RandomNumberGenerator.new()
 var _t := 0.0
 var _player: Node3D
 var _mark: Label3D
+var _moving := false
+var _walk_t := 0.0
+var _walk_amp := 0.0
 
 
 func setup(data: Dictionary) -> void:
@@ -58,12 +61,23 @@ func _process(delta: float) -> void:
 	if _player == null:
 		_player = get_tree().get_first_node_in_group("player") as Node3D
 	var near_player := _player != null and _player.global_position.distance_to(global_position) < 3.5
+	_moving = false
 	if near_player:
 		_face(_player.global_position, delta)
 	elif wander_radius > 0.0:
 		_wander(delta)
-	if _model and not Settings.reduce_motion:
-		_model.position.y = absf(sin(_t * 2.0)) * 0.04
+	# 걸을 때만 팔다리를 흔든다(예전엔 서 있어도 계속 통통 튀었다, 품질 점검 2026-12-16)
+	if _moving:
+		_walk_t += delta * 8.0
+	_walk_amp = move_toward(_walk_amp, 1.0 if _moving else 0.0, delta * 5.0)
+	if _model:
+		var body := _model.get_node_or_null("Body") as Node3D
+		if Settings.reduce_motion:
+			AvatarBuilder.pose_walk(body, 0.0, 0.0)
+		elif body:
+			AvatarBuilder.pose_walk(body, _walk_t, _walk_amp)
+		else:
+			_model.position.y = absf(sin(_walk_t)) * 0.05 * _walk_amp   # 로봇: 굴러가듯 살짝 들썩임
 	if _mark and _mark.visible and not Settings.reduce_motion:
 		_mark.position.y = 2.55 + sin(_t * 3.0) * 0.1
 
@@ -81,6 +95,7 @@ func _wander(delta: float) -> void:
 		_wait = _rng.randf_range(1.5, 4.0)
 		return
 	var step := to.normalized() * 1.2 * delta
+	_moving = true
 	position += step if step.length() < to.length() else to
 	_face(position + to, delta)
 

@@ -1,0 +1,171 @@
+class_name ItemThumbStudio
+extends Node
+## 상점 카드용 아이템 미리보기 그림을 만든다(품질 점검 2026-12-16: 예전엔 글자 동그라미만 보여 무엇을 사는지 알기 어려웠다).
+## 화면 밖 SubViewport에 실제 게임 모델(모자는 내 캐릭터 머리 위, 옷·머리색은 내 캐릭터, 펫·장식은 그 모델)을
+## 한 번 그려 그림으로 저장한다. 한 번에 하나씩 차례로 그리고 결과는 캐시해 둔다.
+## 그림을 만들지 못하는 환경(헤드리스 테스트 등)에서는 카드가 글자 동그라미를 그대로 보여 준다.
+
+signal thumb_ready(key: String, tex: Texture2D)
+
+const SIZE := 160
+
+static var _cache := {}
+var _queue: Array = []
+var _busy := false
+
+
+static func studio(tree: SceneTree) -> ItemThumbStudio:
+	var s := tree.root.get_node_or_null("ItemThumbStudio") as ItemThumbStudio
+	if s == null:
+		s = ItemThumbStudio.new()
+		s.name = "ItemThumbStudio"
+		tree.root.add_child(s)
+	return s
+
+
+static func can_render() -> bool:
+	return DisplayServer.get_name() != "headless"
+
+
+## 같은 아이템이라도 내 캐릭터 모습이 바뀌면 다시 그린다.
+static func key_for(it: Dictionary) -> String:
+	var k := String(it.get("kind", ""))
+	if k in ["hat", "outfit", "hair"]:
+		var av := _base_avatar()
+		return "%s|%s|%s|%s" % [it["id"], av.get("skin", ""), av.get("hair", ""), av.get("outfit", "")]
+	return String(it["id"])
+
+
+static func cached(it: Dictionary) -> Texture2D:
+	return _cache.get(key_for(it), null)
+
+
+static func _base_avatar() -> Dictionary:
+	var av: Dictionary = Game.avatar().duplicate() if Game.has_profile() else {}
+	av["hat"] = "none"
+	av["pet"] = "none"
+	return av
+
+
+func request(it: Dictionary) -> void:
+	if not can_render():
+		return
+	var key := key_for(it)
+	if _cache.has(key):
+		return
+	for q in _queue:
+		if String(q[0]) == key:
+			return
+	_queue.append([key, it])
+	if not _busy:
+		_pump()
+
+
+func _pump() -> void:
+	_busy = true
+	while not _queue.is_empty():
+		var q: Array = _queue.pop_front()
+		var tex: Texture2D = await _render(q[1])
+		if tex:
+			_cache[String(q[0])] = tex
+			thumb_ready.emit(String(q[0]), tex)
+	_busy = false
+
+
+func _model(it: Dictionary) -> Node3D:
+	var p: Dictionary = it.get("params", {})
+	match String(it.get("kind", "")):
+		"hat":
+			var av := _base_avatar()
+			av["hat"] = String(it["id"])
+			return AvatarBuilder.build(av)
+		"outfit", "hair":
+			var av := _base_avatar()
+			av[String(it["kind"])] = String(p.get("color", ""))
+			return AvatarBuilder.build(av)
+		"pet":
+			return AvatarBuilder.pet_model(String(it["id"]))
+		"decor":
+			return MeshKit.decor_model(String(p.get("model", "")))
+	return null
+
+
+func _render(it: Dictionary) -> Texture2D:
+	var model := _model(it)
+	if model == null:
+		return null
+	var vp := SubViewport.new()
+	vp.size = Vector2i(SIZE, SIZE)
+	vp.transparent_bg = true
+	vp.own_world_3d = true
+	vp.msaa_3d = Viewport.MSAA_4X
+	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	add_child(vp)
+	vp.add_child(model)
+	_strip_shadows(model)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-50, 35, 0)
+	sun.light_energy = 1.1
+	vp.add_child(sun)
+	var cam := Camera3D.new()
+	var env := Environment.new()
+	env.background_mode = Environment.BG_CLEAR_COLOR
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color.WHITE
+	env.ambient_light_energy = 0.55
+	cam.environment = env
+	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	vp.add_child(cam)
+	var box := _bounds(model)
+	var kind := String(it.get("kind", ""))
+	if kind in ["hat", "hair"]:
+		# 머리 부분만 크게
+		var bottom := 0.95
+		box = AABB(Vector3(box.position.x, bottom, box.position.z), Vector3(box.size.x, maxf(0.5, box.end.y - bottom), box.size.z))
+		box = AABB(Vector3(-0.42, box.position.y, -0.42), Vector3(0.84, box.size.y, 0.84))
+	var center := box.get_center()
+	var dir := Vector3(0.55, 0.45, 1.0).normalized()
+	cam.position = center + dir * 12.0
+	cam.look_at(center, Vector3.UP)
+	cam.size = maxf(box.size.y, maxf(box.size.x, box.size.z)) * 1.25
+	cam.near = 0.1
+	cam.far = 40.0
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var tex: Texture2D = null
+	var img := vp.get_texture().get_image()
+	if img and not img.is_empty():
+		tex = ImageTexture.create_from_image(img)
+	vp.queue_free()
+	return tex
+
+
+func _strip_shadows(n: Node) -> void:
+	for ch in n.get_children():
+		if ch is MeshInstance3D and (ch as MeshInstance3D).material_override is StandardMaterial3D:
+			var m := (ch as MeshInstance3D).material_override as StandardMaterial3D
+			if m.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA and m.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED:
+				ch.visible = false   # 발밑 그림자는 미리보기에서 뺀다
+		_strip_shadows(ch)
+
+
+## 모델 전체를 감싸는 상자(모델 기준 좌표).
+func _bounds(root: Node3D) -> AABB:
+	var out := AABB()
+	var first := true
+	for gi in _geoms(root, []):
+		if not (gi as Node3D).visible:
+			continue
+		var xf := root.global_transform.affine_inverse() * (gi as Node3D).global_transform
+		var b: AABB = xf * (gi as VisualInstance3D).get_aabb()
+		out = b if first else out.merge(b)
+		first = false
+	return out if not first else AABB(Vector3(-0.5, 0, -0.5), Vector3.ONE)
+
+
+func _geoms(n: Node, acc: Array) -> Array:
+	for ch in n.get_children():
+		if ch is GeometryInstance3D:
+			acc.append(ch)
+		_geoms(ch, acc)
+	return acc

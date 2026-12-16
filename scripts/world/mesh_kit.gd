@@ -99,16 +99,20 @@ static func text3d(text: String, size: int = 64, color: Color = Color.WHITE, out
 	return l
 
 
-static var _blob_mat: StandardMaterial3D
+static var _blob_mats := {}
 
 
-## 바닥에 까는 동그란 그림자(실시간 그림자 대신, ADR-006).
+## 발밑 동그란 그림자. 투명도는 머티리얼 알파로 준다: Compatibility 렌더러는 GeometryInstance3D.transparency를
+## 반영하지 않아(품질 점검 2026-12-16) 불투명 검정 원판으로 그려졌다.
 static func blob_shadow(radius: float, alpha: float = 0.28) -> MeshInstance3D:
-	if _blob_mat == null:
-		_blob_mat = StandardMaterial3D.new()
-		_blob_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		_blob_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		_blob_mat.albedo_color = Color(0.1, 0.12, 0.1, 1.0)
+	var key := "%.2f" % alpha
+	if not _blob_mats.has(key):
+		var bm := StandardMaterial3D.new()
+		bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		bm.albedo_color = Color(0.1, 0.12, 0.1, alpha)
+		bm.render_priority = -1
+		_blob_mats[key] = bm
 	var m := CylinderMesh.new()
 	m.top_radius = radius
 	m.bottom_radius = radius
@@ -117,8 +121,7 @@ static func blob_shadow(radius: float, alpha: float = 0.28) -> MeshInstance3D:
 	m.rings = 1
 	var mi := MeshInstance3D.new()
 	mi.mesh = m
-	mi.material_override = _blob_mat
-	mi.transparency = 1.0 - alpha
+	mi.material_override = _blob_mats[key]
 	mi.position = Vector3(0, 0.035, 0)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return mi

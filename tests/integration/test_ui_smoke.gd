@@ -142,8 +142,14 @@ func test_03_player_walks_and_targets() -> void:
 	Input.action_press("move_up")
 	for i in 20:
 		await tree.physics_frame
+	var body: Node3D = p.avatar_node().get_node("Body")
+	var leg_l: Node3D = body.get_node("LegL")
+	var arm_r: Node3D = body.get_node("ArmR")
+	ok(absf(leg_l.rotation.x) > 0.01 or absf(arm_r.rotation.x) > 0.01, "걸으면 다리·팔이 흔들려요")
+	ok(leg_l.position.y > 0.45, "다리 축은 엉덩이 높이(발이 땅을 파고들지 않게)")
 	Input.action_release("move_up")
 	ok(p.global_position.distance_to(start) > 0.5, "이동 키로 움직여요")
+	ok(p.get_node_or_null("PlayerMarker") != null, "발밑 고리로 내 캐릭터를 찾을 수 있어요")
 	# 마을 밖으로는 못 나가요
 	p.global_position = Vector3(80, 0, 0)
 	for i in 3:
@@ -526,3 +532,25 @@ func test_12_continue_from_slot() -> void:
 	eq(Game.nickname(), "하늘")
 	ok(Game.tutorial_done(), "튜토리얼 기록 유지")
 	ok(Game.has_codex("cx_m1_addsub") or Game.data["codex"].size() > 0, "도감 기록 유지")
+
+
+# ------------------------------------------------------------ 알림이 창을 가리지 않음(품질 점검 2026-12-16)
+
+func test_13_toasts_avoid_modals() -> void:
+	var tl: ToastLayer = main.toasts
+	main.open_menu("shop")
+	await _frames(2)
+	ok(tl.is_modal_mode(), "창이 열리면 알림이 창 아래 띠로 옮겨요")
+	EventBus.toast.emit("첫 번째 알림", "achievement")
+	EventBus.toast.emit("두 번째 알림", "info")
+	await _frames(2)
+	var box: Control = tl.get_child(0)
+	eq(box.get_child_count(), 1, "창이 열려 있으면 한 번에 하나씩")
+	var modal: Control = main.top_modal()
+	var frame_rect := Rect2(Vector2(tl.size.x - 1040.0, tl.size.y - 620.0) / 2.0, Vector2(1040, 620))
+	var toast_rect := (box.get_child(0) as Control).get_global_rect()
+	ok(modal != null and not frame_rect.intersects(toast_rect.grow(-4)), "알림이 창 틀과 겹치지 않아요 %s" % [toast_rect])
+	main.close_all_modals()
+	await _frames(3)
+	ok(not tl.is_modal_mode(), "창을 닫으면 원래 자리(오른쪽 위)로")
+	ok(box.get_child_count() >= 2, "기다리던 알림도 이어서 보여요(%d개)" % box.get_child_count())
