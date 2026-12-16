@@ -1,0 +1,86 @@
+[
+ {
+  "id": "cx_l1_words",
+  "topic": "l1_words",
+  "facility": "library",
+  "title": "낱말의 묶음",
+  "body": "과일, 동물, 탈것처럼 비슷한 낱말을 한꺼번에 부르는 말이 있어요. 어른께는 높임말을 써요."
+ },
+ {
+  "id": "cx_l1_opposite",
+  "topic": "l1_opposite",
+  "facility": "library",
+  "title": "반대말",
+  "body": "크다↔작다, 덥다↔춥다처럼 뜻이 서로 반대인 낱말이에요."
+ },
+ {
+  "id": "cx_l1_marks",
+  "topic": "l1_marks",
+  "facility": "library",
+  "title": "문장 부호",
+  "body": "마침표(.)는 설명, 물음표(?)는 물음, 느낌표(!)는 느낌, 쉼표(,)는 쉬어 읽기를 나타내요."
+ },
+ {
+  "id": "cx_l1_reading",
+  "topic": "l1_reading",
+  "facility": "library",
+  "title": "이야기 읽기",
+  "body": "누가, 언제, 어디서, 무엇을 했는지 찾고 일이 일어난 차례를 정리해요."
+ },
+ {
+  "id": "cx_l2_mimetic",
+  "topic": "l2_mimetic",
+  "facility": "library",
+  "title": "흉내 내는 말",
+  "body": "소리를 흉내 내는 말(쨍그랑)과 모양을 흉내 내는 말(깡충깡충)은 글을 생생하게 해요."
+ },
+ {
+  "id": "cx_l2_mainidea",
+  "topic": "l2_mainidea",
+  "facility": "library",
+  "title": "중심 문장",
+  "body": "문단의 중심 생각을 담은 문장이 중심 문장이고, 나머지는 뒷받침 문장이에요."
+ },
+ {
+  "id": "cx_l2_spelling",
+  "topic": "l2_spelling",
+  "facility": "library",
+  "title": "바른 맞춤법 1",
+  "body": "깨끗이, 설거지, 떡볶이, 봬요처럼 헷갈리는 낱말은 바른 모양을 기억해요."
+ },
+ {
+  "id": "cx_l2_writing",
+  "topic": "l2_writing",
+  "facility": "library",
+  "title": "생활문과 편지",
+  "body": "일기에는 날짜·날씨·겪은 일·느낌을, 편지에는 받는 사람·인사·할 말·쓴 사람을 써요."
+ },
+ {
+  "id": "cx_l3_proverb",
+  "topic": "l3_proverb",
+  "facility": "library",
+  "title": "속담",
+  "body": "속담은 옛사람들의 지혜를 짧게 담은 말이에요. 상황에 맞게 쓰면 뜻이 잘 전해져요."
+ },
+ {
+  "id": "cx_l3_factopinion",
+  "topic": "l3_factopinion",
+  "facility": "library",
+  "title": "사실과 의견",
+  "body": "사실은 확인할 수 있는 내용, 의견은 사람마다 다른 생각이에요."
+ },
+ {
+  "id": "cx_l3_spelling",
+  "topic": "l3_spelling",
+  "facility": "library",
+  "title": "바른 맞춤법 2",
+  "body": "어떻게/어떡해, 왠지/웬, 되/돼처럼 헷갈리는 말은 원래 형태를 떠올려 구별해요."
+ },
+ {
+  "id": "cx_l3_argument",
+  "topic": "l3_argument",
+  "facility": "library",
+  "title": "주장하는 글",
+  "body": "서론에서 주장을 밝히고, 본론에서 근거를 들고, 결론에서 정리해요."
+ }
+]

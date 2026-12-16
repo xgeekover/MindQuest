@@ -1,0 +1,107 @@
+[
+ {
+  "id": "cx_m1_addsub",
+  "topic": "m1_addsub",
+  "facility": "math",
+  "title": "덧셈과 뺄셈",
+  "body": "덧셈은 수를 합치는 것, 뺄셈은 덜어 내는 것이에요. 일의 자리끼리 더해서 10이 넘으면 십의 자리로 1을 받아올려요."
+ },
+ {
+  "id": "cx_m1_multable",
+  "topic": "m1_multable",
+  "facility": "math",
+  "title": "곱셈구구",
+  "body": "곱셈은 같은 수를 여러 번 더하는 것을 짧게 나타낸 거예요. 3 × 4는 3을 4번 더한 12예요."
+ },
+ {
+  "id": "cx_m1_shapes",
+  "topic": "m1_shapes",
+  "facility": "math",
+  "title": "삼각형·사각형·원",
+  "body": "곧은 선을 변, 두 변이 만나는 점을 꼭짓점이라고 해요. 삼각형은 변이 3개, 사각형은 4개이고 원에는 변과 꼭짓점이 없어요."
+ },
+ {
+  "id": "cx_m1_pattern",
+  "topic": "m1_pattern",
+  "facility": "math",
+  "title": "규칙 찾기",
+  "body": "수가 일정하게 커지거나 작아지면 그 차이가 규칙이에요. 옆의 수와 얼마나 차이 나는지 살펴보세요."
+ },
+ {
+  "id": "cx_m1_clock",
+  "topic": "m1_clock",
+  "facility": "math",
+  "title": "시각 읽기",
+  "body": "짧은바늘은 '시', 긴바늘은 '분'을 가리켜요. 긴바늘이 숫자 하나를 지날 때마다 5분이 지나요."
+ },
+ {
+  "id": "cx_m2_bigops",
+  "topic": "m2_bigops",
+  "facility": "math",
+  "title": "받아올림과 받아내림",
+  "body": "세로셈은 자리를 맞추고 일의 자리부터 계산해요. 10이 넘으면 윗자리로 받아올리고, 모자라면 윗자리에서 10을 받아내려요."
+ },
+ {
+  "id": "cx_m2_muldiv",
+  "topic": "m2_muldiv",
+  "facility": "math",
+  "title": "곱셈과 나눗셈",
+  "body": "나눗셈은 곱셈을 거꾸로 생각하면 쉬워요. 나머지는 항상 나누는 수보다 작아야 해요."
+ },
+ {
+  "id": "cx_m2_fraction",
+  "topic": "m2_fraction",
+  "facility": "math",
+  "title": "분수와 소수",
+  "body": "분수는 전체를 똑같이 나눈 것 중의 몇이에요. 1/10은 소수로 0.1이라고 써요."
+ },
+ {
+  "id": "cx_m2_angles",
+  "topic": "m2_angles",
+  "facility": "math",
+  "title": "각과 도형",
+  "body": "직각은 90°, 예각은 90°보다 작고 둔각은 90°보다 크고 180°보다 작아요. 삼각형 세 각의 합은 180°, 사각형 네 각의 합은 360°예요."
+ },
+ {
+  "id": "cx_m2_logic",
+  "topic": "m2_logic",
+  "facility": "math",
+  "title": "규칙과 대응",
+  "body": "한 양이 변할 때 다른 양이 일정하게 따라 변하면 대응 관계예요. 표를 만들면 규칙이 잘 보여요."
+ },
+ {
+  "id": "cx_m3_factor",
+  "topic": "m3_factor",
+  "facility": "math",
+  "title": "약수와 배수",
+  "body": "어떤 수를 나누어떨어지게 하는 수를 약수, 어떤 수를 1배, 2배, 3배 한 수를 배수라고 해요. 공약수 중 가장 큰 수가 최대공약수예요."
+ },
+ {
+  "id": "cx_m3_fracops",
+  "topic": "m3_fracops",
+  "facility": "math",
+  "title": "분수의 계산",
+  "body": "분모가 다른 분수는 통분해서 더하고 빼요. 분수의 곱셈은 분자끼리, 분모끼리 곱하고 마지막에 약분해요."
+ },
+ {
+  "id": "cx_m3_ratio",
+  "topic": "m3_ratio",
+  "facility": "math",
+  "title": "비와 비율",
+  "body": "비 3 : 5에서 5가 기준량이에요. 비율에 100을 곱하면 백분율(%)이 돼요."
+ },
+ {
+  "id": "cx_m3_area",
+  "topic": "m3_area",
+  "facility": "math",
+  "title": "넓이",
+  "body": "직사각형의 넓이는 가로×세로, 평행사변형은 밑변×높이, 삼각형은 밑변×높이÷2예요."
+ },
+ {
+  "id": "cx_m3_mixed",
+  "topic": "m3_mixed",
+  "facility": "math",
+  "title": "계산 순서",
+  "body": "괄호 안을 먼저, 그다음 곱셈과 나눗셈, 마지막으로 덧셈과 뺄셈을 해요. 같은 순위끼리는 왼쪽부터 계산해요."
+ }
+]

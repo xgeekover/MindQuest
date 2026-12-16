@@ -1,0 +1,39 @@
+extends "res://tests/test_case.gd"
+
+
+func test_content_loaded() -> void:
+	eq(Content.load_errors.size(), 0, "로드 오류: " + str(Content.load_errors))
+	eq(Content.facilities().size(), 6)
+	ok(Content.question_count() >= 500, "문항 500개 이상")
+	ok(Content.codex_entries().size() >= 78)
+
+
+func test_every_topic_playable() -> void:
+	for t in Content.all_topics():
+		for lv in [1, 2, 3]:
+			var qs := Learning.build_questions(t["id"], lv, 5)
+			ok(qs.size() >= 4, "%s lv%d 문항 %d개" % [t["id"], lv, qs.size()])
+			for q in qs:
+				ok(AnswerChecker.TYPES.has(String(q["type"])), "유형")
+
+
+func test_bank_choice_shuffled() -> void:
+	# 은행 문항은 원본에서 항상 0번이 정답 → 실행 시 섞이므로 0번 비율이 낮아야 한다.
+	var zero := 0
+	var n := 0
+	for i in 60:
+		for q in Learning.build_questions("s2_magnet", 1 + i % 3, 5):
+			if q["type"] == "choice":
+				n += 1
+				if int(q["answer"]) == 0:
+					zero += 1
+				ok(AnswerChecker.check(q, int(q["answer"])), "섞은 뒤에도 정답 유지")
+	ok(n > 50 and float(zero) / n < 0.5, "정답 위치가 고정되지 않음 (%d/%d)" % [zero, n])
+	eq(int(Content.questions_for("s2_magnet")[0]["answer"]), 0, "원본은 변경되지 않음")
+
+
+func test_minigames_per_facility() -> void:
+	for fid in ["math", "digital"]:
+		ok(Content.minigames_for(fid, 1).size() >= 3, fid + " 미니게임")
+	for fid in ["science", "library", "museum", "workshop"]:
+		ok(Content.minigames_for(fid, 2).size() >= 1, fid + " 활동")

@@ -1,0 +1,11 @@
+# Godot 캐시·가져오기 결과
+.godot/
+# 빌드 결과 (exe는 GitHub 100MB 한도 초과, 저장소에 넣지 않음)
+build/
+*.exe
+*.x86_64
+*.pck
+# 기타
+*.tmp
+.DS_Store
+Thumbs.db

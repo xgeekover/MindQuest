@@ -1,0 +1,93 @@
+[
+ {
+  "id": "cx_d1_pc",
+  "topic": "d1_pc",
+  "facility": "digital",
+  "title": "컴퓨터의 장치",
+  "body": "모니터·스피커처럼 결과를 보여 주는 출력 장치와 키보드·마우스·마이크처럼 정보를 넣는 입력 장치가 있어요."
+ },
+ {
+  "id": "cx_d1_privacy",
+  "topic": "d1_privacy",
+  "facility": "digital",
+  "title": "개인정보",
+  "body": "이름, 주소, 전화번호, 생년월일, 사진처럼 나를 알아볼 수 있는 정보예요. 모르는 사람에게 알려 주지 않아요."
+ },
+ {
+  "id": "cx_d1_habit",
+  "topic": "d1_habit",
+  "facility": "digital",
+  "title": "건강한 디지털 습관",
+  "body": "바른 자세로 앉고, 정한 시간만 사용하며, 틈틈이 눈과 몸을 쉬게 해요."
+ },
+ {
+  "id": "cx_d1_manners",
+  "topic": "d1_manners",
+  "facility": "digital",
+  "title": "네티켓",
+  "body": "온라인에서도 상대를 존중하는 말과 행동을 하는 예절이에요. 화면 너머에도 사람이 있어요."
+ },
+ {
+  "id": "cx_d2_files",
+  "topic": "d2_files",
+  "facility": "digital",
+  "title": "파일과 폴더",
+  "body": "파일 이름의 점 뒤 확장자로 종류를 알 수 있어요. 폴더로 정리하고 중요한 파일은 백업해요."
+ },
+ {
+  "id": "cx_d2_search",
+  "topic": "d2_search",
+  "facility": "digital",
+  "title": "똑똑한 검색",
+  "body": "핵심 낱말로 검색하고, 광고를 구별하며, 여러 곳에서 확인하고 출처를 적어요."
+ },
+ {
+  "id": "cx_d2_password",
+  "topic": "d2_password",
+  "facility": "digital",
+  "title": "안전한 비밀번호",
+  "body": "길고 대소문자·숫자·기호를 섞어 만들고, 사이트마다 다르게 쓰며 보호자 외에는 알려 주지 않아요."
+ },
+ {
+  "id": "cx_d2_cyber",
+  "topic": "d2_cyber",
+  "facility": "digital",
+  "title": "사이버 폭력 대처",
+  "body": "증거를 남기고, 혼자 참지 말고 어른께 알려요. 학교폭력 상담은 117이에요."
+ },
+ {
+  "id": "cx_d3_ai",
+  "topic": "d3_ai",
+  "facility": "digital",
+  "title": "인공지능",
+  "body": "데이터로 학습해 판단하는 기술이에요. 틀릴 수 있으니 사실을 확인하고, 개인정보는 넣지 않아요."
+ },
+ {
+  "id": "cx_d3_infocheck",
+  "topic": "d3_infocheck",
+  "facility": "digital",
+  "title": "정보의 신뢰성",
+  "body": "누가, 언제 썼는지, 근거가 있는지, 다른 자료와 같은지 확인해요. 가짜 뉴스는 퍼뜨리지 않아요."
+ },
+ {
+  "id": "cx_d3_copyright",
+  "topic": "d3_copyright",
+  "facility": "digital",
+  "title": "저작권",
+  "body": "작품을 만든 사람의 권리예요. 허락이나 이용 조건(CCL)을 지키고 출처를 밝혀요."
+ },
+ {
+  "id": "cx_d3_algorithm",
+  "topic": "d3_algorithm",
+  "facility": "digital",
+  "title": "알고리즘과 코딩",
+  "body": "문제를 해결하는 순서를 알고리즘이라고 해요. 차례대로 하는 순차, 같은 일을 되풀이하는 반복, 조건에 따라 고르는 선택 구조로 만들어요. 오류(버그)는 찾아서 고쳐요(디버깅)."
+ },
+ {
+  "id": "cx_d3_security",
+  "topic": "d3_security",
+  "facility": "digital",
+  "title": "피싱과 악성코드",
+  "body": "모르는 링크와 파일은 열지 않고, 백신과 업데이트로 컴퓨터를 지켜요."
+ }
+]

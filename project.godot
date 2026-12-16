@@ -1,0 +1,59 @@
+; Engine configuration file.
+; MIND QUEST — Godot 4.8 (GDScript). See docs/adr/ADR-001-engine.md
+
+config_version=5
+
+[application]
+
+config/name="MIND QUEST"
+config/description="초등 1~6학년 3D 교육 어드벤처"
+config/version="1.0.0"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.8", "GL Compatibility")
+config/icon="res://icon.svg"
+run/low_processor_mode=false
+
+[autoload]
+
+EventBus="*res://scripts/autoload/event_bus.gd"
+Settings="*res://scripts/autoload/settings.gd"
+Content="*res://scripts/autoload/content.gd"
+Game="*res://scripts/autoload/game.gd"
+Progression="*res://scripts/autoload/progression.gd"
+Learning="*res://scripts/autoload/learning.gd"
+Missions="*res://scripts/autoload/missions.gd"
+Achievements="*res://scripts/autoload/achievements.gd"
+Audio="*res://scripts/autoload/audio.gd"
+Tts="*res://scripts/autoload/tts.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/min_width=1024
+window/size/min_height=600
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/energy_saving/keep_screen_on=true
+
+[gui]
+
+theme/custom_font="res://assets/fonts/NanumGothic-Regular.ttf"
+theme/default_font_antialiasing=1
+
+[internationalization]
+
+locale/fallback="ko"
+
+[physics]
+
+common/physics_ticks_per_second=60
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=false
+anti_aliasing/quality/msaa_3d=1
+lights_and_shadows/directional_shadow/size=2048
+environment/defaults/default_clear_color=Color(0.62, 0.82, 0.95, 1)

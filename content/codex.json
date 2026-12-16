@@ -1,0 +1,555 @@
+[
+ {
+  "id": "cx_m1_addsub",
+  "topic": "m1_addsub",
+  "facility": "math",
+  "title": "덧셈과 뺄셈",
+  "body": "덧셈은 수를 합치는 것, 뺄셈은 덜어 내는 것이에요. 일의 자리끼리 더해서 10이 넘으면 십의 자리로 1을 받아올려요."
+ },
+ {
+  "id": "cx_m1_multable",
+  "topic": "m1_multable",
+  "facility": "math",
+  "title": "곱셈구구",
+  "body": "곱셈은 같은 수를 여러 번 더하는 것을 짧게 나타낸 거예요. 3 × 4는 3을 4번 더한 12예요."
+ },
+ {
+  "id": "cx_m1_shapes",
+  "topic": "m1_shapes",
+  "facility": "math",
+  "title": "삼각형·사각형·원",
+  "body": "곧은 선을 변, 두 변이 만나는 점을 꼭짓점이라고 해요. 삼각형은 변이 3개, 사각형은 4개이고 원에는 변과 꼭짓점이 없어요."
+ },
+ {
+  "id": "cx_m1_pattern",
+  "topic": "m1_pattern",
+  "facility": "math",
+  "title": "규칙 찾기",
+  "body": "수가 일정하게 커지거나 작아지면 그 차이가 규칙이에요. 옆의 수와 얼마나 차이 나는지 살펴보세요."
+ },
+ {
+  "id": "cx_m1_clock",
+  "topic": "m1_clock",
+  "facility": "math",
+  "title": "시각 읽기",
+  "body": "짧은바늘은 '시', 긴바늘은 '분'을 가리켜요. 긴바늘이 숫자 하나를 지날 때마다 5분이 지나요."
+ },
+ {
+  "id": "cx_m2_bigops",
+  "topic": "m2_bigops",
+  "facility": "math",
+  "title": "받아올림과 받아내림",
+  "body": "세로셈은 자리를 맞추고 일의 자리부터 계산해요. 10이 넘으면 윗자리로 받아올리고, 모자라면 윗자리에서 10을 받아내려요."
+ },
+ {
+  "id": "cx_m2_muldiv",
+  "topic": "m2_muldiv",
+  "facility": "math",
+  "title": "곱셈과 나눗셈",
+  "body": "나눗셈은 곱셈을 거꾸로 생각하면 쉬워요. 나머지는 항상 나누는 수보다 작아야 해요."
+ },
+ {
+  "id": "cx_m2_fraction",
+  "topic": "m2_fraction",
+  "facility": "math",
+  "title": "분수와 소수",
+  "body": "분수는 전체를 똑같이 나눈 것 중의 몇이에요. 1/10은 소수로 0.1이라고 써요."
+ },
+ {
+  "id": "cx_m2_angles",
+  "topic": "m2_angles",
+  "facility": "math",
+  "title": "각과 도형",
+  "body": "직각은 90°, 예각은 90°보다 작고 둔각은 90°보다 크고 180°보다 작아요. 삼각형 세 각의 합은 180°, 사각형 네 각의 합은 360°예요."
+ },
+ {
+  "id": "cx_m2_logic",
+  "topic": "m2_logic",
+  "facility": "math",
+  "title": "규칙과 대응",
+  "body": "한 양이 변할 때 다른 양이 일정하게 따라 변하면 대응 관계예요. 표를 만들면 규칙이 잘 보여요."
+ },
+ {
+  "id": "cx_m3_factor",
+  "topic": "m3_factor",
+  "facility": "math",
+  "title": "약수와 배수",
+  "body": "어떤 수를 나누어떨어지게 하는 수를 약수, 어떤 수를 1배, 2배, 3배 한 수를 배수라고 해요. 공약수 중 가장 큰 수가 최대공약수예요."
+ },
+ {
+  "id": "cx_m3_fracops",
+  "topic": "m3_fracops",
+  "facility": "math",
+  "title": "분수의 계산",
+  "body": "분모가 다른 분수는 통분해서 더하고 빼요. 분수의 곱셈은 분자끼리, 분모끼리 곱하고 마지막에 약분해요."
+ },
+ {
+  "id": "cx_m3_ratio",
+  "topic": "m3_ratio",
+  "facility": "math",
+  "title": "비와 비율",
+  "body": "비 3 : 5에서 5가 기준량이에요. 비율에 100을 곱하면 백분율(%)이 돼요."
+ },
+ {
+  "id": "cx_m3_area",
+  "topic": "m3_area",
+  "facility": "math",
+  "title": "넓이",
+  "body": "직사각형의 넓이는 가로×세로, 평행사변형은 밑변×높이, 삼각형은 밑변×높이÷2예요."
+ },
+ {
+  "id": "cx_m3_mixed",
+  "topic": "m3_mixed",
+  "facility": "math",
+  "title": "계산 순서",
+  "body": "괄호 안을 먼저, 그다음 곱셈과 나눗셈, 마지막으로 덧셈과 뺄셈을 해요. 같은 순위끼리는 왼쪽부터 계산해요."
+ },
+ {
+  "id": "cx_s1_living",
+  "topic": "s1_living",
+  "facility": "science",
+  "title": "동물과 식물",
+  "body": "동물은 움직이며 먹이를 먹고, 식물은 물과 햇빛으로 자라요. 모두 살아 있는 생물이에요."
+ },
+ {
+  "id": "cx_s1_season",
+  "topic": "s1_season",
+  "facility": "science",
+  "title": "사계절",
+  "body": "우리나라는 봄·여름·가을·겨울이 뚜렷해요. 계절마다 날씨와 자연의 모습이 달라요."
+ },
+ {
+  "id": "cx_s1_materials",
+  "topic": "s1_materials",
+  "facility": "science",
+  "title": "물건의 재료",
+  "body": "나무, 종이, 유리, 고무, 금속, 플라스틱은 성질이 달라요. 쓰임에 맞는 재료를 골라요."
+ },
+ {
+  "id": "cx_s1_safety",
+  "topic": "s1_safety",
+  "facility": "science",
+  "title": "안전한 관찰",
+  "body": "모르는 것은 맛보지 않고, 관찰 뒤 손을 씻고, 생물은 돌려보내요."
+ },
+ {
+  "id": "cx_s2_lifecycle",
+  "topic": "s2_lifecycle",
+  "facility": "science",
+  "title": "동물의 한살이",
+  "body": "배추흰나비는 알-애벌레-번데기-어른벌레, 개구리는 알-올챙이-개구리로 자라요."
+ },
+ {
+  "id": "cx_s2_states",
+  "topic": "s2_states",
+  "facility": "science",
+  "title": "물질의 세 가지 상태",
+  "body": "고체는 모양과 부피가 일정, 액체는 모양이 변하지만 부피가 일정, 기체는 모양도 부피도 변해요."
+ },
+ {
+  "id": "cx_s2_magnet",
+  "topic": "s2_magnet",
+  "facility": "science",
+  "title": "자석",
+  "body": "자석은 철을 끌어당기고 N극과 S극이 있어요. 같은 극은 밀고 다른 극은 끌어당겨요."
+ },
+ {
+  "id": "cx_s2_earth",
+  "topic": "s2_earth",
+  "facility": "science",
+  "title": "지표와 물의 순환",
+  "body": "흐르는 물은 침식·운반·퇴적으로 땅 모양을 바꾸고, 물은 증발과 비로 끊임없이 순환해요."
+ },
+ {
+  "id": "cx_s2_tools",
+  "topic": "s2_tools",
+  "facility": "science",
+  "title": "탐구와 실험 도구",
+  "body": "저울, 온도계, 눈금실린더 등을 바르게 쓰고, 알아보려는 조건만 다르게 해서 실험해요."
+ },
+ {
+  "id": "cx_s3_ecosystem",
+  "topic": "s3_ecosystem",
+  "facility": "science",
+  "title": "생태계",
+  "body": "생산자·소비자·분해자와 햇빛·물·흙 같은 비생물 요소가 서로 영향을 주고받아요."
+ },
+ {
+  "id": "cx_s3_solution",
+  "topic": "s3_solution",
+  "facility": "science",
+  "title": "용해와 산·염기",
+  "body": "용질이 용매에 녹아 용액이 돼요. 지시약으로 산성과 염기성을 구별해요."
+ },
+ {
+  "id": "cx_s3_electric",
+  "topic": "s3_electric",
+  "facility": "science",
+  "title": "전기 회로",
+  "body": "전기는 끊긴 곳 없는 회로로 흘러요. 직렬과 병렬 연결에 따라 밝기와 성질이 달라요."
+ },
+ {
+  "id": "cx_s3_body",
+  "topic": "s3_body",
+  "facility": "science",
+  "title": "우리 몸",
+  "body": "뼈와 근육은 움직임을, 소화·순환·호흡·배설 기관은 생명 유지를 맡아요."
+ },
+ {
+  "id": "cx_s3_space",
+  "topic": "s3_space",
+  "facility": "science",
+  "title": "태양계",
+  "body": "태양과 8개 행성(수성·금성·지구·화성·목성·토성·천왕성·해왕성)으로 이루어져 있어요."
+ },
+ {
+  "id": "cx_l1_words",
+  "topic": "l1_words",
+  "facility": "library",
+  "title": "낱말의 묶음",
+  "body": "과일, 동물, 탈것처럼 비슷한 낱말을 한꺼번에 부르는 말이 있어요. 어른께는 높임말을 써요."
+ },
+ {
+  "id": "cx_l1_opposite",
+  "topic": "l1_opposite",
+  "facility": "library",
+  "title": "반대말",
+  "body": "크다↔작다, 덥다↔춥다처럼 뜻이 서로 반대인 낱말이에요."
+ },
+ {
+  "id": "cx_l1_marks",
+  "topic": "l1_marks",
+  "facility": "library",
+  "title": "문장 부호",
+  "body": "마침표(.)는 설명, 물음표(?)는 물음, 느낌표(!)는 느낌, 쉼표(,)는 쉬어 읽기를 나타내요."
+ },
+ {
+  "id": "cx_l1_reading",
+  "topic": "l1_reading",
+  "facility": "library",
+  "title": "이야기 읽기",
+  "body": "누가, 언제, 어디서, 무엇을 했는지 찾고 일이 일어난 차례를 정리해요."
+ },
+ {
+  "id": "cx_l2_mimetic",
+  "topic": "l2_mimetic",
+  "facility": "library",
+  "title": "흉내 내는 말",
+  "body": "소리를 흉내 내는 말(쨍그랑)과 모양을 흉내 내는 말(깡충깡충)은 글을 생생하게 해요."
+ },
+ {
+  "id": "cx_l2_mainidea",
+  "topic": "l2_mainidea",
+  "facility": "library",
+  "title": "중심 문장",
+  "body": "문단의 중심 생각을 담은 문장이 중심 문장이고, 나머지는 뒷받침 문장이에요."
+ },
+ {
+  "id": "cx_l2_spelling",
+  "topic": "l2_spelling",
+  "facility": "library",
+  "title": "바른 맞춤법 1",
+  "body": "깨끗이, 설거지, 떡볶이, 봬요처럼 헷갈리는 낱말은 바른 모양을 기억해요."
+ },
+ {
+  "id": "cx_l2_writing",
+  "topic": "l2_writing",
+  "facility": "library",
+  "title": "생활문과 편지",
+  "body": "일기에는 날짜·날씨·겪은 일·느낌을, 편지에는 받는 사람·인사·할 말·쓴 사람을 써요."
+ },
+ {
+  "id": "cx_l3_proverb",
+  "topic": "l3_proverb",
+  "facility": "library",
+  "title": "속담",
+  "body": "속담은 옛사람들의 지혜를 짧게 담은 말이에요. 상황에 맞게 쓰면 뜻이 잘 전해져요."
+ },
+ {
+  "id": "cx_l3_factopinion",
+  "topic": "l3_factopinion",
+  "facility": "library",
+  "title": "사실과 의견",
+  "body": "사실은 확인할 수 있는 내용, 의견은 사람마다 다른 생각이에요."
+ },
+ {
+  "id": "cx_l3_spelling",
+  "topic": "l3_spelling",
+  "facility": "library",
+  "title": "바른 맞춤법 2",
+  "body": "어떻게/어떡해, 왠지/웬, 되/돼처럼 헷갈리는 말은 원래 형태를 떠올려 구별해요."
+ },
+ {
+  "id": "cx_l3_argument",
+  "topic": "l3_argument",
+  "facility": "library",
+  "title": "주장하는 글",
+  "body": "서론에서 주장을 밝히고, 본론에서 근거를 들고, 결론에서 정리해요."
+ },
+ {
+  "id": "cx_h1_holiday",
+  "topic": "h1_holiday",
+  "facility": "museum",
+  "title": "명절과 기념일",
+  "body": "설날(음력 1월 1일)과 추석(음력 8월 15일)은 큰 명절이에요. 한글날은 10월 9일이에요."
+ },
+ {
+  "id": "cx_h1_town",
+  "topic": "h1_town",
+  "facility": "museum",
+  "title": "우리 마을의 장소",
+  "body": "병원, 도서관, 소방서(119), 경찰서(112), 우체국, 주민센터는 우리 생활을 도와요."
+ },
+ {
+  "id": "cx_h1_rules",
+  "topic": "h1_rules",
+  "facility": "museum",
+  "title": "규칙과 법",
+  "body": "규칙을 지키면 모두 안전해요. 법은 나라가 만들며, 헌법은 가장 기본이 되는 법이에요."
+ },
+ {
+  "id": "cx_h1_money",
+  "topic": "h1_money",
+  "facility": "museum",
+  "title": "돈과 용돈",
+  "body": "필요한 것과 원하는 것을 구별하고 계획적으로 써요. 남은 돈은 저축해요."
+ },
+ {
+  "id": "cx_h2_map",
+  "topic": "h2_map",
+  "facility": "museum",
+  "title": "지도 읽기",
+  "body": "방위표는 방향, 범례는 기호의 뜻, 축척은 줄인 정도, 등고선은 높이를 알려 줘요."
+ },
+ {
+  "id": "cx_h2_heritage",
+  "topic": "h2_heritage",
+  "facility": "museum",
+  "title": "국가유산",
+  "body": "훈민정음, 팔만대장경, 직지, 측우기, 석굴암과 불국사 등은 소중한 유산이에요."
+ },
+ {
+  "id": "cx_h2_economy",
+  "topic": "h2_economy",
+  "facility": "museum",
+  "title": "생산과 소비",
+  "body": "물건을 만드는 것은 생산, 사서 쓰는 것은 소비예요. 자원은 희소하므로 현명하게 선택해요."
+ },
+ {
+  "id": "cx_h2_community",
+  "topic": "h2_community",
+  "facility": "museum",
+  "title": "주민 참여",
+  "body": "주민들은 대화와 타협, 다수결로 지역 문제를 함께 해결해요."
+ },
+ {
+  "id": "cx_h3_ancient",
+  "topic": "h3_ancient",
+  "facility": "museum",
+  "title": "옛 나라들",
+  "body": "고조선 → 삼국 → 남북국(통일 신라·발해) → 고려(918) → 조선(1392)으로 이어져요."
+ },
+ {
+  "id": "cx_h3_modern",
+  "topic": "h3_modern",
+  "facility": "museum",
+  "title": "근현대사",
+  "body": "3·1 운동(1919), 임시 정부(1919), 광복(1945), 정부 수립(1948), 6·25 전쟁(1950)."
+ },
+ {
+  "id": "cx_h3_land",
+  "topic": "h3_land",
+  "facility": "museum",
+  "title": "우리 국토",
+  "body": "삼면이 바다인 반도이며 동쪽이 높고 서쪽이 낮아요. 서해안에는 갯벌이 넓어요."
+ },
+ {
+  "id": "cx_h3_market",
+  "topic": "h3_market",
+  "facility": "museum",
+  "title": "시장과 경제",
+  "body": "수요와 공급에 따라 가격이 변해요. 기업은 생산하고, 나라는 세금으로 공공을 위해 일해요."
+ },
+ {
+  "id": "cx_h3_world",
+  "topic": "h3_world",
+  "facility": "museum",
+  "title": "세계와 지구촌",
+  "body": "6개 대륙과 5대양이 있고 가장 넓은 바다는 태평양이에요. UN은 세계 평화를 위해 일해요."
+ },
+ {
+  "id": "cx_d1_pc",
+  "topic": "d1_pc",
+  "facility": "digital",
+  "title": "컴퓨터의 장치",
+  "body": "모니터·스피커처럼 결과를 보여 주는 출력 장치와 키보드·마우스·마이크처럼 정보를 넣는 입력 장치가 있어요."
+ },
+ {
+  "id": "cx_d1_privacy",
+  "topic": "d1_privacy",
+  "facility": "digital",
+  "title": "개인정보",
+  "body": "이름, 주소, 전화번호, 생년월일, 사진처럼 나를 알아볼 수 있는 정보예요. 모르는 사람에게 알려 주지 않아요."
+ },
+ {
+  "id": "cx_d1_habit",
+  "topic": "d1_habit",
+  "facility": "digital",
+  "title": "건강한 디지털 습관",
+  "body": "바른 자세로 앉고, 정한 시간만 사용하며, 틈틈이 눈과 몸을 쉬게 해요."
+ },
+ {
+  "id": "cx_d1_manners",
+  "topic": "d1_manners",
+  "facility": "digital",
+  "title": "네티켓",
+  "body": "온라인에서도 상대를 존중하는 말과 행동을 하는 예절이에요. 화면 너머에도 사람이 있어요."
+ },
+ {
+  "id": "cx_d2_files",
+  "topic": "d2_files",
+  "facility": "digital",
+  "title": "파일과 폴더",
+  "body": "파일 이름의 점 뒤 확장자로 종류를 알 수 있어요. 폴더로 정리하고 중요한 파일은 백업해요."
+ },
+ {
+  "id": "cx_d2_search",
+  "topic": "d2_search",
+  "facility": "digital",
+  "title": "똑똑한 검색",
+  "body": "핵심 낱말로 검색하고, 광고를 구별하며, 여러 곳에서 확인하고 출처를 적어요."
+ },
+ {
+  "id": "cx_d2_password",
+  "topic": "d2_password",
+  "facility": "digital",
+  "title": "안전한 비밀번호",
+  "body": "길고 대소문자·숫자·기호를 섞어 만들고, 사이트마다 다르게 쓰며 보호자 외에는 알려 주지 않아요."
+ },
+ {
+  "id": "cx_d2_cyber",
+  "topic": "d2_cyber",
+  "facility": "digital",
+  "title": "사이버 폭력 대처",
+  "body": "증거를 남기고, 혼자 참지 말고 어른께 알려요. 학교폭력 상담은 117이에요."
+ },
+ {
+  "id": "cx_d3_ai",
+  "topic": "d3_ai",
+  "facility": "digital",
+  "title": "인공지능",
+  "body": "데이터로 학습해 판단하는 기술이에요. 틀릴 수 있으니 사실을 확인하고, 개인정보는 넣지 않아요."
+ },
+ {
+  "id": "cx_d3_infocheck",
+  "topic": "d3_infocheck",
+  "facility": "digital",
+  "title": "정보의 신뢰성",
+  "body": "누가, 언제 썼는지, 근거가 있는지, 다른 자료와 같은지 확인해요. 가짜 뉴스는 퍼뜨리지 않아요."
+ },
+ {
+  "id": "cx_d3_copyright",
+  "topic": "d3_copyright",
+  "facility": "digital",
+  "title": "저작권",
+  "body": "작품을 만든 사람의 권리예요. 허락이나 이용 조건(CCL)을 지키고 출처를 밝혀요."
+ },
+ {
+  "id": "cx_d3_algorithm",
+  "topic": "d3_algorithm",
+  "facility": "digital",
+  "title": "알고리즘과 코딩",
+  "body": "문제를 해결하는 순서를 알고리즘이라고 해요. 차례대로 하는 순차, 같은 일을 되풀이하는 반복, 조건에 따라 고르는 선택 구조로 만들어요. 오류(버그)는 찾아서 고쳐요(디버깅)."
+ },
+ {
+  "id": "cx_d3_security",
+  "topic": "d3_security",
+  "facility": "digital",
+  "title": "피싱과 악성코드",
+  "body": "모르는 링크와 파일은 열지 않고, 백신과 업데이트로 컴퓨터를 지켜요."
+ },
+ {
+  "id": "cx_w1_colors",
+  "topic": "w1_colors",
+  "facility": "workshop",
+  "title": "색 섞기",
+  "body": "노랑+파랑=초록, 빨강+노랑=주황, 빨강+파랑=보라. 흰색은 밝게, 검정은 어둡게 해요."
+ },
+ {
+  "id": "cx_w1_lines",
+  "topic": "w1_lines",
+  "facility": "workshop",
+  "title": "여러 가지 선",
+  "body": "직선은 곧고, 곡선은 부드럽고, 지그재그선은 힘차요. 선마다 느낌이 달라요."
+ },
+ {
+  "id": "cx_w1_sound",
+  "topic": "w1_sound",
+  "facility": "workshop",
+  "title": "소리의 성질",
+  "body": "소리는 높낮이, 셈여림, 길이, 음색이 달라요."
+ },
+ {
+  "id": "cx_w1_instrument",
+  "topic": "w1_instrument",
+  "facility": "workshop",
+  "title": "악기의 종류",
+  "body": "두드리는 타악기, 부는 관악기, 줄을 켜거나 뜯는 현악기가 있어요. 가야금은 12줄이에요."
+ },
+ {
+  "id": "cx_w2_colorwheel",
+  "topic": "w2_colorwheel",
+  "facility": "workshop",
+  "title": "색상환",
+  "body": "마주 보는 색은 보색, 이웃한 색은 유사색이에요. 밝기는 명도, 선명함은 채도예요."
+ },
+ {
+  "id": "cx_w2_pattern",
+  "topic": "w2_pattern",
+  "facility": "workshop",
+  "title": "무늬와 기법",
+  "body": "데칼코마니, 모자이크, 마블링, 콜라주, 판화로 다양한 무늬를 만들어요."
+ },
+ {
+  "id": "cx_w2_rhythm",
+  "topic": "w2_rhythm",
+  "facility": "workshop",
+  "title": "음표와 박자",
+  "body": "온음표 4박, 2분음표 2박, 4분음표 1박, 8분음표 반 박이에요."
+ },
+ {
+  "id": "cx_w2_anim",
+  "topic": "w2_anim",
+  "facility": "workshop",
+  "title": "움직이는 그림",
+  "body": "조금씩 다른 그림을 빠르게 보여 주면 잔상 효과로 움직여 보여요."
+ },
+ {
+  "id": "cx_w3_perspective",
+  "topic": "w3_perspective",
+  "facility": "workshop",
+  "title": "원근법",
+  "body": "가까운 것은 크고 선명하게, 먼 것은 작고 흐리게 그려 거리감을 나타내요."
+ },
+ {
+  "id": "cx_w3_design",
+  "topic": "w3_design",
+  "facility": "workshop",
+  "title": "디자인",
+  "body": "픽토그램, 포스터, 로고, 유니버설 디자인은 아름다움과 쓰임을 함께 생각해요."
+ },
+ {
+  "id": "cx_w3_music",
+  "topic": "w3_music",
+  "facility": "workshop",
+  "title": "셈여림과 빠르기",
+  "body": "p 여리게, mp 조금 여리게, mf 조금 세게, f 세게. Andante 느리게, Allegro 빠르게."
+ },
+ {
+  "id": "cx_w3_anim",
+  "topic": "w3_anim",
+  "facility": "workshop",
+  "title": "애니메이션 만들기",
+  "body": "이야기 → 스토리보드 → 키 프레임과 중간 그림 → 소리와 편집 순서로 만들어요."
+ }
+]

@@ -1,0 +1,633 @@
+[
+ {
+  "id": "math",
+  "name": "수학 아카데미",
+  "color": "#4F8EF7",
+  "pos": [
+   0,
+   -22
+  ],
+  "teacher": "npc_math",
+  "desc": "연산, 도형, 논리를 배우는 곳이에요.",
+  "topics": [
+   {
+    "id": "m1_addsub",
+    "band": 1,
+    "name": "덧셈과 뺄셈",
+    "generator": true,
+    "goal": "두 자리 수 범위에서 덧셈과 뺄셈을 해요."
+   },
+   {
+    "id": "m1_multable",
+    "band": 1,
+    "name": "곱셈구구",
+    "generator": true,
+    "goal": "2단부터 9단까지 곱셈구구를 익혀요."
+   },
+   {
+    "id": "m1_shapes",
+    "band": 1,
+    "name": "여러 가지 모양",
+    "generator": false,
+    "goal": "삼각형, 사각형, 원을 구별해요."
+   },
+   {
+    "id": "m1_pattern",
+    "band": 1,
+    "name": "규칙 찾기",
+    "generator": true,
+    "goal": "수의 배열에서 규칙을 찾아요."
+   },
+   {
+    "id": "m1_clock",
+    "band": 1,
+    "name": "시각 읽기",
+    "generator": true,
+    "goal": "몇 시 몇 분인지 읽어요."
+   },
+   {
+    "id": "m2_bigops",
+    "band": 2,
+    "name": "세 자리 수 계산",
+    "generator": true,
+    "goal": "받아올림·받아내림이 있는 계산을 해요."
+   },
+   {
+    "id": "m2_muldiv",
+    "band": 2,
+    "name": "곱셈과 나눗셈",
+    "generator": true,
+    "goal": "곱셈과 나머지가 있는 나눗셈을 해요."
+   },
+   {
+    "id": "m2_fraction",
+    "band": 2,
+    "name": "분수와 소수",
+    "generator": true,
+    "goal": "분수의 크기를 비교하고 소수를 알아요."
+   },
+   {
+    "id": "m2_angles",
+    "band": 2,
+    "name": "각과 삼각형·사각형",
+    "generator": true,
+    "goal": "각의 종류와 도형의 각을 알아요."
+   },
+   {
+    "id": "m2_logic",
+    "band": 2,
+    "name": "규칙과 대응",
+    "generator": true,
+    "goal": "두 양 사이의 대응 관계를 찾아요."
+   },
+   {
+    "id": "m3_factor",
+    "band": 3,
+    "name": "약수와 배수",
+    "generator": true,
+    "goal": "최대공약수와 최소공배수를 구해요."
+   },
+   {
+    "id": "m3_fracops",
+    "band": 3,
+    "name": "분수의 계산",
+    "generator": true,
+    "goal": "분수의 덧셈·뺄셈·곱셈을 해요."
+   },
+   {
+    "id": "m3_ratio",
+    "band": 3,
+    "name": "비와 비율",
+    "generator": true,
+    "goal": "비율과 백분율, 비례식을 알아요."
+   },
+   {
+    "id": "m3_area",
+    "band": 3,
+    "name": "넓이 구하기",
+    "generator": true,
+    "goal": "여러 도형의 넓이를 구해요."
+   },
+   {
+    "id": "m3_mixed",
+    "band": 3,
+    "name": "혼합 계산",
+    "generator": true,
+    "goal": "계산 순서를 지켜 계산해요."
+   }
+  ]
+ },
+ {
+  "id": "digital",
+  "name": "디지털 센터",
+  "color": "#22B8CF",
+  "pos": [
+   19,
+   -11
+  ],
+  "teacher": "npc_digital",
+  "desc": "컴퓨터, 파일, 검색, 보안, 인공지능, 디지털 예절을 배워요.",
+  "topics": [
+   {
+    "id": "d1_pc",
+    "band": 1,
+    "name": "컴퓨터와 친해지기",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "d1_privacy",
+    "band": 1,
+    "name": "나의 정보 지키기",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "d1_habit",
+    "band": 1,
+    "name": "바른 사용 습관",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "d1_manners",
+    "band": 1,
+    "name": "고운 말 쓰기",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "d2_files",
+    "band": 2,
+    "name": "파일과 폴더",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "d2_search",
+    "band": 2,
+    "name": "검색하기",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "d2_password",
+    "band": 2,
+    "name": "안전한 비밀번호",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "d2_cyber",
+    "band": 2,
+    "name": "사이버 폭력 대처",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "d3_ai",
+    "band": 3,
+    "name": "인공지능 이해",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "d3_infocheck",
+    "band": 3,
+    "name": "정보의 신뢰성",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "d3_copyright",
+    "band": 3,
+    "name": "저작권",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "d3_security",
+    "band": 3,
+    "name": "피싱과 악성코드",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "d3_algorithm",
+    "band": 3,
+    "name": "알고리즘과 코딩",
+    "generator": false,
+    "goal": ""
+   }
+  ]
+ },
+ {
+  "id": "science",
+  "name": "과학 연구소",
+  "color": "#2EB872",
+  "pos": [
+   19,
+   11
+  ],
+  "teacher": "npc_science",
+  "desc": "생명, 환경, 물질, 에너지를 실험으로 알아봐요.",
+  "topics": [
+   {
+    "id": "s1_living",
+    "band": 1,
+    "name": "동물과 식물",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "s1_season",
+    "band": 1,
+    "name": "계절과 날씨",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "s1_materials",
+    "band": 1,
+    "name": "물건의 재료",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "s1_safety",
+    "band": 1,
+    "name": "안전한 관찰",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "s2_lifecycle",
+    "band": 2,
+    "name": "동물의 한살이",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "s2_states",
+    "band": 2,
+    "name": "고체·액체·기체",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "s2_magnet",
+    "band": 2,
+    "name": "자석의 이용",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "s2_earth",
+    "band": 2,
+    "name": "지표와 물의 여행",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "s2_tools",
+    "band": 2,
+    "name": "실험 도구",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "s3_ecosystem",
+    "band": 3,
+    "name": "생태계와 환경",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "s3_solution",
+    "band": 3,
+    "name": "용해·산과 염기",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "s3_electric",
+    "band": 3,
+    "name": "전기의 이용",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "s3_body",
+    "band": 3,
+    "name": "우리 몸의 구조",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "s3_space",
+    "band": 3,
+    "name": "태양계와 별",
+    "generator": false,
+    "goal": ""
+   }
+  ]
+ },
+ {
+  "id": "library",
+  "name": "지식 도서관",
+  "color": "#F2A93B",
+  "pos": [
+   0,
+   22
+  ],
+  "teacher": "npc_library",
+  "desc": "낱말, 읽기, 글쓰기를 연습해요.",
+  "topics": [
+   {
+    "id": "l1_words",
+    "band": 1,
+    "name": "낱말과 받침",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "l1_opposite",
+    "band": 1,
+    "name": "뜻이 반대인 낱말",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "l1_marks",
+    "band": 1,
+    "name": "문장 부호",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "l1_reading",
+    "band": 1,
+    "name": "짧은 글 읽기",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "l2_mimetic",
+    "band": 2,
+    "name": "흉내 내는 말·높임 표현",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "l2_mainidea",
+    "band": 2,
+    "name": "중심 생각 찾기",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "l2_spelling",
+    "band": 2,
+    "name": "맞춤법",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "l2_writing",
+    "band": 2,
+    "name": "문단과 글의 순서",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "l3_proverb",
+    "band": 3,
+    "name": "속담과 관용 표현",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "l3_factopinion",
+    "band": 3,
+    "name": "사실과 의견",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "l3_spelling",
+    "band": 3,
+    "name": "헷갈리는 맞춤법",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "l3_argument",
+    "band": 3,
+    "name": "주장하는 글",
+    "generator": false,
+    "goal": ""
+   }
+  ]
+ },
+ {
+  "id": "museum",
+  "name": "역사 박물관",
+  "color": "#A86ED8",
+  "pos": [
+   -19,
+   11
+  ],
+  "teacher": "npc_museum",
+  "desc": "역사, 지리, 사회, 경제를 탐험해요.",
+  "topics": [
+   {
+    "id": "h1_holiday",
+    "band": 1,
+    "name": "가족과 명절",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "h1_town",
+    "band": 1,
+    "name": "우리 동네 장소",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "h1_rules",
+    "band": 1,
+    "name": "함께 지키는 약속",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "h1_money",
+    "band": 1,
+    "name": "물건과 돈",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "h2_map",
+    "band": 2,
+    "name": "지도 읽기",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "h2_heritage",
+    "band": 2,
+    "name": "문화유산",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "h2_economy",
+    "band": 2,
+    "name": "생산과 소비",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "h2_community",
+    "band": 2,
+    "name": "주민 참여와 공공 기관",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "h3_ancient",
+    "band": 3,
+    "name": "고조선부터 조선까지",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "h3_modern",
+    "band": 3,
+    "name": "근현대사",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "h3_land",
+    "band": 3,
+    "name": "국토와 기후",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "h3_market",
+    "band": 3,
+    "name": "시장과 경제",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "h3_world",
+    "band": 3,
+    "name": "세계 여러 나라",
+    "generator": false,
+    "goal": ""
+   }
+  ]
+ },
+ {
+  "id": "workshop",
+  "name": "창작 공방",
+  "color": "#F06292",
+  "pos": [
+   -19,
+   -11
+  ],
+  "teacher": "npc_workshop",
+  "desc": "그림, 디자인, 음악, 애니메이션을 만들어요.",
+  "topics": [
+   {
+    "id": "w1_colors",
+    "band": 1,
+    "name": "색 섞기",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "w1_lines",
+    "band": 1,
+    "name": "점·선·면",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "w1_sound",
+    "band": 1,
+    "name": "소리의 높낮이와 빠르기",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "w1_instrument",
+    "band": 1,
+    "name": "악기 소리",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "w2_colorwheel",
+    "band": 2,
+    "name": "색상환과 보색",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "w2_pattern",
+    "band": 2,
+    "name": "무늬와 대칭",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "w2_rhythm",
+    "band": 2,
+    "name": "음표와 박자",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "w2_anim",
+    "band": 2,
+    "name": "움직임의 원리",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "w3_perspective",
+    "band": 3,
+    "name": "원근과 구도",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "w3_design",
+    "band": 3,
+    "name": "픽토그램과 디자인",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "w3_music",
+    "band": 3,
+    "name": "박자표와 셈여림",
+    "generator": false,
+    "goal": ""
+   },
+   {
+    "id": "w3_anim",
+    "band": 3,
+    "name": "프레임과 키프레임",
+    "generator": false,
+    "goal": ""
+   }
+  ]
+ }
+]

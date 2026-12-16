@@ -1,0 +1,198 @@
+[
+ {
+  "id": "mg_calc_rush",
+  "facility": "math",
+  "kind": "minigame",
+  "name": "연산 레이스",
+  "icon": "🏁",
+  "desc": "계산을 척척! 몇 문제를 맞힐 수 있을까요?",
+  "script": "res://scripts/ui/minigames/calc_rush.gd",
+  "bands": [
+   1,
+   2,
+   3
+  ]
+ },
+ {
+  "id": "mg_shape_hunt",
+  "facility": "math",
+  "kind": "minigame",
+  "name": "도형 탐정",
+  "icon": "🔍",
+  "desc": "숨어 있는 도형을 모두 찾아요.",
+  "script": "res://scripts/ui/minigames/shape_hunt.gd",
+  "bands": [
+   1,
+   2,
+   3
+  ]
+ },
+ {
+  "id": "mg_pattern_train",
+  "facility": "math",
+  "kind": "minigame",
+  "name": "규칙 기차",
+  "icon": "🚂",
+  "desc": "기차 칸의 규칙을 찾아 빈칸을 채워요.",
+  "script": "res://scripts/ui/minigames/pattern_train.gd",
+  "bands": [
+   1,
+   2,
+   3
+  ]
+ },
+ {
+  "id": "mg_number_line",
+  "facility": "math",
+  "kind": "minigame",
+  "name": "수직선 점프",
+  "icon": "📏",
+  "desc": "수를 수직선의 알맞은 자리에 놓아요.",
+  "script": "res://scripts/ui/minigames/number_line.gd",
+  "bands": [
+   1,
+   2,
+   3
+  ]
+ },
+ {
+  "id": "mg_file_sort",
+  "facility": "digital",
+  "kind": "minigame",
+  "name": "폴더 정리왕",
+  "icon": "📁",
+  "desc": "파일을 알맞은 폴더에 정리해요.",
+  "script": "res://scripts/ui/minigames/file_sort.gd",
+  "bands": [
+   1,
+   2,
+   3
+  ]
+ },
+ {
+  "id": "mg_password",
+  "facility": "digital",
+  "kind": "minigame",
+  "name": "비밀번호 성 쌓기",
+  "icon": "🏰",
+  "desc": "안전한 비밀번호로 성을 튼튼하게 지켜요.",
+  "script": "res://scripts/ui/minigames/password_castle.gd",
+  "bands": [
+   1,
+   2,
+   3
+  ]
+ },
+ {
+  "id": "mg_search",
+  "facility": "digital",
+  "kind": "minigame",
+  "name": "검색 탐정",
+  "icon": "🕵️",
+  "desc": "알맞은 검색어와 믿을 만한 정보를 골라요.",
+  "script": "res://scripts/ui/minigames/search_detective.gd",
+  "bands": [
+   1,
+   2,
+   3
+  ]
+ },
+ {
+  "id": "mg_phishing",
+  "facility": "digital",
+  "kind": "minigame",
+  "name": "수상한 메시지 감별사",
+  "icon": "🛡️",
+  "desc": "안전한 메시지와 위험한 메시지를 가려내요.",
+  "script": "res://scripts/ui/minigames/phishing_check.gd",
+  "bands": [
+   1,
+   2,
+   3
+  ]
+ },
+ {
+  "id": "act_lab",
+  "facility": "science",
+  "kind": "minigame",
+  "name": "실험실",
+  "icon": "🧪",
+  "desc": "직접 실험하며 과학 원리를 확인해요.",
+  "script": "res://scripts/ui/activities/science_lab.gd",
+  "bands": [
+   1,
+   2,
+   3
+  ]
+ },
+ {
+  "id": "act_timeline",
+  "facility": "museum",
+  "kind": "minigame",
+  "name": "연표 맞추기",
+  "icon": "📜",
+  "desc": "일이 일어난 순서대로 카드를 놓아요.",
+  "script": "res://scripts/ui/activities/timeline.gd",
+  "bands": [
+   1,
+   2,
+   3
+  ]
+ },
+ {
+  "id": "act_wordpuzzle",
+  "facility": "library",
+  "kind": "minigame",
+  "name": "낱말 조각 맞추기",
+  "icon": "🧩",
+  "desc": "글자 조각을 모아 낱말을 완성해요.",
+  "script": "res://scripts/ui/activities/word_puzzle.gd",
+  "bands": [
+   1,
+   2,
+   3
+  ]
+ },
+ {
+  "id": "act_paint",
+  "facility": "workshop",
+  "kind": "creation",
+  "name": "그림판",
+  "icon": "🎨",
+  "desc": "자유롭게 그림을 그리고 저장해요.",
+  "script": "res://scripts/ui/activities/paint_pad.gd",
+  "bands": [
+   1,
+   2,
+   3
+  ]
+ },
+ {
+  "id": "act_music",
+  "facility": "workshop",
+  "kind": "creation",
+  "name": "작곡 패드",
+  "icon": "🎵",
+  "desc": "칸을 눌러 나만의 멜로디를 만들어요.",
+  "script": "res://scripts/ui/activities/music_pad.gd",
+  "bands": [
+   1,
+   2,
+   3
+  ]
+ },
+ {
+  "id": "act_flipbook",
+  "facility": "workshop",
+  "kind": "creation",
+  "name": "플립북 만들기",
+  "icon": "🎞️",
+  "desc": "4장의 그림으로 움직이는 애니메이션을 만들어요.",
+  "script": "res://scripts/ui/activities/flipbook.gd",
+  "bands": [
+   1,
+   2,
+   3
+  ]
+ }
+]

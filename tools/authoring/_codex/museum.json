@@ -1,0 +1,93 @@
+[
+ {
+  "id": "cx_h1_holiday",
+  "topic": "h1_holiday",
+  "facility": "museum",
+  "title": "명절과 기념일",
+  "body": "설날(음력 1월 1일)과 추석(음력 8월 15일)은 큰 명절이에요. 한글날은 10월 9일이에요."
+ },
+ {
+  "id": "cx_h1_town",
+  "topic": "h1_town",
+  "facility": "museum",
+  "title": "우리 마을의 장소",
+  "body": "병원, 도서관, 소방서(119), 경찰서(112), 우체국, 주민센터는 우리 생활을 도와요."
+ },
+ {
+  "id": "cx_h1_rules",
+  "topic": "h1_rules",
+  "facility": "museum",
+  "title": "규칙과 법",
+  "body": "규칙을 지키면 모두 안전해요. 법은 나라가 만들며, 헌법은 가장 기본이 되는 법이에요."
+ },
+ {
+  "id": "cx_h1_money",
+  "topic": "h1_money",
+  "facility": "museum",
+  "title": "돈과 용돈",
+  "body": "필요한 것과 원하는 것을 구별하고 계획적으로 써요. 남은 돈은 저축해요."
+ },
+ {
+  "id": "cx_h2_map",
+  "topic": "h2_map",
+  "facility": "museum",
+  "title": "지도 읽기",
+  "body": "방위표는 방향, 범례는 기호의 뜻, 축척은 줄인 정도, 등고선은 높이를 알려 줘요."
+ },
+ {
+  "id": "cx_h2_heritage",
+  "topic": "h2_heritage",
+  "facility": "museum",
+  "title": "국가유산",
+  "body": "훈민정음, 팔만대장경, 직지, 측우기, 석굴암과 불국사 등은 소중한 유산이에요."
+ },
+ {
+  "id": "cx_h2_economy",
+  "topic": "h2_economy",
+  "facility": "museum",
+  "title": "생산과 소비",
+  "body": "물건을 만드는 것은 생산, 사서 쓰는 것은 소비예요. 자원은 희소하므로 현명하게 선택해요."
+ },
+ {
+  "id": "cx_h2_community",
+  "topic": "h2_community",
+  "facility": "museum",
+  "title": "주민 참여",
+  "body": "주민들은 대화와 타협, 다수결로 지역 문제를 함께 해결해요."
+ },
+ {
+  "id": "cx_h3_ancient",
+  "topic": "h3_ancient",
+  "facility": "museum",
+  "title": "옛 나라들",
+  "body": "고조선 → 삼국 → 남북국(통일 신라·발해) → 고려(918) → 조선(1392)으로 이어져요."
+ },
+ {
+  "id": "cx_h3_modern",
+  "topic": "h3_modern",
+  "facility": "museum",
+  "title": "근현대사",
+  "body": "3·1 운동(1919), 임시 정부(1919), 광복(1945), 정부 수립(1948), 6·25 전쟁(1950)."
+ },
+ {
+  "id": "cx_h3_land",
+  "topic": "h3_land",
+  "facility": "museum",
+  "title": "우리 국토",
+  "body": "삼면이 바다인 반도이며 동쪽이 높고 서쪽이 낮아요. 서해안에는 갯벌이 넓어요."
+ },
+ {
+  "id": "cx_h3_market",
+  "topic": "h3_market",
+  "facility": "museum",
+  "title": "시장과 경제",
+  "body": "수요와 공급에 따라 가격이 변해요. 기업은 생산하고, 나라는 세금으로 공공을 위해 일해요."
+ },
+ {
+  "id": "cx_h3_world",
+  "topic": "h3_world",
+  "facility": "museum",
+  "title": "세계와 지구촌",
+  "body": "6개 대륙과 5대양이 있고 가장 넓은 바다는 태평양이에요. UN은 세계 평화를 위해 일해요."
+ }
+]

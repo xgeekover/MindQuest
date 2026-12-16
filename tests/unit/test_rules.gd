@@ -1,0 +1,116 @@
+extends "res://tests/test_case.gd"
+
+
+func test_level_curve() -> void:
+	eq(LevelCurve.exp_to_next(1), 100)
+	eq(LevelCurve.exp_to_next(3), 200)
+	var r := LevelCurve.apply_exp(1, 90, 30)
+	eq(r["level"], 2, "레벨업")
+	eq(r["exp"], 20, "남은 EXP")
+	var big := LevelCurve.apply_exp(1, 0, 100000)
+	eq(big["level"], LevelCurve.MAX_LEVEL, "최대 레벨 고정")
+	ok(LevelCurve.progress_ratio(1, 50) > 0.49 and LevelCurve.progress_ratio(1, 50) < 0.51)
+
+
+func test_adaptive_promote() -> void:
+	var s := AdaptiveRules.new_state()
+	var promoted := false
+	for i in 5:
+		var r := AdaptiveRules.update(s, true)
+		s = r["state"]
+		promoted = promoted or r["promoted"]
+	ok(promoted, "5연속 정답이면 승급")
+	eq(s["level"], 2)
+
+
+func test_adaptive_demote_and_floor() -> void:
+	var s := {"level": 2, "recent": [], "wrong_streak": 0}
+	var r: Dictionary
+	for i in 4:
+		r = AdaptiveRules.update(s, false)
+		s = r["state"]
+	eq(s["level"], 1, "4연속 오답이면 강등")
+	ok(r["suggest_hint"], "연속 오답이면 힌트 제안")
+	for i in 6:
+		s = AdaptiveRules.update(s, false)["state"]
+	eq(s["level"], 1, "레벨 1 아래로 내려가지 않음")
+
+
+func test_adaptive_mixed_stays() -> void:
+	var s := AdaptiveRules.new_state()
+	for c in [true, false, true, false, true, false]:
+		s = AdaptiveRules.update(s, c)["state"]
+	eq(s["level"], 1, "반반이면 유지")
+
+
+func test_rewards() -> void:
+	eq(RewardRules.answer_exp(2, 0, true), 20)
+	eq(RewardRules.answer_exp(1, 1, true), 5)
+	eq(RewardRules.answer_exp(3, 0, false), 0)
+	ok(RewardRules.answer_exp(1, 2, true) >= 3, "힌트 써도 최소 3")
+	var b := RewardRules.session_bonus(4, 4)
+	ok(int(b["coins"]) > int(RewardRules.session_bonus(3, 4)["coins"]), "만점 보너스")
+
+
+func test_stars_stage_grade() -> void:
+	eq(StarRules.stars_for({"correct": 4}), 0)
+	eq(StarRules.stars_for({"correct": 5}), 1)
+	eq(StarRules.stars_for({"correct": 12, "correct_d2": 4}), 2)
+	eq(StarRules.stars_for({"correct": 12, "correct_d2": 3}), 1)
+	eq(StarRules.stars_for({"correct": 25, "correct_d2": 5, "correct_d3": 5}), 3)
+	eq(StarRules.facility_stage(0), 0)
+	eq(StarRules.facility_stage(2), 1)
+	eq(StarRules.facility_stage(6), 2)
+	eq(StarRules.facility_stage(99), 3)
+	eq(StarRules.town_grade(0)["name"], "꺼진 마을")
+	eq(StarRules.town_grade(18)["name"], "지식의 도시")
+
+
+func test_nickname_policy() -> void:
+	eq(NicknamePolicy.validate("별빛탐험가"), "")
+	ok(NicknamePolicy.validate("") != "")
+	ok(NicknamePolicy.validate("가나다라마바사아자차카") != "", "11자 거절")
+	ok(NicknamePolicy.validate("me@mail") != "", "이메일 거절")
+	ok(NicknamePolicy.validate("민수010123") != "", "6자리 숫자 거절")
+	eq(NicknamePolicy.validate("민수12345"), "", "5자리 숫자는 허용")
+	ok(NicknamePolicy.validate("a<b>") != "", "기호 거절")
+
+
+func test_answer_checker() -> void:
+	ok(AnswerChecker.check({"type": "choice", "answer": 1}, 1))
+	ok(not AnswerChecker.check({"type": "choice", "answer": 1}, 0))
+	ok(AnswerChecker.check({"type": "ox", "answer": "O"}, "O"))
+	ok(AnswerChecker.check({"type": "number", "answer": 12}, "12"))
+	ok(AnswerChecker.check({"type": "number", "answer": 12}, " 12 "))
+	ok(AnswerChecker.check({"type": "number", "answer": 2.5}, "2.5"))
+	ok(not AnswerChecker.check({"type": "number", "answer": 12}, "abc"))
+	ok(AnswerChecker.check({"type": "text", "answer": ["사과"]}, " 사과 "))
+	ok(AnswerChecker.check({"type": "order", "answer": ["a", "b", "c"]}, ["a", "b", "c"]))
+	ok(not AnswerChecker.check({"type": "order", "answer": ["a", "b", "c"]}, ["b", "a", "c"]))
+	ok(AnswerChecker.check({"type": "match", "answer": [["x", "1"], ["y", "2"]]}, {"x": "1", "y": "2"}))
+	ok(not AnswerChecker.check({"type": "match", "answer": [["x", "1"], ["y", "2"]]}, {"x": "2", "y": "1"}))
+
+
+func test_question_picker() -> void:
+	var bank: Array = []
+	for i in 12:
+		bank.append({"id": "q%d" % i, "difficulty": 1 + i % 3})
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var got := QuestionPicker.pick(bank, 2, ["q1", "q4"], 4, rng)
+	eq(got.size(), 4)
+	var ids := {}
+	for q in got:
+		ids[q["id"]] = true
+		ok(q["id"] != "q1" and q["id"] != "q4", "최근 문항 회피")
+	eq(ids.size(), 4, "중복 없음")
+	var small := QuestionPicker.pick(bank.slice(0, 2), 1, [], 5, rng)
+	eq(small.size(), 2, "은행보다 많이 요청하면 있는 만큼")
+
+
+func test_daily_missions_deterministic() -> void:
+	var pool := [{"id": "a"}, {"id": "b"}, {"id": "c"}, {"id": "d"}, {"id": "e"}]
+	var a := DailyMissions.pick("2026-12-16", pool, 3)
+	var b := DailyMissions.pick("2026-12-16", pool, 3)
+	eq(a, b, "같은 날 같은 미션")
+	eq(a.size(), 3)

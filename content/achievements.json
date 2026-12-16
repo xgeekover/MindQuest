@@ -1,0 +1,228 @@
+[
+ {
+  "id": "first_answer",
+  "name": "첫걸음",
+  "desc": "처음으로 문제를 풀었어요.",
+  "kind": "stat",
+  "goal": 1,
+  "coins": 10,
+  "stat": "answers"
+ },
+ {
+  "id": "answers_50",
+  "name": "꾸준한 탐험가",
+  "desc": "문제를 50개 풀었어요.",
+  "kind": "stat",
+  "goal": 50,
+  "coins": 20,
+  "stat": "answers"
+ },
+ {
+  "id": "answers_200",
+  "name": "지식 수집가",
+  "desc": "문제를 200개 풀었어요.",
+  "kind": "stat",
+  "goal": 200,
+  "coins": 50,
+  "stat": "answers"
+ },
+ {
+  "id": "answers_500",
+  "name": "지식의 달인",
+  "desc": "문제를 500개 풀었어요.",
+  "kind": "stat",
+  "goal": 500,
+  "coins": 100,
+  "stat": "answers"
+ },
+ {
+  "id": "correct_100",
+  "name": "정답 100개",
+  "desc": "정답을 100개 맞혔어요.",
+  "kind": "stat",
+  "goal": 100,
+  "coins": 40,
+  "stat": "correct"
+ },
+ {
+  "id": "sessions_10",
+  "name": "학습 습관",
+  "desc": "학습을 10번 끝까지 마쳤어요.",
+  "kind": "stat",
+  "goal": 10,
+  "coins": 30,
+  "stat": "sessions"
+ },
+ {
+  "id": "perfect_1",
+  "name": "만점!",
+  "desc": "한 번의 학습에서 모두 맞혔어요.",
+  "kind": "stat",
+  "goal": 1,
+  "coins": 20,
+  "stat": "perfect_sessions"
+ },
+ {
+  "id": "perfect_10",
+  "name": "만점 수집가",
+  "desc": "만점을 10번 받았어요.",
+  "kind": "stat",
+  "goal": 10,
+  "coins": 60,
+  "stat": "perfect_sessions"
+ },
+ {
+  "id": "hints_10",
+  "name": "도움 받기 달인",
+  "desc": "힌트를 10번 활용했어요. 모르면 도움을 받는 것도 실력이에요!",
+  "kind": "stat",
+  "goal": 10,
+  "coins": 15,
+  "stat": "hints"
+ },
+ {
+  "id": "minigames_10",
+  "name": "놀이 탐험가",
+  "desc": "미니게임을 10번 했어요.",
+  "kind": "stat",
+  "goal": 10,
+  "coins": 30,
+  "stat": "minigames"
+ },
+ {
+  "id": "minigame_kinds_8",
+  "name": "만능 플레이어",
+  "desc": "서로 다른 미니게임·활동 8가지를 해 봤어요.",
+  "kind": "minigame_kinds",
+  "goal": 8,
+  "coins": 50
+ },
+ {
+  "id": "creations_5",
+  "name": "꼬마 예술가",
+  "desc": "창작 활동을 5번 완성했어요.",
+  "kind": "stat",
+  "goal": 5,
+  "coins": 30,
+  "stat": "creations"
+ },
+ {
+  "id": "purchases_5",
+  "name": "멋쟁이",
+  "desc": "상점에서 물건을 5번 샀어요.",
+  "kind": "stat",
+  "goal": 5,
+  "coins": 20,
+  "stat": "purchases"
+ },
+ {
+  "id": "level_5",
+  "name": "레벨 5",
+  "desc": "레벨 5가 되었어요.",
+  "kind": "level",
+  "goal": 5,
+  "coins": 30
+ },
+ {
+  "id": "level_10",
+  "name": "레벨 10",
+  "desc": "레벨 10이 되었어요.",
+  "kind": "level",
+  "goal": 10,
+  "coins": 50
+ },
+ {
+  "id": "level_20",
+  "name": "레벨 20",
+  "desc": "레벨 20이 되었어요.",
+  "kind": "level",
+  "goal": 20,
+  "coins": 100
+ },
+ {
+  "id": "codex_10",
+  "name": "도감 10장",
+  "desc": "지식 도감 카드를 10장 모았어요.",
+  "kind": "codex",
+  "goal": 10,
+  "coins": 30
+ },
+ {
+  "id": "codex_30",
+  "name": "도감 30장",
+  "desc": "지식 도감 카드를 30장 모았어요.",
+  "kind": "codex",
+  "goal": 30,
+  "coins": 80
+ },
+ {
+  "id": "stars3_5",
+  "name": "별 부자",
+  "desc": "별 3개 주제를 5개 만들었어요.",
+  "kind": "stars3",
+  "goal": 5,
+  "coins": 60
+ },
+ {
+  "id": "restore_math",
+  "name": "수학 아카데미 완전 복구",
+  "desc": "수학 아카데미를 3단계까지 복구했어요.",
+  "kind": "facility_stage",
+  "goal": 3,
+  "coins": 80,
+  "facility": "math"
+ },
+ {
+  "id": "restore_digital",
+  "name": "디지털 센터 완전 복구",
+  "desc": "디지털 센터를 3단계까지 복구했어요.",
+  "kind": "facility_stage",
+  "goal": 3,
+  "coins": 80,
+  "facility": "digital"
+ },
+ {
+  "id": "restore_science",
+  "name": "과학 연구소 완전 복구",
+  "desc": "과학 연구소를 3단계까지 복구했어요.",
+  "kind": "facility_stage",
+  "goal": 3,
+  "coins": 80,
+  "facility": "science"
+ },
+ {
+  "id": "restore_library",
+  "name": "지식 도서관 완전 복구",
+  "desc": "지식 도서관을 3단계까지 복구했어요.",
+  "kind": "facility_stage",
+  "goal": 3,
+  "coins": 80,
+  "facility": "library"
+ },
+ {
+  "id": "restore_museum",
+  "name": "역사 박물관 완전 복구",
+  "desc": "역사 박물관을 3단계까지 복구했어요.",
+  "kind": "facility_stage",
+  "goal": 3,
+  "coins": 80,
+  "facility": "museum"
+ },
+ {
+  "id": "restore_workshop",
+  "name": "창작 공방 완전 복구",
+  "desc": "창작 공방을 3단계까지 복구했어요.",
+  "kind": "facility_stage",
+  "goal": 3,
+  "coins": 80,
+  "facility": "workshop"
+ },
+ {
+  "id": "town_shining",
+  "name": "빛나는 마을",
+  "desc": "마을 등급이 '빛나는 마을'이 되었어요.",
+  "kind": "stage_sum",
+  "goal": 12,
+  "coins": 150
+ }
+]

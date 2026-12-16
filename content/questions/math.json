@@ -1,0 +1,228 @@
+{
+ "facility": "math",
+ "questions": [
+  {
+   "id": "m1_shapes_01",
+   "topic": "m1_shapes",
+   "difficulty": 1,
+   "type": "choice",
+   "prompt": "뾰족한 곳이 3개 있는 모양은?",
+   "hints": [
+    "뾰족한 곳(꼭짓점)을 세어 봐요.",
+    "'삼'은 3이라는 뜻이에요."
+   ],
+   "explanation": "꼭짓점이 3개, 변이 3개인 도형은 삼각형이에요.",
+   "basis": "수학 · 도형과 측정 · 1~2학년군",
+   "choices": [
+    "삼각형",
+    "사각형",
+    "원"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "m1_shapes_02",
+   "topic": "m1_shapes",
+   "difficulty": 1,
+   "type": "choice",
+   "prompt": "동전이나 접시처럼 둥근 모양은?",
+   "hints": [
+    "곧은 선이 하나도 없어요.",
+    "뾰족한 곳이 하나도 없어요."
+   ],
+   "explanation": "동전이나 접시의 테두리를 따라 그리면 생기는 동그란 모양을 원이라고 해요.",
+   "basis": "수학 · 도형과 측정 · 1~2학년군",
+   "choices": [
+    "원",
+    "삼각형",
+    "사각형"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "m1_shapes_03",
+   "topic": "m1_shapes",
+   "difficulty": 1,
+   "type": "choice",
+   "prompt": "공책이나 창문은 어떤 모양일까요?",
+   "hints": [
+    "뾰족한 곳(꼭짓점)을 세어 봐요.",
+    "꼭짓점이 4개예요."
+   ],
+   "explanation": "꼭짓점과 변이 4개씩인 모양은 사각형이에요.",
+   "basis": "수학 · 도형과 측정 · 1~2학년군",
+   "choices": [
+    "사각형",
+    "삼각형",
+    "원"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "m1_shapes_04",
+   "topic": "m1_shapes",
+   "difficulty": 2,
+   "type": "number",
+   "prompt": "사각형의 꼭짓점은 몇 개일까요?",
+   "hints": [
+    "두 변이 만나는 점을 꼭짓점이라고 해요.",
+    "'사'는 4라는 뜻이에요."
+   ],
+   "explanation": "사각형은 꼭짓점이 4개, 변도 4개예요.",
+   "basis": "수학 · 도형과 측정 · 1~2학년군",
+   "answer": 4,
+   "unit": "개"
+  },
+  {
+   "id": "m1_shapes_05",
+   "topic": "m1_shapes",
+   "difficulty": 2,
+   "type": "number",
+   "prompt": "삼각형의 변은 몇 개일까요?",
+   "hints": [
+    "변은 도형을 이루는 곧은 선이에요.",
+    "곧은 선을 하나씩 세어 봐요."
+   ],
+   "explanation": "삼각형은 곧은 선(변) 3개로 둘러싸여 있어요.",
+   "basis": "수학 · 도형과 측정 · 1~2학년군",
+   "answer": 3,
+   "unit": "개"
+  },
+  {
+   "id": "m1_shapes_06",
+   "topic": "m1_shapes",
+   "difficulty": 2,
+   "type": "ox",
+   "prompt": "원에는 꼭짓점이 없다.",
+   "hints": [
+    "원에 뾰족한 곳이 있나요?",
+    "원은 굽은 선으로만 되어 있어요."
+   ],
+   "explanation": "원은 굽은 선으로 이루어져 있어서 꼭짓점과 변이 없어요.",
+   "basis": "수학 · 도형과 측정 · 1~2학년군",
+   "answer": "O"
+  },
+  {
+   "id": "m1_shapes_07",
+   "topic": "m1_shapes",
+   "difficulty": 3,
+   "type": "choice",
+   "prompt": "변이 5개인 도형의 이름은?",
+   "hints": [
+    "변의 수가 이름이 돼요.",
+    "다섯은 한자로 '오'예요."
+   ],
+   "explanation": "변이 5개, 꼭짓점이 5개인 도형은 오각형이에요.",
+   "basis": "수학 · 도형과 측정 · 1~2학년군",
+   "choices": [
+    "오각형",
+    "사각형",
+    "육각형"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "m1_shapes_08",
+   "topic": "m1_shapes",
+   "difficulty": 3,
+   "type": "number",
+   "prompt": "삼각형 2개의 꼭짓점을 모두 더하면 몇 개일까요?",
+   "hints": [
+    "삼각형 하나의 꼭짓점은 3개예요.",
+    "3 + 3을 계산해요."
+   ],
+   "explanation": "3 + 3 = 6, 꼭짓점은 모두 6개예요.",
+   "basis": "수학 · 도형과 측정 · 1~2학년군",
+   "answer": 6,
+   "unit": "개"
+  },
+  {
+   "id": "m1_shapes_09",
+   "topic": "m1_shapes",
+   "difficulty": 3,
+   "type": "ox",
+   "prompt": "사각형의 변의 수와 꼭짓점의 수는 같다.",
+   "hints": [
+    "변과 꼭짓점을 각각 세어 봐요.",
+    "둘 다 4개예요."
+   ],
+   "explanation": "사각형은 변 4개, 꼭짓점 4개로 수가 같아요. 삼각형과 오각형도 변과 꼭짓점의 수가 같아요.",
+   "basis": "수학 · 도형과 측정 · 1~2학년군",
+   "answer": "O"
+  },
+  {
+   "id": "m2_angles_01",
+   "topic": "m2_angles",
+   "difficulty": 1,
+   "type": "choice",
+   "prompt": "직각을 나타내는 각도는?",
+   "hints": [
+    "책상 모서리의 각을 떠올려요.",
+    "직각은 반듯한 'ㄴ' 모양이에요."
+   ],
+   "explanation": "직각은 90°예요. 직각삼각자로 확인할 수 있어요.",
+   "basis": "수학 · 도형과 측정 · 3~4학년군",
+   "choices": [
+    "90°",
+    "45°",
+    "180°",
+    "60°"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "m2_angles_02",
+   "topic": "m2_angles",
+   "difficulty": 2,
+   "type": "choice",
+   "prompt": "세 변의 길이가 모두 같은 삼각형은?",
+   "hints": [
+    "'정'은 똑같다는 뜻이에요.",
+    "정삼각형의 세 각은 모두 60°예요."
+   ],
+   "explanation": "세 변의 길이가 같은 삼각형을 정삼각형이라고 하고, 세 각도 모두 60°로 같아요.",
+   "basis": "수학 · 도형과 측정 · 3~4학년군",
+   "choices": [
+    "정삼각형",
+    "직각삼각형",
+    "둔각삼각형",
+    "직사각형"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "m2_angles_03",
+   "topic": "m2_angles",
+   "difficulty": 3,
+   "type": "choice",
+   "prompt": "네 변의 길이가 같고 네 각이 모두 직각인 사각형은?",
+   "hints": [
+    "변도 같고 각도 같아요.",
+    "마름모는 네 각이 직각이 아닐 수 있어요."
+   ],
+   "explanation": "네 변의 길이가 같고 네 각이 모두 직각인 사각형은 정사각형이에요.",
+   "basis": "수학 · 도형과 측정 · 3~4학년군",
+   "choices": [
+    "정사각형",
+    "마름모",
+    "평행사변형",
+    "사다리꼴"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "m2_angles_04",
+   "topic": "m2_angles",
+   "difficulty": 3,
+   "type": "ox",
+   "prompt": "모든 정사각형은 직사각형이다.",
+   "hints": [
+    "직사각형의 조건은 '네 각이 모두 직각'이에요.",
+    "정사각형도 네 각이 모두 직각인가요?"
+   ],
+   "explanation": "정사각형은 네 각이 모두 직각이므로 직사각형의 조건을 만족해요.",
+   "basis": "수학 · 도형과 측정 · 3~4학년군",
+   "answer": "O"
+  }
+ ]
+}

@@ -1,0 +1,100 @@
+[
+ {
+  "id": "cx_s1_living",
+  "topic": "s1_living",
+  "facility": "science",
+  "title": "동물과 식물",
+  "body": "동물은 움직이며 먹이를 먹고, 식물은 물과 햇빛으로 자라요. 모두 살아 있는 생물이에요."
+ },
+ {
+  "id": "cx_s1_season",
+  "topic": "s1_season",
+  "facility": "science",
+  "title": "사계절",
+  "body": "우리나라는 봄·여름·가을·겨울이 뚜렷해요. 계절마다 날씨와 자연의 모습이 달라요."
+ },
+ {
+  "id": "cx_s1_materials",
+  "topic": "s1_materials",
+  "facility": "science",
+  "title": "물건의 재료",
+  "body": "나무, 종이, 유리, 고무, 금속, 플라스틱은 성질이 달라요. 쓰임에 맞는 재료를 골라요."
+ },
+ {
+  "id": "cx_s1_safety",
+  "topic": "s1_safety",
+  "facility": "science",
+  "title": "안전한 관찰",
+  "body": "모르는 것은 맛보지 않고, 관찰 뒤 손을 씻고, 생물은 돌려보내요."
+ },
+ {
+  "id": "cx_s2_lifecycle",
+  "topic": "s2_lifecycle",
+  "facility": "science",
+  "title": "동물의 한살이",
+  "body": "배추흰나비는 알-애벌레-번데기-어른벌레, 개구리는 알-올챙이-개구리로 자라요."
+ },
+ {
+  "id": "cx_s2_states",
+  "topic": "s2_states",
+  "facility": "science",
+  "title": "물질의 세 가지 상태",
+  "body": "고체는 모양과 부피가 일정, 액체는 모양이 변하지만 부피가 일정, 기체는 모양도 부피도 변해요."
+ },
+ {
+  "id": "cx_s2_magnet",
+  "topic": "s2_magnet",
+  "facility": "science",
+  "title": "자석",
+  "body": "자석은 철을 끌어당기고 N극과 S극이 있어요. 같은 극은 밀고 다른 극은 끌어당겨요."
+ },
+ {
+  "id": "cx_s2_earth",
+  "topic": "s2_earth",
+  "facility": "science",
+  "title": "지표와 물의 순환",
+  "body": "흐르는 물은 침식·운반·퇴적으로 땅 모양을 바꾸고, 물은 증발과 비로 끊임없이 순환해요."
+ },
+ {
+  "id": "cx_s2_tools",
+  "topic": "s2_tools",
+  "facility": "science",
+  "title": "탐구와 실험 도구",
+  "body": "저울, 온도계, 눈금실린더 등을 바르게 쓰고, 알아보려는 조건만 다르게 해서 실험해요."
+ },
+ {
+  "id": "cx_s3_ecosystem",
+  "topic": "s3_ecosystem",
+  "facility": "science",
+  "title": "생태계",
+  "body": "생산자·소비자·분해자와 햇빛·물·흙 같은 비생물 요소가 서로 영향을 주고받아요."
+ },
+ {
+  "id": "cx_s3_solution",
+  "topic": "s3_solution",
+  "facility": "science",
+  "title": "용해와 산·염기",
+  "body": "용질이 용매에 녹아 용액이 돼요. 지시약으로 산성과 염기성을 구별해요."
+ },
+ {
+  "id": "cx_s3_electric",
+  "topic": "s3_electric",
+  "facility": "science",
+  "title": "전기 회로",
+  "body": "전기는 끊긴 곳 없는 회로로 흘러요. 직렬과 병렬 연결에 따라 밝기와 성질이 달라요."
+ },
+ {
+  "id": "cx_s3_body",
+  "topic": "s3_body",
+  "facility": "science",
+  "title": "우리 몸",
+  "body": "뼈와 근육은 움직임을, 소화·순환·호흡·배설 기관은 생명 유지를 맡아요."
+ },
+ {
+  "id": "cx_s3_space",
+  "topic": "s3_space",
+  "facility": "science",
+  "title": "태양계",
+  "body": "태양과 8개 행성(수성·금성·지구·화성·목성·토성·천왕성·해왕성)으로 이루어져 있어요."
+ }
+]

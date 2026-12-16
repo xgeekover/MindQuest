@@ -1,0 +1,179 @@
+class_name Hud
+extends Control
+## 마을 화면 HUD: 왼쪽 위 별명·레벨·EXP, 오른쪽 위 코인·마을 등급, 가운데 위 현재 목표,
+## 아래 가운데 상호작용 안내, 맨 아래 메뉴 버튼 7개(글자 표시).
+
+signal menu_requested(id: String)
+
+const MENUS := [
+	["bag", "가방", "Tab"], ["shop", "상점", ""], ["missions", "미션", ""], ["codex", "도감", "K"],
+	["achievements", "업적", ""], ["progress", "학습 기록", "J"], ["settings", "설정", "Esc"],
+]
+
+var _name_label: Label
+var _level_label: Label
+var _exp_bar: ProgressBar
+var _exp_label: Label
+var _coin_label: Label
+var _grade_label: Label
+var _goal_label: Label
+var _hint_box: PanelContainer
+var _hint_label: Label
+var _hint_btn: Button
+var _menu_buttons: Array[Button] = []
+var _target := {}
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_build()
+	EventBus.exp_gained.connect(func(_a): refresh())
+	EventBus.coins_changed.connect(func(_t, _d): refresh())
+	EventBus.leveled_up.connect(func(_l): refresh())
+	EventBus.town_grade_changed.connect(func(_g): refresh())
+	EventBus.mission_updated.connect(refresh)
+	EventBus.profile_loaded.connect(refresh)
+	EventBus.interact_target_changed.connect(_on_target)
+
+
+func rebuild() -> void:
+	UiTheme.clear(self)
+	_menu_buttons.clear()
+	_build()
+	refresh()
+	_on_target(_target)
+
+
+func _build() -> void:
+	# 왼쪽 위: 프로필
+	var tl := UiTheme.panel(12)
+	tl.position = Vector2(16, 16)
+	tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(tl)
+	var tlv := UiTheme.vbox(4)
+	tl.add_child(tlv)
+	var row := UiTheme.hbox(10)
+	tlv.add_child(row)
+	_name_label = UiTheme.label("", 2, "ink", "bold")
+	row.add_child(_name_label)
+	_level_label = UiTheme.label("", 0, "primary", "bold")
+	row.add_child(_level_label)
+	_exp_bar = UiTheme.progress(0, 100)
+	_exp_bar.custom_minimum_size = Vector2(240, 16)
+	tlv.add_child(_exp_bar)
+	_exp_label = UiTheme.label("", -4, "ink_soft")
+	tlv.add_child(_exp_label)
+
+	# 오른쪽 위: 코인·등급
+	var tr := UiTheme.panel(12)
+	add_child(tr)
+	tr.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
+	tr.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var trv := UiTheme.vbox(4)
+	tr.add_child(trv)
+	_coin_label = UiTheme.label("", 2, "ink", "bold")
+	_coin_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	trv.add_child(_coin_label)
+	_grade_label = UiTheme.label("", -2, "ink_soft")
+	_grade_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	trv.add_child(_grade_label)
+
+	# 가운데 위: 목표
+	var tc := CenterContainer.new()
+	add_child(tc)
+	tc.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	tc.offset_top = 16
+	tc.offset_bottom = 70
+	tc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var goal_panel := UiTheme.card("bg", 10)
+	goal_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tc.add_child(goal_panel)
+	_goal_label = UiTheme.label("", -2, "ink")
+	_goal_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	goal_panel.add_child(_goal_label)
+
+	# 아래: 메뉴 + 상호작용 안내
+	var bottom := VBoxContainer.new()
+	add_child(bottom)
+	bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	bottom.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	bottom.offset_top = -12
+	bottom.offset_bottom = -12
+	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bottom.add_theme_constant_override("separation", 10)
+	var hint_center := CenterContainer.new()
+	hint_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bottom.add_child(hint_center)
+	_hint_box = UiTheme.panel(10)
+	_hint_box.visible = false
+	hint_center.add_child(_hint_box)
+	var hint_row := UiTheme.hbox(12)
+	_hint_box.add_child(hint_row)
+	_hint_label = UiTheme.label("", 0, "ink", "bold")
+	_hint_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	hint_row.add_child(_hint_label)
+	_hint_btn = UiTheme.button("들어가기", _on_hint_pressed)
+	hint_row.add_child(_hint_btn)
+	var menu_center := CenterContainer.new()
+	menu_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bottom.add_child(menu_center)
+	var menu_row := UiTheme.hbox(8)
+	menu_center.add_child(menu_row)
+	for m in MENUS:
+		var label := String(m[1])
+		if String(m[2]) != "":
+			label += "\n" + String(m[2])
+		var b := UiTheme.ghost_button(label, func(): menu_requested.emit(String(m[0])), -4)
+		b.custom_minimum_size = Vector2(112, 58)
+		b.tooltip_text = String(m[1])
+		menu_row.add_child(b)
+		_menu_buttons.append(b)
+
+
+func set_menu_enabled(on: bool) -> void:
+	for b in _menu_buttons:
+		b.disabled = not on
+	if _hint_btn:
+		_hint_btn.disabled = not on
+
+
+func refresh() -> void:
+	if not Game.has_profile() or _name_label == null:
+		return
+	_name_label.text = Game.nickname()
+	_level_label.text = "Lv.%d" % Game.level()
+	var need := LevelCurve.exp_to_next(Game.level())
+	_exp_bar.max_value = max(need, 1)
+	_exp_bar.value = Game.exp_points()
+	_exp_label.text = "EXP %d / %d" % [Game.exp_points(), need] if Game.level() < LevelCurve.MAX_LEVEL else "최고 레벨!"
+	_coin_label.text = "코인 %d" % Game.coins()
+	var g := Progression.town_grade()
+	_grade_label.text = "마을 등급: %s" % g["name"]
+	var m := Missions.current_main()
+	_goal_label.text = "목표: %s" % m.get("title", "모든 미션 완료! 자유롭게 탐험해요") if not m.is_empty() else "목표: 모든 미션 완료! 자유롭게 탐험해요"
+
+
+func _on_target(info: Dictionary) -> void:
+	_target = info
+	if _hint_box == null:
+		return
+	if info.is_empty():
+		_hint_box.visible = false
+		return
+	_hint_box.visible = true
+	_hint_label.text = "E 키 또는 클릭: %s" % info.get("label", "")
+	match String(info.get("kind", "")):
+		"facility":
+			_hint_btn.text = "들어가기"
+		"npc":
+			_hint_btn.text = "이야기하기"
+		_:
+			_hint_btn.text = "꾸미기"
+
+
+func _on_hint_pressed() -> void:
+	var p := get_tree().get_first_node_in_group("player") as PlayerController
+	if p and p.current_target():
+		p.current_target().interact()

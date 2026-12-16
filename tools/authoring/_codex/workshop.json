@@ -1,0 +1,86 @@
+[
+ {
+  "id": "cx_w1_colors",
+  "topic": "w1_colors",
+  "facility": "workshop",
+  "title": "색 섞기",
+  "body": "노랑+파랑=초록, 빨강+노랑=주황, 빨강+파랑=보라. 흰색은 밝게, 검정은 어둡게 해요."
+ },
+ {
+  "id": "cx_w1_lines",
+  "topic": "w1_lines",
+  "facility": "workshop",
+  "title": "여러 가지 선",
+  "body": "직선은 곧고, 곡선은 부드럽고, 지그재그선은 힘차요. 선마다 느낌이 달라요."
+ },
+ {
+  "id": "cx_w1_sound",
+  "topic": "w1_sound",
+  "facility": "workshop",
+  "title": "소리의 성질",
+  "body": "소리는 높낮이, 셈여림, 길이, 음색이 달라요."
+ },
+ {
+  "id": "cx_w1_instrument",
+  "topic": "w1_instrument",
+  "facility": "workshop",
+  "title": "악기의 종류",
+  "body": "두드리는 타악기, 부는 관악기, 줄을 켜거나 뜯는 현악기가 있어요. 가야금은 12줄이에요."
+ },
+ {
+  "id": "cx_w2_colorwheel",
+  "topic": "w2_colorwheel",
+  "facility": "workshop",
+  "title": "색상환",
+  "body": "마주 보는 색은 보색, 이웃한 색은 유사색이에요. 밝기는 명도, 선명함은 채도예요."
+ },
+ {
+  "id": "cx_w2_pattern",
+  "topic": "w2_pattern",
+  "facility": "workshop",
+  "title": "무늬와 기법",
+  "body": "데칼코마니, 모자이크, 마블링, 콜라주, 판화로 다양한 무늬를 만들어요."
+ },
+ {
+  "id": "cx_w2_rhythm",
+  "topic": "w2_rhythm",
+  "facility": "workshop",
+  "title": "음표와 박자",
+  "body": "온음표 4박, 2분음표 2박, 4분음표 1박, 8분음표 반 박이에요."
+ },
+ {
+  "id": "cx_w2_anim",
+  "topic": "w2_anim",
+  "facility": "workshop",
+  "title": "움직이는 그림",
+  "body": "조금씩 다른 그림을 빠르게 보여 주면 잔상 효과로 움직여 보여요."
+ },
+ {
+  "id": "cx_w3_perspective",
+  "topic": "w3_perspective",
+  "facility": "workshop",
+  "title": "원근법",
+  "body": "가까운 것은 크고 선명하게, 먼 것은 작고 흐리게 그려 거리감을 나타내요."
+ },
+ {
+  "id": "cx_w3_design",
+  "topic": "w3_design",
+  "facility": "workshop",
+  "title": "디자인",
+  "body": "픽토그램, 포스터, 로고, 유니버설 디자인은 아름다움과 쓰임을 함께 생각해요."
+ },
+ {
+  "id": "cx_w3_music",
+  "topic": "w3_music",
+  "facility": "workshop",
+  "title": "셈여림과 빠르기",
+  "body": "p 여리게, mp 조금 여리게, mf 조금 세게, f 세게. Andante 느리게, Allegro 빠르게."
+ },
+ {
+  "id": "cx_w3_anim",
+  "topic": "w3_anim",
+  "facility": "workshop",
+  "title": "애니메이션 만들기",
+  "body": "이야기 → 스토리보드 → 키 프레임과 중간 그림 → 소리와 편집 순서로 만들어요."
+ }
+]

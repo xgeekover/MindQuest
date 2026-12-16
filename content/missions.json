@@ -1,0 +1,184 @@
+{
+ "main": [
+  {
+   "id": "main_tutorial",
+   "title": "미미와 인사하기",
+   "desc": "안내 로봇 미미와 이야기하고 튜토리얼을 마쳐요.",
+   "check": {
+    "type": "tutorial"
+   },
+   "exp": 30,
+   "coins": 30,
+   "target": "npc_mimi"
+  },
+  {
+   "id": "main_math",
+   "title": "수학 아카데미 불 켜기",
+   "desc": "수학 아카데미에서 별을 모아 1단계로 복구해요.",
+   "check": {
+    "type": "facility_stage",
+    "facility": "math",
+    "stage": 1
+   },
+   "exp": 60,
+   "coins": 40,
+   "target": "math"
+  },
+  {
+   "id": "main_digital",
+   "title": "디지털 센터 다시 켜기",
+   "desc": "디지털 센터를 1단계로 복구해요.",
+   "check": {
+    "type": "facility_stage",
+    "facility": "digital",
+    "stage": 1
+   },
+   "exp": 60,
+   "coins": 40,
+   "target": "digital"
+  },
+  {
+   "id": "main_science",
+   "title": "과학 연구소 깨우기",
+   "desc": "과학 연구소를 1단계로 복구해요.",
+   "check": {
+    "type": "facility_stage",
+    "facility": "science",
+    "stage": 1
+   },
+   "exp": 60,
+   "coins": 40,
+   "target": "science"
+  },
+  {
+   "id": "main_library",
+   "title": "지식 도서관 문 열기",
+   "desc": "지식 도서관을 1단계로 복구해요.",
+   "check": {
+    "type": "facility_stage",
+    "facility": "library",
+    "stage": 1
+   },
+   "exp": 60,
+   "coins": 40,
+   "target": "library"
+  },
+  {
+   "id": "main_museum",
+   "title": "역사 박물관 불 밝히기",
+   "desc": "역사 박물관을 1단계로 복구해요.",
+   "check": {
+    "type": "facility_stage",
+    "facility": "museum",
+    "stage": 1
+   },
+   "exp": 60,
+   "coins": 40,
+   "target": "museum"
+  },
+  {
+   "id": "main_workshop",
+   "title": "창작 공방 다시 열기",
+   "desc": "창작 공방을 1단계로 복구해요.",
+   "check": {
+    "type": "facility_stage",
+    "facility": "workshop",
+    "stage": 1
+   },
+   "exp": 60,
+   "coins": 40,
+   "target": "workshop"
+  },
+  {
+   "id": "main_all2",
+   "title": "마을에 활기 불어넣기",
+   "desc": "모든 시설을 2단계까지 복구해요.",
+   "check": {
+    "type": "all_stage",
+    "stage": 2
+   },
+   "exp": 150,
+   "coins": 100
+  },
+  {
+   "id": "main_shining",
+   "title": "빛나는 마을 만들기",
+   "desc": "마을 등급을 '빛나는 마을'로 올려요.",
+   "check": {
+    "type": "town_grade",
+    "index": 3
+   },
+   "exp": 200,
+   "coins": 150
+  },
+  {
+   "id": "main_city",
+   "title": "지식의 도시 완성",
+   "desc": "모든 시설을 3단계까지 복구해요.",
+   "check": {
+    "type": "all_stage",
+    "stage": 3
+   },
+   "exp": 300,
+   "coins": 300
+  }
+ ],
+ "daily_pool": [
+  {
+   "id": "d_answer10",
+   "title": "문제 10개 풀기",
+   "stat": "answers",
+   "goal": 10,
+   "exp": 30,
+   "coins": 20
+  },
+  {
+   "id": "d_correct8",
+   "title": "정답 8개 맞히기",
+   "stat": "correct",
+   "goal": 8,
+   "exp": 30,
+   "coins": 20
+  },
+  {
+   "id": "d_session2",
+   "title": "학습 2번 끝까지 하기",
+   "stat": "sessions",
+   "goal": 2,
+   "exp": 30,
+   "coins": 20
+  },
+  {
+   "id": "d_minigame2",
+   "title": "미니게임 2번 하기",
+   "stat": "minigames",
+   "goal": 2,
+   "exp": 30,
+   "coins": 20
+  },
+  {
+   "id": "d_creation1",
+   "title": "창작 활동 1번 하기",
+   "stat": "creations",
+   "goal": 1,
+   "exp": 30,
+   "coins": 20
+  },
+  {
+   "id": "d_codex1",
+   "title": "새 도감 카드 1장 모으기",
+   "stat": "codex",
+   "goal": 1,
+   "exp": 40,
+   "coins": 25
+  },
+  {
+   "id": "d_perfect1",
+   "title": "만점 1번 받기",
+   "stat": "perfect_sessions",
+   "goal": 1,
+   "exp": 40,
+   "coins": 25
+  }
+ ]
+}
