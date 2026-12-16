@@ -24,8 +24,8 @@
 
 | 항목 | 위치 |
 |---|---|
-| Windows 실행 파일 | `../build/windows/MindQuest.exe` (113,857,128바이트, SHA-256 `6667ff43ccff277de6ce6b03859de2ba225c4911b2600145d9d9112118cde3ff`) |
-| Linux 실행 파일(검증용) | `../build/linux/MindQuest.x86_64` (85,140,328바이트, SHA-256 `524d4fb055b9f4060ca8d77bfdc00fcf8db67ca8870020721c53a77ced2a3449`) |
+| Windows 실행 파일 | `../build/windows/MindQuest.exe` (113,857,496바이트, SHA-256 `ebc9aadc319d1d4e0247f42065d0325f3218dfc4eed8ebd483aeffdfbffa11d7`) |
+| Linux 실행 파일(검증용) | `../build/linux/MindQuest.x86_64` (85,140,696바이트, SHA-256 `13fad4eb5d5e08f2c3c8acd9148520cce71a2defca48965966aab010b92ce690`) |
 | 소스 | `scripts/`, `scenes/`, `content/`, `assets/`, `project.godot`, `export_presets.cfg` |
 | 콘텐츠 원본(작성 스크립트) | `tools/authoring/q_*.py`, `tools/build_static_content.py` |
 | 설계 문서 | `docs/00_REQUIREMENTS.md` ~ `docs/05_UI_UX.md`, `docs/adr/` |

@@ -56,8 +56,8 @@
 
 | 대상 | 결과 |
 |---|---|
-| Windows 내보내기 | 성공(종료 코드 0). `MindQuest.exe`, PE32+ GUI x86-64, PCK 내장, 113,857,128바이트 |
-| Linux 내보내기 | 성공(종료 코드 0). `MindQuest.x86_64`, 85,140,328바이트 |
+| Windows 내보내기 | 성공(종료 코드 0). `MindQuest.exe`, PE32+ GUI x86-64, PCK 내장, 113,857,496바이트 |
+| Linux 내보내기 | 성공(종료 코드 0). `MindQuest.x86_64`, 85,140,696바이트 |
 | 내보내기 내용 | 콘텐츠 JSON과 소리 13개 포함, tests/·tools/·docs/ 제외 확인 |
 | Linux 실행 점검(`-- --smoke-test`) | Xvfb + OpenGL: `SMOKE PASS`, 종료 코드 0. 헤드리스: `SMOKE PASS`, 종료 코드 0 |
 | Windows 실행 | 미검증(Windows·Wine 없음) |
