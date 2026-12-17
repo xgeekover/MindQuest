@@ -60,7 +60,7 @@ func _build() -> void:
 		content.add_child(row)
 		if _msg != "":
 			content.add_child(UiTheme.label(_msg, -2, "primary", "bold"))
-	content.add_child(UiTheme.label("단축키: 이동 WASD/방향키 · 말 걸기 E · 카메라 회전 Q/R · 확대 휠 · 가방 Tab · 도감 J · 미션 K · 닫기 Esc", -4, "ink_soft"))
+	content.add_child(UiTheme.label("조작: 땅을 클릭하면 그곳으로 걸어가요(WASD·방향키로도 걸을 수 있어요) · 건물이나 친구를 클릭하면 말을 걸어요 · 카메라는 왼쪽의 회전·크게·작게 버튼으로 바꿔요", -4, "ink_soft"))
 
 
 func _row_label(t: String) -> Label:

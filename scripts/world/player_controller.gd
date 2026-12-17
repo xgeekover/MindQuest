@@ -69,11 +69,7 @@ func rebuild_avatar() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not input_enabled:
 		return
-	if event.is_action_pressed("interact"):
-		if _current_target and is_instance_valid(_current_target):
-			_do_interact(_current_target)
-			get_viewport().set_input_as_handled()
-	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var hit = _ground_point(event.position)
 		if hit != null:
 			var picked := _interactable_near(hit, 1.8)

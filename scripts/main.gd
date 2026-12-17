@@ -35,6 +35,7 @@ func _ready() -> void:
 	hud.visible = false
 	hud_holder.add_child(hud)
 	hud.menu_requested.connect(open_menu)
+	hud.camera_requested.connect(_on_camera_requested)
 	toasts = ToastLayer.new()
 	toast_holder.add_child(toasts)
 	EventBus.open_facility.connect(_on_open_facility)
@@ -60,7 +61,7 @@ func _smoke_test() -> void:
 		problems.append("content: %s" % [Content.load_errors])
 	if Content.facilities().size() != 6:
 		problems.append("facilities %d" % Content.facilities().size())
-	if Content.question_count() < 500:
+	if Content.question_count() < 1300:
 		problems.append("questions %d" % Content.question_count())
 	for n in Audio.SFX + Audio.MUSIC:
 		if not Audio.has_stream(n):
@@ -217,32 +218,19 @@ func open_menu(id: String) -> void:
 			open_modal(sp)
 
 
-func _input(event: InputEvent) -> void:
-	if not event.is_pressed() or event.is_echo():
+## 화면의 카메라 버튼(왼쪽/오른쪽 회전, 크게/작게)
+func _on_camera_requested(action: String) -> void:
+	if not in_town or top_modal() or world == null or world.rig == null:
 		return
-	var focus := get_viewport().gui_get_focus_owner()
-	var typing := focus is LineEdit or focus is TextEdit
-	if event.is_action_pressed("menu"):
-		var m := top_modal()
-		if m:
-			if m.closable:
-				m.request_close()
-			get_viewport().set_input_as_handled()
-		elif in_town:
-			open_menu("settings")
-			get_viewport().set_input_as_handled()
-		return
-	if typing or not in_town or top_modal():
-		return
-	if event.is_action_pressed("open_bag"):
-		open_menu("bag")
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("open_progress"):
-		open_menu("progress")
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("open_codex"):
-		open_menu("codex")
-		get_viewport().set_input_as_handled()
+	match action:
+		"rotate_left":
+			world.rig.rotate_by(-90)
+		"rotate_right":
+			world.rig.rotate_by(90)
+		"zoom_in":
+			world.rig.zoom_by(-3)
+		"zoom_out":
+			world.rig.zoom_by(3)
 
 
 func _on_open_facility(facility_id: String) -> void:

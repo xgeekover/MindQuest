@@ -1,6 +1,7 @@
 class_name CameraRig
 extends Node3D
-## 아이소메트릭(직교) 카메라. 대상(플레이어)을 부드럽게 따라가며 Q/R로 90도씩 회전, 휠·+/-로 확대한다.
+## 아이소메트릭(직교) 카메라. 대상(플레이어)을 부드럽게 따라간다.
+## 회전(90도씩)과 확대는 HUD의 화면 버튼이 rotate_by/zoom_by를 부른다. 마우스 휠 확대도 된다.
 
 const PITCH_DEG := -35.0
 const DIST := 40.0
@@ -30,15 +31,7 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not input_enabled:
 		return
-	if event.is_action_pressed("cam_left"):
-		rotate_by(-90)
-	elif event.is_action_pressed("cam_right"):
-		rotate_by(90)
-	elif event.is_action_pressed("zoom_in"):
-		zoom_by(-2)
-	elif event.is_action_pressed("zoom_out"):
-		zoom_by(2)
-	elif event is InputEventMouseButton and event.pressed:
+	if event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			zoom_by(-1.5)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:

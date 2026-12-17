@@ -108,6 +108,47 @@ func test_question_picker() -> void:
 	eq(small.size(), 2, "은행보다 많이 요청하면 있는 만큼")
 
 
+func test_question_picker_cycles_oldest_first() -> void:
+	# 20문항을 다 본 뒤에는 가장 오래전에 본 문항부터 다시 나와야 한다.
+	var bank: Array = []
+	for i in 20:
+		bank.append({"id": "q%d" % i, "difficulty": 2})
+	var recent: Array = []
+	for i in 20:
+		recent.append("q%d" % i)  # q0이 가장 최근, q19가 가장 오래전
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	var got := QuestionPicker.pick(bank, 2, recent, 4, rng)
+	var ids := []
+	for q in got:
+		ids.append(q["id"])
+	eq(ids, ["q19", "q18", "q17", "q16"], "가장 오래전에 본 문항부터")
+	# 본 적 없는 문항이 하나라도 있으면 그것이 먼저 나온다.
+	bank.append({"id": "new", "difficulty": 2})
+	var got2 := QuestionPicker.pick(bank, 2, recent, 2, rng)
+	eq(got2[0]["id"], "new", "새 문항 우선")
+	eq(got2[1]["id"], "q19")
+
+
+func test_question_picker_session_coverage() -> void:
+	# 20문항 은행에서 5문항씩 4번 풀면 모든 문항이 한 번씩 나와야 한다.
+	var bank: Array = []
+	for i in 20:
+		bank.append({"id": "q%d" % i, "difficulty": [1, 2, 3][i % 3]})
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var log: Array = []
+	for s in 4:
+		var recent: Array = log.duplicate()
+		recent.reverse()
+		for q in QuestionPicker.pick(bank, 2, recent, 5, rng):
+			log.append(q["id"])
+	var seen := {}
+	for id in log:
+		seen[id] = true
+	eq(seen.size(), 20, "4번 만에 20문항 모두 출제")
+
+
 func test_daily_missions_deterministic() -> void:
 	var pool := [{"id": "a"}, {"id": "b"}, {"id": "c"}, {"id": "d"}, {"id": "e"}]
 	var a := DailyMissions.pick("2026-12-16", pool, 3)

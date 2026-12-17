@@ -201,12 +201,38 @@ func test_05_all_menus_open_and_close() -> void:
 		main.open_menu("bag")
 		await _frames(1)
 		eq(main.modal_holder.get_child_count(), 1, "창은 하나만: " + id)
-		var ev := InputEventAction.new()
-		ev.action = "menu"
-		ev.pressed = true
-		main._input(ev)
+		_press(main.top_modal(), "닫기")
 		await _frames(3)
-		ok(main.top_modal() == null, "Esc로 닫힘: " + id)
+		ok(main.top_modal() == null, "닫기 버튼으로 닫힘: " + id)
+
+
+func test_05b_no_shortcuts_and_camera_buttons() -> void:
+	# 단축키 동작이 등록되어 있지 않아야 한다(이동만 남김).
+	for a in ["interact", "cam_left", "cam_right", "zoom_in", "zoom_out", "menu", "open_bag", "open_progress", "open_codex"]:
+		ok(not InputMap.has_action(a), "단축키 없음: " + a)
+	for a in ["move_up", "move_down", "move_left", "move_right"]:
+		ok(InputMap.has_action(a), "이동 키 유지: " + a)
+	# 화면 카메라 버튼이 실제로 카메라를 움직인다.
+	var rig: CameraRig = main.world.rig
+	var yaw0 := rig.yaw_deg
+	_press(main.hud, "오른쪽 회전")
+	eq(wrapf(rig.yaw_deg - yaw0, -180.0, 180.0), 90.0, "오른쪽 회전 버튼")
+	_press(main.hud, "왼쪽 회전")
+	eq(rig.yaw_deg, yaw0, "왼쪽 회전 버튼")
+	var z0 := rig.zoom
+	_press(main.hud, "크게")
+	ok(rig.zoom < z0, "크게 버튼")
+	_press(main.hud, "작게")
+	_press(main.hud, "작게")
+	ok(rig.zoom > z0, "작게 버튼")
+	rig.zoom = z0
+	# 창이 열려 있으면 카메라 버튼이 꺼진다.
+	main.open_menu("bag")
+	await _frames(2)
+	var b := _find_button(main.hud, "크게")
+	ok(b != null and b.disabled, "창이 열리면 카메라 버튼 꺼짐")
+	_press(main.top_modal(), "닫기")
+	await _frames(3)
 
 
 func test_06_shop_bag_decor() -> void:

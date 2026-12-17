@@ -76,21 +76,14 @@ func tts_active_for_band(band: int) -> bool:
 	return tts_enabled or (band == 1 and tts_auto_for_band1)
 
 
+## 1.1.0부터 단축키는 없다. 메뉴·카메라·말 걸기는 모두 화면 버튼으로 한다.
+## 이동(WASD/방향키)만 남긴다. 클릭 이동과 함께 쓰는 이동 수단이지 단축키가 아니기 때문이다.
 func _ensure_input_map() -> void:
 	var map := {
 		"move_up": [KEY_W, KEY_UP],
 		"move_down": [KEY_S, KEY_DOWN],
 		"move_left": [KEY_A, KEY_LEFT],
 		"move_right": [KEY_D, KEY_RIGHT],
-		"interact": [KEY_E, KEY_ENTER, KEY_SPACE],
-		"cam_left": [KEY_Q],
-		"cam_right": [KEY_R],
-		"zoom_in": [KEY_EQUAL, KEY_KP_ADD],
-		"zoom_out": [KEY_MINUS, KEY_KP_SUBTRACT],
-		"menu": [KEY_ESCAPE],
-		"open_bag": [KEY_TAB],
-		"open_progress": [KEY_J],
-		"open_codex": [KEY_K],
 	}
 	for action in map.keys():
 		if not InputMap.has_action(action):

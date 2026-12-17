@@ -4,8 +4,22 @@ extends "res://tests/test_case.gd"
 func test_content_loaded() -> void:
 	eq(Content.load_errors.size(), 0, "로드 오류: " + str(Content.load_errors))
 	eq(Content.facilities().size(), 6)
-	ok(Content.question_count() >= 500, "문항 500개 이상")
+	ok(Content.question_count() >= 1300, "문항 1300개 이상")
 	ok(Content.codex_entries().size() >= 78)
+
+
+func test_bank_size_per_topic() -> void:
+	# 1.1.0: 생성기가 없는 주제는 20문항 이상, 난이도마다 6문항 이상이어야 무작위 출제가 덜 겹친다.
+	for t in Content.all_topics():
+		if bool(t.get("generator", false)):
+			continue
+		var qs := Content.questions_for(String(t["id"]))
+		ok(qs.size() >= 20, "%s 문항 %d개" % [t["id"], qs.size()])
+		var per := {1: 0, 2: 0, 3: 0}
+		for q in qs:
+			per[int(q["difficulty"])] = int(per.get(int(q["difficulty"]), 0)) + 1
+		for d in [1, 2, 3]:
+			ok(int(per[d]) >= 6, "%s 난이도 %d: %d개" % [t["id"], d, per[d]])
 
 
 func test_every_topic_playable() -> void:

@@ -4,7 +4,7 @@
 
 - 엔진: Godot 4.8-stable, GDScript, Compatibility(OpenGL 3.3) 렌더러
 - 오프라인 전용. 광고·채팅·현금 결제·확률형 아이템 없음
-- 상태: 1.0.0 릴리스 후보. 자세한 판정은 [PROJECT_STATUS.md](PROJECT_STATUS.md)
+- 상태: 1.1.0 (문항 1,304개로 확대, 단축키 대신 화면 버튼). 자세한 판정은 [PROJECT_STATUS.md](PROJECT_STATUS.md)
 
 ## 화면 미리보기
 
@@ -14,7 +14,7 @@
 
 ![새로 시작하기](docs/gifs/01_start.gif)
 
-### 2. 마을 돌아다니기: 이동(WASD·방향키), 카메라 회전(Q/R)
+### 2. 마을 돌아다니기: 땅 클릭이나 WASD·방향키로 이동, 왼쪽 카메라 버튼으로 회전
 
 ![마을 탐험](docs/gifs/02_town.gif)
 
@@ -88,6 +88,6 @@ godot --headless --path . --export-release "Windows Desktop" ../build/windows/Mi
 | [docs/phase-reports/](docs/phase-reports) | Phase 0~8 보고서 |
 | [TEST_REPORT.md](TEST_REPORT.md) | 테스트·성능·빌드 결과 |
 | [INSTALL_GUIDE.md](INSTALL_GUIDE.md) | Windows 설치와 실행 점검 |
-| [RELEASE_NOTES.md](RELEASE_NOTES.md) | 1.0.0 변경 내용, 알려진 문제 |
+| [RELEASE_NOTES.md](RELEASE_NOTES.md) | 1.1.0·1.0.0 변경 내용, 알려진 문제 |
 | [DECISION_REGISTER.md](DECISION_REGISTER.md), [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md), [MVP_FEATURE_BACKLOG.md](MVP_FEATURE_BACKLOG.md) | 결정, 열린 질문, 백로그 |
 | [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | 라이선스 고지(배포 시 함께 전달) |

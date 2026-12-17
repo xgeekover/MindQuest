@@ -1,6 +1,6 @@
 class_name ModalPanel
 extends Control
-## 모달 창 공통 베이스: 어두운 배경 + 가운데 패널 + 제목 + 닫기(Esc).
+## 모달 창 공통 베이스: 어두운 배경 + 가운데 패널 + 제목 + 닫기 버튼.
 ## 하위 클래스는 _build()에서 body(VBoxContainer)를 채운다. rebuild()로 다시 그린다.
 
 signal closed
@@ -45,7 +45,7 @@ func _ready() -> void:
 	header.add_child(_title_label)
 	_header_extra(header)
 	if closable:
-		_close_btn = UiTheme.ghost_button("닫기 (Esc)", request_close)
+		_close_btn = UiTheme.ghost_button("닫기", request_close)
 		header.add_child(_close_btn)
 	body = UiTheme.vbox(12)
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -102,7 +102,7 @@ func _find_focusable(n: Node) -> Control:
 	return null
 
 
-## Esc나 닫기 버튼. 하위 클래스가 확인 절차를 넣을 수 있다.
+## 닫기 버튼. 하위 클래스가 확인 절차를 넣을 수 있다.
 func request_close() -> void:
 	close()
 

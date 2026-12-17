@@ -13,7 +13,8 @@ FAC = ["math", "science", "library", "museum", "digital", "workshop"]
 TYPES = {"choice", "ox", "number", "text", "order", "match"}
 GEN_TOPICS = {"m1_addsub", "m1_multable", "m1_pattern", "m1_clock", "m2_bigops", "m2_muldiv", "m2_fraction",
               "m2_angles", "m2_logic", "m3_factor", "m3_fracops", "m3_ratio", "m3_area", "m3_mixed"}
-MIN_BANK = 6
+MIN_BANK = 20  # 1.1.0: 생성기가 없는 주제는 20문항 이상
+MIN_PER_DIFF = 6  # 난이도(1·2·3)마다 최소 문항 수
 errors, warnings = [], []
 
 
@@ -156,6 +157,10 @@ def main():
             ds = {q["difficulty"] for q in qs}
             if ds != {1, 2, 3} and len(qs) >= MIN_BANK:
                 warn("%s: 난이도 분포 %s" % (tid, sorted(ds)))
+            for d in (1, 2, 3):
+                nd = len([q for q in qs if q["difficulty"] == d])
+                if nd < MIN_PER_DIFF:
+                    err("%s: 난이도 %d 문항 %d개(최소 %d)" % (tid, d, nd, MIN_PER_DIFF))
     codex = load("codex.json")
     cids = set()
     ctopics = set()

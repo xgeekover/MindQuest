@@ -1,13 +1,18 @@
 class_name Hud
 extends Control
 ## 마을 화면 HUD: 왼쪽 위 별명·레벨·EXP, 오른쪽 위 코인·마을 등급, 가운데 위 현재 목표,
-## 아래 가운데 상호작용 안내, 맨 아래 메뉴 버튼 7개(글자 표시).
+## 아래 가운데 상호작용 안내, 맨 아래 메뉴 버튼 7개, 왼쪽 가운데 카메라 버튼 4개.
+## 1.1.0부터 단축키 대신 모든 조작을 눈에 보이는 버튼으로 한다.
 
 signal menu_requested(id: String)
+signal camera_requested(action: String)
 
 const MENUS := [
-	["bag", "가방", "Tab"], ["shop", "상점", ""], ["missions", "미션", ""], ["codex", "도감", "K"],
-	["achievements", "업적", ""], ["progress", "학습 기록", "J"], ["settings", "설정", "Esc"],
+	["bag", "가방"], ["shop", "상점"], ["missions", "미션"], ["codex", "도감"],
+	["achievements", "업적"], ["progress", "학습 기록"], ["settings", "설정"],
+]
+const CAMERA_BUTTONS := [
+	["rotate_left", "왼쪽 회전"], ["rotate_right", "오른쪽 회전"], ["zoom_in", "크게"], ["zoom_out", "작게"],
 ]
 
 var _name_label: Label
@@ -21,6 +26,7 @@ var _hint_box: PanelContainer
 var _hint_label: Label
 var _hint_btn: Button
 var _menu_buttons: Array[Button] = []
+var _camera_buttons: Array[Button] = []
 var _target := {}
 
 
@@ -40,6 +46,7 @@ func _ready() -> void:
 func rebuild() -> void:
 	UiTheme.clear(self)
 	_menu_buttons.clear()
+	_camera_buttons.clear()
 	_build()
 	refresh()
 	_on_target(_target)
@@ -122,18 +129,35 @@ func _build() -> void:
 	var menu_row := UiTheme.hbox(8)
 	menu_center.add_child(menu_row)
 	for m in MENUS:
-		var label := String(m[1])
-		if String(m[2]) != "":
-			label += "\n" + String(m[2])
-		var b := UiTheme.ghost_button(label, func(): menu_requested.emit(String(m[0])), -4)
+		var b := UiTheme.ghost_button(String(m[1]), func(): menu_requested.emit(String(m[0])), -2)
 		b.custom_minimum_size = Vector2(112, 58)
 		b.tooltip_text = String(m[1])
 		menu_row.add_child(b)
 		_menu_buttons.append(b)
 
+	# 왼쪽 가운데: 카메라 버튼(회전·확대). 오른쪽은 알림(토스트)이 쌓이는 자리라 가려지지 않게 왼쪽에 둔다.
+	var cam_panel := UiTheme.panel(10)
+	add_child(cam_panel)
+	cam_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT, Control.PRESET_MODE_MINSIZE, 16)
+	cam_panel.grow_horizontal = Control.GROW_DIRECTION_END
+	cam_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	var cam_col := UiTheme.vbox(8)
+	cam_panel.add_child(cam_col)
+	var cam_title := UiTheme.label("카메라", -4, "ink_soft", "bold")
+	cam_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cam_col.add_child(cam_title)
+	for c in CAMERA_BUTTONS:
+		var cb := UiTheme.ghost_button(String(c[1]), func(): camera_requested.emit(String(c[0])), -4)
+		cb.custom_minimum_size = Vector2(112, 44)
+		cb.tooltip_text = String(c[1])
+		cam_col.add_child(cb)
+		_camera_buttons.append(cb)
+
 
 func set_menu_enabled(on: bool) -> void:
 	for b in _menu_buttons:
+		b.disabled = not on
+	for b in _camera_buttons:
 		b.disabled = not on
 	if _hint_btn:
 		_hint_btn.disabled = not on
@@ -163,14 +187,9 @@ func _on_target(info: Dictionary) -> void:
 		_hint_box.visible = false
 		return
 	_hint_box.visible = true
-	_hint_label.text = "E 키 또는 클릭: %s" % info.get("label", "")
-	match String(info.get("kind", "")):
-		"facility":
-			_hint_btn.text = "들어가기"
-		"npc":
-			_hint_btn.text = "이야기하기"
-		_:
-			_hint_btn.text = "꾸미기"
+	# 단축키 안내 대신, 할 일을 그대로 적은 버튼 하나만 보여 준다(예: "과학관 들어가기").
+	_hint_label.visible = false
+	_hint_btn.text = String(info.get("label", ""))
 
 
 func _on_hint_pressed() -> void:
