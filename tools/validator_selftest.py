@@ -108,6 +108,31 @@ def main():
     ok.append(case("지역 없는 학습소(E7)", lambda c: edit(c, kw + "regions.json", lambda d: d[0].update({"facility": "nope_lab"})), "지역 학습소 nope_lab 없음"))
     ok.append(case("지역 검수 상태 누락(E7, OD-09)", lambda c: edit(c, kw + "manifest.json", lambda d: d.pop("review")), "교사 검수 상태"))
     ok.append(case("출처 외부 링크(E7, CP-08)", lambda c: edit(c, kw + "sources.json", lambda d: d[1]["refs"].append("https://example.com/a")), "CP-08"))
+    # A4: 모험 모드 규칙(ADV-01~09)
+    av = "packs/adventure/"
+    def stg(d, sid):
+        return [x for x in d if x["id"] == sid][0]
+    def rows_edit(sid, fn):
+        return lambda c: edit(c, av + "stages.json", lambda d: stg(d, sid).update({"rows": fn(stg(d, sid)["rows"])}))
+    ok.append(case("모험 줄 길이(ADV-01)", rows_edit("w1_s1", lambda r: r[:3] + [r[3] + "."] + r[4:]), "ADV-01"))
+    ok.append(case("모험 모르는 글자(ADV-02)", rows_edit("w1_s1", lambda r: r[:2] + ["Z" + r[2][1:]] + r[3:]), "모르는 지도 글자"))
+    ok.append(case("모험 출발 자리 공중(ADV-02)", lambda c: edit(c, av + "stages.json", lambda d: stg(d, "w1_s1").update({"spawn": [1, 3]})), "바로 아래가 땅이 아님"))
+    ok.append(case("모험 문지기 자리에 보통 흐림이(ADV-03)", lambda c: edit(c, av + "stages.json", lambda d: stg(d, "w1_s1")["enemies"].update({"G": "hurimi"})), "role이 gate가 아님"))
+    ok.append(case("모험 도감 카드 두 장(ADV-03)", rows_edit("w1_s1", lambda r: r[:2] + ["C" + r[2][1:]] + r[3:]), "C가 2개"))
+    ok.append(case("모험 넓은 구멍(ADV-04)", rows_edit("w1_s1", lambda r: r[:10] + [x[:30] + "....." + x[35:] for x in r[10:]]), "구멍이"))
+    ok.append(case("모험 주제 학년군 불일치(ADV-05)", lambda c: edit(c, av + "stages.json", lambda d: stg(d, "w1_s1")["topics"].update({"1": ["m3_ratio"]})), "ADV-05"))
+    ok.append(case("모험 보상 수치 금지(ADV-07)", lambda c: edit(c, av + "stages.json", lambda d: stg(d, "w1_s1").update({"coins": 99})), "ADV-07"))
+    ok.append(case("모험 다른 게임 이름(ADV-08)", lambda c: edit(c, av + "enemies.json", lambda d: d[0].update({"desc": "마리오처럼 뛰어요"})), "ADV-08"))
+    ok.append(case("모험 보스 게이지(ADV-03)", lambda c: edit(c, av + "enemies.json", lambda d: [e["boss"]["gauge"].update({"1": 9}) for e in d if e.get("role") == "boss"]), "BossRules.GAUGE"))
+    ok.append(case("모험 보스 스테이지 순서(ADV-09)", lambda c: edit(c, av + "stages.json", lambda d: stg(d, "w1_boss").update({"order": 0})), "ADV-09"))
+    ok.append(case("모험 세계 보상 도구(A4)", lambda c: edit(c, av + "worlds.json", lambda d: d[0].update({"reward_tool": "hat_cap"})), "도구 아이템이 아님"))
+    ok.append(case("모험 퀘스트 조건 스테이지(A4)", lambda c: edit(c, av + "quests.json", lambda d: d[0]["steps"][1]["cond"].update({"id": "w9_s9"})), "w9_s9"))
+    # A5: 새 장치·모습·저울
+    ok.append(case("모험 모르는 흐림이 모습(A5)", lambda c: edit(c, av + "enemies.json", lambda d: d[0].update({"look": "star"})), "모르는 모습"))
+    ok.append(case("모험 저울 접시가 땅과 겹침(A5)", lambda c: edit(c, av + "stages.json", lambda d: stg(d, "w1_s3")["scales"][0].update({"a": [47, 10]})), "땅과 겹침"))
+    ok.append(case("모험 구름 다리 없앰 → 넓은 구멍(A5)", rows_edit("w2_s1", lambda r: [x.replace("%", ".") for x in r]), "구멍이"))
+    ok.append(case("모험 바람 구멍 없앰 → 높은 오르막(A5)", rows_edit("w3_s1", lambda r: [x.replace("w", ".") for x in r]), "높아짐"))
+    ok.append(case("모험 도구 모델(A5)", lambda c: edit(c, av + "items.json", lambda d: [x["params"].update({"model": "torch"}) for x in d if x["id"] == "tool_lantern"]), "모르는 도구 모델"))
     print("결과:", "PASS" if all(ok) else "FAIL")
     return 0 if all(ok) else 1
 

@@ -29,6 +29,14 @@ const BOARD_POS := Vector3(4.6, 0, -7.97)
 const HOME_GATE_POS := Vector3(25.5, 0, 1.5)
 const HOME_HOUSE_POS := Vector3(28.0, 0, 1.5)
 const GALLERY_POS := Vector3(24.5, 0, -4.2)
+## 모험 모드 A4: 모험 문(수학 탑과 디지털 센터 사이 가장자리, 초록 숲 입구와 마주 보는 자리).
+## Adventure.enabled()일 때만 짓는다(2.1.0부터 배포 빌드에도 있다).
+const ADV_GATE_POS := Vector3(12, 0, -24)
+var adv_gate: RegionGate
+var _adv_closed: Node3D
+## A5: 보스와 친구가 되면 모험 문 옆에 작은 친구 모형이 선다(세계마다 하나, docs/adventure/01 §7.4 "마을 장식")
+var _adv_friends: Node3D
+var _adv_friend_key := "-"
 var _lamp_core: MeshInstance3D
 var _lamp_light: OmniLight3D
 var _sun: DirectionalLight3D
@@ -93,6 +101,8 @@ func _ready() -> void:
 	EventBus.project_completed.connect(func(_p): refresh_projects())
 	EventBus.facility_upgraded.connect(_on_facility_upgraded)
 	EventBus.region_unlocked.connect(func(_r): refresh_region_gates())
+	EventBus.adventure_world_opened.connect(func(_w): refresh_region_gates())
+	EventBus.adventure_boss_cleared.connect(func(_w): refresh_region_gates())
 	refresh_all()
 
 
@@ -384,6 +394,8 @@ func _near_region_gate(p: Vector3, dist: float) -> bool:
 	for r in Content.regions():
 		if region_gate_pos(String(r["id"])).distance_to(p) < dist:
 			return true
+	if Adventure.enabled() and ADV_GATE_POS.distance_to(p) < dist:   # A4 모험 문
+		return true
 	return false
 
 
@@ -430,11 +442,83 @@ func _build_region_gates() -> void:
 		closed.add_child(lock_sign)
 		gate.add_child(closed)
 		region_gates[rid] = {"gate": gate, "closed": closed}
+	if Adventure.enabled():
+		_build_adventure_gate()
+
+
+## 모험 문(A4): 보라 기둥과 구름 지붕. 닫혀 있으면 밧줄과 "배움터 1단계" 팻말.
+func _build_adventure_gate() -> void:
+	var pos := ADV_GATE_POS
+	var post := Color("#7a6fd6")
+	var n := Node3D.new()
+	n.add_child(MeshKit.box(Vector3(3.6, 0.06, 3.0), Color("#e6cf9b"), Vector3(0, 0.03, -0.4)))
+	for sx in [-1.7, 1.7]:
+		n.add_child(MeshKit.box(Vector3(0.36, 3.0, 0.36), post, Vector3(sx, 1.5, 0)))
+		n.add_child(MeshKit.sphere(0.3, Color("#ffcf4a"), Vector3(sx, 3.15, 0), 0.6, 10))
+	n.add_child(MeshKit.box(Vector3(4.0, 0.34, 0.44), post, Vector3(0, 2.85, 0)))
+	n.add_child(MeshKit.box(Vector3(2.6, 0.7, 0.12), Color("#fff8e1"), Vector3(0, 2.3, 0.24)))
+	for k in 3:
+		n.add_child(MeshKit.sphere(0.55 if k == 1 else 0.42, Color("#eef0fb"), Vector3(-0.9 + 0.9 * k, 3.35, 0), 0.0, 10))
+	adv_gate = RegionGate.new()
+	adv_gate.setup("to_adv_map", AdventureMapRegion.ID, "from_town", "모험 문 들어가기")
+	adv_gate.locked_label = "모험 문 (닫힘)"
+	adv_gate.lock_check = Adventure.door_lock_reason
+	adv_gate.custom_model = MeshKit.bake(n)
+	adv_gate.position = pos
+	adv_gate.rotation.y = atan2(pos.x, pos.z)
+	add_child(adv_gate)
+	for sx in [-1.7, 1.7]:
+		MeshKit.static_box(adv_gate, Vector3(0.4, 3.0, 0.4), Vector3(sx, 1.5, 0))
+	var name_sign := MeshKit.text3d("모험 문", 40, Color("#3b2f5c"), Color("#fff8e1"))
+	name_sign.position = Vector3(0, 2.3, 0.4)
+	adv_gate.add_child(name_sign)
+	_adv_closed = Node3D.new()
+	var rope := Node3D.new()
+	rope.add_child(MeshKit.box(Vector3(3.0, 0.08, 0.08), Color("#a1887f"), Vector3(0, 0.9, 0)))
+	rope.add_child(MeshKit.box(Vector3(3.0, 0.08, 0.08), Color("#a1887f"), Vector3(0, 0.5, 0)))
+	_adv_closed.add_child(MeshKit.bake(rope))
+	var lock_sign := MeshKit.text3d("배움터 1단계에 열려요", 28, Color.WHITE, Color("#5e548e"))
+	lock_sign.position = Vector3(0, 1.35, 0.1)
+	_adv_closed.add_child(lock_sign)
+	adv_gate.add_child(_adv_closed)
+
+
+## 친구가 된 보스 모형(모험 문 옆에 나란히. 문 뒤에 두면 기둥에 가리고, 문의 x축으로 늘어놓으면 화면 깊이 방향이라 서로 겹친다). 바뀐 것이 없으면 그대로 둔다.
+func _refresh_adv_friends() -> void:
+	if adv_gate == null:
+		return
+	var looks: Array = []
+	for w in Content.adv_worlds():
+		if Adventure.boss_done(String(w["id"])):
+			var bs := Content.adv_stage(String(w.get("boss_stage", "")))
+			looks.append(String(Adventure.boss_info(String(bs.get("boss_enemy", ""))).get("look", "mungesem")))
+	var key := ",".join(looks)
+	if key == _adv_friend_key:
+		return
+	_adv_friend_key = key
+	if _adv_friends:
+		_adv_friends.queue_free()
+		_adv_friends = null
+	if looks.is_empty():
+		return
+	var n := Node3D.new()
+	for i in looks.size():
+		n.add_child(AdvBoss.friend_figure(String(looks[i]), Vector3(2.6, 0, -0.4 - 1.3 * i)))
+	_adv_friends = MeshKit.bake(n)
+	_adv_friends.name = "AdvFriends"
+	adv_gate.add_child(_adv_friends)
+
+
+func adv_friend_count() -> int:
+	return 0 if _adv_friend_key == "" or _adv_friend_key == "-" else _adv_friend_key.split(",").size()
 
 
 func refresh_region_gates() -> void:
 	for rid in region_gates.keys():
 		(region_gates[rid]["closed"] as Node3D).visible = not Explore.is_open(rid)
+	if _adv_closed:
+		_adv_closed.visible = not Adventure.any_world_open()
+	_refresh_adv_friends()
 	# 입구 앞에 서 있는 동안 길이 열리면 아래 안내 글이 "(닫힘)"으로 남지 않게 다시 보낸다.
 	if player:
 		player.refresh_target()

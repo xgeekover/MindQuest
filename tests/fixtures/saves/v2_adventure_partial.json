@@ -1,0 +1,708 @@
+{
+	"achievements": {
+		"first_answer": "2026-12-18T14:14:52",
+		"level_5": "2026-12-18T14:14:52",
+		"perfect_1": "2026-12-18T14:14:52",
+		"purchases_5": "2026-12-18T14:14:52",
+		"td_3": "2026-12-18T14:14:52"
+	},
+	"adventure": {
+		"assist": null,
+		"bosses": [],
+		"stages": {
+			"w1_s1": {
+				"best_shards": 14,
+				"clear": true,
+				"clears": 2,
+				"codex": false,
+				"stars": [
+					true,
+					false,
+					true
+				]
+			}
+		},
+		"worlds": [
+			"w1"
+		]
+	},
+	"answer_log": [
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m2_bigops:b442418f25",
+			"topic": "m2_bigops"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m2_bigops:660ecbec53",
+			"topic": "m2_bigops"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m2_bigops:364a656d8d",
+			"topic": "m2_bigops"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m2_bigops:f1cc6fe43a",
+			"topic": "m2_bigops"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m2_bigops:1ba3261253",
+			"topic": "m2_bigops"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m2_muldiv:db3ea4e087",
+			"topic": "m2_muldiv"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m2_muldiv:a8683f8f56",
+			"topic": "m2_muldiv"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m2_muldiv:3ea24905ab",
+			"topic": "m2_muldiv"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m2_muldiv:bb8b933eb7",
+			"topic": "m2_muldiv"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m2_muldiv:2eff1335a5",
+			"topic": "m2_muldiv"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d2_files_09",
+			"topic": "d2_files"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d2_files_12",
+			"topic": "d2_files"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d2_files_10",
+			"topic": "d2_files"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d2_files_03",
+			"topic": "d2_files"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d2_files_02",
+			"topic": "d2_files"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d2_search_02",
+			"topic": "d2_search"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d2_search_03",
+			"topic": "d2_search"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d2_search_11",
+			"topic": "d2_search"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d2_search_10",
+			"topic": "d2_search"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d2_search_09",
+			"topic": "d2_search"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s2_lifecycle_01",
+			"topic": "s2_lifecycle"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s2_lifecycle_11",
+			"topic": "s2_lifecycle"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": false,
+			"q": "s2_lifecycle_08",
+			"topic": "s2_lifecycle"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s2_lifecycle_02",
+			"topic": "s2_lifecycle"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s2_lifecycle_10",
+			"topic": "s2_lifecycle"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s2_states_01",
+			"topic": "s2_states"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s2_states_02",
+			"topic": "s2_states"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": false,
+			"q": "s2_states_03",
+			"topic": "s2_states"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s2_states_12",
+			"topic": "s2_states"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s2_states_09",
+			"topic": "s2_states"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s2_magnet_12",
+			"topic": "s2_magnet"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s2_magnet_10",
+			"topic": "s2_magnet"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s2_magnet_02",
+			"topic": "s2_magnet"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s2_magnet_09",
+			"topic": "s2_magnet"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s2_magnet_01",
+			"topic": "s2_magnet"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s2_earth_10",
+			"topic": "s2_earth"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s2_earth_02",
+			"topic": "s2_earth"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s2_earth_11",
+			"topic": "s2_earth"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s2_earth_03",
+			"topic": "s2_earth"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s2_earth_09",
+			"topic": "s2_earth"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l2_mimetic_02",
+			"topic": "l2_mimetic"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l2_mimetic_03",
+			"topic": "l2_mimetic"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 1,
+			"ms": 4000,
+			"ok": false,
+			"q": "l2_mimetic_01",
+			"topic": "l2_mimetic"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l2_mimetic_09",
+			"topic": "l2_mimetic"
+		},
+		{
+			"at": "2026-12-18T14:14:52",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l2_mimetic_10",
+			"topic": "l2_mimetic"
+		}
+	],
+	"app": {
+		"min_reader": 2,
+		"written_by": "2.0.0"
+	},
+	"avatar": {
+		"accessory": "none",
+		"hair": "#2b1d14",
+		"hat": "hat_cap",
+		"outfit": "#e0524f",
+		"pet": "pet_puppy",
+		"shoes": "none",
+		"skin": "#f2c8a0"
+	},
+	"codex": {
+		"cx_d2_files": "2026-12-18T14:14:52",
+		"cx_d2_search": "2026-12-18T14:14:52",
+		"cx_m2_bigops": "2026-12-18T14:14:52",
+		"cx_m2_muldiv": "2026-12-18T14:14:52",
+		"cx_s2_earth": "2026-12-18T14:14:52",
+		"cx_s2_magnet": "2026-12-18T14:14:52"
+	},
+	"decor": {
+		"0": "decor_bench",
+		"3": "decor_lamp",
+		"5": "decor_tree"
+	},
+	"facility_stage": {
+		"digital": 1,
+		"math": 1,
+		"science": 1
+	},
+	"flags": {
+		"mission_done:main_digital": true,
+		"mission_done:main_math": true,
+		"mission_done:main_science": true,
+		"mission_done:main_tutorial": true
+	},
+	"inventory": {
+		"decor_bench": {
+			"qty": 1
+		},
+		"decor_lamp": {
+			"qty": 1
+		},
+		"decor_tree": {
+			"qty": 1
+		},
+		"hat_cap": {
+			"qty": 1
+		},
+		"pet_puppy": {
+			"qty": 1
+		}
+	},
+	"minigames": {
+		"mg_calc_rush": {
+			"best": 7,
+			"plays": 1
+		}
+	},
+	"missions": {
+		"daily": {
+			"d_answer10": {
+				"base": 0,
+				"claimed": false
+			},
+			"d_correct8": {
+				"base": 0,
+				"claimed": false
+			},
+			"d_creation1": {
+				"base": 0,
+				"claimed": false
+			}
+		},
+		"daily_day": "2026-12-18",
+		"main_done": [
+			"main_tutorial",
+			"main_math",
+			"main_digital",
+			"main_science"
+		]
+	},
+	"pets": {
+		"pet_puppy": {
+			"affinity": 0,
+			"places": {},
+			"pts": 2,
+			"stage": 0
+		}
+	},
+	"profile": {
+		"band": 2,
+		"coins": 1175,
+		"created_at": "2026-12-18T14:14:52",
+		"exp": 90,
+		"level": 6,
+		"nickname": "중간탐험가",
+		"play_seconds": 0,
+		"tutorial_done": true,
+		"updated_at": "2026-12-18T14:14:52"
+	},
+	"projects": {
+		"active": {},
+		"done": {}
+	},
+	"quests": {
+		"active": {},
+		"done": {},
+		"tracked": ""
+	},
+	"schema_version": 2,
+	"stats": {
+		"answers": 45,
+		"correct": 42,
+		"creations": 1,
+		"creations_saved": 0,
+		"hints": 1,
+		"minigames": 1,
+		"perfect_sessions": 6,
+		"projects": 0,
+		"purchases": 5,
+		"quests": 0,
+		"requests": 0,
+		"sessions": 9,
+		"spots": 0
+	},
+	"studio": {
+		"creations": [],
+		"home": {
+			"cells": {}
+		}
+	},
+	"topics": {
+		"d2_files": {
+			"attempts": 5,
+			"correct": 5,
+			"correct_d2": 0,
+			"correct_d3": 0,
+			"last_played": "2026-12-18T14:14:52",
+			"level": 2,
+			"recent": [],
+			"stars": 1,
+			"wrong_streak": 0
+		},
+		"d2_search": {
+			"attempts": 5,
+			"correct": 5,
+			"correct_d2": 0,
+			"correct_d3": 0,
+			"last_played": "2026-12-18T14:14:52",
+			"level": 2,
+			"recent": [],
+			"stars": 1,
+			"wrong_streak": 0
+		},
+		"l2_mimetic": {
+			"attempts": 5,
+			"correct": 4,
+			"correct_d2": 0,
+			"correct_d3": 0,
+			"last_played": "2026-12-18T14:14:52",
+			"level": 2,
+			"recent": [],
+			"stars": 0,
+			"wrong_streak": 0
+		},
+		"m2_bigops": {
+			"attempts": 5,
+			"correct": 5,
+			"correct_d2": 0,
+			"correct_d3": 0,
+			"last_played": "2026-12-18T14:14:52",
+			"level": 2,
+			"recent": [],
+			"stars": 1,
+			"wrong_streak": 0
+		},
+		"m2_muldiv": {
+			"attempts": 5,
+			"correct": 5,
+			"correct_d2": 0,
+			"correct_d3": 0,
+			"last_played": "2026-12-18T14:14:52",
+			"level": 2,
+			"recent": [],
+			"stars": 1,
+			"wrong_streak": 0
+		},
+		"s2_earth": {
+			"attempts": 5,
+			"correct": 5,
+			"correct_d2": 0,
+			"correct_d3": 0,
+			"last_played": "2026-12-18T14:14:52",
+			"level": 2,
+			"recent": [],
+			"stars": 1,
+			"wrong_streak": 0
+		},
+		"s2_lifecycle": {
+			"attempts": 5,
+			"correct": 4,
+			"correct_d2": 0,
+			"correct_d3": 0,
+			"last_played": "2026-12-18T14:14:52",
+			"level": 2,
+			"recent": [],
+			"stars": 0,
+			"wrong_streak": 0
+		},
+		"s2_magnet": {
+			"attempts": 5,
+			"correct": 5,
+			"correct_d2": 0,
+			"correct_d3": 0,
+			"last_played": "2026-12-18T14:14:52",
+			"level": 2,
+			"recent": [],
+			"stars": 1,
+			"wrong_streak": 0
+		},
+		"s2_states": {
+			"attempts": 5,
+			"correct": 4,
+			"correct_d2": 0,
+			"correct_d3": 0,
+			"last_played": "2026-12-18T14:14:52",
+			"level": 2,
+			"recent": [],
+			"stars": 0,
+			"wrong_streak": 0
+		}
+	},
+	"town": {
+		"facility_upgrades": {},
+		"hearts": {},
+		"requests": {
+			"day": "2026-12-18",
+			"list": {
+				"req_bori_price": {
+					"claimed": false,
+					"counters": {
+						"study:m2_bigops:3": 1
+					},
+					"done": true
+				},
+				"req_daon_phishing": {
+					"claimed": false,
+					"counters": {},
+					"done": false
+				},
+				"req_haram_to_mimi": {
+					"claimed": false,
+					"counters": {},
+					"done": false
+				}
+			}
+		},
+		"td_points": 71,
+		"td_seeded": true
+	},
+	"wardrobe": {
+		"sets": []
+	},
+	"world": {
+		"region": "town",
+		"unlocked": [
+			"town"
+		],
+		"visited_spots": {}
+	}
+}

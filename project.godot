@@ -7,7 +7,7 @@ config_version=5
 
 config/name="MIND QUEST"
 config/description="초등 1~6학년 3D 교육 어드벤처"
-config/version="2.0.0"
+config/version="2.1.0"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icon.svg"
@@ -29,6 +29,7 @@ Projects="*res://scripts/autoload/projects.gd"
 Studio="*res://scripts/autoload/studio.gd"
 Character="*res://scripts/autoload/character.gd"
 Explore="*res://scripts/autoload/explore.gd"
+Adventure="*res://scripts/autoload/adventure.gd"
 Audio="*res://scripts/autoload/audio.gd"
 Tts="*res://scripts/autoload/tts.gd"
 

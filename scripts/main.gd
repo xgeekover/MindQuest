@@ -18,6 +18,12 @@ var world_frozen := false
 var _freezing := false
 const MIGRATION_FAILED_TEXT := "이 기록은 새 버전으로 옮기지 못했어요. 예전 기록은 안전하게 남아 있어요."
 var in_town := false
+## 모험 모드 손맛 확인용: 디버그 실행에서 `-- --adv-test`로 켜면 마을에 들어오자마자 시험 스테이지로 간다(한 번만).
+var adv_test_on_enter := OS.is_debug_build() and "--adv-test" in OS.get_cmdline_user_args()
+## A2 흐림이 시험 스테이지: 디버그 실행에서 `-- --adv-a2`로 켜면 마을에 들어오자마자 간다(한 번만).
+var adv_a2_on_enter := OS.is_debug_build() and "--adv-a2" in OS.get_cmdline_user_args()
+## A3 보스 시험 방: 디버그 실행에서 `-- --adv-boss`로 켜면 마을에 들어오자마자 간다(한 번만).
+var adv_boss_on_enter := OS.is_debug_build() and "--adv-boss" in OS.get_cmdline_user_args()
 var _title_spin := true
 
 
@@ -30,10 +36,24 @@ func _ready() -> void:
 	regions.add_resident(town_region)
 	# 시험용 빈 지역: 디버그 빌드에서만 등록된다(배포 빌드에는 없음).
 	regions.register("test_empty", func(): return TestRegion.new(), true)
+	# 모험 모드 A1: 옆에서 보는 시험 스테이지(디버그 빌드에서만, 마을 입구 없음)
+	regions.register(AdvTestStage.ID, func(): return StageRegion.new(AdvTestStage.data(), true), true)
+	regions.register(AdvA2Stage.ID, func(): return StageRegion.new(AdvA2Stage.data(), true), true)
+	regions.register(AdvA3Boss.ID, func(): return BossRegion.new(AdvA3Boss.data(), true), true)
 	regions.register("home", func(): return HomeRegion.new(), false)
 	# E7 지식 세계: regions.json의 지역마다 하나씩(들어갈 때 짓는다)
 	for r in Content.regions():
 		regions.register(String(r["id"]), func(): return KnowledgeRegion.new(r), false)
+	# 모험 모드 A4: 모험 지도와 콘텐츠 스테이지(adventure 팩). Adventure.enabled()일 때 등록한다(2.1.0부터 배포 빌드에도).
+	if Adventure.enabled():
+		regions.register(AdventureMapRegion.ID, func(): return AdventureMapRegion.new(), false)
+		for st in Content.adv_stages():
+			var sid := String(st["id"])
+			if String(st.get("kind", "stage")) == "boss":
+				regions.register(sid, func(): return BossRegion.new(Adventure.region_data(sid), false), false)
+			else:
+				regions.register(sid, func(): return StageRegion.new(Adventure.region_data(sid), false), false)
+	EventBus.region_changed.connect(_on_region_changed)
 	ui = CanvasLayer.new()
 	ui.layer = 5
 	add_child(ui)
@@ -111,7 +131,37 @@ func _smoke_test() -> void:
 		problems.append("region %s" % regions.current_id())
 	if not OS.is_debug_build() and regions.has_region("test_empty"):
 		problems.append("test region in release build")
+	# A6(2.1.0): 모험 모드. 세 세계 12스테이지(보스 3)가 읽히고, 지도·스테이지 지역이 서고, 마을 모험 문이 있어야 한다.
+	# 숨은 시험 방(adv_test·adv_a2·adv_a3_boss)은 배포 빌드에 없어야 한다.
+	var adv_stages := 0
+	var adv_bosses := 0
+	if not Adventure.enabled():
+		problems.append("adventure disabled")
+	else:
+		if Content.adv_worlds().size() != 3:
+			problems.append("adventure worlds %d" % Content.adv_worlds().size())
+		if not regions.has_region(AdventureMapRegion.ID):
+			problems.append("adventure map region")
+		for st in Content.adv_stages():
+			var sid := String(st["id"])
+			adv_stages += 1
+			if String(st.get("kind", "stage")) == "boss":
+				adv_bosses += 1
+			if not regions.has_region(sid):
+				problems.append("adventure region %s" % sid)
+			var g := StageGrid.parse(st.get("rows", []))
+			if g.width < 10 or not g.errors.is_empty():
+				problems.append("adventure map %s %s" % [sid, g.errors])
+		if adv_stages != 12 or adv_bosses != 3:
+			problems.append("adventure stages %d bosses %d" % [adv_stages, adv_bosses])
+		if world.adv_gate == null or not is_instance_valid(world.adv_gate):
+			problems.append("adventure gate")
+	if not OS.is_debug_build():
+		for rid in [AdvTestStage.ID, AdvA2Stage.ID, AdvA3Boss.ID]:
+			if regions.has_region(rid):
+				problems.append("adventure test region %s in release build" % rid)
 	print("SMOKE facilities=%d topics=%d questions=%d renderer=%s regions=%s packs=%s debug=%s" % [Content.facilities().size(), Content.all_topics().size(), Content.question_count(), RenderingServer.get_current_rendering_method(), regions.region_ids(true), Content.pack_ids(), OS.is_debug_build()])
+	print("SMOKE adventure version=%s worlds=%d stages=%d bosses=%d" % [Game.app_version(), Content.adv_worlds().size(), adv_stages, adv_bosses])
 	print("SMOKE " + ("PASS" if problems.is_empty() else "FAIL " + str(problems)))
 	Audio.shutdown()
 	await get_tree().create_timer(0.15).timeout
@@ -193,7 +243,7 @@ func enter_town() -> void:
 	world.rig.zoom = 20.0
 	world.rig.yaw_deg = 45.0
 	world.set_input_enabled(true)
-	hud.visible = true
+	hud.visible = _hud_wanted()
 	hud.refresh()
 	Audio.play_music("town")
 	if not Game.tutorial_done():
@@ -204,6 +254,15 @@ func enter_town() -> void:
 	for text in Game.take_notices():
 		EventBus.toast.emit(text, "info")
 	_show_story.call_deferred()
+	if adv_test_on_enter and regions.has_region(AdvTestStage.ID):
+		adv_test_on_enter = false
+		regions.switch_to.call_deferred(AdvTestStage.ID)
+	elif adv_a2_on_enter and regions.has_region(AdvA2Stage.ID):
+		adv_a2_on_enter = false
+		regions.switch_to.call_deferred(AdvA2Stage.ID)
+	elif adv_boss_on_enter and regions.has_region(AdvA3Boss.ID):
+		adv_boss_on_enter = false
+		regions.switch_to.call_deferred(AdvA3Boss.ID)
 
 
 # ------------------------------------------------------------ modals
@@ -294,6 +353,16 @@ func close_all_modals() -> void:
 			(ch as ModalPanel).close()
 
 
+## 모험 스테이지(StageRegion)에서는 마을 HUD를 숨긴다. 스테이지는 자기 화면 버튼을 쓴다.
+func _hud_wanted() -> bool:
+	return not (regions.current is StageRegion or regions.current is AdventureMapRegion)
+
+
+func _on_region_changed(_id: String) -> void:
+	if in_town:
+		hud.visible = top_modal() == null and _hud_wanted()
+
+
 func _update_modal_state() -> void:
 	var open := top_modal() != null
 	EventBus.ui_modal_changed.emit(open)
@@ -302,7 +371,7 @@ func _update_modal_state() -> void:
 	hud.set_menu_enabled(not open)
 	# 창이 열려 있는 동안 HUD는 어두운 막 뒤에 가려져 쓸 수 없다. 그리지 않는다(드로우콜 R-15).
 	if in_town:
-		hud.visible = not open
+		hud.visible = not open and _hud_wanted()
 	if not _wants_frozen_world():
 		_unfreeze_world()
 

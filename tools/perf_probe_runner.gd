@@ -210,9 +210,66 @@ func run() -> void:
 	await _sample("home_full+creations_panel")
 	main.close_all_modals()
 	await _wait(5)
+	await _adventure()
 	for s in [1, 2, 3]:
 		Game.repository.delete_slot(s)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://perf_settings.cfg"))
 	Audio.shutdown()
 	await get_tree().create_timer(0.3).timeout
 	get_tree().quit()
+
+
+func _idle() -> void:
+	for i in 300:
+		if not main.regions.busy:
+			return
+		await get_tree().process_frame
+
+
+func _go(region: String, gate: String = "") -> void:
+	await _idle()
+	main.close_all_modals()
+	await _wait(1)
+	main.regions.switch_to(region, gate, true)
+	await _wait(3)
+	await _idle()
+	await _wait(6)
+
+
+## A6(2.1.0): 모험 모드. 모험 문이 있는 마을, 지도, 스테이지 12개(시작 자리), 보스 방 셋(안개 공이 날아다니는 피하기 구간).
+## 진행은 저장 칸에 바로 만든다(세 세계 열림, 도구 셋). 스테이지·보스 사이를 오가고 마지막에 마을 메모리를 다시 본다.
+func _adventure() -> void:
+	if not main.regions.has_region(AdventureMapRegion.ID):
+		print("PERF_SKIP adventure (모험 지도가 등록되지 않음)")
+		return
+	await _go("town")
+	for w in ["w1", "w2", "w3"]:
+		Game.state.adventure.open_world(w)
+	for t in [Adventure.BOOTS, Adventure.LANTERN, Adventure.GLOVES]:
+		Game.add_item(t)
+	main.world.refresh_all()
+	main.world.player.global_position = TownWorld.ADV_GATE_POS + Vector3(-1.5, 0, 4.0)
+	await _sample("adv_town_gate")
+	var mem0 := Performance.get_monitor(Performance.MEMORY_STATIC)
+	await _go(AdventureMapRegion.ID)
+	for w in ["w1", "w2", "w3"]:
+		(main.regions.current as AdventureMapRegion).show_world(w)
+		await _wait(5)
+		await _sample("adv_map_%s" % w)
+	for st in Content.adv_stages():
+		var sid := String(st["id"])
+		await _go(sid, "from_map")
+		var reg = main.regions.current
+		print("ADV build_ms ", sid, " ", snappedf(main.regions.last_build_ms, 0.1))
+		if reg is BossRegion:
+			# 피하기 구간을 4초 진행해 안개 공이 떠 있는 화면을 잰다(입력 없음, 맞아도 상관없음)
+			reg.player.set_input_enabled(false)
+			for k in 240:
+				reg.player.step_once(0)
+			await _sample("adv_%s_dodge" % sid)
+		else:
+			await _sample("adv_%s" % sid)
+	await _go("town")
+	main.world.player.global_position = TownWorld.ADV_GATE_POS + Vector3(-1.5, 0, 4.0)
+	await _sample("adv_town_after")
+	print("ADV mem_town_before_mb=%.1f after_mb=%.1f" % [mem0 / 1048576.0, Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0])

@@ -5,7 +5,7 @@ extends RefCounted
 ## 할 일 문장을 콘텐츠에 손으로 쓰지 않고 조건에서 만든다. 그래서 학년군이 바뀌어
 ## band_alt가 다른 주제를 가리키면 문장도 같이 바뀐다(T-E3-06).
 ## names: {"topic": {id: 이름}, "npc": {...}, "facility": {...}, "minigame": {...},
-##         "item": {...}, "region": {...}, "project": {...}}
+##         "item": {...}, "region": {...}, "project": {...}, "adv_stage": {...}, "adv_world": {...}}
 
 
 static func _name(names: Dictionary, kind: String, id: String) -> String:
@@ -62,6 +62,10 @@ static func goal(cond: Dictionary, names: Dictionary, depth: int = 0) -> String:
 			return "'%s' 프로젝트 끝내기" % _name(names, "project", String(cond.get("id", "")))
 		"hearts":
 			return "%s 친밀도 하트 %d개 만들기" % [_name(names, "npc", String(cond.get("npc", ""))), int(cond.get("n", 1))]
+		"adv_stage":
+			return "모험 '%s'에서 큰 등불 켜기" % _name(names, "adv_stage", String(cond.get("id", "")))
+		"adv_boss":
+			return "모험 '%s'의 보스와 친구 되기" % _name(names, "adv_world", String(cond.get("world", "")))
 		"all", "any":
 			var parts: Array = []
 			for sub in cond.get("of", []):

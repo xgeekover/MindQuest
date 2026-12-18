@@ -6,7 +6,8 @@ extends RefCounted
 ## - tools/validate_content.py가 같은 규칙으로 검사한다.
 
 const KINDS := ["facilities", "questions", "codex", "items", "achievements", "missions", "npcs", "minigames",
-	"bonds", "requests", "upgrades", "town_props", "quests", "projects", "pets", "regions", "sources"]
+	"bonds", "requests", "upgrades", "town_props", "quests", "projects", "pets", "regions", "sources",
+	"adv_worlds", "adv_stages", "adv_enemies"]
 
 var base: String
 var errors: Array = []
@@ -30,7 +31,8 @@ func load_all() -> ContentRegistry:
 	reviews.clear()
 	data = {"facilities": [], "questions": [], "codex": [], "items": [], "achievements": [],
 		"missions": {"main": [], "daily_pool": []}, "npcs": [], "minigames": [],
-		"bonds": [], "requests": [], "upgrades": [], "town_props": [], "quests": [], "projects": [], "pets": [], "regions": [], "sources": []}
+		"bonds": [], "requests": [], "upgrades": [], "town_props": [], "quests": [], "projects": [], "pets": [], "regions": [], "sources": [],
+		"adv_worlds": [], "adv_stages": [], "adv_enemies": []}
 	var manifest = _read_json("manifest.json")
 	if typeof(manifest) != TYPE_DICTIONARY:
 		errors.append("manifest.json missing or invalid")

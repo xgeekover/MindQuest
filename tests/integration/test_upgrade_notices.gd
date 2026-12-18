@@ -87,8 +87,8 @@ func test_01_take_notices_once() -> void:
 	_put("v1_mid", "slot_1.json")
 	ok(Game.load_profile(1), "1.x 기록 열기")
 	var texts := Game.take_notices()
-	eq(texts, [Game.NOTICE_TEXTS["migrated"], Game.NOTICE_TEXTS["town_seeded"]],
-		"옮김 안내 + 진행이 있는 기록은 마을 발전도 안내(E2)")
+	eq(texts, [Game.NOTICE_TEXTS["migrated"], Game.NOTICE_TEXTS["town_seeded"], Game.NOTICE_TEXTS["adventure_open"]],
+		"옮김 안내 + 진행이 있는 기록은 마을 발전도 안내(E2) + 배움터가 1단계인 기록은 모험 문 안내(A6)")
 	eq(Game.take_notices(), [], "두 번째는 비어 있음")
 	Game.unload()
 	ok(Game.load_profile(1), "다시 열기(이미 v2)")
@@ -172,3 +172,28 @@ func test_05_slot_screen_notes_and_delete_text() -> void:
 	eq(scr._status_note({}), "", "평범한 기록은 안내 없음")
 	scr.queue_free()
 	await _frames(1)
+
+
+## A6(2.1.0): 2.0.0에서 배움터를 1단계로 키운 기록을 열면 모험 문이 조용히 열리고, 마을에 들어갈 때 한 번 알린다.
+func test_06_adventure_open_notice_for_200_save() -> void:
+	_put("v2_200_mid", "slot_1.v2.json")
+	ok(Game.load_profile(1), "2.0.0 기록 열기")
+	ok(Adventure.any_world_open(), "불러오면서 첫 모험 세계가 열림")
+	eq(Game.take_notices(), [Game.NOTICE_TEXTS["adventure_open"]], "모험 문 안내만 한 번")
+	Game.save_now()
+	Game.unload()
+	ok(Game.load_profile(1), "다시 열기")
+	eq(Game.take_notices(), [], "이미 열린 기록은 다시 안내하지 않음")
+	Game.unload()
+	_put("v2_adventure_partial", "slot_2.v2.json")
+	ok(Game.load_profile(2), "모험을 이미 시작한 기록 열기")
+	eq(Game.take_notices(), [], "모험 세계가 이미 열려 있으면 안내 없음")
+	_toasts.clear()
+	Game.unload()
+	_put("v2_200_mid", "slot_3.v2.json")
+	main._on_slot_chosen(3, true)
+	await _frames(3)
+	ok(main.in_town, "마을로 들어감")
+	ok(_toasts.has(Game.NOTICE_TEXTS["adventure_open"]), "마을에 들어갈 때 모험 문 안내 토스트")
+	main.show_title()
+	await _frames(2)

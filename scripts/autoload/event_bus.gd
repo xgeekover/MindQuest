@@ -84,3 +84,10 @@ signal region_unlocked(region_id: String)
 signal marker_found(region_id: String, marker_id: String)
 ## 표식 카드를 열어 달라(지역의 표식을 눌렀을 때).
 signal open_marker(region_id: String, marker_id: String)
+## 모험 모드(A2): 흐림이가 반짝이가 됨, 스테이지 끝(별 수)
+signal adventure_enemy_cleared(stage_id: String, enemy_id: String)
+signal adventure_stage_cleared(stage_id: String, stars: int)
+## 모험 모드(A3): 보스를 이김(보스가 친구가 됨). 보상 연결은 A4.
+signal adventure_boss_cleared(world_id: String)
+## A4: 모험 세계가 처음 열림(마을 모험 문, adv_open 깃발)
+signal adventure_world_opened(world_id: String)

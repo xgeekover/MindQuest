@@ -1,27 +1,28 @@
 class_name QuizPanel
 extends ModalPanel
 ## 학습 세션 화면: 문제 → 답하기(유형별) → 피드백(정답/해설) → … → 결과.
-## 채점·보상·난이도 조정은 Learning 서비스가 맡고, 이 화면은 입력과 표시만 한다.
+## 채점·보상·난이도 조정은 Learning 서비스가 맡고, 문제 한 장의 입력·힌트·읽어 주기는 QuizCard가 맡는다.
 ## 시간 제한이 없다(ADR-004: 실패 부담 줄이기). 걸린 시간은 기록만 한다.
 
 var facility_id := ""
 var topic_id := ""
 var _q: Dictionary = {}
-var _hints_shown := 0
-var _answer = null
-var _q_started := 0
 var _phase := "question"   # question | feedback | result | confirm_quit
 var _last_result: Dictionary = {}
 var _summary: Dictionary = {}
 var _suggest_hint := false
-var _submit_btn: Button
-var _hint_box: VBoxContainer
-var _answer_view: Label
-var _choice_buttons: Array[Button] = []
-var _order_pick: Array = []
-var _match_left := ""
-var _match_pairs := {}
-var _number_edit: LineEdit
+var _card: QuizCard
+## 문제 카드 안쪽을 그대로 들여다보는 이름(테스트·캡처 도구가 쓴다).
+var _choice_buttons: Array[Button]:
+	get: return _card.choice_buttons if is_instance_valid(_card) else ([] as Array[Button])
+var _submit_btn: Button:
+	get: return _card.submit_btn if is_instance_valid(_card) else null
+var _answer:
+	get: return _card.answer if is_instance_valid(_card) else null
+var _hints_shown: int:
+	get: return _card.hints_shown if is_instance_valid(_card) else 0
+var _number_edit: LineEdit:
+	get: return _card.number_edit if is_instance_valid(_card) else null
 var _color: Color
 
 
@@ -89,297 +90,33 @@ func _progress_row() -> HBoxContainer:
 
 func _build_question() -> void:
 	_q = Learning.current_question()
+	_card = null
 	if _q.is_empty():
 		_finish()
 		return
-	_hints_shown = 0
-	_answer = null
-	_order_pick = []
-	_match_left = ""
-	_match_pairs = {}
-	_choice_buttons.clear()
-	_q_started = Time.get_ticks_msec()
 	body.add_child(_progress_row())
-	var prompt_row := UiTheme.hbox(12)
-	body.add_child(prompt_row)
-	var prompt := UiTheme.label(String(_q.get("prompt", "")), 8, "ink", "bold")
-	prompt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	prompt_row.add_child(prompt)
-	if Tts.is_available():
-		prompt_row.add_child(UiTheme.ghost_button("읽어 주기", func(): Tts.speak(_speak_text(), true), -4))
-	var vis: Dictionary = _q.get("visual", {})
-	if not vis.is_empty():
-		var vc := CenterContainer.new()
-		body.add_child(vc)
-		vc.add_child(QuizVisual.make(vis))
-	var area := UiTheme.vbox(10)
-	area.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_child(area)
-	match String(_q.get("type", "")):
-		"choice":
-			_build_choice(area)
-		"ox":
-			_build_ox(area)
-		"number":
-			_build_number(area)
-		"text":
-			_build_text(area)
-		"order":
-			_build_order(area)
-		"match":
-			_build_match(area)
-	_hint_box = UiTheme.vbox(4)
-	body.add_child(_hint_box)
-	if _suggest_hint:
-		_hint_box.add_child(UiTheme.label("어렵다면 힌트를 써 봐요. 힌트를 봐도 괜찮아요!", -2, "success", "bold"))
-	var bottom := UiTheme.hbox(12)
-	body.add_child(bottom)
-	var hints: Array = _q.get("hints", [])
-	var hint_btn := UiTheme.ghost_button("힌트 보기 (0/%d)" % hints.size(), Callable())
-	hint_btn.disabled = hints.is_empty()
-	hint_btn.pressed.connect(func():
-		_show_hint()
-		hint_btn.text = "힌트 보기 (%d/%d)" % [_hints_shown, hints.size()]
-		hint_btn.disabled = _hints_shown >= hints.size())
-	bottom.add_child(hint_btn)
-	bottom.add_child(UiTheme.spacer())
-	_submit_btn = UiTheme.color_button("정답 확인", _color, _submit, 2)
-	_submit_btn.custom_minimum_size = Vector2(220, 64)
-	_submit_btn.disabled = true
-	bottom.add_child(_submit_btn)
-	if Tts.active():
-		Tts.speak(_speak_text())
-
-
-func _speak_text() -> String:
-	var t := String(_q.get("prompt", ""))
-	if _q.has("choices"):
-		var parts := PackedStringArray()
-		for i in _q["choices"].size():
-			parts.append("%d번, %s" % [i + 1, _q["choices"][i]])
-		t += ". " + ". ".join(parts)
-	return t
-
-
-func _show_hint() -> void:
-	var hints: Array = _q.get("hints", [])
-	if _hints_shown >= hints.size():
-		return
-	var l := UiTheme.label("힌트 %d: %s" % [_hints_shown + 1, hints[_hints_shown]], -2, "ink")
-	var card := UiTheme.card("bg2", 8)
-	card.add_child(l)
-	_hint_box.add_child(card)
-	_hints_shown += 1
-	if Tts.active():
-		Tts.speak(String(hints[_hints_shown - 1]))
-
-
-func _set_answer(v) -> void:
-	_answer = v
-	if _submit_btn:
-		_submit_btn.disabled = v == null
-
-
-func _build_choice(area: VBoxContainer) -> void:
-	var choices: Array = _q.get("choices", [])
-	var grid := GridContainer.new()
-	grid.columns = 2 if choices.size() > 3 else choices.size()
-	grid.add_theme_constant_override("h_separation", 12)
-	grid.add_theme_constant_override("v_separation", 12)
-	area.add_child(grid)
-	for i in choices.size():
-		var b := UiTheme.ghost_button("%d. %s" % [i + 1, choices[i]], _pick_choice.bind(i), 4)
-		b.custom_minimum_size = Vector2(440 if grid.columns == 2 else 300, 72)
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		grid.add_child(b)
-		_choice_buttons.append(b)
-
-
-func _pick_choice(i: int) -> void:
-	for j in _choice_buttons.size():
-		var b := _choice_buttons[j]
-		if j == i:
-			var sb := UiTheme.box(UiTheme.c("bg2"), _color if not Settings.high_contrast else UiTheme.c("accent"), 14, 5)
-			b.add_theme_stylebox_override("normal", sb)
-			b.add_theme_stylebox_override("hover", sb)
-		else:
-			b.remove_theme_stylebox_override("normal")
-			b.remove_theme_stylebox_override("hover")
-			var n := UiTheme.box(UiTheme.c("bg"), UiTheme.c("primary"), 14)
-			b.add_theme_stylebox_override("normal", n)
-			b.add_theme_stylebox_override("hover", UiTheme.box(UiTheme.c("bg2"), UiTheme.c("accent"), 14, UiTheme.border_width() + 1))
-	_set_answer(i)
-
-
-func _build_ox(area: VBoxContainer) -> void:
-	var row := UiTheme.hbox(24)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	area.add_child(row)
-	for v in ["O", "X"]:
-		var b := UiTheme.ghost_button("O  맞아요" if v == "O" else "X  아니에요", Callable(), 8)
-		b.custom_minimum_size = Vector2(300, 110)
-		b.pressed.connect(func():
-			for c in _choice_buttons:
-				c.remove_theme_stylebox_override("normal")
-			var sb := UiTheme.box(UiTheme.c("bg2"), _color if not Settings.high_contrast else UiTheme.c("accent"), 14, 5)
-			b.add_theme_stylebox_override("normal", sb)
-			_set_answer(v))
-		row.add_child(b)
-		_choice_buttons.append(b)
-
-
-func _build_number(area: VBoxContainer) -> void:
-	var row := UiTheme.hbox(12)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	area.add_child(row)
-	_number_edit = LineEdit.new()
-	_number_edit.custom_minimum_size = Vector2(240, 64)
-	_number_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_number_edit.add_theme_font_size_override("font_size", UiTheme.body_size() + 10)
-	_number_edit.placeholder_text = "숫자"
-	_number_edit.text_changed.connect(func(t: String): _set_answer(t if AnswerChecker.parse_number(t) != null else null))
-	_number_edit.text_submitted.connect(_on_text_submitted)
-	row.add_child(_number_edit)
-	if String(_q.get("unit", "")) != "":
-		row.add_child(UiTheme.label(String(_q["unit"]), 6, "ink", "bold"))
-	# 화면 숫자판(1~2학년도 키보드 없이 풀 수 있게)
-	var pad := GridContainer.new()
-	pad.columns = 7
-	var pc := CenterContainer.new()
-	pc.add_child(pad)
-	area.add_child(pc)
-	for k in ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", ".", "/", "-", "지우기"]:
-		var b := UiTheme.ghost_button(k, _pad_key.bind(k), 2)
-		b.custom_minimum_size = Vector2(72 if k != "지우기" else 110, 56)
-		pad.add_child(b)
-	UiTheme.focus_later(_number_edit)
-
-
-func _pad_key(k: String) -> void:
-	if k == "지우기":
-		_number_edit.text = _number_edit.text.substr(0, maxi(0, _number_edit.text.length() - 1))
-	else:
-		_number_edit.text += k
-	_number_edit.text_changed.emit(_number_edit.text)
-
-
-func _build_text(area: VBoxContainer) -> void:
-	var e := LineEdit.new()
-	e.custom_minimum_size = Vector2(420, 64)
-	e.add_theme_font_size_override("font_size", UiTheme.body_size() + 6)
-	e.placeholder_text = "답을 써 주세요"
-	e.text_changed.connect(func(t: String): _set_answer(t if t.strip_edges() != "" else null))
-	e.text_submitted.connect(_on_text_submitted)
-	var c := CenterContainer.new()
-	c.add_child(e)
-	area.add_child(c)
-	UiTheme.focus_later(e)
-
-
-func _build_order(area: VBoxContainer) -> void:
-	area.add_child(UiTheme.label("순서대로 눌러요. 잘못 눌렀으면 '다시 고르기'를 눌러요.", -2, "ink_soft"))
-	_answer_view = UiTheme.label("", 2, "primary", "bold")
-	var av_card := UiTheme.card("bg2", 10)
-	av_card.custom_minimum_size = Vector2(0, 56)
-	av_card.add_child(_answer_view)
-	area.add_child(av_card)
-	var row := HFlowContainer.new()
-	row.add_theme_constant_override("h_separation", 10)
-	row.add_theme_constant_override("v_separation", 10)
-	area.add_child(row)
-	var items: Array = _q.get("shuffled", _q.get("answer", []))
-	for it in items:
-		var b := UiTheme.ghost_button(String(it), Callable(), 2)
-		b.custom_minimum_size = Vector2(150, 60)
-		b.pressed.connect(func():
-			_order_pick.append(String(it))
-			b.disabled = true
-			_refresh_order(items.size()))
-		row.add_child(b)
-		_choice_buttons.append(b)
-	area.add_child(UiTheme.ghost_button("다시 고르기", func():
-		_order_pick.clear()
-		for c in _choice_buttons:
-			c.disabled = false
-		_refresh_order(items.size()), -2))
-	_refresh_order(items.size())
-
-
-func _refresh_order(total: int) -> void:
-	_answer_view.text = " → ".join(PackedStringArray(_order_pick)) if not _order_pick.is_empty() else "(여기에 순서가 나타나요)"
-	_set_answer(_order_pick.duplicate() if _order_pick.size() == total else null)
-
-
-func _build_match(area: VBoxContainer) -> void:
-	area.add_child(UiTheme.label("왼쪽에서 하나, 오른쪽에서 하나를 차례로 눌러 짝을 지어요.", -2, "ink_soft"))
-	var pairs: Array = _q.get("answer", [])
-	var lefts: Array = []
-	var rights: Array = []
-	for p in pairs:
-		lefts.append(String(p[0]))
-		rights.append(String(p[1]))
-	rights.shuffle()
-	var row := UiTheme.hbox(30)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	area.add_child(row)
-	var lcol := UiTheme.vbox(8)
-	var rcol := UiTheme.vbox(8)
-	row.add_child(lcol)
-	row.add_child(rcol)
-	var lbtns := {}
-	var rbtns := {}
-	for l in lefts:
-		var b := UiTheme.ghost_button(l, Callable(), 2)
-		b.custom_minimum_size = Vector2(260, 56)
-		lcol.add_child(b)
-		lbtns[l] = b
-	for r in rights:
-		var b := UiTheme.ghost_button(r, Callable(), 2)
-		b.custom_minimum_size = Vector2(260, 56)
-		rcol.add_child(b)
-		rbtns[r] = b
-	_answer_view = UiTheme.label("", 0, "primary", "bold")
-	area.add_child(_answer_view)
-	var refresh := func():
-		var parts := PackedStringArray()
-		for k in _match_pairs.keys():
-			parts.append("%s - %s" % [k, _match_pairs[k]])
-		_answer_view.text = ", ".join(parts) if not parts.is_empty() else "(짝이 여기에 나타나요)"
-		for l in lbtns.keys():
-			var sel: bool = l == _match_left
-			lbtns[l].disabled = _match_pairs.has(l)
-			lbtns[l].add_theme_stylebox_override("normal", UiTheme.box(UiTheme.c("bg2") if sel else UiTheme.c("bg"), UiTheme.c("accent") if sel else UiTheme.c("primary"), 14, 5 if sel else -1))
-		for r in rbtns.keys():
-			rbtns[r].disabled = _match_pairs.values().has(r)
-		_set_answer(_match_pairs.duplicate() if _match_pairs.size() == pairs.size() else null)
-	for l in lbtns.keys():
-		lbtns[l].pressed.connect(func():
-			_match_left = l
-			refresh.call())
-	for r in rbtns.keys():
-		rbtns[r].pressed.connect(func():
-			if _match_left == "":
-				return
-			_match_pairs[_match_left] = r
-			_match_left = ""
-			refresh.call())
-	area.add_child(UiTheme.ghost_button("다시 짝짓기", func():
-		_match_pairs.clear()
-		_match_left = ""
-		refresh.call(), -2))
-	refresh.call()
-
-
-func _on_text_submitted(_t: String) -> void:
-	if _answer != null:
-		_submit()
+	_card = QuizCard.new()
+	_card.suggest_hint = _suggest_hint
+	_card.setup(_q, _color)
+	_card.submitted.connect(_on_card_submitted)
+	body.add_child(_card)
 
 
 func _submit() -> void:
-	if _answer == null or _phase != "question":
+	if is_instance_valid(_card):
+		_card.submit()
+
+
+## 화면 숫자판 한 칸 누르기(테스트가 쓴다).
+func _pad_key(k: String) -> void:
+	if is_instance_valid(_card):
+		_card.pad_key(k)
+
+
+func _on_card_submitted(answer, hints_shown: int, ms: int) -> void:
+	if _phase != "question":
 		return
-	var ms := Time.get_ticks_msec() - _q_started
-	_last_result = Learning.submit(_answer, _hints_shown, ms)
+	_last_result = Learning.submit(answer, hints_shown, ms)
 	_suggest_hint = bool(_last_result.get("suggest_hint", false))
 	_phase = "feedback"
 	Audio.play_sfx("correct" if _last_result.get("correct", false) else "wrong")

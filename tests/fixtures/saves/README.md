@@ -12,6 +12,9 @@
 | v1_corrupt_main.json + .bak.json | 1.1.0 | 본 파일이 쓰다 끊김(파싱 실패), 백업은 정상 |
 | v2_future_keys.json | 2.0.0 변환기 | v1_mid를 v2로 바꾼 뒤 모르는 키를 더함 |
 | v3_future.json | 2.0.0 변환기 | v2 문서에 `schema_version: 3`, `app.min_reader: 3` |
+| v2_200_mid.json | 2.0.0 (`6ce6ed0`) | 2.0.0에서 만든 중간 진행 세이브(모험 키 없음). A4 이음 테스트 기준(2026-12-18) |
+| v2_adventure_partial.json | 2.0.0 + A4 모험 키 | v2_200_mid에 `adventure`(w1 열림, 첫 스테이지 별 2개·2번 깸·도감 카드 안 주움, 보스 미완, assist 기본값 null)를 더한 문서 |
+| v2_adventure_partial_after_200.json | 2.0.0 (`6ce6ed0`) | 위 문서를 2.0.0이 읽고 코인 5를 더해 저장한 결과. 2.0.0이 모르는 `adventure` 키를 지우지 않는지 확인 |
 
 다시 만드는 법(파일이 바뀌면 변환 테스트 기대값도 다시 봐야 한다):
 
@@ -24,3 +27,13 @@ godot --headless --path /tmp/wt110 -s res://tools/golden/gen_golden.gd -- /tmp/o
 ```
 
 시각·무작위 문항 때문에 다시 만들면 바이트는 달라진다. 테스트는 바이트가 아니라 구조와 값의 보존을 비교한다.
+
+A4 모험 세이브 3개(2026-12-18)는 2.0.0 코드로 만든다:
+
+```
+mkdir -p /tmp/wt200 && git -C <저장소 사본> archive 6ce6ed0 | tar -x -C /tmp/wt200
+cp tools/golden/gen_impl.gd tools/golden/gen_adv_fixtures.gd tools/golden/gen_adv_impl.gd /tmp/wt200/tools/golden/
+godot --headless --path /tmp/wt200 --import
+godot --headless --path /tmp/wt200 -s res://tools/golden/gen_adv_fixtures.gd -- /tmp/advfx
+```
+

@@ -28,10 +28,11 @@ func test_vocabulary_defined() -> void:
 		ok(QuestRules.ACTIONS.has(t), "행동 어휘 %s 정의" % t)
 	for t in ConditionEval.IMPLEMENTED:
 		ok(ConditionEval.is_known(t), "판정 구현 %s는 어휘 안에 있음" % t)
-	# E3(T-E3-01): 어휘 전체가 판정된다. E1 7종 + E2 2종 + E3 5종(creation visit has_item project_done hearts).
+	# E3(T-E3-01): 어휘 전체가 판정된다. E1 7종 + E2 2종 + E3 5종(creation visit has_item project_done hearts)
+	# + A4 2종(adv_stage adv_boss).
 	for t in ConditionEval.TYPES.keys():
 		ok(ConditionEval.is_implemented(t), "E3부터 판정 구현: %s" % t)
-	eq(ConditionEval.IMPLEMENTED.size(), 14, "E1 7종 + E2 2종 + E3 5종")
+	eq(ConditionEval.IMPLEMENTED.size(), 16, "E1 7종 + E2 2종 + E3 5종 + A4 2종")
 	ok(not ConditionEval.is_known("script"), "어휘 밖 type은 모름")
 
 

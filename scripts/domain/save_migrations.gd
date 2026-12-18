@@ -30,6 +30,9 @@ static func v2_new_keys() -> Dictionary:
 		"pets": {},
 		"projects": {"active": {}, "done": {}},
 		"wardrobe": {"sets": []},
+		# A4(ADR-018): 모험 기록. worlds 열린 세계, stages {스테이지 id: 최고 기록}, bosses 친구가 된 보스의 세계,
+		# assist 도움 모드(null이면 학년군 기본값). 2.0.0은 이 키를 모르지만 fill_missing_v2가 모르는 키를 지우지 않는다.
+		"adventure": {"worlds": [], "stages": {}, "bosses": [], "assist": null},
 	}
 
 

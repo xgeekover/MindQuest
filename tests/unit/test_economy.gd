@@ -64,3 +64,22 @@ func _ints(a: Array) -> Array:
 	for v in a:
 		out.append(int(v))
 	return out
+
+
+## 모험 모드(A4, T-A4-06): 시뮬레이터가 읽은 보상표가 AdventureRewards·BossRules와 같고,
+## 다시 깨면 보상 코인이 0이며, 스테이지 한 판 코인이 같은 조건 학습 세션 한 번보다 적다.
+func test_adventure_rewards_match() -> void:
+	ok(fx.has("adventure"), "fixture에 모험 표")
+	var rw: Dictionary = fx["adventure"]["rewards"]
+	eq(int(rw["STAGE_FIRST_COINS"]), AdventureRewards.STAGE_FIRST_COINS)
+	eq(int(rw["STAGE_REPEAT_COINS"]), AdventureRewards.STAGE_REPEAT_COINS)
+	eq(int(rw["BOSS_FIRST_COINS"]), AdventureRewards.BOSS_FIRST_COINS)
+	eq(int(rw["BOSS_REPEAT_COINS"]), AdventureRewards.BOSS_REPEAT_COINS)
+	eq(int(rw["STAGE_FIRST_EXP"]), AdventureRewards.STAGE_FIRST_EXP)
+	eq(int(rw["BOSS_FIRST_EXP"]), AdventureRewards.BOSS_FIRST_EXP)
+	for b in [1, 2, 3]:
+		eq(int(fx["adventure"]["boss_gauge"][str(b)]), BossRules.gauge_for(b), "게이지 %d" % b)
+	eq(AdventureRewards.STAGE_REPEAT_COINS + AdventureRewards.BOSS_REPEAT_COINS, 0, "다시 깨기 보상 코인 0(OD-A10 A)")
+	for key in fx["adventure"]["summary"]:
+		var s: Dictionary = fx["adventure"]["summary"][key]
+		ok(int(s["stage_run"]) < int(s["session_coins"]), "%s: 스테이지 한 판 %d < 세션 %d" % [key, s["stage_run"], s["session_coins"]])

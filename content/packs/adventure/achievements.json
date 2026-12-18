@@ -1,0 +1,38 @@
+[
+ {
+  "id": "adv_first_friend",
+  "name": "첫 반짝이",
+  "desc": "모험에서 흐림이와 처음 친구가 됐어요.",
+  "kind": "stat",
+  "stat": "adv_friends",
+  "goal": 1,
+  "coins": 10
+ },
+ {
+  "id": "adv_w1_boss",
+  "name": "들판 보스와 친구",
+  "desc": "셈셈 들판의 뭉게셈과 친구가 됐어요.",
+  "kind": "stat",
+  "stat": "adv_bosses",
+  "goal": 1,
+  "coins": 20
+ },
+ {
+  "id": "adv_w2_boss",
+  "name": "동굴 보스와 친구",
+  "desc": "반짝 회로 동굴의 얽힘이와 친구가 됐어요.",
+  "kind": "stat",
+  "stat": "adv_bosses",
+  "goal": 2,
+  "coins": 20
+ },
+ {
+  "id": "adv_w3_boss",
+  "name": "숲 보스와 친구",
+  "desc": "새싹 탐구 숲의 졸음 안개 부엉이와 친구가 됐어요.",
+  "kind": "stat",
+  "stat": "adv_bosses",
+  "goal": 3,
+  "coins": 20
+ }
+]

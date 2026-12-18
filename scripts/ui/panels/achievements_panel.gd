@@ -9,7 +9,10 @@ func _ready() -> void:
 
 
 func _build() -> void:
-	var list := Content.achievements()
+	var list: Array = []
+	for a in Content.achievements():
+		if Achievements.visible(a):
+			list.append(a)
 	var got := 0
 	for a in list:
 		if Game.has_achievement(String(a["id"])):

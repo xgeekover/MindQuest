@@ -3,6 +3,7 @@ extends ModalPanel
 ## 지식 도감: 시설별로 모은 지식 카드. 주제에서 별 1개를 받으면 열린다.
 
 const PROJECT_TAB := "project"
+const ADV_TAB := "adventure"
 
 var facility_id := ""
 var selected := ""
@@ -17,9 +18,13 @@ func _build() -> void:
 	var facs := Content.facilities()
 	if facility_id == "" and facs.size() > 0:
 		facility_id = String(facs[0]["id"])
-	var total := Content.codex_entries().size()
+	# 모험 카드(A4)는 모험 모드가 열린 판에서만 센다.
+	var total := 0
 	var got := 0
 	for e in Content.codex_entries():
+		if not _counts(e):
+			continue
+		total += 1
 		if Game.has_codex(String(e["id"])):
 			got += 1
 	body.add_child(UiTheme.label("모은 지식 %d / %d" % [got, total], 0, "ink_soft", "bold"))
@@ -32,6 +37,8 @@ func _build() -> void:
 	# 통합 프로젝트(E4)의 "프로젝트 기록" 카드는 따로 한 칸.
 	if not Content.projects().is_empty():
 		tab_list.append([PROJECT_TAB, "프로젝트 기록"])
+	if Adventure.enabled() and not Content.adv_worlds().is_empty():
+		tab_list.append([ADV_TAB, "모험 기록"])
 	for tb in tab_list:
 		var fid := String(tb[0])
 		tabs.add_child(UiTheme.button(String(tb[1]), _set_facility.bind(fid), -4) if fid == facility_id else UiTheme.ghost_button(String(tb[1]), _set_facility.bind(fid), -4))
@@ -58,6 +65,8 @@ func _build() -> void:
 				how = "'%s' 주제에서 별 1개" % t.get("name", "")
 			elif e.has("project"):
 				how = "'%s' 프로젝트 끝내기" % Content.project(String(e["project"])).get("title", "")
+			elif String(e["facility"]) == ADV_TAB:
+				how = adventure_how(cid)
 			var b := UiTheme.ghost_button("잠김 · %s" % how, Callable(), -4)
 			b.disabled = true
 			list.add_child(b)
@@ -91,6 +100,23 @@ func _build() -> void:
 		dv.add_child(UiTheme.ghost_button("읽어 주기", func(): Tts.speak(String(e["title"]) + ". " + String(e["body"]), true), -2))
 	else:
 		dv.add_child(UiTheme.label("왼쪽에서 열린 지식 카드를 골라 보세요.", 0, "ink_soft"))
+
+
+func _counts(e: Dictionary) -> bool:
+	return String(e.get("facility", "")) != ADV_TAB or Adventure.enabled()
+
+
+## 잠긴 모험 카드를 어디서 얻는지 알려 주는 말.
+static func adventure_how(cid: String) -> String:
+	for st in Content.adv_stages():
+		if String(st.get("codex", "")) == cid:
+			var tool := String(st.get("codex_needs_tool", ""))
+			var need := " (%s 필요해요)" % Josa.i(String(Content.item(tool).get("name", "모험 도구"))) if tool != "" else ""
+			return "모험 '%s'에서 찾기%s" % [String(st.get("title", "")), need]
+	for w in Content.adv_worlds():
+		if String(w.get("boss_codex", "")) == cid:
+			return "'%s'의 보스와 친구 되기" % String(w.get("title", ""))
+	return "모험에서 찾기"
 
 
 func _set_facility(fid: String) -> void:

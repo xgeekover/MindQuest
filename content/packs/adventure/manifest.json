@@ -1,0 +1,34 @@
+{
+ "version": 1,
+ "review": "drafted",
+ "_doc": "모험 모드(A4~A5, ADR-016~018) 팩. 세계 3개(adv_worlds)·스테이지 12개(adv_stages, 지도는 tools/adventure/gen_a5_stages.py로 만듦)·흐림이 종류(adv_enemies)와 모험 도감·업적·도구 3개·미미 안내 퀘스트. 스테이지 지도는 글자 지도(docs/adventure/02 §4, 글자 뜻은 StageGrid). 문제는 기존 문항·생성기에서 가져오고 새 문항은 없다. 모험 문은 2.1.0(A6) 전까지 디버그 빌드에서만 보인다(Adventure.PUBLIC).",
+ "requires": [
+  "core",
+  "town_life",
+  "quest_world",
+  "character"
+ ],
+ "files": {
+  "adv_worlds": [
+   "worlds.json"
+  ],
+  "adv_stages": [
+   "stages.json"
+  ],
+  "adv_enemies": [
+   "enemies.json"
+  ],
+  "codex": [
+   "codex.json"
+  ],
+  "achievements": [
+   "achievements.json"
+  ],
+  "items": [
+   "items.json"
+  ],
+  "quests": [
+   "quests.json"
+  ]
+ }
+}

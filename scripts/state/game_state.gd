@@ -16,6 +16,7 @@ var studio: StudioSlice
 var pets: PetSlice
 var wardrobe: WardrobeSlice
 var projects: ProjectSlice
+var adventure: AdventureSlice
 
 
 func _init(d: Dictionary = {}) -> void:
@@ -30,6 +31,7 @@ func _init(d: Dictionary = {}) -> void:
 	pets = PetSlice.new(self)
 	wardrobe = WardrobeSlice.new(self)
 	projects = ProjectSlice.new(self)
+	adventure = AdventureSlice.new(self)
 	apply(d)
 
 
@@ -54,7 +56,7 @@ func section(key: String) -> Dictionary:
 
 
 ## 조건 판정용 읽기 전용 요약(QuestContext, ADR-010). 복사본이라 바꿔도 저장 문서에 영향이 없다.
-## 판정이 동작하는 상태 어휘(stars, flag, facility_stage, td_level, has_item, project_done, hearts)에
+## 판정이 동작하는 상태 어휘(stars, flag, facility_stage, td_level, has_item, project_done, hearts, adv_stage, adv_boss)에
 ## 필요한 값만 담는다. 문서를 읽기만 하고 빈 키를 새로 만들지 않는다.
 func quest_context() -> Dictionary:
 	var stars := {}
@@ -74,6 +76,8 @@ func quest_context() -> Dictionary:
 		"items": _ctx_items(),
 		"projects": _dict_at(_dict_at(doc, "projects"), "done").keys(),
 		"hearts": _ctx_hearts(),
+		"adv_stages": adventure.cleared_ids(),
+		"adv_bosses": adventure.bosses().duplicate(),
 	}
 
 

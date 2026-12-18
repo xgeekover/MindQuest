@@ -21,6 +21,9 @@ func _ready() -> void:
 func spawn_point(gate: String = "") -> Vector3:
 	if gate == "home":   # 내 집에서 나오면 오두막 문 앞에 선다(E5)
 		return TownWorld.HOME_GATE_POS + Vector3(-2.2, 0, 0)
+	if gate == "from_adv":   # 모험 지도에서 돌아오면 모험 문 안쪽에 선다(A4)
+		var a := TownWorld.ADV_GATE_POS
+		return a - Vector3(a.x, 0, a.z).normalized() * 2.6
 	if not Content.region(gate).is_empty():   # 탐험 지역에서 돌아오면 그 길 입구 안쪽에 선다(E7)
 		var g := TownWorld.region_gate_pos(gate)
 		return g - Vector3(g.x, 0, g.z).normalized() * 2.6

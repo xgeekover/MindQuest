@@ -8,7 +8,7 @@ extends Node
 
 const CH1_FLAG := "ch1_done"
 const MISSION_FLAG_PREFIX := "mission_done:"
-const KIND_LABEL := {"main": "이야기", "facility": "배움터", "resident": "주민"}
+const KIND_LABEL := {"main": "이야기", "facility": "배움터", "resident": "주민", "adventure": "모험"}
 
 var _busy := false
 var _again := false
@@ -35,6 +35,10 @@ func _ready() -> void:
 	EventBus.hearts_changed.connect(func(_n, _h): _on_state_changed())
 	EventBus.mission_completed.connect(func(_m): _sync_ch1())
 	EventBus.project_completed.connect(func(_p): _on_state_changed())   # project_done 조건
+	# A4: adv_stage·adv_boss 조건, adv_open 깃발(모험 퀘스트 시작 조건)
+	EventBus.adventure_stage_cleared.connect(func(_s, _n): _on_state_changed())
+	EventBus.adventure_boss_cleared.connect(func(_w): _on_state_changed())
+	EventBus.adventure_world_opened.connect(func(_w): _on_state_changed())
 
 
 func _on_state_changed() -> void:
@@ -178,7 +182,8 @@ func summary(quest_id: String) -> Dictionary:
 
 ## QuestText가 쓰는 이름표.
 func names() -> Dictionary:
-	var n := {"topic": {}, "npc": {}, "facility": {}, "minigame": {}, "item": {}, "region": {"town": "마인드 타운"}, "project": {}}
+	var n := {"topic": {}, "npc": {}, "facility": {}, "minigame": {}, "item": {}, "region": {"town": "마인드 타운", "adv_map": "모험 지도"},
+		"project": {}, "adv_stage": {}, "adv_world": {}}
 	for t in Content.all_topics():
 		n["topic"][t["id"]] = t.get("name", t["id"])
 	for npc in Content.npcs():
@@ -189,6 +194,10 @@ func names() -> Dictionary:
 		n["minigame"][m["id"]] = m.get("name", m["id"])
 	for it in Content.items():
 		n["item"][it["id"]] = it.get("name", it["id"])
+	for st in Content.adv_stages():
+		n["adv_stage"][st["id"]] = st.get("title", st["id"])
+	for w in Content.adv_worlds():
+		n["adv_world"][w["id"]] = w.get("title", w["id"])
 	return n
 
 

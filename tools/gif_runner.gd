@@ -8,6 +8,15 @@ var _rec := ""
 var _frame := 0
 var _cursor: Polygon2D
 var _layer: CanvasLayer
+## 모험 녹화: 물리 걸음마다 주인공 입력을 정해 준다(봇이 미리 해 본 입력 또는 피하기 봇)
+var _feed: Node
+var _bits: PackedInt32Array = PackedInt32Array()
+var _bit_i := 0
+var _boss_reg = null
+
+const Oracle := preload("res://tests/fixtures/answer_oracle.gd")
+const StageBot := preload("res://tests/fixtures/stage_bot.gd")
+const DodgeBot := preload("res://tests/fixtures/dodge_bot.gd")
 
 
 func _wait(f: int = 1) -> void:
@@ -257,6 +266,11 @@ func run() -> void:
 	main.world.rig.target = old_target
 	focus.queue_free()
 
+	# 5)·6) 모험 모드(2.1.0)
+	if main.regions.has_region(AdventureMapRegion.ID):
+		await _adventure_stage()
+		await _adventure_boss()
+
 	Game.unload()
 	for s in [1, 2, 3]:
 		Game.repository.delete_slot(s)
@@ -264,3 +278,173 @@ func run() -> void:
 	Audio.shutdown()
 	await get_tree().create_timer(0.3).timeout
 	get_tree().quit(0)
+
+
+# ------------------------------------------------------------ 모험 모드 (A6)
+
+func _idle() -> void:
+	for i in 300:
+		if not main.regions.busy:
+			return
+		await _wait()
+
+
+func _go(region: String, gate: String = "") -> void:
+	await _idle()
+	main.close_all_modals()
+	await _wait()
+	main.regions.switch_to(region, gate, true)
+	await _wait(2)
+	await _idle()
+	await _wait(2)
+
+
+## 물리 걸음보다 먼저 돌아 주인공의 이번 입력을 정한다(process_physics_priority가 낮을수록 먼저)
+class Feed extends Node:
+	var runner
+	func _physics_process(_d: float) -> void:
+		runner._feed_tick()
+
+
+func _feed_tick() -> void:
+	var reg = main.regions.current
+	if not (reg is StageRegion) or reg.player == null:
+		return
+	if _boss_reg != null and reg == _boss_reg:
+		reg.player.forced_bits = DodgeBot.bits(reg.arena, reg.player.motor)
+	elif _bit_i < _bits.size():
+		reg.player.forced_bits = _bits[_bit_i]
+	else:
+		reg.player.forced_bits = 0
+
+
+func _on_feed_step(_ev: Array) -> void:
+	_bit_i += 1
+
+
+## 문제 카드에서 정답을 눌러 보여 준다(객관식·OX는 보기 버튼, 나머지는 답을 넣고 확인 버튼)
+func _answer_card(card) -> void:
+	var quiz: QuizCard = card.quiz
+	if quiz == null:
+		return
+	var q: Dictionary = card._p["q"]
+	await _wait(14)
+	var t := String(q.get("type", ""))
+	if t in ["choice", "ox"] and not quiz.choice_buttons.is_empty():
+		for k in quiz.choice_buttons.size():
+			var good := AnswerChecker.check(q, k) if t == "choice" else AnswerChecker.check(q, ["O", "X"][k])
+			if good:
+				await _click(quiz.choice_buttons[k])
+				break
+	else:
+		quiz.set_answer(Oracle.right(q))
+		await _wait(6)
+	await _wait(4)
+	if quiz.submit_btn and quiz.submit_btn.is_visible_in_tree():
+		await _click(quiz.submit_btn)
+	else:
+		card.answer_with(Oracle.right(q))
+	await _wait(26)
+
+
+## 앞 장면에서 쌓인 알림(레벨 업·업적 등)이 모험 장면에 섞이지 않게 비운다(녹화 전용, 게임 동작은 그대로).
+func _clear_toasts() -> void:
+	var t = main.toasts
+	if t == null:
+		return
+	t._pending.clear()
+	for ch in t._box.get_children():
+		t._box.remove_child(ch)
+		ch.queue_free()
+
+
+## 5) 셈셈 들판 첫 스테이지: 달리고 뛰다 흐림이를 만나 문제를 풀고 반짝이로 바꾼다.
+## 길은 스테이지 봇이 먼저 한 번 끝까지 가 보며 남긴 입력을 그대로 다시 넣는다(같은 입력이면 같은 길, ADR-016).
+func _adventure_stage() -> void:
+	for w in ["w1", "w2", "w3"]:
+		Game.state.adventure.open_world(w)
+	Game.add_item(Adventure.BOOTS)
+	_feed = Feed.new()
+	_feed.runner = self
+	_feed.process_physics_priority = -100
+	add_child(_feed)
+	await _go(AdventureMapRegion.ID)
+	await _go("w1_s1", "from_map")
+	var st: StageRegion = main.regions.current
+	st.player.set_input_enabled(false)
+	st.player.recording = true
+	st.player.recorded = PackedInt32Array()
+	var bot = StageBot.new(st)
+	bot.play()
+	_bits = st.player.recorded.duplicate()
+	st.player.recording = false
+	print("adventure gif: bot steps ", _bits.size())
+	await _wait(2)
+	main.close_all_modals()
+	# 다시 들어가 녹화(처음 상태의 스테이지)
+	await _go(AdventureMapRegion.ID)
+	await _wait(6)
+	_clear_toasts()
+	_start("05_adventure")
+	await _wait(8)
+	await _go("w1_s1", "from_map")
+	st = main.regions.current
+	_bit_i = 0
+	st.player.stepped.connect(_on_feed_step)
+	st.player.set_input_enabled(true)
+	var met := 0
+	var after := 0
+	for f in 600:
+		await _wait()
+		if st.encounter != null:
+			var card = st.encounter
+			await _answer_card(card)
+			await _wait(10)
+			card.confirm()
+			met += 1
+			await _wait(4)
+			continue
+		if met > 0:
+			after += 1
+			if after > 42:
+				break
+	_stop()
+	st.player.stepped.disconnect(_on_feed_step)
+	st.player.forced_bits = -1
+
+
+## 6) 졸음 안개 부엉이 보스: 안개 공을 피하고(피하기 봇), 내려앉으면 특별 문제를 풀어 마지막 안개 칸을 걷어 친구가 된다.
+## 녹화 길이를 줄이려고 게이지는 마지막 한 칸만 남겨 둔다.
+func _adventure_boss() -> void:
+	# 실제 놀이처럼 앞 세계 보스 둘과는 이미 친구인 상태로 둔다(보스 업적은 친구 수로 세므로, 안 하면 "들판 보스" 업적이 뜬다).
+	for w in ["w1", "w2"]:
+		if Game.state.adventure.mark_boss(w):
+			Game.add_stat("adv_bosses")
+	await _wait(2)
+	await _go(AdventureMapRegion.ID)
+	await _go("w3_boss", "from_map")
+	var st: BossRegion = main.regions.current
+	Adventure.boss["cleared"] = int(Adventure.boss["total"]) - 1
+	st.boss_node.set_clear_ratio(float(Adventure.boss["cleared"]) / float(Adventure.boss["total"]))
+	st._refresh_boss_hud()
+	_boss_reg = st
+	await _wait(4)
+	_clear_toasts()
+	_start("06_boss")
+	await _wait(6)
+	for f in 400:
+		await _wait()
+		if st.win_panel != null:
+			break
+		if st.card != null:
+			var card = st.card
+			if card.phase == "question":
+				await _answer_card(card)
+			elif card.phase == "result":
+				await _wait(14)
+				card.confirm()
+	await _wait(36)
+	_stop()
+	_boss_reg = null
+	main.close_all_modals()
+	_feed.queue_free()

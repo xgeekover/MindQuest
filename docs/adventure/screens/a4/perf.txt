@@ -1,0 +1,10 @@
+PERF {"draw_calls":187,"label":"A_town_before","last_build_ms":0.0,"nodes":559.0,"primitives":123684.0,"region":"town","static_mem_mb":101.9}
+PERF {"draw_calls":125,"label":"B_town_door_closed","last_build_ms":0.0,"nodes":555.0,"primitives":73506.0,"region":"town","static_mem_mb":101.9}
+PERF {"draw_calls":28,"label":"C_map","last_build_ms":11.5,"nodes":585.0,"primitives":5076.0,"region":"adv_map","static_mem_mb":103.5}
+PERF {"draw_calls":37,"label":"D_w1_s1_start","last_build_ms":8.4,"nodes":678.0,"primitives":20688.0,"region":"w1_s1","static_mem_mb":106.2}
+PERF {"draw_calls":39,"label":"E_encounter","last_build_ms":8.4,"nodes":700.0,"primitives":22786.0,"region":"w1_s1","static_mem_mb":107.2}
+PERF {"draw_calls":37,"label":"F_codex_ledge","last_build_ms":8.4,"nodes":678.0,"primitives":20688.0,"region":"w1_s1","static_mem_mb":106.9}
+PERF {"draw_calls":55,"label":"G_w1_boss","last_build_ms":7.0,"nodes":638.0,"primitives":13128.0,"region":"w1_boss","static_mem_mb":112.1}
+MEM {"static_mb":[111.83,111.83,111.83,111.83,111.83],"step":"town_after_each_round_trip"}
+PERF {"draw_calls":193,"label":"H_town_after_5_round_trips","last_build_ms":5.6,"nodes":556.0,"primitives":124880.0,"region":"town","static_mem_mb":111.8}
+MEM {"max_draw_calls":193,"nodes_after":556.0,"nodes_before":559.0,"orphans":0.0,"step":"round_trips","town_after_mb":111.8,"town_before_mb":101.9}

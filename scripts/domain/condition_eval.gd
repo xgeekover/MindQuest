@@ -23,15 +23,17 @@ const TYPES := {
 	"td_level": ["n"],
 	"project_done": ["id"],
 	"hearts": ["npc", "n"],           # E3: 주민 친밀도 하트(주민 퀘스트 시작 조건)
+	"adv_stage": ["id"],              # A4: 모험 스테이지를 한 번이라도 깼음(큰 등불)
+	"adv_boss": ["world"],            # A4: 모험 세계 보스와 친구가 됐음
 	"all": ["of"],
 	"any": ["of"],
 }
 
 ## 판정이 동작하는 어휘. E3부터 어휘 전체가 판정된다(새 어휘를 더하면 여기에도 넣어야 판정된다).
 ## E1: talk study stars flag facility_stage all any / E2: minigame td_level
-## E3: creation visit has_item project_done hearts
+## E3: creation visit has_item project_done hearts / A4: adv_stage adv_boss
 const IMPLEMENTED := ["talk", "study", "stars", "flag", "facility_stage", "all", "any", "minigame", "td_level",
-	"creation", "visit", "has_item", "project_done", "hearts"]
+	"creation", "visit", "has_item", "project_done", "hearts", "adv_stage", "adv_boss"]
 
 ## 사건으로 판정하는 어휘. counters 키를 만든다.
 const EVENT_TYPES := ["talk", "study", "minigame", "creation", "visit"]
@@ -193,6 +195,10 @@ static func evaluate(cond, ctx: Dictionary, counters: Dictionary = {}, depth: in
 		"hearts":
 			var hearts: Dictionary = ctx.get("hearts", {})
 			return int(hearts.get(String(cond.get("npc", "")), 0)) >= int(cond.get("n", 1))
+		"adv_stage":
+			return String(cond.get("id", "")) in ctx.get("adv_stages", [])
+		"adv_boss":
+			return String(cond.get("world", "")) in ctx.get("adv_bosses", [])
 	return false
 
 

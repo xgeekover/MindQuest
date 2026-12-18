@@ -32,6 +32,10 @@ var _pack_reviews := {}
 var _regions: Array = []
 var _region_by_id := {}
 var _source_by_id := {}
+var _adv_worlds: Array = []
+var _adv_stage_by_id := {}
+var _adv_stages: Array = []
+var _adv_enemy_by_id := {}
 var load_errors: Array = []
 
 
@@ -107,6 +111,19 @@ func reload() -> void:
 	_source_by_id.clear()
 	for sd in reg.data["sources"]:
 		_source_by_id[sd["id"]] = sd
+	_adv_worlds = reg.data["adv_worlds"].duplicate()
+	_adv_worlds.sort_custom(func(a, b): return int(a.get("order", 0)) < int(b.get("order", 0)))
+	_adv_stages = reg.data["adv_stages"].duplicate()
+	_adv_stages.sort_custom(func(a, b):
+		if String(a.get("world", "")) != String(b.get("world", "")):
+			return String(a.get("world", "")) < String(b.get("world", ""))
+		return int(a.get("order", 0)) < int(b.get("order", 0)))
+	_adv_stage_by_id.clear()
+	for st in _adv_stages:
+		_adv_stage_by_id[st["id"]] = st
+	_adv_enemy_by_id.clear()
+	for en in reg.data["adv_enemies"]:
+		_adv_enemy_by_id[en["id"]] = en
 	_minigames = reg.data["minigames"]
 	_minigame_by_id.clear()
 	for mg in _minigames:
@@ -364,3 +381,38 @@ func region_marker(region_id: String, marker_id: String) -> Dictionary:
 ## 교육과정 출처 {id, curriculum, unit, refs, checked, note}.
 func source(id: String) -> Dictionary:
 	return _source_by_id.get(id, {})
+
+
+# ---------------------------------------------------------------- 모험 모드 (A4, adventure 팩)
+
+## 모험 세계 [{id, title, order, facility, unlock, boss_stage, reward_tool, boss_codex}] (order 순서)
+func adv_worlds() -> Array:
+	return _adv_worlds
+
+
+func adv_world(id: String) -> Dictionary:
+	for w in _adv_worlds:
+		if String(w["id"]) == id:
+			return w
+	return {}
+
+
+## 세계의 스테이지(order 순서, 보스 방 포함)
+func adv_stages_for(world_id: String) -> Array:
+	var out: Array = []
+	for st in _adv_stages:
+		if String(st.get("world", "")) == world_id:
+			out.append(st)
+	return out
+
+
+func adv_stages() -> Array:
+	return _adv_stages
+
+
+func adv_stage(id: String) -> Dictionary:
+	return _adv_stage_by_id.get(id, {})
+
+
+func adv_enemy(id: String) -> Dictionary:
+	return _adv_enemy_by_id.get(id, {})

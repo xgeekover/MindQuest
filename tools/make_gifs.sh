@@ -22,6 +22,8 @@ done <<'LIST'
 02_town 720 10 96
 03_study 800 12 128
 04_restore 800 12 128
+05_adventure 720 10 96
+06_boss 720 10 96
 LIST
 
 rm -r -- "$RAW"

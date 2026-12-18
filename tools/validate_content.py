@@ -15,11 +15,19 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 C = os.environ.get("MQ_CONTENT_DIR") or os.path.join(ROOT, "content")
 BASELINE = os.environ.get("MQ_BASELINE") or os.path.join(ROOT, "tools", "question_ids_baseline.json")
 KINDS = ["facilities", "questions", "codex", "items", "achievements", "missions", "npcs", "minigames",
-         "bonds", "requests", "upgrades", "town_props", "quests", "projects", "pets", "regions", "sources"]
+         "bonds", "requests", "upgrades", "town_props", "quests", "projects", "pets", "regions", "sources",
+         "adv_worlds", "adv_stages", "adv_enemies"]
 SCRIPT_DIRS = ("res://scripts/ui/minigames/", "res://scripts/ui/activities/")
 # CP-03: 무작위 보상(확률형) 금지. CP-05: 연속 접속·스트릭 보상 금지. 콘텐츠 키 이름으로 막는다.
 PROB_KEYS = re.compile(r"(chance|probab|odds|drop_rate|droprate|random_reward|gacha|loot|lottery|weight_table)", re.I)
 STREAK_KEYS = re.compile(r"(streak|login_bonus|consecutive|attendance)", re.I)
+# ADV-08(CP-15, docs/adventure/07 §4): 참고한 게임·회사·캐릭터·세계 이름을 콘텐츠 글에 쓰지 않는다.
+# 짧은 이름은 앞뒤에 한글이 붙지 않은 경우만 본다("필요시" 같은 낱말을 막지 않으려고).
+OTHER_GAME_NAMES = re.compile(
+    r"마리오|루이지|키노피오|커비|디디디|메타나이트|닌텐도|드림랜드|버섯 왕국|스타 ?얼라이즈|와들디|"
+    r"(?<![가-힣])(요시|쿠파|굼바)(?![가-힣])|"
+    r"\b(nintendo|mario|luigi|bowser|yoshi|goomba|kirby|dedede|waddle ?dee|meta ?knight|star allies|hal laboratory|dream ?land|mushroom kingdom)\b",
+    re.I)
 URL = re.compile(r"https?://|www\.|\.(com|net|kr|org|io)(/|\b)", re.I)
 TYPES = {"choice", "ox", "number", "text", "order", "match"}
 GEN_TOPICS = {"m1_addsub", "m1_multable", "m1_pattern", "m1_clock", "m2_bigops", "m2_muldiv", "m2_fraction",
@@ -401,11 +409,12 @@ def check_town(data, topics, items):
 
 # ---------------------------------------------------------------- 퀘스트 세계(E3) 검사
 QUEST_SRC = os.path.join(ROOT, "scripts", "domain", "quest_rules.gd")
-QUEST_KINDS = {"main", "facility", "resident"}
-QUEST_REGIONS = {"town"}          # E3 시점 지역. 새 지역이 생기면 여기에 더한다.
+QUEST_KINDS = {"main", "facility", "resident", "adventure"}   # adventure: 모험 안내(A4)
+QUEST_REGIONS = {"town", "adv_map"}   # E3 시점 지역 + 모험 지도(A4). 새 지역이 생기면 여기에 더한다.
 QUEST_MAX_COINS = 150             # 퀘스트 하나의 코인 보상 상한(ADR-014: 학습이 가장 큰 수입원)
 QUEST_MAX_STEPS = 20
-SYSTEM_FLAGS = {"ch1_done"}       # Quests가 1장 진행을 옮겨 적는 깃발(+ mission_done:<메인 미션 id>)
+SYSTEM_FLAGS = {"ch1_done", "adv_open"}   # Quests가 1장 진행을 옮겨 적는 깃발(+ mission_done:<메인 미션 id>),
+                                        # adv_open: 첫 모험 세계가 열리면 Adventure가 켠다(A4)
 
 
 def action_vocab():
@@ -445,6 +454,8 @@ def check_quests(data, topics, items):
     mains = [m["id"] for m in data["missions"].get("main", [])]
     produced = set(SYSTEM_FLAGS) | {"mission_done:" + m for m in mains}
     pids = {p.get("id") for p in data.get("projects", [])}
+    adv_stage_ids = {st.get("id") for st in data.get("adv_stages", [])}
+    adv_world_ids = {w.get("id") for w in data.get("adv_worlds", [])}
     for q in quests + data.get("projects", []):
         for a in q.get("rewards", []) or []:
             if isinstance(a, dict) and a.get("type") == "set_flag":
@@ -499,6 +510,12 @@ def check_quests(data, topics, items):
         elif t == "project_done":
             if c.get("id") not in pids:
                 err("%s: 없는 프로젝트 %s" % (where, c.get("id")))
+        elif t == "adv_stage":
+            if c.get("id") not in adv_stage_ids:
+                err("%s: 없는 모험 스테이지 %s" % (where, c.get("id")))
+        elif t == "adv_boss":
+            if c.get("world") not in adv_world_ids:
+                err("%s: 없는 모험 세계 %s" % (where, c.get("world")))
 
     for q in quests:
         qid = q.get("id", "?")
@@ -862,7 +879,7 @@ def check_studio(data, items):
 # 캐릭터 생활(E6). scripts/world/avatar_builder.gd가 그릴 줄 아는 모델. 새 모델을 더하면 여기에도 넣는다.
 ACCESSORY_MODELS = {"glasses", "ribbon", "scarf", "backpack", "headphones", "badge"}
 SHOE_MODELS = {"sneaker", "boot", "rain", "star"}
-TOOL_MODELS = {"magnifier", "map", "jar"}
+TOOL_MODELS = {"magnifier", "map", "jar", "boots", "lantern", "gloves"}   # boots: 구름 장화(A4), lantern·gloves: 등불 랜턴·덩굴 장갑(A5)
 PET_STAGE_COUNT = 3
 
 
@@ -874,6 +891,9 @@ def check_character(data, items):
         for a in q.get("rewards", []):
             if a.get("type") == "give_item":
                 given.add(a.get("id"))
+    for w in data.get("adv_worlds", []):   # 모험 보스를 처음 이기면 주는 도구(A4)
+        if w.get("reward_tool"):
+            given.add(w["reward_tool"])
     for it in items.values():
         kind = it.get("kind")
         model = it.get("params", {}).get("model")
@@ -892,7 +912,7 @@ def check_character(data, items):
             if it.get("price", 0) != 0:
                 err("아이템 %s: 도구는 팔지 않음(가격 0)" % it["id"])
             if it["id"] not in given:
-                err("아이템 %s: 도구를 주는 퀘스트가 없음" % it["id"])
+                err("아이템 %s: 도구를 주는 퀘스트·모험 세계가 없음" % it["id"])
             if not it.get("desc"):
                 err("아이템 %s: 도구는 desc로 쓰임을 알려야 함" % it["id"])
         else:
@@ -1018,6 +1038,261 @@ def check_knowledge(data, topics):
     return (len(regions), len(reg_topics), nq, n_markers, len(srcs))
 
 
+# ---------------------------------------------------------------- 모험 모드(A4) 검사 ADV-01~09 (docs/adventure/05 §2)
+GRID_SRC = os.path.join(ROOT, "scripts", "domain", "adventure", "stage_grid.gd")
+BOSS_SRC = os.path.join(ROOT, "scripts", "domain", "adventure", "boss_rules.gd")
+ADV_STAGE_KINDS = {"stage", "boss"}
+ADV_ROLES = {"normal", "gate", "boss"}
+ADV_LETTER_ROLE = {"E": "normal", "G": "gate"}
+ADV_BOSS_TYPES = {"order", "match", "number"}   # BossRules.PREFERRED_TYPES와 같음
+ADV_MAX_GAP = 2      # 꼭 지나야 하는 구멍 폭(칸). optional_gaps가 있으면 3까지
+ADV_MAX_CLIMB = 2    # 한 번에 오르는 땅 높이(칸)
+ADV_STAND = {"#", "=", "%", "<", ">", "|"}   # 설 수 있는 칸(A5: 구름·벨트·덩굴 포함). 이런 칸이 있는 열은 구멍이 아님
+ADV_GROUND = {"#", "<", ">"}                 # 땅 높이를 재는 칸(바닥부터 이어진 땅·벨트)
+ADV_LOOKS = {"normal": {"number", "dots", "leaf"}, "gate": {"number", "dots", "leaf"},
+             "boss": {"mungesem", "eolkimi", "owl"}}   # AdvEnemy._add_pattern·AdvBoss.LOOKS와 같음
+
+
+def grid_vocab():
+    """StageGrid의 TILE_CHARS·MARK_CHARS·MAX_W·MAX_H를 읽는다(같은 표를 두 번 쓰지 않으려고)."""
+    src = open(GRID_SRC, encoding="utf-8").read()
+    tiles = re.findall(r'"(.)":', re.search(r"const TILE_CHARS := \{(.*?)\}", src).group(1))
+    marks = dict(re.findall(r'"(.)":\s*"(\w+)"', re.search(r"const MARK_CHARS := \{(.*?)\}", src).group(1)))
+    mw = int(re.search(r"const MAX_W := (\d+)", src).group(1))
+    mh = int(re.search(r"const MAX_H := (\d+)", src).group(1))
+    return set(tiles), marks, mw, mh
+
+
+def boss_gauge():
+    src = open(BOSS_SRC, encoding="utf-8").read()
+    g = re.search(r"const GAUGE := \{(.*?)\}", src).group(1)
+    return {k: int(v) for k, v in re.findall(r"(\d+):\s*(\d+)", g)}
+
+
+def check_adventure(data, topics, items, per_topic):
+    worlds, stages, enemies = data["adv_worlds"], data["adv_stages"], data["adv_enemies"]
+    if not (worlds or stages or enemies):
+        return 0, 0, 0
+    types, impl = cond_vocab()
+    tiles, marks, max_w, max_h = grid_vocab()
+    gauge = boss_gauge()
+    codex = {c["id"]: c for c in data["codex"]}
+    en = {}
+    for e in enemies:
+        en[e["id"]] = e
+        if e.get("role") not in ADV_ROLES:
+            err("흐림이 %s: role은 %s 중 하나" % (e["id"], "·".join(sorted(ADV_ROLES))))
+        check_text(e["id"] + ".name", e.get("name"), 12)
+        check_text(e["id"] + ".desc", e.get("desc"), 80)
+        look = e.get("look")
+        if look is not None and look not in ADV_LOOKS.get(e.get("role"), set()):
+            err("흐림이 %s: 모르는 모습 look %s (%s)" % (e["id"], look, e.get("role")))
+        if e.get("role") == "boss":
+            check_text(e["id"] + ".win_line", (e.get("boss") or {}).get("win_line", "뒤죽박죽"), 60)
+            g = (e.get("boss") or {}).get("gauge", {})
+            if {k: v for k, v in g.items()} != {str(k): v for k, v in gauge.items()}:
+                err("흐림이 %s: 보스 게이지 %s가 BossRules.GAUGE %s와 다름" % (e["id"], g, gauge))
+    wids = {w["id"] for w in worlds}
+    by_world = collections.defaultdict(list)
+    for st in stages:
+        by_world[st.get("world")].append(st)
+    orders = []
+    for w in worlds:
+        wid = w["id"]
+        orders.append(w.get("order"))
+        check_text(wid + ".title", w.get("title"), 12)
+        check_text(wid + ".desc", w.get("desc"), 60)
+        if w.get("facility") not in {f["id"] for f in data["facilities"]}:
+            err("모험 세계 %s: 없는 시설 %s" % (wid, w.get("facility")))
+        if "unlock" in w:
+            for c in check_cond(wid + ".unlock", w["unlock"], types, impl):
+                if c.get("type") == "facility_stage" and c.get("id") not in {f["id"] for f in data["facilities"]}:
+                    err("모험 세계 %s: 열림 조건에 없는 시설 %s" % (wid, c.get("id")))
+        else:
+            err("모험 세계 %s: 열림 조건(unlock) 없음" % wid)
+        tool = w.get("reward_tool")
+        if tool and items.get(tool, {}).get("kind") != "tool":
+            err("모험 세계 %s: 보상 도구 %s가 도구 아이템이 아님" % (wid, tool))
+        if w.get("boss_codex") and codex.get(w["boss_codex"], {}).get("facility") != "adventure":
+            err("모험 세계 %s: 보스 도감 %s가 없거나 모험 도감이 아님" % (wid, w.get("boss_codex")))
+        for k in w:
+            if k in REWARD_KEYS:
+                err("모험 세계 %s: 보상 수치 %s는 콘텐츠에 두지 않음(AdventureRewards 상수, ADV-07)" % (wid, k))
+        # ADV-09: 보스 스테이지 하나, order는 1부터 이어지고 보스가 마지막
+        ws = sorted(by_world.get(wid, []), key=lambda x: x.get("order", 0))
+        bosses = [x for x in ws if x.get("kind") == "boss"]
+        if len(bosses) != 1:
+            err("모험 세계 %s: 보스 스테이지가 %d개(1개여야 함, ADV-09)" % (wid, len(bosses)))
+        elif bosses[0]["id"] != w.get("boss_stage"):
+            err("모험 세계 %s: boss_stage %s가 보스 스테이지 %s와 다름" % (wid, w.get("boss_stage"), bosses[0]["id"]))
+        if [x.get("order") for x in ws] != list(range(1, len(ws) + 1)):
+            err("모험 세계 %s: 스테이지 order가 1부터 이어지지 않음 %s (ADV-09)" % (wid, [x.get("order") for x in ws]))
+        if ws and ws[-1].get("kind") != "boss":
+            err("모험 세계 %s: 보스 스테이지가 마지막이 아님 (ADV-09)" % wid)
+    if sorted(orders) != list(range(1, len(orders) + 1)):
+        err("모험 세계 order가 1부터 이어지지 않음 %s" % orders)
+    sids = set()
+    for st in stages:
+        sid = st.get("id")
+        where = "모험 스테이지 %s" % sid
+        if sid in sids:
+            err("%s: id 중복" % where)
+        sids.add(sid)
+        if st.get("world") not in wids:
+            err("%s: 없는 세계 %s" % (where, st.get("world")))
+        if st.get("kind") not in ADV_STAGE_KINDS:
+            err("%s: kind는 stage·boss" % where)
+        check_text(where + ".title", st.get("title"), 12)
+        for k in st:
+            if k in REWARD_KEYS:
+                err("%s: 보상 수치 %s는 콘텐츠에 두지 않음(ADV-07)" % (where, k))
+        rows = st.get("rows") or []
+        # ADV-01
+        if not rows or len({len(r) for r in rows}) != 1:
+            err("%s: 줄 길이가 모두 같아야 함 (ADV-01)" % where)
+            continue
+        wdt, hgt = len(rows[0]), len(rows)
+        if wdt > max_w or hgt > max_h:
+            err("%s: 크기 %d×%d(최대 %d×%d, ADV-01)" % (where, wdt, hgt, max_w, max_h))
+        # ADV-02
+        found = collections.Counter()
+        for r, line in enumerate(rows):
+            for c, ch in enumerate(line):
+                if ch not in tiles and ch not in marks:
+                    err("%s: 모르는 지도 글자 '%s' (%d,%d) (ADV-02)" % (where, ch, c, r))
+                elif ch in marks:
+                    found[ch] += 1
+
+        def tile(c, r):
+            if 0 <= r < hgt and 0 <= c < wdt:
+                ch = rows[r][c]
+                return ch if ch in tiles else "."
+            return "."
+
+        def free_cell(key):
+            cell = st.get(key)
+            if not (isinstance(cell, list) and len(cell) == 2):
+                err("%s: %s 자리 [열, 줄]가 없음 (ADV-02)" % (where, key))
+                return
+            c, r = cell
+            if not (0 <= c < wdt and 0 <= r < hgt):
+                err("%s: %s %s가 지도 밖 (ADV-02)" % (where, key, cell))
+            elif tile(c, r) != "." or tile(c, r - 1) != ".":
+                err("%s: %s %s 자리가 비어 있지 않음 (ADV-02)" % (where, key, cell))
+            elif tile(c, r + 1) not in ("#", "=", "<", ">"):
+                err("%s: %s %s 바로 아래가 땅이 아님 (ADV-02)" % (where, key, cell))
+
+        free_cell("spawn")
+        free_cell("boss" if st.get("kind") == "boss" else "goal")
+        # ADV-03: 참조와 id
+        emap = st.get("enemies", {})
+        for letter, role in ADV_LETTER_ROLE.items():
+            if found[letter] and letter not in emap:
+                err("%s: 지도에 %s가 있는데 enemies에 종류가 없음 (ADV-03)" % (where, letter))
+            if letter in emap:
+                e = en.get(emap[letter])
+                if not e:
+                    err("%s: 없는 흐림이 종류 %s (ADV-03)" % (where, emap[letter]))
+                elif e.get("role") != role:
+                    err("%s: %s 자리 흐림이 %s의 role이 %s가 아님 (ADV-03)" % (where, letter, emap[letter], role))
+        if st.get("kind") == "boss":
+            be = en.get(st.get("boss_enemy"))
+            if not be or be.get("role") != "boss":
+                err("%s: boss_enemy %s가 보스 흐림이가 아님 (ADV-03)" % (where, st.get("boss_enemy")))
+        cx = st.get("codex")
+        if cx:
+            if codex.get(cx, {}).get("facility") != "adventure":
+                err("%s: 도감 %s가 없거나 모험 도감이 아님 (ADV-03)" % (where, cx))
+            if found["C"] != 1:
+                err("%s: 도감 카드 자리 C가 %d개(1개여야 함, ADV-03)" % (where, found["C"]))
+            nt = st.get("codex_needs_tool")
+            if nt and items.get(nt, {}).get("kind") != "tool":
+                err("%s: codex_needs_tool %s가 도구가 아님 (ADV-03)" % (where, nt))
+        elif found["C"]:
+            err("%s: 도감 카드 자리 C가 있는데 codex가 없음 (ADV-03)" % where)
+        mids = [m.get("id") for m in st.get("movers", [])] + [m.get("id") for m in st.get("scales", [])]
+        if len(mids) != len(set(mids)):
+            err("%s: 움직이는 발판·저울 id 중복 (ADV-03)" % where)
+        # A5 저울: 두 접시 자리가 지도 안 빈칸, 폭 1~4, 내려가는 양 0~3칸
+        for sc in st.get("scales", []):
+            for k in ("a", "b"):
+                cell = sc.get(k)
+                if not (isinstance(cell, list) and len(cell) == 2 and 0 <= cell[0] < wdt and 0 <= cell[1] < hgt):
+                    err("%s: 저울 %s 접시 %s 자리가 지도 밖 (ADV-03)" % (where, sc.get("id"), k))
+                    continue
+                for dc in range(int(sc.get("w", 2))):
+                    if tile(cell[0] + dc, cell[1]) != ".":
+                        err("%s: 저울 %s 접시 %s가 땅과 겹침 (ADV-03)" % (where, sc.get("id"), k))
+                        break
+            if not (1 <= int(sc.get("w", 2)) <= 4) or not (0 < float(sc.get("drop", 2)) <= 3):
+                err("%s: 저울 %s 폭(1~4)·내려가는 양(0~3) 범위 밖 (ADV-03)" % (where, sc.get("id")))
+        # ADV-04: 정적 근사(땅 줄 기준). 정확한 점프 검사는 Godot 테스트(Reachability)가 한다.
+        # A5: 구름·벨트·얇은 발판·덩굴이 있는 열은 구멍이 아님. 바람 구멍 열은 오르막 검사를 새로 시작한다(바람이 올려 줌).
+        ground = []
+        standable = []
+        lift = []
+        for c in range(wdt):
+            top = None
+            r = hgt - 1
+            while r >= 0 and tile(c, r) in ADV_GROUND:
+                top = r
+                r -= 1
+            ground.append(-1 if top == 0 else top)   # 꼭대기까지 막힌 열은 벽(-1): 구멍도 오르막도 아님
+            standable.append(any(tile(c, r) in ADV_STAND for r in range(hgt)))
+            lift.append(any(tile(c, r) == "w" for r in range(hgt)))
+        gap = 0
+        max_gap = 3 if st.get("optional_gaps") else ADV_MAX_GAP
+        for c in range(wdt):
+            if ground[c] is None and not standable[c]:
+                gap += 1
+                if gap > max_gap:
+                    err("%s: 꼭 지나야 하는 구멍이 %d칸 넘음 (열 %d, ADV-04)" % (where, max_gap, c))
+                    break
+            else:
+                gap = 0
+        prev = None
+        for c in range(wdt):
+            if lift[c]:
+                prev = None
+                continue
+            if ground[c] is None or ground[c] < 0:
+                continue
+            if prev is not None and prev - ground[c] > ADV_MAX_CLIMB:
+                err("%s: 땅이 한 번에 %d칸 높아짐 (열 %d, ADV-04)" % (where, prev - ground[c], c))
+            prev = ground[c]
+        # ADV-05: 학년군 1·2·3 주제
+        tp = st.get("topics", {})
+        if set(tp) != {"1", "2", "3"}:
+            err("%s: topics에 학년군 1·2·3이 모두 있어야 함 (ADV-05)" % where)
+        n_enemies = found["E"] + found["G"]
+        for b, tids in tp.items():
+            if not tids:
+                err("%s: 학년군 %s 주제 없음 (ADV-05)" % (where, b))
+            pool = boss_pool = 0
+            inf = False
+            for tid in tids:
+                t = topics.get(tid)
+                if not t:
+                    err("%s: 없는 주제 %s (ADV-05)" % (where, tid))
+                    continue
+                if str(t["band"]) != str(b):
+                    err("%s: 학년군 %s에 주제 %s(학년군 %d) (ADV-05)" % (where, b, tid, t["band"]))
+                if tid in GEN_TOPICS:
+                    inf = True
+                qs = per_topic.get(tid, [])
+                pool += len(qs)
+                boss_pool += len([q for q in qs if q.get("difficulty", 1) >= 2 or q.get("type") in ADV_BOSS_TYPES])
+            # ADV-06: 문제 수
+            if not inf:
+                if st.get("kind") == "boss":
+                    need = gauge.get(int(b), 7) * 3
+                    if boss_pool < need:
+                        err("%s: 학년군 %s 보스 후보 문제 %d개(최소 %d, ADV-06)" % (where, b, boss_pool, need))
+                elif pool < n_enemies * 2:
+                    err("%s: 학년군 %s 문제 %d개(흐림이 %d × 2 이상, ADV-06)" % (where, b, pool, n_enemies))
+    return len(worlds), len(stages), len(enemies)
+
+
 def scan_safety(path, node, trail=""):
     """모든 콘텐츠 값을 훑어 확률·스트릭 키, URL, 스크립트 경로를 검사한다."""
     if isinstance(node, dict):
@@ -1036,6 +1311,9 @@ def scan_safety(path, node, trail=""):
     elif isinstance(node, str):
         if URL.search(node):
             err("%s %s: 외부 링크 금지(CP-08) '%s'" % (path, trail, node[:40]))
+        m = OTHER_GAME_NAMES.search(node)
+        if m:
+            err("%s %s: 다른 게임·회사·캐릭터 이름 '%s' 금지(ADV-08, CP-15)" % (path, trail, m.group(0)))
 
 
 def q_sig(q):
@@ -1155,6 +1433,7 @@ def main():
     studio_counts = check_studio(data, items)
     character_counts = check_character(data, items)
     knowledge_counts = check_knowledge(data, topics)
+    adventure_counts = check_adventure(data, topics, items, per_topic)
     check_baseline(data["questions"], "--update-baseline" in sys.argv)
     print("팩 %d · 시설 %d(core %d) · 주제 %d(생성기 %d) · 문항 %d · 도감 %d · 아이템 %d · 미니게임/활동 %d" % (
         len(json.load(open(os.path.join(C, "manifest.json"), encoding="utf-8"))["load_order"]), len(facs), len(core), len(topics), len([t for t in topics if t in GEN_TOPICS]), total, len(codex), len(items), len(mgs)))
@@ -1164,6 +1443,7 @@ def main():
     print("창작 스튜디오: 가구 %d · 바닥 %d · 전시 가구 %d · 배움 조건 %d" % studio_counts)
     print("캐릭터 생활: 액세서리 %d · 신발 %d · 도구 %d · 펫 성장 %d" % character_counts)
     print("지식 세계: 지역 %d · 지역 주제 %d · 지역 문항 %d · 탐험 표식 %d · 출처 %d" % knowledge_counts)
+    print("모험 모드: 세계 %d · 스테이지 %d · 흐림이 종류 %d" % adventure_counts)
     for w in warnings:
         print("경고:", w)
     for e in errors:

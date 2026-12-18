@@ -170,6 +170,11 @@ func _drive(cond: Dictionary) -> bool:
 			_raise_hearts(String(cond["npc"]), int(cond["n"]))
 		"has_item":
 			Game.add_item(String(cond["id"]), maxi(int(cond.get("n", 1)), 1))
+		"adv_stage":
+			# A4: 모험 스테이지 한 판을 서비스로 시작해 큰 등불까지(기록·보상·신호는 실제 길 그대로)
+			Adventure.start_stage({"id": String(cond["id"]), "spawn": Vector2.ZERO, "enemies": []})
+			Adventure.finish_stage()
+			Adventure.end_stage()
 		"all":
 			for sub in cond["of"]:
 				if not _drive(sub):
@@ -210,7 +215,7 @@ func test_01_new_profile_has_no_quests() -> void:
 	eq(Quests.available_ids(), [], "복구 전에는 받을 퀘스트 없음")
 	eq(Quests.tracked_id(), "")
 	eq(Game.state.quests.flag("ch1_done"), false)
-	eq(Content.quests().size(), 22, "퀘스트 22개 실림(E3 19 + E6 도구 3)")
+	eq(Content.quests().size(), 23, "퀘스트 23개 실림(E3 19 + E6 도구 3 + A4 모험 1)")
 	eq(Quests.npc_mark("npc_math"), "")
 
 
@@ -425,6 +430,12 @@ func _open_requires(cond: Dictionary) -> bool:
 				_raise_td(int(cond["n"]))
 				return true
 		"flag":
+			if String(cond["name"]) == "adv_open" and not Game.state.quests.flag("adv_open"):
+				# A4: 모험 문은 배움터 하나가 1단계면 열린다(OD-A03 A). 열기 검사는 한 박자 늦게 오므로 직접 부른다.
+				if Progression.facility_stage("math") < 1:
+					_raise_stage("math", 1)
+				Adventure.check_unlocks()
+				return Game.state.quests.flag("adv_open")
 			if String(cond["name"]) == "mission_done:main_all2" and not Game.state.quests.flag(String(cond["name"])):
 				var raised := false
 				for f in Content.core_facilities():

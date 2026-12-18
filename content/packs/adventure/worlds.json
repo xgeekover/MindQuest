@@ -1,0 +1,75 @@
+[
+ {
+  "id": "w1",
+  "title": "셈셈 들판",
+  "order": 1,
+  "facility": "math",
+  "desc": "수와 모양 문제를 품은 흐림이들이 사는 바람 부는 들판이에요.",
+  "unlock": {
+   "type": "any",
+   "of": [
+    {
+     "type": "facility_stage",
+     "id": "math",
+     "n": 1
+    },
+    {
+     "type": "facility_stage",
+     "id": "science",
+     "n": 1
+    },
+    {
+     "type": "facility_stage",
+     "id": "library",
+     "n": 1
+    },
+    {
+     "type": "facility_stage",
+     "id": "museum",
+     "n": 1
+    },
+    {
+     "type": "facility_stage",
+     "id": "digital",
+     "n": 1
+    },
+    {
+     "type": "facility_stage",
+     "id": "workshop",
+     "n": 1
+    }
+   ]
+  },
+  "boss_stage": "w1_boss",
+  "reward_tool": "tool_cloud_boots",
+  "boss_codex": "cx_adv_w1_boss"
+ },
+ {
+  "id": "w2",
+  "title": "반짝 회로 동굴",
+  "order": 2,
+  "facility": "digital",
+  "desc": "반짝이는 회로 길에 디지털 생활 흐림이들이 숨어 있어요.",
+  "unlock": {
+   "type": "adv_boss",
+   "world": "w1"
+  },
+  "boss_stage": "w2_boss",
+  "reward_tool": "tool_lantern",
+  "boss_codex": "cx_adv_w2_boss"
+ },
+ {
+  "id": "w3",
+  "title": "새싹 탐구 숲",
+  "order": 3,
+  "facility": "science",
+  "desc": "새싹이 돋는 숲속에 과학 문제를 품은 흐림이들이 잠들어 있어요.",
+  "unlock": {
+   "type": "adv_boss",
+   "world": "w2"
+  },
+  "boss_stage": "w3_boss",
+  "reward_tool": "tool_vine_gloves",
+  "boss_codex": "cx_adv_w3_boss"
+ }
+]

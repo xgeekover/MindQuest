@@ -1,0 +1,64 @@
+[
+ {
+  "id": "q_adv_lantern_road",
+  "kind": "adventure",
+  "title": "등불 길",
+  "giver": "npc_mimi",
+  "band": [
+   1,
+   2,
+   3
+  ],
+  "desc": "마을 모험 문 너머 셈셈 들판에 흐림이들이 잠들어 있대요.",
+  "requires": [
+   {
+    "type": "flag",
+    "name": "adv_open"
+   }
+  ],
+  "steps": [
+   {
+    "id": "s1",
+    "text": "마을의 모험 문으로 들어가 모험 지도를 펼쳐요.",
+    "cond": {
+     "type": "visit",
+     "region": "adv_map"
+    }
+   },
+   {
+    "id": "s2",
+    "text": "들판 입구에서 큰 등불을 켜요.",
+    "cond": {
+     "type": "adv_stage",
+     "id": "w1_s1"
+    }
+   },
+   {
+    "id": "s3",
+    "text": "미미에게 들판 이야기를 들려줘요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_mimi"
+    }
+   }
+  ],
+  "rewards": [
+   {
+    "type": "give_coins",
+    "amount": 10
+   },
+   {
+    "type": "give_exp",
+    "amount": 20
+   }
+  ],
+  "intro": [
+   "마을 끝에 모험 문이 생겼어! 문 너머 들판에 흐림이들이 문제를 품고 졸고 있대.",
+   "흐림이를 만나면 같이 문제를 풀어 봐. 틀려도 괜찮아, 다시 하면 돼."
+  ],
+  "outro": [
+   "큰 등불을 켰구나! 반짝이들이 들판을 밝히고 있을 거야.",
+   "언덕 위 뭉게셈도 기다리고 있대. 천천히 가 보자."
+  ]
+ }
+]

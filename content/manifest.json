@@ -8,7 +8,8 @@
   "projects",
   "studio",
   "character",
-  "knowledge_world"
+  "knowledge_world",
+  "adventure"
  ],
  "optional": [
   "knowledge_world"

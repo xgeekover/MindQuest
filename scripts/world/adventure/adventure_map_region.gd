@@ -1,0 +1,381 @@
+class_name AdventureMapRegion
+extends RegionBase
+## 모험 지도 (T-A4-04, docs/adventure/02 §4). 마을 모험 문에서 들어오는 지역.
+## 작은 3D 들판 모형(길·등불 기둥·뭉게셈 언덕) 위에 화면 버튼을 둔다. 걷지 않고 버튼으로 고른다(단축키 없음).
+##  - 스테이지 버튼: 이름과 지금까지 받은 별. 앞 스테이지를 깨야 다음이 열린다(보스 방은 마지막).
+##  - 도움 모드 버튼(켜짐·꺼짐). 기본값은 1~2학년 켜짐.
+##  - "마을로" 버튼.
+## 판 기록은 Adventure(AdventureSlice)가 들고, 이 지역은 보여 주기만 한다.
+## A5: 위쪽에 세계 버튼(셈셈 들판·반짝 회로 동굴·새싹 탐구 숲). 닫힌 세계는 "(닫힘)"이고 누르면 까닭을 말한다.
+## 세계를 바꾸면 모형·목록을 그 세계로 새로 만든다. 처음 열 때는 마지막으로 본 세계(없으면 열린 세계 가운데 마지막).
+
+const ID := "adv_map"
+const ORIGIN := Vector3(0, 0, 3000)
+## 지도 위 스테이지 자리(세계 안 순서대로). 스테이지가 더 늘면 길을 따라 이어 놓는다.
+## 카메라 가로 자리. 스테이지 목록 창이 왼쪽에 있으므로 들판이 화면 오른쪽에 오게 왼쪽으로 옮긴다.
+## (오른쪽 위는 알림 자리라서 목록 창을 두지 않는다.)
+const CAM_X := -7.0
+const SPOTS := [Vector3(-5.0, 0, 1.2), Vector3(4.6, 0, -1.4), Vector3(9.0, 0, 2.4), Vector3(12.0, 0, -2.0)]
+## 세계별 지도 모형 색(하늘·바닥·꾸밈·길·보스 언덕)
+const LOOKS := {
+	"field": {"sky": Color("#bfe6ff"), "ground": Color("#8fd16a"), "bush": Color("#5cae5a"), "bush2": Color("#79c267"),
+		"path": Color("#e6cf9b"), "hill": Color("#c9c3e6"), "hill2": Color("#d9d4f0")},
+	"data": {"sky": Color("#3a4468"), "ground": Color("#56638a"), "bush": Color("#4cc3e8"), "bush2": Color("#8fe3ff"),
+		"path": Color("#9aa6c8"), "hill": Color("#7f9bb0"), "hill2": Color("#a3bccd")},
+	"forest": {"sky": Color("#d6efcf"), "ground": Color("#6fae5a"), "bush": Color("#3f8a4a"), "bush2": Color("#5fae4f"),
+		"path": Color("#c9a77a"), "hill": Color("#a99c8a"), "hill2": Color("#c4b8a6")},
+}
+
+var cam: Camera3D
+var ui: CanvasLayer
+var world_id := ""
+var _lamps := {}             # 스테이지 id -> MeshInstance3D(등불)
+var _buttons := {}           # 스테이지 id -> Button
+var _assist_btn: Button
+var _status: Label
+var _list: VBoxContainer
+var _world_buttons := {}     # 세계 id -> Button
+var _built := false
+
+
+func _init() -> void:
+	region_id = ID
+	name = "AdventureMapRegion"
+
+
+func _ready() -> void:
+	position = ORIGIN
+	world_id = Adventure.map_world if Adventure.is_world_open(Adventure.map_world) else Adventure.latest_open_world()
+	_build_all()
+
+
+func _build_all() -> void:
+	_lamps.clear()
+	_buttons.clear()
+	_world_buttons.clear()
+	_build_scene()
+	_build_ui()
+	_built = true
+	refresh()
+
+
+## 세계 버튼. 닫혀 있으면 까닭만 말한다. 바꾸면 true.
+func show_world(wid: String) -> bool:
+	var reason := Adventure.world_lock_reason(wid)
+	if reason != "":
+		say(reason)
+		Audio.play_sfx("wrong")
+		return false
+	Adventure.map_world = wid
+	if wid == world_id:
+		return true
+	world_id = wid
+	var was_current := is_current()
+	for ch in get_children():
+		remove_child(ch)
+		ch.queue_free()
+	cam = null
+	ui = null
+	_build_all()
+	if was_current:
+		cam.current = true
+		ui.visible = true
+	Audio.play_sfx("pop")
+	say(_welcome())
+	return true
+
+
+func _look() -> Dictionary:
+	return LOOKS[StageBuilder.theme_of(world_id)]
+
+
+func stages() -> Array:
+	return Content.adv_stages_for(world_id)
+
+
+# ------------------------------------------------------------ 3D 모형
+
+func _build_scene() -> void:
+	var env := WorldEnvironment.new()
+	var e := Environment.new()
+	e.background_mode = Environment.BG_COLOR
+	var lk := _look()
+	e.background_color = lk["sky"]
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color("#ffffff")
+	e.ambient_light_energy = 0.55
+	env.environment = e
+	add_child(env)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-50, -30, 0)
+	sun.light_energy = 0.9
+	add_child(sun)
+	var model := Node3D.new()
+	# 들판 바닥: 카메라에 보이는 곳을 다 덮는다(가장자리·하늘 띠가 보이지 않게)
+	model.add_child(MeshKit.box(Vector3(80, 0.6, 40), lk["ground"], Vector3(CAM_X, -0.3, -6)))
+	# 길: 스테이지 자리를 잇는 흙길 조각
+	var pts: Array = [Vector3(-11, 0, 3.0)]
+	for i in stages().size():
+		pts.append(_spot(i))
+	for i in pts.size() - 1:
+		var a: Vector3 = pts[i]
+		var b: Vector3 = pts[i + 1]
+		var mid := (a + b) * 0.5
+		var seg := MeshKit.box(Vector3(a.distance_to(b), 0.06, 1.1), lk["path"], Vector3(mid.x, 0.03, mid.z))
+		seg.rotation.y = -atan2(b.z - a.z, b.x - a.x)
+		model.add_child(seg)
+	# 들판 꾸밈: 풀 덤불, 바람개비 꽃
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261218
+	for i in 14:
+		var p := Vector3(rng.randf_range(-12, 18), 0, rng.randf_range(-6, 6))
+		var near := false
+		for q in pts:
+			if Vector2(p.x, p.z).distance_to(Vector2(q.x, q.z)) < 2.2:
+				near = true
+		if not near:
+			match StageBuilder.theme_of(world_id):
+				"data":   # 반짝 회로 동굴: 빛나는 수정 기둥
+					model.add_child(MeshKit.box(Vector3(0.5, rng.randf_range(0.8, 1.8), 0.5), (lk["bush"] as Color).lerp(lk["bush2"], rng.randf()), p + Vector3(0, 0.5, 0), 0.6))
+				"forest":   # 새싹 탐구 숲: 작은 나무
+					model.add_child(MeshKit.tree(p, rng.randf_range(0.7, 1.1), (lk["bush"] as Color).lerp(lk["bush2"], rng.randf())))
+				_:
+					model.add_child(MeshKit.sphere(rng.randf_range(0.5, 0.9), (lk["bush"] as Color).lerp(lk["bush2"], rng.randf()), p + Vector3(0, 0.3, 0), 0.0, 10))
+	# 마을 쪽 문(돌아가는 길)
+	for sx in [-0.9, 0.9]:
+		model.add_child(MeshKit.box(Vector3(0.3, 2.0, 0.3), Color("#8d6e63"), Vector3(-11 + sx, 1.0, 3.0)))
+	model.add_child(MeshKit.box(Vector3(2.4, 0.3, 0.4), Color("#7a6fd6"), Vector3(-11, 2.0, 3.0)))
+	add_child(MeshKit.bake(model))
+	# 스테이지 자리: 보통 스테이지는 등불 기둥, 보스 방은 구름 언덕
+	for i in stages().size():
+		var st: Dictionary = stages()[i]
+		var p := _spot(i)
+		if String(st.get("kind", "stage")) == "boss":
+			var hill := Node3D.new()
+			hill.add_child(MeshKit.sphere(1.6, lk["hill"], p + Vector3(0, 0.6, 0), 0.0, 14))
+			hill.add_child(MeshKit.sphere(1.1, lk["hill2"], p + Vector3(-1.2, 0.5, 0.4), 0.0, 12))
+			hill.add_child(MeshKit.sphere(1.0, lk["hill2"], p + Vector3(1.2, 0.4, -0.3), 0.0, 12))
+			add_child(MeshKit.bake(hill))
+			var lamp := MeshKit.sphere(0.34, StageProps.LANTERN_OFF, p + Vector3(0, 2.5, 0), 0.0, 10)
+			add_child(lamp)
+			_lamps[String(st["id"])] = lamp
+		else:
+			add_child(MeshKit.box(Vector3(0.22, 2.2, 0.22), StageProps.POST, p + Vector3(0, 1.1, 0)))
+			var lamp := MeshKit.sphere(0.36, StageProps.LANTERN_OFF, p + Vector3(0, 2.4, 0), 0.0, 10)
+			add_child(lamp)
+			_lamps[String(st["id"])] = lamp
+		var sign := MeshKit.text3d("%d. %s" % [i + 1, String(st.get("title", st["id"]))], 30, Color("#3b2f5c"), Color("#fffdf5"))
+		sign.position = p + Vector3(0, 3.3, 0)
+		add_child(sign)
+	cam = Camera3D.new()
+	cam.position = Vector3(CAM_X, 15.0, 15.0)
+	cam.fov = 45.0
+	add_child(cam)
+	cam.look_at(to_global(Vector3(CAM_X, 0, 0.5)))
+
+
+func _spot(i: int) -> Vector3:
+	if i < SPOTS.size():
+		return SPOTS[i]
+	return SPOTS[SPOTS.size() - 1] + Vector3(3.5 * (i - SPOTS.size() + 1), 0, 0)
+
+
+# ------------------------------------------------------------ 화면 버튼
+
+func _build_ui() -> void:
+	ui = CanvasLayer.new()
+	ui.layer = 6
+	ui.visible = false
+	add_child(ui)
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.theme = UiTheme.build()
+	ui.add_child(root)
+	var w := Content.adv_world(world_id)
+	var head := UiTheme.panel(14)
+	head.position = Vector2(20, 16)
+	root.add_child(head)
+	var hv := UiTheme.vbox(4)
+	head.add_child(hv)
+	var tabs := UiTheme.hbox(8)
+	tabs.name = "WorldTabs"
+	hv.add_child(tabs)
+	var ws := Content.adv_worlds()
+	if ws.size() > 1:
+		for wd in ws:
+			var wid := String(wd["id"])
+			var open := Adventure.is_world_open(wid)
+			var label := "%d. %s" % [int(wd.get("order", 0)), String(wd.get("title", wid))]
+			if not open:
+				label += " (닫힘)"
+			var wb := UiTheme.button(label, func(): show_world(wid), -2) if wid == world_id else UiTheme.ghost_button(label, func(): show_world(wid), -2)
+			wb.name = "World_" + wid
+			wb.custom_minimum_size = Vector2(0, 52)
+			if not open:
+				wb.modulate = Color(1, 1, 1, 0.6)
+			tabs.add_child(wb)
+			_world_buttons[wid] = wb
+	hv.add_child(UiTheme.label("모험 지도 · %s" % String(w.get("title", "")), 4, "ink", "title"))
+	var d := UiTheme.label(String(w.get("desc", "")), -2, "ink_soft")
+	d.custom_minimum_size = Vector2(640, 0)
+	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hv.add_child(d)
+	var side := UiTheme.panel(16)
+	side.name = "StageList"
+	_place(side, 0.0, 0.5, 20, -200, 450, 170)
+	side.custom_minimum_size = Vector2(430, 0)
+	root.add_child(side)
+	_list = UiTheme.vbox(10)
+	side.add_child(_list)
+	for st in stages():
+		var sid := String(st["id"])
+		var b := UiTheme.button("", func(): enter_stage(sid), 0)
+		b.name = "Stage_" + sid
+		b.custom_minimum_size = Vector2(400, 68)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		_list.add_child(b)
+		_buttons[sid] = b
+	_list.add_child(UiTheme.spacer(0, 6, false))
+	_assist_btn = UiTheme.ghost_button("", _toggle_assist, -2)
+	_assist_btn.name = "AssistButton"
+	_assist_btn.custom_minimum_size = Vector2(400, 56)
+	_list.add_child(_assist_btn)
+	var back := UiTheme.ghost_button("마을로", go_town, 0)
+	back.name = "TownButton"
+	back.custom_minimum_size = Vector2(400, 60)
+	_list.add_child(back)
+	_status = UiTheme.label("", 0, "ink", "bold")
+	_status.name = "MapStatus"
+	_place(_status, 0.5, 1.0, -150, -96, 610, -24)
+	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_status.add_theme_color_override("font_outline_color", Color.WHITE)
+	_status.add_theme_constant_override("outline_size", 8)
+	root.add_child(_status)
+
+
+## 화면 크기가 바뀌어도 자리를 지키게 앵커와 거리로 놓는다.
+func _place(c: Control, ax: float, ay: float, l: float, t: float, r: float, b: float) -> void:
+	c.anchor_left = ax
+	c.anchor_right = ax
+	c.anchor_top = ay
+	c.anchor_bottom = ay
+	c.offset_left = l
+	c.offset_top = t
+	c.offset_right = r
+	c.offset_bottom = b
+
+
+## 버튼 글·등불·도움 모드 글을 기록에 맞춘다.
+func refresh() -> void:
+	for i in stages().size():
+		var st: Dictionary = stages()[i]
+		var sid := String(st["id"])
+		var open := Adventure.stage_open(sid)
+		var rec := Adventure.stage_record(sid)
+		var cleared := bool(rec.get("clear", false))
+		var t := "%d. %s" % [i + 1, String(st.get("title", sid))]
+		if not open:
+			t += "  (닫힘)"
+		elif String(st.get("kind", "stage")) == "boss":
+			t += "  · 친구가 됐어요" if Adventure.boss_done(world_id) else "  · 보스"
+		else:
+			var n := 0
+			for b in Adventure.stars_of(sid):
+				n += int(b)
+			t += "  " + UiTheme.stars_text(n)
+			if String(st.get("codex", "")) != "" and Adventure.codex_taken(sid):
+				t += " · 카드"
+		var btn: Button = _buttons.get(sid)
+		if btn:
+			btn.text = t
+			btn.modulate = Color(1, 1, 1, 1) if open else Color(1, 1, 1, 0.6)
+		var lamp: MeshInstance3D = _lamps.get(sid)
+		if lamp:
+			lamp.material_override = MeshKit.mat(StageProps.LANTERN_ON if cleared else StageProps.LANTERN_OFF, 1.4 if cleared else 0.0)
+	if _assist_btn:
+		_assist_btn.text = "도움 모드: %s" % ("켜짐" if Adventure.assist_on() else "꺼짐")
+
+
+func _toggle_assist() -> void:
+	Adventure.set_assist(not Adventure.assist_on())
+	refresh()
+	say("도움 모드를 %s. 낭떠러지에서 하트가 줄지 않고, 보스 방에서는 피하기 없이 문제만 나와요." % ("켰어요" if Adventure.assist_on() else "껐어요"))
+
+
+## 스테이지 버튼. 닫혀 있으면 까닭만 보여 준다. 들어가면 true.
+func enter_stage(stage_id: String) -> bool:
+	var reason := Adventure.stage_lock_reason(stage_id)
+	if reason != "":
+		say(reason)
+		Audio.play_sfx("wrong")
+		return false
+	var host := get_parent() as RegionHost
+	if host == null:
+		return false
+	Audio.play_sfx("pop")
+	return host.switch_to(stage_id, "from_map")
+
+
+func go_town() -> void:
+	var host := get_parent() as RegionHost
+	if host:
+		host.switch_to("town", "from_adv")
+
+
+func say(text: String) -> void:
+	if _status:
+		_status.text = text
+
+
+func world_button_text(wid: String) -> String:
+	var b: Button = _world_buttons.get(wid)
+	return b.text if b else ""
+
+
+func status_text() -> String:
+	return _status.text if _status else ""
+
+
+func button_text(stage_id: String) -> String:
+	var b: Button = _buttons.get(stage_id)
+	return b.text if b else ""
+
+
+# ------------------------------------------------------------ RegionBase
+
+func set_input_enabled(on: bool) -> void:
+	if ui and is_current():
+		ui.visible = on
+
+
+func is_current() -> bool:
+	var host := get_parent() as RegionHost
+	return host != null and host.current == self
+
+
+func on_enter(_gate: String = "") -> void:
+	refresh()
+	cam.current = true
+	ui.visible = true
+	say(_welcome())
+
+
+## 지도 아래 안내 한 줄: 가진 모험 도구를 알려 준다.
+func _welcome() -> String:
+	var lines := []
+	if Character.has_tool(Adventure.BOOTS):
+		lines.append("구름 장화로 공중에서 한 번 더 뛰어요")
+	if Character.has_tool(Adventure.LANTERN):
+		lines.append("등불 랜턴으로 숨은 발판을 비춰요")
+	if Character.has_tool(Adventure.GLOVES):
+		lines.append("덩굴 장갑으로 덩굴 벽을 올라요")
+	if lines.is_empty():
+		return "가고 싶은 곳을 골라요."
+	return ". ".join(lines) + ". 지나온 스테이지의 숨은 카드를 찾아봐요!"
+
+
+func on_exit() -> void:
+	if ui:
+		ui.visible = false

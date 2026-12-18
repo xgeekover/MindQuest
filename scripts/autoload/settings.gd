@@ -84,6 +84,11 @@ func _ensure_input_map() -> void:
 		"move_down": [KEY_S, KEY_DOWN],
 		"move_left": [KEY_A, KEY_LEFT],
 		"move_right": [KEY_D, KEY_RIGHT],
+		# 모험 모드(A1, OD-A01 A): 옆에서 보는 스테이지의 달리기·점프. 같은 기능의 화면 버튼이 늘 함께 보인다.
+		# 이것도 이동 수단이지 메뉴를 여는 단축키가 아니다(docs/adventure/01 §3).
+		"adv_left": [KEY_A, KEY_LEFT],
+		"adv_right": [KEY_D, KEY_RIGHT],
+		"adv_jump": [KEY_SPACE, KEY_W, KEY_UP],
 	}
 	for action in map.keys():
 		if not InputMap.has_action(action):

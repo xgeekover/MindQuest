@@ -51,6 +51,14 @@ func progress(a: Dictionary) -> int:
 	return 0
 
 
+## 화면에 보일 업적인가. 모험 업적(stat이 adv_로 시작)은 모험 모드가 열린 판에서만 보인다.
+## 판정(check_all)은 그대로 한다. 모험을 할 수 없으면 그 통계가 오르지 않기 때문이다.
+func visible(a: Dictionary) -> bool:
+	if String(a.get("stat", "")).begins_with("adv_"):
+		return Adventure.enabled()
+	return true
+
+
 ## 가진 아이템 중 kinds에 드는 종류 수. 콘텐츠에 없는 id는 세지 않는다.
 func item_count_of(kinds: Array) -> int:
 	var n := 0

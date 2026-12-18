@@ -60,7 +60,13 @@ func test_01_starts_in_town() -> void:
 	ok(host.current is TownRegion, "마을은 TownRegion으로 감쌈")
 	ok(main.world == main.town_region.town, "main.world는 그대로 TownWorld")
 	eq(_players().size(), 1, "플레이어 그룹에는 활성 지역 하나")
-	eq(host.region_ids(), ["town", "home", "forest", "seashore"], "보이는 지역 목록: 마을·내 집(E5)·초록 숲·바닷가(E7)")
+	var want := ["town", "home", "forest", "seashore"]
+	# 모험 모드(A4)가 켜진 판(디버그 빌드)에는 모험 지도와 첫 세계 스테이지가 이어서 등록된다.
+	if Adventure.enabled():
+		want.append("adv_map")
+		for st in Content.adv_stages():
+			want.append(String(st["id"]))
+	eq(host.region_ids(), want, "보이는 지역 목록: 마을·내 집(E5)·초록 숲·바닷가(E7)·모험(A4)")
 	ok(host.region_ids(true).has("test_empty"), "디버그 빌드에는 시험용 지역 등록")
 	ok(not host.switch_to("town"), "같은 지역으로는 전환 안 함")
 	ok(not host.switch_to("nowhere"), "모르는 지역은 거부")

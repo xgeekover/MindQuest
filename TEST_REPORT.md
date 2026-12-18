@@ -198,3 +198,12 @@ Linux 실행 시 나오는 오류 로그 3줄(`status < 0`, `synth is null` 2번
 - 1.x 문항 작성 도구 6개로 다시 만든 파일이 content와 바이트까지 같음.
 - Windows·Linux 전체판 내보내기 성공. Linux 전체판 `--smoke-test`: SMOKE PASS(시설 8·주제 87·문항 1,464, 팩 7개). 음성 엔진이 없다는 TTS 오류만 나옴(기존과 같음).
 - 실제 Windows 실행은 하지 않음(미검증).
+
+## 19. 모험 A6·2.1.0 확인 (2026-12-18, 외부 배포 안 함)
+
+- 자동 테스트(/tmp 사본): 324개, 6,990검사, 실패 0. 콘텐츠 검사기 PASS, 경고 0.
+- Windows·Linux 배포판과 디버그판 내보내기 4개 모두 종료 코드 0.
+- Linux 배포판 `--smoke-test`: SMOKE PASS, debug=false, 지역 17개(시험 방 없음), `SMOKE adventure version=2.1.0 worlds=3 stages=12 bosses=3`.
+- Linux 디버그판 `--smoke-test`: SMOKE PASS(adv_test·adv_a2·adv_a3_boss 포함).
+- perf_probe: 스테이지 드로우콜 34~47·노드 824~853·만들기 8.2~11.3ms, 보스 58/67/58·노드 787~799, 지도 103~127, 마을 문 앞 188/704. 메모리 116.1→125.1MB. 노드 예산 800 넘음(다 자란 마을이 메모리에 남아 있음, 고치지 않고 Joon 판단으로 남김).
+- 실제 Windows 실행·손맛·터치는 하지 않음(미검증). 확인 목록은 docs/adventure/UPGRADE_CHECKLIST_2.1.0.md와 PHASE_A6.md 7절.

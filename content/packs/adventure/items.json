@@ -1,0 +1,35 @@
+[
+ {
+  "id": "tool_cloud_boots",
+  "kind": "tool",
+  "name": "구름 장화",
+  "price": 0,
+  "desc": "뛰어오른 뒤 공중에서 한 번 더 뛸 수 있어요. 높은 곳에 닿아요.",
+  "params": {
+   "model": "boots",
+   "color": "#e3f2fd"
+  }
+ },
+ {
+  "id": "tool_lantern",
+  "kind": "tool",
+  "name": "등불 랜턴",
+  "price": 0,
+  "desc": "숨어 있던 발판을 환하게 비춰 밟을 수 있게 해요.",
+  "params": {
+   "model": "lantern",
+   "color": "#ffd54f"
+  }
+ },
+ {
+  "id": "tool_vine_gloves",
+  "kind": "tool",
+  "name": "덩굴 장갑",
+  "price": 0,
+  "desc": "덩굴 벽을 붙잡고 위로 올라갈 수 있어요.",
+  "params": {
+   "model": "gloves",
+   "color": "#81c784"
+  }
+ }
+]

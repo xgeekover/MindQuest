@@ -23,8 +23,32 @@ func session_length(band: int) -> int:
 
 ## 주제의 적응형 level에 맞춰 문항을 구성한다.
 func build_questions(topic_id: String, level: int, count: int) -> Array:
+	return _build(topic_id, level, count, {}, false)
+
+
+## 모험 모드용 한 문제. exclude_ids(같은 판에서 이미 낸 문항)는 반드시 피한다.
+## level < 1이면 주제의 지금 적응형 level을 쓴다. 낼 문항이 없으면 {}.
+## 수학 생성기 주제는 학습 세션처럼 은행 문항과 생성 문항을 반반 비율로 섞는다.
+func ask_one(topic_id: String, exclude_ids: Array = [], level: int = -1) -> Dictionary:
+	var lv := level
+	if lv < 1:
+		lv = int(Game.topic_progress(topic_id).get("level", 1)) if Game.has_profile() else 1
+	var ex := {}
+	for id in exclude_ids:
+		ex[String(id)] = true
+	var qs := _build(topic_id, lv, 1, ex, true)
+	return {} if qs.is_empty() else qs[0]
+
+
+func _build(topic_id: String, level: int, count: int, exclude: Dictionary, single_mix: bool) -> Array:
 	var t := Content.topic(topic_id)
-	var bank := Content.questions_for(topic_id)
+	var bank: Array = Content.questions_for(topic_id)
+	if not exclude.is_empty():
+		var kept: Array = []
+		for q in bank:
+			if not exclude.has(String(q["id"])):
+				kept.append(q)
+		bank = kept
 	var recent := Game.recent_question_ids(topic_id) if Game.has_profile() else []
 	var out: Array = []
 	var gen := bool(t.get("generator", false)) and MathGenerator.supports(topic_id)
@@ -32,6 +56,8 @@ func build_questions(topic_id: String, level: int, count: int) -> Array:
 		var bank_quota := 0
 		if not bank.is_empty():
 			bank_quota = count / 2
+			if single_mix and count == 1 and rng.randf() < 0.5:
+				bank_quota = 1
 		if bank_quota > 0:
 			out = QuestionPicker.pick(bank, level, recent, bank_quota, rng)
 		var guard := 0
@@ -39,7 +65,7 @@ func build_questions(topic_id: String, level: int, count: int) -> Array:
 		while out.size() < count and guard < 100:
 			guard += 1
 			var q := MathGenerator.generate(topic_id, level, rng)
-			if q.is_empty() or seen.has(q["id"]):
+			if q.is_empty() or seen.has(q["id"]) or exclude.has(String(q["id"])):
 				continue
 			seen[q["id"]] = true
 			out.append(q)
@@ -102,8 +128,29 @@ func submit(answer, hints_used: int = 0, ms: int = 0) -> Dictionary:
 	var q := current_question()
 	if q.is_empty():
 		return {}
+	var result := _grade_and_record(String(session["topic"]), q, answer, hints_used, ms)
+	if bool(result["correct"]):
+		session["correct"] = int(session["correct"]) + 1
+	session["results"].append(result)
+	session["index"] = int(session["index"]) + 1
+	EventBus.answer_checked.emit(result)
+	return result
+
+
+## 세션 밖에서 문제 하나를 채점한다(모험 모드). 기록·적응형 갱신·보상은 세션 문제와 똑같다.
+## 세션 상태는 건드리지 않는다.
+func submit_one(topic_id: String, q: Dictionary, answer, hints_used: int = 0, ms: int = 0) -> Dictionary:
+	if q.is_empty():
+		return {}
+	var result := _grade_and_record(topic_id, q, answer, hints_used, ms)
+	EventBus.answer_checked.emit(result)
+	return result
+
+
+## 채점 → 주제 진행·적응형 level → 답 기록·통계 → 경험치·코인. 세션과 모험이 같이 쓴다.
+## ms(응답 시간)는 기록만 하고 보상 계산에는 넘기지 않는다.
+func _grade_and_record(topic_id: String, q: Dictionary, answer, hints_used: int, ms: int) -> Dictionary:
 	var correct := AnswerChecker.check(q, answer)
-	var topic_id := String(session["topic"])
 	var prog := Game.topic_progress(topic_id)
 	var diff := int(q.get("difficulty", 1))
 	prog["attempts"] = int(prog["attempts"]) + 1
@@ -129,19 +176,13 @@ func submit(answer, hints_used: int = 0, ms: int = 0) -> Dictionary:
 	var coin_gain := RewardRules.answer_coins(correct, hints_used)
 	Progression.grant_exp(exp_gain)
 	Progression.grant_coins(coin_gain)
-	if correct:
-		session["correct"] = int(session["correct"]) + 1
-	var result := {
+	return {
 		"correct": correct, "question": q, "answer_text": AnswerChecker.answer_text(q),
 		"explanation": String(q.get("explanation", "")), "exp": exp_gain, "coins": coin_gain,
 		"promoted": upd["promoted"], "demoted": upd["demoted"], "suggest_hint": upd["suggest_hint"],
 		"message": PRAISE[rng.randi_range(0, PRAISE.size() - 1)] if correct else ENCOURAGE[rng.randi_range(0, ENCOURAGE.size() - 1)],
 		"level": prog["level"],
 	}
-	session["results"].append(result)
-	session["index"] = int(session["index"]) + 1
-	EventBus.answer_checked.emit(result)
-	return result
 
 
 ## 세션 종료 처리(보너스·별·도감·저장). 요약 dict를 돌려준다.

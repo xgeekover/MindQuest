@@ -1,10 +1,10 @@
 # MIND QUEST
 
-초등 1~6학년을 위한 Windows용 3D 아이소메트릭 교육 어드벤처. 꺼진 마을 MIND TOWN을 돌아다니며 수학·과학·국어·사회·디지털·예술 시설을 공부로 다시 밝힌다. 2.0.0부터는 마을이 자라고, 퀘스트·프로젝트·내 집·펫·탐험 지역이 생겼다.
+초등 1~6학년을 위한 Windows용 3D 아이소메트릭 교육 어드벤처. 꺼진 마을 MIND TOWN을 돌아다니며 수학·과학·국어·사회·디지털·예술 시설을 공부로 다시 밝힌다. 2.0.0부터는 마을이 자라고, 퀘스트·프로젝트·내 집·펫·탐험 지역이 생겼다. 2.1.0에는 옆으로 달리고 뛰며 흐림이에게 문제를 풀어 주는 모험 모드가 더해졌다.
 
 - 엔진: Godot 4.8-stable, GDScript, Compatibility(OpenGL 3.3) 렌더러
 - 오프라인 전용. 광고·채팅·현금 결제·확률형 아이템 없음
-- 상태: 2.0.0 배포 준비(문항 1,464개. 2.0.0 새 문항은 AI 교사 역할 검수만 거쳤고 실제 교사 검수는 아직 아님). 자세한 판정은 [PROJECT_STATUS.md](PROJECT_STATUS.md), 바뀐 점은 [RELEASE_NOTES.md](RELEASE_NOTES.md)
+- 상태: 2.1.0 배포 준비(문항 1,464개, 모험 세계 3·스테이지 12·보스 3. 2.0.0 이후 새 글은 AI 교사 역할 검수만 거쳤고 실제 교사 검수는 아직 아님. Windows 실기 확인 전). 자세한 판정은 [PROJECT_STATUS.md](PROJECT_STATUS.md), 바뀐 점은 [RELEASE_NOTES.md](RELEASE_NOTES.md)
 
 ## 화면 미리보기
 
@@ -30,6 +30,27 @@
 
 ![시설 복구](docs/gifs/04_restore.gif)
 
+### 5. 모험(2.1.0): 화면 버튼으로 달리고 뛰다 흐림이를 만나 문제를 풀면 반짝이 친구가 된다
+
+길은 시험용 봇이 실제 버튼 입력으로 움직였다. 틀려도 하트·코인·빛 조각을 잃지 않는다.
+
+![모험 스테이지](docs/gifs/05_adventure.gif)
+
+### 6. 보스: 안개 공을 피하다 보스가 내려앉으면 특별 문제로 안개 칸을 걷어 낸다
+
+녹화를 짧게 하려고 졸음 안개 부엉이의 안개를 마지막 한 칸만 남겨 두었다. 걷은 칸은 다시 차지 않고, 시간 제한도 없다.
+
+![보스](docs/gifs/06_boss.gif)
+
+## 2.1.0에서 생긴 것
+
+마을 가장자리의 모험 문(배움터 하나를 1단계 복구하면 열림)으로 들어가는 옆 시점 모험이다. 세 세계(셈셈 들판·반짝 회로 동굴·새싹 탐구 숲)에 스테이지 9개와 보스 방 3개, 모험 도구 3개(구름 장화·등불 랜턴·덩굴 장갑)가 있다. 2.0.0 기록은 그대로 이어지고, 2.1.0에서 저장한 기록도 2.0.0에서 열린다. 확인표는 [docs/adventure/UPGRADE_CHECKLIST_2.1.0.md](docs/adventure/UPGRADE_CHECKLIST_2.1.0.md).
+
+| | |
+|---|---|
+| ![모험 지도](docs/adventure/screens/a5/02_map_w2.png) 모험 지도와 세계 탭 | ![동굴 스테이지](docs/adventure/screens/a5/14_w2_s1_part2.png) 반짝 회로 동굴 |
+| ![흐림이 문제](docs/adventure/screens/a5/27_w3_s1_part2.png) 새싹 탐구 숲의 흐림이 문제(순서 맞추기) | ![보스 친구 모형](docs/adventure/screens/a5/41_town_boss_friends.png) 마을 모험 문 옆 보스 친구들 |
+
 ## 2.0.0에서 생긴 것
 
 아래는 실제 게임 화면 캡처다(Linux, OpenGL 3.3, 1280×720).
@@ -47,15 +68,16 @@ mind-quest/
 ├─ project.godot, export_presets.cfg
 ├─ scenes/main.tscn            진입 장면
 ├─ scripts/
-│  ├─ domain/                  게임 규칙(순수 로직): 채점, 난이도, 보상, 수학 생성기, 퀘스트 조건, 마을 발전도, 세이브 이전
+│  ├─ domain/                  게임 규칙(순수 로직): 채점, 난이도, 보상, 수학 생성기, 퀘스트 조건, 마을 발전도, 세이브 이전,
+│  │                           모험(adventure/: 칸 기반 움직임, 흐림이 규칙, 보스 규칙)
 │  ├─ autoload/                서비스: Game(저장), Content, Learning, Missions, Progression, Achievements, TownLife, Quests,
-│  │                           Projects, Studio, Character, Explore, Settings, Audio, Tts, EventBus
+│  │                           Projects, Studio, Character, Explore, Adventure, Settings, Audio, Tts, EventBus
 │  ├─ infra/                   저장소(save_repository, json_file_repository: 원자적 쓰기, 백업),
 │  │                           콘텐츠 팩 읽기(content_registry), 작품 파일(creation_store)
-│  ├─ world/                   3D 마을, 플레이어, 카메라, NPC, 시설
+│  ├─ world/                   3D 마을, 플레이어, 카메라, NPC, 시설, 모험 스테이지·보스 방(adventure/)
 │  ├─ ui/                      화면, 메뉴 창, 미니게임·활동 UI, 테마
 │  └─ main.gd                  화면 전환
-├─ content/                    교육 콘텐츠·아이템·미션 JSON (게임이 읽는 파일). content/packs/ 아래에 확장 팩 6개
+├─ content/                    교육 콘텐츠·아이템·미션 JSON (게임이 읽는 파일). content/packs/ 아래에 확장 팩 7개(모험 팩 포함)
 ├─ assets/                     글꼴(OFL), 소리(코드로 합성한 WAV)
 ├─ tests/                      헤드리스 단위·통합 테스트
 ├─ tools/                      콘텐츠 작성·검증, 소리 생성, 화면 캡처, 성능 측정
@@ -101,12 +123,13 @@ python3 tools/make_review_list.py
 | [docs/03_ARCHITECTURE.md](docs/03_ARCHITECTURE.md) | 계층 구조 |
 | [docs/04_ERD.md](docs/04_ERD.md) | 저장 데이터 구조 |
 | [docs/05_UI_UX.md](docs/05_UI_UX.md) | 화면 설계, 접근성 |
-| [docs/adr/](docs/adr) | 결정 기록 15건(1.x 6건 + 확장판 9건: 세이브 v2, 마을 발전도, 콘텐츠 팩, 퀘스트 조건, 지역, 작품 저장, 시간, 경제, 서비스 경계) |
+| [docs/adr/](docs/adr) | 결정 기록 18건(1.x 6건 + 확장판 9건: 세이브 v2, 마을 발전도, 콘텐츠 팩, 퀘스트 조건, 지역, 작품 저장, 시간, 경제, 서비스 경계 + 모험 3건: 옆 시점 모터, 퀴즈 전투 규칙, 모험 저장 키) |
 | [docs/expansion/](docs/expansion) | 확장판 설계(현재 상태, 기획, 구조, 세이브 이전, 로드맵, 시험 전략, 열린 결정) |
-| [docs/phase-reports/](docs/phase-reports) | Phase 0~8, 확장판 E1~E7, 2.0.0 정리 보고서 |
+| [docs/adventure/](docs/adventure) | 모험 모드 설계(기획, 구조, 기존 기능 연결, 로드맵, 시험 전략, 열린 결정, 고유성 지침), 2.1.0 업그레이드 확인표 |
+| [docs/phase-reports/](docs/phase-reports) | Phase 0~8, 확장판 E1~E7, 2.0.0 정리, 모험 A1~A6 보고서 |
 | [docs/review/](docs/review) | 교사 검수 목록(엑셀) |
 | [TEST_REPORT.md](TEST_REPORT.md) | 테스트·성능·빌드 결과 |
 | [INSTALL_GUIDE.md](INSTALL_GUIDE.md) | Windows 설치와 실행 점검 |
-| [RELEASE_NOTES.md](RELEASE_NOTES.md) | 2.0.0·1.1.1·1.1.0·1.0.0 변경 내용, 알려진 문제 |
+| [RELEASE_NOTES.md](RELEASE_NOTES.md) | 2.1.0·2.0.0·1.1.1·1.1.0·1.0.0 변경 내용, 알려진 문제 |
 | [DECISION_REGISTER.md](DECISION_REGISTER.md), [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md), [MVP_FEATURE_BACKLOG.md](MVP_FEATURE_BACKLOG.md) | 결정, 열린 질문, 백로그 |
 | [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | 라이선스 고지(배포 시 함께 전달) |

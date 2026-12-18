@@ -408,6 +408,30 @@ static func tool_model(model: String, color: Color) -> Node3D:
 				var a := TAU * float(i) / 3.0
 				g.add_child(MeshKit.box(Vector3(0.1, 0.13, 0.01), Color("#ffd54f").lerp(Color("#81c784"), float(i) / 2.0),
 					Vector3(cos(a) * 0.08, 0.2 + 0.05 * i, sin(a) * 0.08)))
+		"boots":
+			# 구름 장화(A4): 장화 두 짝, 발목에 구름 방울.
+			for x in [-0.15, 0.15]:
+				g.add_child(MeshKit.box(Vector3(0.2, 0.32, 0.2), color, Vector3(x, 0.2, -0.02)))
+				g.add_child(MeshKit.box(Vector3(0.22, 0.1, 0.34), color.darkened(0.12), Vector3(x, 0.05, 0.05)))
+				for k in 3:
+					g.add_child(MeshKit.sphere(0.07, Color("#ffffff"), Vector3(x - 0.07 + 0.07 * k, 0.38, -0.02), 0.0, 8))
+		"lantern":
+			# 등불 랜턴(A5): 손잡이 고리, 노란 빛 유리, 지붕과 받침.
+			g.add_child(MeshKit.box(Vector3(0.3, 0.06, 0.3), color.darkened(0.25), Vector3(0, 0.03, 0)))
+			g.add_child(MeshKit.cylinder(0.12, 0.3, Color("#ffe27a"), Vector3(0, 0.21, 0), -1.0, 12, 1.2))
+			for x in [-0.12, 0.12]:
+				g.add_child(MeshKit.box(Vector3(0.03, 0.32, 0.03), color.darkened(0.25), Vector3(x, 0.21, 0.12)))
+			g.add_child(MeshKit.cone(0.2, 0.14, color, Vector3(0, 0.43, 0), 10))
+			g.add_child(MeshKit.torus(0.05, 0.08, color.darkened(0.25), Vector3(0, 0.54, 0)))
+		"gloves":
+			# 덩굴 장갑(A5): 장갑 두 짝, 손등에 잎 하나씩.
+			for x in [-0.17, 0.17]:
+				g.add_child(MeshKit.box(Vector3(0.22, 0.26, 0.1), color, Vector3(x, 0.16, 0)))
+				for k in 3:
+					g.add_child(MeshKit.box(Vector3(0.05, 0.1, 0.08), color, Vector3(x - 0.07 + 0.07 * k, 0.33, 0)))
+				var leaf := MeshKit.sphere(0.07, Color("#5fae4f"), Vector3(x, 0.17, 0.06), 0.0, 8)
+				leaf.scale = Vector3(1.0, 0.5, 0.4)
+				g.add_child(leaf)
 		_:
 			g.add_child(MeshKit.sphere(0.2, color, Vector3(0, 0.2, 0)))
 	return MeshKit.bake(g)
