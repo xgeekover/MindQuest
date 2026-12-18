@@ -15,6 +15,8 @@ var _mark: Label3D
 var _moving := false
 var _walk_t := 0.0
 var _walk_amp := 0.0
+var _main_target := false
+var _request_mark := ""
 
 
 func setup(data: Dictionary) -> void:
@@ -47,13 +49,38 @@ func _ready() -> void:
 	_mark.position = Vector3(0, 2.55, 0)
 	_mark.visible = false
 	add_child(_mark)
+	_update_mark()
 	_wait = _rng.randf_range(0.5, 3.0)
 
 
 ## 메인 미션의 대상이면 머리 위에 느낌표를 띄운다.
 func set_highlight(on: bool) -> void:
-	if _mark:
-		_mark.visible = on
+	_main_target = on
+	_update_mark()
+
+
+## 주민 부탁 표시(E2): "!" 오늘 부탁이 있음, "★" 해결해서 보상 대기, "" 없음. 메인 미션 표시가 먼저다.
+func set_request_mark(mark: String) -> void:
+	_request_mark = mark
+	_update_mark()
+
+
+func _update_mark() -> void:
+	if _mark == null:
+		return
+	if _main_target:
+		_mark.text = "!"
+		_mark.modulate = Color("#ffd54f")
+	elif _request_mark != "":
+		_mark.text = _request_mark
+		_mark.modulate = Color("#ffd54f") if _request_mark == "★" else Color("#80deea")
+	_mark.visible = _main_target or _request_mark != ""
+
+
+## 마을 발전도가 모자라 아직 이사 오지 않은 주민은 숨긴다(숨긴 대상은 상호작용에서도 빠진다).
+func set_present(on: bool) -> void:
+	visible = on
+	process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
 
 
 func _process(delta: float) -> void:

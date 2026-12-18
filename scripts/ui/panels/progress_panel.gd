@@ -72,3 +72,42 @@ func _build() -> void:
 	for l in lines:
 		v2.add_child(UiTheme.label(l, -2, "ink"))
 	content.add_child(card2)
+	content.add_child(_project_records())
+
+
+## 보호자용: 프로젝트 기록(E4, OD-10 B 보기만). 단계, 엮은 공부, 끝낸 날, 아이가 스스로 고른 별.
+## 스스로 고른 별은 점수가 아니라 아이의 돌아보기 기록이다.
+static func project_lines() -> Array:
+	var out: Array = []
+	for p in Content.projects():
+		var s := Projects.summary(String(p["id"]))
+		if s.is_empty() or not (bool(s["done"]) or bool(s["active"])):
+			continue
+		var topics: Array = []
+		for r in s["research"]:
+			topics.append(String(r["name"]))
+		var state := ""
+		if bool(s["done"]):
+			var self_text := "고르지 않음" if int(s["self"]) == 0 else "별 %d개" % int(s["self"])
+			state = "끝냄 %s, 스스로 고른 별: %s" % [String(s["at"]).substr(0, 10), self_text]
+		else:
+			state = "진행 중 (%s 단계)" % String(s["phase_label"])
+		out.append("%s: %s. 엮은 공부: %s. %s" % [String(s["title"]), state, ", ".join(PackedStringArray(topics)),
+			Content.review_label(Content.project_review(String(p["id"])))])
+	return out
+
+
+func _project_records() -> Control:
+	var card := UiTheme.card("bg2", 12)
+	var v := UiTheme.vbox(4)
+	card.add_child(v)
+	v.add_child(UiTheme.label("프로젝트 기록", 0, "ink", "bold"))
+	var lines := project_lines()
+	if lines.is_empty():
+		v.add_child(UiTheme.label("아직 시작한 프로젝트가 없어요. 마을 광장의 프로젝트 게시판에서 시작할 수 있어요.", -2, "ink_soft"))
+	for l in lines:
+		var lb := UiTheme.label(String(l), -2, "ink")
+		lb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(lb)
+	v.add_child(UiTheme.label("스스로 고른 별은 아이가 자기 활동을 돌아본 기록이며 점수나 보상에 쓰지 않아요.", -4, "ink_soft"))
+	return card

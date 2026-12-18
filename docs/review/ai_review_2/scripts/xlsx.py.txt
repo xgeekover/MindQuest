@@ -1,0 +1,69 @@
+import json
+from openpyxl import load_workbook
+from openpyxl.styles import PatternFill, Font, Alignment
+from openpyxl.utils import get_column_letter as L
+base='/mnt/project-files/mind-quest/docs/review/'
+fin={x['key']:x for x in json.load(open(base+'ai_review_2/final.json'))}
+wb=load_workbook(base+'교사_검수_목록_2.0.0.xlsx')
+FA=PatternFill('solid',fgColor='E3F2FD'); FB=PatternFill('solid',fgColor='E8F5E9'); FF=PatternFill('solid',fgColor='FFF3E0')
+H=PatternFill('solid',fgColor='CFD8DC')
+font=Font(name='맑은 고딕'); hfont=Font(name='맑은 고딕',bold=True)
+def final_of(x):
+    a,b=x['A'],x['B']
+    if x['상태']=='합의': return a['판정'], (b.get('심각도') if a['판정']!='통과' and (b.get('심각도') or '')>='' and order(b.get('심각도'))<order(a.get('심각도')) else a.get('심각도')) if a['판정']!='통과' else ''
+    return '의견 갈림', ''
+order=lambda s:{'높음':0,'중간':1,'낮음':2}.get(s or '',3)
+cols=[('최종',12,FF),('최종 심각도',9,FF),('교사 A 판정',10,FA),('교사 A 이유',36,FA),('교사 A 고칠 안',36,FA),('교사 B 판정',10,FB),('교사 B 이유',36,FB),('교사 B 고칠 안',36,FB),('근거(A / B)',30,FF)]
+spans={}
+for ws in wb:
+    if ws.title in ('안내','출처'): continue
+    c0=ws.max_column+1
+    for i,(h,w,f) in enumerate(cols):
+        c=ws.cell(2,c0+i,h); c.font=hfont; c.fill=H; c.alignment=Alignment(wrap_text=True,vertical='center')
+        ws.column_dimensions[L(c0+i)].width=w
+    for r in range(3,ws.max_row+1):
+        x=fin[f'{ws.title}|{r}']; a,b=x['A'],x['B']
+        fv,sv=final_of(x)
+        g=' / '.join(t for t in [a.get('근거',''),b.get('근거','')] if t)
+        vals=[fv,sv,a['판정'],a.get('이유',''),a.get('고칠 안',''),b['판정'],b.get('이유',''),b.get('고칠 안',''),g]
+        for i,v in enumerate(vals):
+            c=ws.cell(r,c0+i,v or None); c.font=font; c.fill=cols[i][2]; c.alignment=Alignment(wrap_text=True,vertical='top')
+    spans[ws.title]=(L(c0),L(c0+1),ws.max_row)
+g=wb['안내']; g['A2']='이 사본에는 AI 교사 2명(교사 A: 1~4학년 담임 역할, 교사 B: 교육과정 부장 역할)이 따로 검수하고, 판정이 다른 항목은 서로 의견을 보고 다시 판단한 결과가 오른쪽 칸에 들어 있어요. 실제 교사 검수가 아니에요. 노란 칸은 비워 두었어요.'
+g['A2'].font=Font(name='맑은 고딕',bold=True,color='E65100')
+s=wb.create_sheet('AI 2인 요약',1)
+s['A1']='AI 교사 2인 검수 요약 — 실제 교사 검수가 아님'; s['A1'].font=Font(name='맑은 고딕',bold=True,size=13)
+s['A2']='결과 원본: docs/review/ai_review_2/ (output_a, output_b, consult, final.json), 설명: AI_2인_검수_결과.md'; s['A2'].font=font
+hdr=['시트','전체','합의 통과','합의 고침','합의 확인 필요','합의 빼기','의견 갈림','높음','중간','낮음']
+for i,h in enumerate(hdr):
+    c=s.cell(4,i+1,h); c.font=hfont; c.fill=H
+r=5
+for t,(pc,sc,mr) in spans.items():
+    q=f"'{t}'"; s.cell(r,1,t).font=font
+    s.cell(r,2,f"=ROWS({q}!${pc}$3:${pc}${mr})")
+    for j,v in enumerate(['통과','고침','확인 필요','빼기','의견 갈림']):
+        s.cell(r,3+j,f'=COUNTIF({q}!${pc}$3:${pc}${mr},"{v}")')
+    for j,v in enumerate(['높음','중간','낮음']):
+        s.cell(r,8+j,f'=COUNTIF({q}!${sc}$3:${sc}${mr},"{v}")')
+    for c in range(2,11): s.cell(r,c).font=font
+    r+=1
+s.cell(r,1,'합계').font=hfont
+for c in range(2,11): s.cell(r,c,f'=SUM({L(c)}5:{L(c)}{r-1})').font=hfont
+s.column_dimensions['A'].width=20
+for c in range(2,11): s.column_dimensions[L(c)].width=11
+t=wb.create_sheet('AI 2인 고칠 거리',2)
+t['A1']="두 교사가 '통과'로 합의하지 않은 항목. 합의 고침 → 확인 필요 → 의견 갈림 순. 반영할지는 사람이 정해요."; t['A1'].font=hfont
+h2=['시트','행','id','최종','심각도','교사 A 판정','교사 A 이유','교사 A 고칠 안','교사 A 협의','교사 B 판정','교사 B 이유','교사 B 고칠 안','교사 B 협의']
+for i,h in enumerate(h2):
+    c=t.cell(2,i+1,h); c.font=hfont; c.fill=H
+items=[x for x in fin.values() if final_of(x)[0]!='통과']
+ko={'고침':0,'빼기':1,'확인 필요':2,'의견 갈림':3}
+items.sort(key=lambda x:(ko[final_of(x)[0]],order(final_of(x)[1]),x['key'].split('|')[0],int(x['key'].split('|')[1])))
+for n,x in enumerate(items,3):
+    sh,row=x['key'].split('|'); a,b=x['A'],x['B']; fv,sv=final_of(x)
+    vals=[sh,int(row),x['id'],fv,sv,a['판정'],a.get('이유'),a.get('고칠 안'),a.get('협의'),b['판정'],b.get('이유'),b.get('고칠 안'),b.get('협의')]
+    for i,v in enumerate(vals):
+        c=t.cell(n,i+1,v or None); c.font=font; c.alignment=Alignment(wrap_text=True,vertical='top')
+for i,w in enumerate([16,6,18,10,8,9,34,34,26,9,34,34,26]): t.column_dimensions[L(i+1)].width=w
+t.freeze_panes='A3'
+out=base+'교사_검수_목록_2.0.0_AI2인검수.xlsx'; wb.save(out); print(out,len(items))

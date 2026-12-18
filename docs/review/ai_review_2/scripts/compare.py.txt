@@ -1,0 +1,29 @@
+import json,glob,os
+base='/mnt/project-files/mind-quest/docs/review/ai_review_2/'
+inp={}
+for f in sorted(glob.glob(base+'input/b*.jsonl')):
+    for l in open(f):
+        d=json.loads(l); inp[d['key']]=(os.path.basename(f)[:-6],d)
+A={};B={}
+for f in glob.glob(base+'output_a/*.json'):
+    for x in json.load(open(f)): A[x['key']]=x
+for f in glob.glob(base+'output_b/*.json'):
+    for x in json.load(open(f)): B[x['key']]=x
+print(len(inp),len(A),len(B), set(inp)-set(A), set(inp)-set(B))
+from collections import Counter
+print('A',Counter(x['판정'] for x in A.values()),'B',Counter(x['판정'] for x in B.values()))
+agree=Counter(); dis=[]
+for k in inp:
+    a,b=A[k],B[k]
+    if a['판정']=='통과' and b['판정']=='통과': agree['both pass']+=1
+    elif a['판정']==b['판정'] and a.get('고칠 안','').strip()==b.get('고칠 안','').strip(): agree['same']+=1
+    else: dis.append(k)
+print(agree,len(dis))
+print(Counter((A[k]['판정'],B[k]['판정']) for k in dis))
+cons=[]
+for k in dis:
+    bt,d=inp[k]
+    cons.append({'key':k,'id':A[k]['id'],'항목':d,'교사A':{f:A[k].get(f,'') for f in ['판정','심각도','이유','고칠 안','근거']},'교사B':{f:B[k].get(f,'') for f in ['판정','심각도','이유','고칠 안','근거']}})
+os.makedirs(base+'consult',exist_ok=True)
+json.dump(cons,open(base+'consult/c1.json','w'),ensure_ascii=False,indent=1)
+print('consult',len(cons), os.path.getsize(base+'consult/c1.json'))

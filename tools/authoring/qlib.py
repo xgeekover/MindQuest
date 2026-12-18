@@ -79,7 +79,18 @@ class Bank:
     def CX(self, topic, title, body):
         self.codex.append({"id": "cx_" + topic, "topic": topic, "facility": self.facility, "title": title, "body": body})
 
+    def apply_review_fixes(self):
+        """2.0.0 검수 고칠 안(review_fixes_2_0_0.json)을 id별로 덮어쓴다."""
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "review_fixes_2_0_0.json")
+        if not os.path.exists(path):
+            return
+        with open(path, encoding="utf-8") as f:
+            fixes = json.load(f)["fixes"]
+        for q in self.questions:
+            q.update(fixes.get(q["id"], {}))
+
     def write(self, root):
+        self.apply_review_fixes()
         qdir = os.path.join(root, "content", "questions")
         os.makedirs(qdir, exist_ok=True)
         with open(os.path.join(qdir, self.facility + ".json"), "w", encoding="utf-8") as f:

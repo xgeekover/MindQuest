@@ -1,0 +1,666 @@
+[
+ {
+  "id": "p_garden",
+  "title": "마을 텃밭 가꾸기",
+  "band": [
+   1
+  ],
+  "giver": "npc_mimi",
+  "desc": "생물, 모양, 색을 엮어 광장 옆에 작은 텃밭을 만들어요.",
+  "result": "광장 옆 텃밭",
+  "requires": [
+   {
+    "type": "facility_stage",
+    "id": "science",
+    "n": 1
+   },
+   {
+    "type": "facility_stage",
+    "id": "math",
+    "n": 1
+   },
+   {
+    "type": "facility_stage",
+    "id": "workshop",
+    "n": 1
+   }
+  ],
+  "topics": [
+   "s1_living",
+   "m1_shapes",
+   "w1_colors"
+  ],
+  "steps": [
+   {
+    "id": "prepare",
+    "phase": "prepare",
+    "text": "새싹 박사가 텃밭 계획을 알려 줄 거예요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_science"
+    }
+   },
+   {
+    "id": "research",
+    "phase": "research",
+    "text": "세 배움터에서 한 번씩 공부해요. 한 번 공부할 때 2개 이상 맞히면 돼요.",
+    "cond": {
+     "type": "all",
+     "of": [
+      {
+       "type": "study",
+       "topic": "s1_living",
+       "min_correct": 2
+      },
+      {
+       "type": "study",
+       "topic": "m1_shapes",
+       "min_correct": 2
+      },
+      {
+       "type": "study",
+       "topic": "w1_colors",
+       "min_correct": 2
+      }
+     ]
+    }
+   },
+   {
+    "id": "make",
+    "phase": "make",
+    "text": "배운 것으로 텃밭을 설계해요.",
+    "cond": {
+     "type": "minigame",
+     "id": "pa_garden"
+    }
+   },
+   {
+    "id": "present",
+    "phase": "present",
+    "npc": "npc_mimi",
+    "text": "미미에게 텃밭을 보여 주고 발표해요.",
+    "cond": {
+     "type": "flag",
+     "name": "presented:p_garden"
+    }
+   }
+  ],
+  "activity": {
+   "id": "pa_garden",
+   "name": "텃밭 설계",
+   "desc": "씨앗이 자라는 차례를 맞추고, 밭 모양과 팻말 색을 정해요.",
+   "rounds": [
+    {
+     "kind": "order",
+     "title": "씨앗이 자라는 차례",
+     "prompt": "씨앗이 자라는 차례대로 카드를 눌러요.",
+     "cards": [
+      "씨앗",
+      "싹",
+      "잎과 줄기",
+      "꽃",
+      "열매"
+     ],
+     "note": "씨앗에서 싹이 트고, 잎과 줄기가 자라 꽃이 핀 뒤 열매를 맺어요."
+    },
+    {
+     "kind": "order",
+     "title": "텃밭 가꾸는 차례",
+     "prompt": "텃밭을 가꾸는 차례대로 카드를 눌러요.",
+     "cards": [
+      "흙을 골라요",
+      "씨앗을 심어요",
+      "물을 줘요",
+      "열매를 거둬요"
+     ],
+     "note": "흙을 고르고 씨앗을 심은 뒤, 물을 주며 기르면 열매를 거둘 수 있어요."
+    },
+    {
+     "kind": "choose",
+     "title": "상추 밭 모양",
+     "prompt": "상추 밭을 꼭짓점이 4개인 모양으로 나누려고 해요. 어떤 모양일까요?",
+     "options": [
+      "삼각형",
+      "사각형",
+      "원"
+     ],
+     "answer": 1,
+     "note": "사각형은 변과 꼭짓점이 4개씩 있어요."
+    },
+    {
+     "kind": "choose",
+     "title": "둥근 꽃밭",
+     "prompt": "뾰족한 곳 없이 둥글게 생긴 꽃밭을 만들어요. 어떤 모양일까요?",
+     "options": [
+      "삼각형",
+      "사각형",
+      "원"
+     ],
+     "answer": 2,
+     "note": "원은 뾰족한 곳(꼭짓점)이 없고 둥글어요."
+    },
+    {
+     "kind": "choose",
+     "title": "주황색 팻말",
+     "prompt": "빨간 물감과 노란 물감을 섞어 팻말을 칠해요. 무슨 색이 될까요?",
+     "options": [
+      "주황색",
+      "초록색",
+      "보라색"
+     ],
+     "answer": 0,
+     "note": "빨강과 노랑을 섞으면 주황이 돼요."
+    },
+    {
+     "kind": "choose",
+     "title": "초록색 팻말",
+     "prompt": "파란 물감과 노란 물감을 섞으면 무슨 색이 될까요?",
+     "options": [
+      "분홍색",
+      "초록색",
+      "주황색"
+     ],
+     "answer": 1,
+     "note": "파랑과 노랑을 섞으면 초록이 돼요."
+    },
+    {
+     "kind": "choose",
+     "title": "잘 자라는 식물",
+     "prompt": "텃밭의 식물이 잘 자라려면 무엇이 필요할까요?",
+     "options": [
+      "물과 햇빛",
+      "사탕",
+      "어두운 상자"
+     ],
+     "answer": 0,
+     "note": "식물은 물과 햇빛, 알맞은 온도가 있어야 잘 자라요."
+    }
+   ]
+  },
+  "rewards": [
+   {
+    "type": "give_coins",
+    "amount": 100
+   },
+   {
+    "type": "give_exp",
+    "amount": 150
+   },
+   {
+    "type": "add_td",
+    "amount": 30
+   },
+   {
+    "type": "unlock_building",
+    "id": "b_garden"
+   },
+   {
+    "type": "unlock_codex",
+    "id": "cx_p_garden"
+   },
+   {
+    "type": "set_flag",
+    "name": "done_p_garden"
+   }
+  ],
+  "intro": [
+   "광장 옆 빈터에 텃밭을 만들어 보면 어때?",
+   "생물, 모양, 색을 배우면 멋진 텃밭을 설계할 수 있어. 먼저 새싹 박사에게 계획을 들어 봐!"
+  ],
+  "present_lines": [
+   "텃밭을 완성했구나! 어떻게 만들었는지 들려줄래?",
+   "씨앗이 자라는 차례를 알고, 밭을 모양대로 나누고, 색 팻말까지 달았네!"
+  ],
+  "outro": [
+   "광장 옆에 우리 마을 텃밭이 생겼어!",
+   "도감에 '마을 텃밭 기록' 카드도 생겼어. 정말 잘했어!"
+  ]
+ },
+ {
+  "id": "p_newspaper",
+  "title": "우리 마을 신문",
+  "band": [
+   2
+  ],
+  "giver": "npc_mimi",
+  "desc": "중심 생각, 지역 사회, 정보 검색을 엮어 마을 소식을 신문으로 만들어요.",
+  "result": "마을 신문 게시판",
+  "requires": [
+   {
+    "type": "facility_stage",
+    "id": "library",
+    "n": 1
+   },
+   {
+    "type": "facility_stage",
+    "id": "museum",
+    "n": 1
+   },
+   {
+    "type": "facility_stage",
+    "id": "digital",
+    "n": 1
+   }
+  ],
+  "topics": [
+   "l2_mainidea",
+   "h2_community",
+   "d2_search"
+  ],
+  "steps": [
+   {
+    "id": "prepare",
+    "phase": "prepare",
+    "text": "글벗 사서가 기사 쓰는 법을 알려 줄 거예요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_library"
+    }
+   },
+   {
+    "id": "research",
+    "phase": "research",
+    "text": "세 배움터에서 한 번씩 공부해요. 한 번 공부할 때 3개 이상 맞히면 돼요.",
+    "cond": {
+     "type": "all",
+     "of": [
+      {
+       "type": "study",
+       "topic": "l2_mainidea",
+       "min_correct": 3
+      },
+      {
+       "type": "study",
+       "topic": "h2_community",
+       "min_correct": 3
+      },
+      {
+       "type": "study",
+       "topic": "d2_search",
+       "min_correct": 3
+      }
+     ]
+    }
+   },
+   {
+    "id": "make",
+    "phase": "make",
+    "text": "배운 것으로 신문을 꾸며요.",
+    "cond": {
+     "type": "minigame",
+     "id": "pa_newspaper"
+    }
+   },
+   {
+    "id": "present",
+    "phase": "present",
+    "npc": "npc_daon",
+    "text": "다온에게 신문을 보여 주고 발표해요.",
+    "cond": {
+     "type": "flag",
+     "name": "presented:p_newspaper"
+    }
+   }
+  ],
+  "activity": {
+   "id": "pa_newspaper",
+   "name": "신문 만들기",
+   "desc": "기사 순서를 짜고, 중심 문장과 알맞은 검색어를 골라요.",
+   "rounds": [
+    {
+     "kind": "order",
+     "title": "신문 만드는 차례",
+     "prompt": "신문을 만드는 차례대로 카드를 눌러요.",
+     "cards": [
+      "쓸 거리 정하기",
+      "묻고 찾아보기",
+      "기사 쓰기",
+      "고쳐 쓰기",
+      "신문 나눠 주기"
+     ],
+     "note": "쓸 거리를 정하고 취재한 뒤 기사를 쓰고, 고쳐 쓴 다음 나눠 줘요."
+    },
+    {
+     "kind": "order",
+     "title": "기사의 짜임",
+     "prompt": "기사는 제목, 가장 중요한 내용, 자세한 내용 차례로 써요. 차례대로 눌러요.",
+     "cards": [
+      "제목: 도서관에 새 등불이 켜졌어요",
+      "어제 저녁, 주민들이 도서관 앞에 새 등불을 달았어요.",
+      "등불은 주민 열 명이 일주일 동안 함께 만들었어요."
+     ],
+     "note": "기사는 제목 다음에 가장 중요한 내용을 먼저 쓰고, 자세한 내용을 뒤에 써요."
+    },
+    {
+     "kind": "choose",
+     "title": "중심 문장 찾기",
+     "prompt": "'운동을 하면 좋은 점이 많아요. 몸이 튼튼해져요. 기분도 좋아져요.' 이 문단의 중심 문장은?",
+     "options": [
+      "운동을 하면 좋은 점이 많아요.",
+      "몸이 튼튼해져요.",
+      "기분도 좋아져요."
+     ],
+     "answer": 0,
+     "note": "중심 문장은 문단 전체가 말하려는 생각이에요. 나머지 문장은 그것을 뒷받침해요."
+    },
+    {
+     "kind": "choose",
+     "title": "알릴 곳 찾기",
+     "prompt": "마을 놀이터의 그네가 고장 났어요. 고쳐 달라고 알리기에 알맞은 공공 기관은?",
+     "options": [
+      "행정복지센터(주민센터)",
+      "빵집",
+      "놀이공원"
+     ],
+     "answer": 0,
+     "note": "행정복지센터 같은 공공 기관은 주민의 불편을 듣고 해결을 도와요."
+    },
+    {
+     "kind": "choose",
+     "title": "함께 정하기",
+     "prompt": "마을 일을 주민들이 함께 정하는 방법으로 알맞은 것은?",
+     "options": [
+      "주민 회의에서 의견을 나눠요",
+      "한 사람이 마음대로 정해요",
+      "아무에게도 알리지 않고 정해요"
+     ],
+     "answer": 0,
+     "note": "여러 사람의 의견을 듣고 함께 정하는 것이 주민 참여예요."
+    },
+    {
+     "kind": "choose",
+     "title": "알맞은 검색어",
+     "prompt": "마을 축제 날짜를 알아보려고 해요. 가장 알맞은 검색어는?",
+     "options": [
+      "마인드 타운 축제 날짜",
+      "축제",
+      "재미있는 것"
+     ],
+     "answer": 0,
+     "note": "찾고 싶은 것을 구체적으로 적을수록 원하는 정보를 빨리 찾아요."
+    },
+    {
+     "kind": "choose",
+     "title": "정보 확인하기",
+     "prompt": "검색해서 찾은 내용을 기사에 쓰기 전에 무엇을 해야 할까요?",
+     "options": [
+      "믿을 만한 다른 곳에서도 확인해요",
+      "처음 본 글을 그대로 베껴요",
+      "누가 썼는지 살피지 않고 써요"
+     ],
+     "answer": 0,
+     "note": "정보가 맞는지 여러 곳에서 확인하고, 어디서 찾았는지 밝혀요."
+    }
+   ]
+  },
+  "rewards": [
+   {
+    "type": "give_coins",
+    "amount": 100
+   },
+   {
+    "type": "give_exp",
+    "amount": 150
+   },
+   {
+    "type": "add_td",
+    "amount": 30
+   },
+   {
+    "type": "unlock_building",
+    "id": "b_newspaper"
+   },
+   {
+    "type": "unlock_codex",
+    "id": "cx_p_newspaper"
+   },
+   {
+    "type": "set_flag",
+    "name": "done_p_newspaper"
+   }
+  ],
+  "intro": [
+   "마을 소식을 모두가 알 수 있게 신문을 만들어 보자!",
+   "좋은 기사를 쓰려면 중심 생각, 마을의 일, 검색하는 법을 알아야 해. 먼저 글벗 사서를 찾아가 봐."
+  ],
+  "present_lines": [
+   "신문이 나왔구나! 어떤 기사를 썼는지 들려줘.",
+   "제목과 중요한 내용을 먼저 쓰고, 찾은 정보를 확인했구나. 이 신문은 내가 집집마다 나눠 줄게!"
+  ],
+  "outro": [
+   "광장 게시판에 우리 마을 신문이 붙었어!",
+   "도감에 '마을 신문 기록' 카드도 생겼어. 멋진 기자였어!"
+  ]
+ },
+ {
+  "id": "p_festival",
+  "title": "별빛 축제 준비",
+  "band": [
+   3
+  ],
+  "giver": "npc_mimi",
+  "desc": "전기, 비와 비율, 디자인, 세계 문화를 엮어 광장에서 별빛 축제를 열어요.",
+  "result": "광장 별빛 등불",
+  "requires": [
+   {
+    "type": "facility_stage",
+    "id": "science",
+    "n": 1
+   },
+   {
+    "type": "facility_stage",
+    "id": "math",
+    "n": 1
+   },
+   {
+    "type": "facility_stage",
+    "id": "workshop",
+    "n": 1
+   },
+   {
+    "type": "facility_stage",
+    "id": "museum",
+    "n": 1
+   }
+  ],
+  "topics": [
+   "s3_electric",
+   "m3_ratio",
+   "w3_design",
+   "h3_world"
+  ],
+  "steps": [
+   {
+    "id": "prepare",
+    "phase": "prepare",
+    "text": "시간 큐레이터가 세계의 축제 이야기를 들려줄 거예요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_museum"
+    }
+   },
+   {
+    "id": "research",
+    "phase": "research",
+    "text": "네 배움터에서 한 번씩 공부해요. 한 번 공부할 때 3개 이상 맞히면 돼요.",
+    "cond": {
+     "type": "all",
+     "of": [
+      {
+       "type": "study",
+       "topic": "s3_electric",
+       "min_correct": 3
+      },
+      {
+       "type": "study",
+       "topic": "m3_ratio",
+       "min_correct": 3
+      },
+      {
+       "type": "study",
+       "topic": "w3_design",
+       "min_correct": 3
+      },
+      {
+       "type": "study",
+       "topic": "h3_world",
+       "min_correct": 3
+      }
+     ]
+    }
+   },
+   {
+    "id": "make",
+    "phase": "make",
+    "text": "배운 것으로 축제를 꾸며요.",
+    "cond": {
+     "type": "minigame",
+     "id": "pa_festival"
+    }
+   },
+   {
+    "id": "present",
+    "phase": "present",
+    "npc": "npc_mimi",
+    "text": "미미에게 축제 준비를 보여 주고 발표해요.",
+    "cond": {
+     "type": "flag",
+     "name": "presented:p_festival"
+    }
+   }
+  ],
+  "activity": {
+   "id": "pa_festival",
+   "name": "축제 꾸미기",
+   "desc": "행성 등불을 차례대로 달아 불을 켜고, 깃발 비율과 안내판을 정해요.",
+   "rounds": [
+    {
+     "kind": "order",
+     "title": "행성 등불 달기",
+     "prompt": "태양에서 가까운 행성부터 차례대로 등불을 달아요.",
+     "cards": [
+      "수성",
+      "금성",
+      "지구",
+      "화성",
+      "목성"
+     ],
+     "note": "태양에서 가까운 차례는 수성, 금성, 지구, 화성, 목성, 토성, 천왕성, 해왕성이에요."
+    },
+    {
+     "kind": "choose",
+     "title": "등불에 불 켜기",
+     "prompt": "등불 전구에 불이 켜지게 하려면 전지, 전선, 전구를 어떻게 이어야 할까요?",
+     "options": [
+      "전선 하나만 전구에 대어요",
+      "전지·전선·전구를 하나로 이어요",
+      "전구를 전지 옆에 두기만 해요",
+      "전선을 전지에만 감아요"
+     ],
+     "answer": 1,
+     "note": "전지, 전선, 전구가 끊긴 곳 없이 하나로 이어져야 전기가 흘러 불이 켜져요. 이렇게 이어진 길을 전기 회로라고 해요."
+    },
+    {
+     "kind": "choose",
+     "title": "깃발 비율",
+     "prompt": "축제 깃발 20개 가운데 노란 깃발이 5개예요. 노란 깃발의 비율을 백분율로 나타내면?",
+     "options": [
+      "5%",
+      "20%",
+      "25%",
+      "50%"
+     ],
+     "answer": 2,
+     "note": "5 ÷ 20 = 0.25이고, 백분율로 나타내면 25%예요."
+    },
+    {
+     "kind": "choose",
+     "title": "축제 음료",
+     "prompt": "주스와 물을 2 : 3으로 섞어요. 주스를 4컵 넣으면 물은 몇 컵 넣어야 할까요?",
+     "options": [
+      "3컵",
+      "5컵",
+      "6컵",
+      "8컵"
+     ],
+     "answer": 2,
+     "note": "주스가 2컵에서 4컵으로 2배가 되었으니, 물도 3컵의 2배인 6컵이에요."
+    },
+    {
+     "kind": "choose",
+     "title": "픽토그램",
+     "prompt": "축제장 화장실 안내판에 픽토그램을 써요. 픽토그램은 무엇일까요?",
+     "options": [
+      "뜻을 간단한 그림으로 나타낸 기호",
+      "아주 자세히 그린 풍경화",
+      "글자만 빽빽하게 쓴 안내문"
+     ],
+     "answer": 0,
+     "note": "픽토그램은 말이 달라도 누구나 뜻을 알 수 있게 만든 그림 문자예요."
+    },
+    {
+     "kind": "choose",
+     "title": "잘 보이는 안내판",
+     "prompt": "축제 안내판을 멀리서도 잘 보이게 하려면?",
+     "options": [
+      "바탕과 글자의 밝기 차이를 크게 해요",
+      "바탕과 글자를 비슷한 색으로 해요",
+      "글자를 아주 작게 써요"
+     ],
+     "answer": 0,
+     "note": "바탕과 글자의 밝기 차이(대비)가 클수록 잘 보여요."
+    },
+    {
+     "kind": "choose",
+     "title": "세계의 축제",
+     "prompt": "곡식을 거둔 것에 감사하는 미국의 명절은 무엇일까요?",
+     "options": [
+      "추수감사절",
+      "핼러윈",
+      "독립기념일"
+     ],
+     "answer": 0,
+     "note": "추수감사절은 한 해의 수확에 감사하는 명절로, 우리의 추석과 비슷한 점이 있어요."
+    }
+   ]
+  },
+  "rewards": [
+   {
+    "type": "give_coins",
+    "amount": 100
+   },
+   {
+    "type": "give_exp",
+    "amount": 150
+   },
+   {
+    "type": "add_td",
+    "amount": 30
+   },
+   {
+    "type": "unlock_building",
+    "id": "b_festival"
+   },
+   {
+    "type": "unlock_codex",
+    "id": "cx_p_festival"
+   },
+   {
+    "type": "set_flag",
+    "name": "done_p_festival"
+   }
+  ],
+  "intro": [
+   "밤하늘의 별처럼 광장을 밝히는 축제를 열면 어떨까?",
+   "전기, 비율, 디자인, 세계의 문화를 알면 멋진 축제를 준비할 수 있어. 먼저 시간 큐레이터에게 세계의 축제 이야기를 들어 봐!"
+  ],
+  "present_lines": [
+   "축제 준비가 끝났구나! 어떻게 준비했는지 들려줘.",
+   "행성 등불을 차례대로 달고, 깃발 비율을 계산하고, 누구나 알아보는 안내판까지 만들었네!"
+  ],
+  "outro": [
+   "광장에 별빛 등불이 켜졌어! 별빛 축제가 시작됐어!",
+   "도감에 '별빛 축제 기록' 카드도 생겼어. 최고의 축제 준비였어!"
+  ]
+ }
+]

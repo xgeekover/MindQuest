@@ -1,6 +1,6 @@
 class_name PlayerController
 extends CharacterBody3D
-## 플레이어. WASD/방향키 이동(카메라 기준), 마우스 클릭 이동, E/Enter/클릭으로 상호작용.
+## 플레이어. WASD/방향키 이동(카메라 기준), 마우스 클릭 이동, 클릭 또는 HUD 버튼으로 상호작용.
 ## 가장 가까운 상호작용 대상(group "interactable")을 찾아 EventBus.interact_target_changed로 알린다.
 
 const SPEED := 6.0
@@ -8,8 +8,18 @@ const CLICK_ARRIVE := 0.35
 
 var rig: CameraRig
 var input_enabled := true
+## 움직일 수 있는 범위(원). 마을 값이 기본이다.
+var bounds_center := Vector3.ZERO
+var bounds_radius := 38.0
+## 클릭 이동 길찾기(선택). from, to(전역 위치) → 지나갈 점 [Vector3](마지막이 도착점). 비어 있으면 곧장 간다.
+## 내 집처럼 가구가 많은 지역만 쓴다(OD-05 B). 마을은 지금처럼 직선 이동이다.
+var path_provider: Callable
+## 꾸미기 중에는 클릭·키보드로 움직이지 않는다(클릭은 물건 놓기에 쓴다).
+var move_locked := false
+var _path: Array = []
 var _avatar: Node3D
 var _pet: Node3D
+var _pet_hop: Array = [160.0, 0.12]
 var _move_target = null            # Vector3 또는 null
 var _pending_interact: Node = null # 클릭으로 고른 대상(도착하면 상호작용)
 var _current_target: Node = null
@@ -33,6 +43,7 @@ func _ready() -> void:
 	add_child(_marker)
 	rebuild_avatar()
 	EventBus.avatar_changed.connect(rebuild_avatar)
+	EventBus.pet_grew.connect(func(_p, _s): _rebuild_pet())
 	EventBus.ui_modal_changed.connect(func(open: bool): set_input_enabled(not open))
 
 
@@ -41,7 +52,19 @@ func set_input_enabled(on: bool) -> void:
 	if not on:
 		_move_target = null
 		_pending_interact = null
+		_path.clear()
 		velocity = Vector3.ZERO
+
+
+## 클릭 이동 목표를 정한다. 길찾기가 있으면 길을 만들고, 도착점이 막혀 있으면 가장 가까운 빈 곳으로 간다.
+func walk_to(target: Vector3, interact_with: Node = null) -> void:
+	_pending_interact = interact_with
+	_move_target = target
+	_path.clear()
+	if path_provider.is_valid():
+		_path = path_provider.call(global_position, target)
+		if not _path.is_empty() and interact_with == null:
+			_move_target = _path[_path.size() - 1]
 
 
 func avatar_node() -> Node3D:
@@ -54,31 +77,40 @@ func rebuild_avatar() -> void:
 	var av := Game.avatar() if Game.has_profile() else {}
 	_avatar = AvatarBuilder.build(av)
 	add_child(_avatar)
+	_rebuild_pet()
+
+
+## 펫만 다시 만든다(E6: 자라면 단계 모양으로 바뀐다). 자리는 이어받는다.
+func _rebuild_pet() -> void:
+	var at := global_position + Vector3(1, 0, 1) if is_inside_tree() else Vector3(1, 0, 1)
 	if _pet:
+		if is_instance_valid(_pet) and _pet.is_inside_tree():
+			at = _pet.global_position
 		_pet.queue_free()
 		_pet = null
+	var av := Game.avatar() if Game.has_profile() else {}
 	var pet_id := String(av.get("pet", "none"))
 	if pet_id != "none" and pet_id != "":
-		_pet = AvatarBuilder.pet_model(pet_id)
+		var stage := Character.pet_stage(pet_id)
+		_pet = AvatarBuilder.pet_model(pet_id, stage)
 		if _pet:
+			_pet_hop = [[130.0, 0.1], [160.0, 0.12], [210.0, 0.15]][clampi(stage, 0, 2)]
 			_pet.top_level = true
 			add_child(_pet)
-			_pet.global_position = global_position + Vector3(1, 0, 1)
+			_pet.global_position = Vector3(at.x, 0.0, at.z)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not input_enabled:
+	if not input_enabled or move_locked:
 		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var hit = _ground_point(event.position)
 		if hit != null:
 			var picked := _interactable_near(hit, 1.8)
 			if picked:
-				_pending_interact = picked
-				_move_target = picked.interact_point()
+				walk_to(picked.interact_point(), picked)
 			else:
-				_pending_interact = null
-				_move_target = hit
+				walk_to(hit)
 			get_viewport().set_input_as_handled()
 
 
@@ -100,6 +132,8 @@ func _interactable_near(point: Vector3, radius: float) -> Node:
 	var best: Node = null
 	var best_d := radius
 	for n in get_tree().get_nodes_in_group("interactable"):
+		if not (n as Node3D).is_visible_in_tree():
+			continue   # 숨겨 둔 지역(마을 허브)의 대상은 고르지 않는다
 		var d: float = (n.interact_point() as Vector3).distance_to(point)
 		# 건물을 직접 클릭한 경우도 잡는다
 		if n is FacilitySite:
@@ -112,27 +146,39 @@ func _interactable_near(point: Vector3, radius: float) -> Node:
 
 func _physics_process(delta: float) -> void:
 	var dir := Vector3.ZERO
-	if input_enabled:
+	if input_enabled and not move_locked:
 		var v := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 		if v.length() > 0.05:
 			_move_target = null
 			_pending_interact = null
+			_path.clear()
 			var yaw := rig.yaw_radians() if rig else 0.0
 			dir = Vector3(v.x, 0, v.y).rotated(Vector3.UP, yaw)
 		elif _move_target != null:
 			var to: Vector3 = (_move_target as Vector3) - global_position
 			to.y = 0
+			# 길찾기 점을 차례로 지난다(마지막 점은 도착 판정에 맡긴다).
+			var steer := to
+			while _path.size() > 1:
+				var wp: Vector3 = _path[0] - global_position
+				wp.y = 0
+				if wp.length() < 0.3:
+					_path.pop_front()
+					continue
+				steer = wp
+				break
 			var arrive := CLICK_ARRIVE
 			if _pending_interact and is_instance_valid(_pending_interact):
 				arrive = maxf(CLICK_ARRIVE, _pending_interact.interact_radius() * 0.6)
 			if to.length() <= arrive:
 				_move_target = null
+				_path.clear()
 				if _pending_interact and is_instance_valid(_pending_interact):
 					var p := _pending_interact
 					_pending_interact = null
 					_do_interact(p)
 			else:
-				dir = to.normalized()
+				dir = steer.normalized()
 	if dir.length() > 0.01:
 		dir = dir.normalized()
 		velocity.x = dir.x * SPEED
@@ -152,12 +198,13 @@ func _physics_process(delta: float) -> void:
 	if _move_target != null and dir.length() > 0.01 and before.distance_to(global_position) < SPEED * delta * 0.05:
 		_move_target = null
 		_pending_interact = null
-	# 마을 밖으로 나가지 않게
-	var flat := Vector2(global_position.x, global_position.z)
-	if flat.length() > 38.0:
-		flat = flat.normalized() * 38.0
-		global_position.x = flat.x
-		global_position.z = flat.y
+		_path.clear()
+	# 지역 밖으로 나가지 않게(마을은 원점 기준 반지름 38, 다른 지역은 지역이 정한다)
+	var flat := Vector2(global_position.x - bounds_center.x, global_position.z - bounds_center.z)
+	if flat.length() > bounds_radius:
+		flat = flat.normalized() * bounds_radius
+		global_position.x = bounds_center.x + flat.x
+		global_position.z = bounds_center.z + flat.y
 	_animate(delta, Vector2(velocity.x, velocity.z).length())
 	_update_target()
 
@@ -188,7 +235,8 @@ func _animate(delta: float, speed: float) -> void:
 		if d.length() > 0.1:
 			_pet.rotation.y = atan2(d.x, d.z)
 		if not Settings.reduce_motion:
-			_pet.global_position.y = absf(sin(Time.get_ticks_msec() / 160.0)) * 0.12
+			# 단계마다 뛰는 모습이 다르다: 아기는 빠르고 낮게, 어른은 느리고 높게(E6)
+			_pet.global_position.y = absf(sin(Time.get_ticks_msec() / float(_pet_hop[0]))) * float(_pet_hop[1])
 
 
 ## 발밑 고리: 주민 사이에서 내 캐릭터를 바로 찾게 한다(품질 점검 2026-12-16).
@@ -217,6 +265,8 @@ func _update_target() -> void:
 	var best: Node = null
 	var best_d := INF
 	for n in get_tree().get_nodes_in_group("interactable"):
+		if not (n as Node3D).is_visible_in_tree():
+			continue
 		var d: float = (n.interact_point() as Vector3).distance_to(global_position)
 		if d <= float(n.interact_radius()) and d < best_d:
 			best_d = d
@@ -224,6 +274,18 @@ func _update_target() -> void:
 	if best != _current_target:
 		_current_target = best
 		EventBus.interact_target_changed.emit(best.interact_info() if best else {})
+
+
+## 지금 가리키는 대상의 안내 글을 다시 보낸다. 서 있는 동안 대상이 바뀌었을 때(예: 지역 길이 열림) 쓴다.
+func refresh_target() -> void:
+	if _current_target and is_instance_valid(_current_target):
+		EventBus.interact_target_changed.emit(_current_target.interact_info())
+
+
+## 지역을 떠나거나 들어올 때 부른다. 안내 버튼을 비우고, 다음 프레임에 가까운 대상을 새로 찾는다(E5).
+func forget_target() -> void:
+	_current_target = null
+	EventBus.interact_target_changed.emit({})
 
 
 func current_target() -> Node:

@@ -12,6 +12,8 @@ var _sign: Label3D
 var _stage_label: Label3D
 var _light: OmniLight3D
 var _door_dir := Vector3.FORWARD
+var upgrade := 0            # E2 발전 단계(0 또는 4·5)
+var _upgrade_node: Node3D
 
 
 func setup(f: Dictionary) -> void:
@@ -39,6 +41,9 @@ func _build() -> void:
 	MeshKit.static_box(self, Vector3(8.4, 5, 6.4), Vector3(0, 2.5, -0.2))
 	_extras = Node3D.new()
 	add_child(_extras)
+	_upgrade_node = Node3D.new()
+	_upgrade_node.name = "Upgrades"
+	add_child(_upgrade_node)
 	_sign = MeshKit.text3d(String(facility.get("name", "")), 72, Color.WHITE, _color.darkened(0.45))
 	_sign.position = Vector3(0, 7.4, 0)
 	add_child(_sign)
@@ -350,10 +355,75 @@ func set_stage(new_stage: int, animate: bool = true) -> void:
 	_light.light_color = _color.lightened(0.4)
 	_light.light_energy = [0.0, 0.6, 1.0, 1.6][stage]
 	_stage_label.text = ["불 꺼짐", "복구 1단계", "복구 2단계", "완전 복구"][stage]
+	_update_stage_label()
 	if animate and was >= 0 and stage > was and not Settings.reduce_motion:
 		var tw := create_tween()
 		_shell.scale = Vector3(0.92, 0.92, 0.92)
 		tw.tween_property(_shell, "scale", Vector3.ONE, 0.6).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+
+## 시설 발전 4·5단계(E2, town.facility_upgrades). 4단계는 오른쪽 별관, 5단계는 왼쪽 탑이 생긴다.
+## 이름은 upgrades.json에서 가져온다. 복구 단계(0~3)와 따로 그려서 1.1.0 모습은 그대로 둔다.
+func set_upgrade(level: int, animate: bool = true) -> void:
+	level = clampi(level, 0, 5)
+	if level == upgrade and (level == 0 or _upgrade_node.get_child_count() > 0):
+		return
+	var was := upgrade
+	upgrade = level
+	UiTheme.clear(_upgrade_node)
+	var names := {}
+	for u in Content.upgrades_for(String(facility["id"])):
+		names[int(u["stage"])] = String(u.get("name", ""))
+	if level >= 4:
+		var annex := Node3D.new()
+		var x := 6.4
+		annex.add_child(MeshKit.box(Vector3(3.4, 0.3, 4.0), Color("#d7ccc8"), Vector3(x, 0.15, 0)))
+		annex.add_child(MeshKit.box(Vector3(3.0, 2.6, 3.6), _color.lightened(0.55), Vector3(x, 1.6, 0)))
+		annex.add_child(MeshKit.box(Vector3(3.3, 0.25, 3.9), _color, Vector3(x, 3.0, 0)))
+		annex.add_child(MeshKit.box(Vector3(2.4, 0.6, 3.0), Color("#b3e5fc"), Vector3(x, 3.4, 0), 0.4))
+		annex.add_child(MeshKit.box(Vector3(1.0, 1.8, 0.1), _color.darkened(0.35), Vector3(x, 1.2, 1.82)))
+		for wx in [-0.9, 0.9]:
+			annex.add_child(MeshKit.box(Vector3(0.6, 0.6, 0.1), Color("#fff3b0"), Vector3(x + wx, 1.9, 1.82), 0.9))
+		# 본관과 잇는 통로
+		annex.add_child(MeshKit.box(Vector3(1.0, 2.0, 1.6), _color.lightened(0.4), Vector3(4.4, 1.2, 0.6)))
+		_upgrade_node.add_child(MeshKit.bake(annex))
+		MeshKit.static_box(_upgrade_node, Vector3(3.4, 3, 4.0), Vector3(x, 1.5, 0))
+		_add_upgrade_label(String(names.get(4, "")), Vector3(x, 4.6, 0))
+	if level >= 5:
+		var tower := Node3D.new()
+		var x := -6.2
+		tower.add_child(MeshKit.cylinder(1.4, 0.3, Color("#d7ccc8"), Vector3(x, 0.15, -0.4), -1.0, 16))
+		tower.add_child(MeshKit.cylinder(1.1, 5.2, _color.lightened(0.5), Vector3(x, 2.9, -0.4), 0.95, 14))
+		tower.add_child(MeshKit.cylinder(1.3, 0.3, _color, Vector3(x, 5.6, -0.4), -1.0, 14))
+		tower.add_child(MeshKit.cone(1.3, 1.6, _color.darkened(0.2), Vector3(x, 6.55, -0.4), 14))
+		tower.add_child(MeshKit.sphere(0.35, Color("#ffd54f"), Vector3(x, 7.6, -0.4), 1.2, 12))
+		for y in [2.0, 3.6]:
+			tower.add_child(MeshKit.box(Vector3(0.5, 0.7, 0.1), Color("#fff3b0"), Vector3(x, y, 0.62), 0.9))
+		_upgrade_node.add_child(MeshKit.bake(tower))
+		MeshKit.static_box(_upgrade_node, Vector3(2.4, 5, 2.4), Vector3(x, 2.5, -0.4))
+		_add_upgrade_label(String(names.get(5, "")), Vector3(x, 8.4, -0.4))
+	_update_stage_label()
+	if animate and level > was and not Settings.reduce_motion:
+		_upgrade_node.scale = Vector3(0.85, 0.85, 0.85)
+		var tw := create_tween()
+		tw.tween_property(_upgrade_node, "scale", Vector3.ONE, 0.6).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+
+func _add_upgrade_label(text: String, pos: Vector3) -> void:
+	if text == "":
+		return
+	var l := MeshKit.text3d(text, 36, Color("#fff8ec"), _color.darkened(0.45))
+	l.position = pos
+	_upgrade_node.add_child(l)
+
+
+func _update_stage_label() -> void:
+	if _stage_label == null or stage < 0:
+		return
+	if upgrade >= 4:
+		_stage_label.text = "발전 %d단계" % upgrade
+	else:
+		_stage_label.text = ["불 꺼짐", "복구 1단계", "복구 2단계", "완전 복구"][stage]
 
 
 # ------------------------------------------------------------ interactable

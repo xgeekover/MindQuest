@@ -1,0 +1,54 @@
+extends "res://tests/test_case.gd"
+var tree: SceneTree
+var main
+
+func _frames(n: int = 1) -> void:
+	for i in n:
+		await tree.process_frame
+
+func _ans(q: Dictionary):
+	match String(q["type"]):
+		"choice": return int(q["answer"])
+		"number": return AnswerChecker.answer_text(q).trim_suffix(String(q.get("unit", "")))
+		"match":
+			var d := {}
+			for p in q["answer"]:
+				d[p[0]] = p[1]
+			return d
+		"text": return q["answer"][0]
+		_: return q["answer"]
+
+func test_make() -> void:
+	tree = Engine.get_main_loop()
+	Game.repository = JsonFileRepository.new("user://nrcheck")
+	Game.repository.delete_slot(1)
+	Settings.config_path = "user://nrcheck_settings.cfg"
+	Settings.reduce_motion = true
+	main = load("res://scenes/main.tscn").instantiate()
+	tree.root.add_child(main)
+	await _frames(3)
+	ok(Game.new_profile(1, "검사", 2, {}))
+	main.enter_town()
+	await _frames(3)
+	TownLife.add_td_points(int(TownDevRules.LEVEL_POINTS[4]) - TownLife.td_points())
+	await _frames(3)
+	ok(Explore.is_open("forest") and Explore.is_open("seashore"), "두 지역 열림")
+	for k in 3:
+		Learning.start_session("forest_lab", "fo1_forest")
+		while not Learning.is_finished():
+			Learning.submit(_ans(Learning.current_question()), 0, 1000)
+		Learning.finish_session()
+	ok(Game.has_codex("cx_fo1_forest"), "지역 도감 카드")
+	Game.add_item("tool_magnifier")
+	ok(Explore.find("forest", "fm_moss"), "표식 찾음")
+	main.close_all_modals()
+	main.regions.switch_to("forest", "from_town", true)
+	for i in 200:
+		await _frames(1)
+		if not main.regions.busy and main.regions.current_id() == "forest":
+			break
+	eq(main.regions.current_id(), "forest", "숲에 있는 채로 저장")
+	ok(Game.save_now(), "저장")
+	main.queue_free()
+	await _frames(2)
+	Game.unload()

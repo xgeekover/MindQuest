@@ -1,0 +1,52 @@
+extends "res://tests/test_case.gd"
+var tree: SceneTree
+var main
+
+func _frames(n: int = 1) -> void:
+	for i in n:
+		await tree.process_frame
+
+func test_read() -> void:
+	tree = Engine.get_main_loop()
+	Game.repository = JsonFileRepository.new("user://nrcheck")
+	Settings.config_path = "user://nrcheck_settings.cfg"
+	Settings.reduce_motion = true
+	ok(not Content.has_pack("knowledge_world"), "지역 팩 없음")
+	eq(Content.load_errors, [], "콘텐츠 오류 없음")
+	main = load("res://scenes/main.tscn").instantiate()
+	tree.root.add_child(main)
+	await _frames(3)
+	ok(Game.load_profile(1), "전체 빌드 기록 열기")
+	main.enter_town()
+	await _frames(10)
+	eq(main.regions.current_id(), "town", "마을에서 시작")
+	eq(main.world.region_gates.size(), 0, "입구 없음")
+	ok(Game.has_codex("cx_fo1_forest"), "기록 속 지역 도감은 남아 있음")
+	for m in ["bag", "shop", "missions", "quests", "projects", "codex", "achievements", "progress", "town", "settings"]:
+		main.open_menu(m)
+		await _frames(3)
+		var top = main.top_modal()
+		ok(top != null, "창 열림 %s" % m)
+		if top is BagPanel:
+			for tab in ["look", "wear", "sets", "pet", "tools", "decor"]:
+				top._set_tab(tab)
+				await _frames(2)
+		main.close_all_modals()
+		await _frames(2)
+	var mp := MapPanel.new()
+	main.open_modal(mp)
+	await _frames(3)
+	ok(main.top_modal() == mp, "지도 열림")
+	main.close_all_modals()
+	await _frames(2)
+	Learning.start_session("science", "s1_living")
+	ok(not Learning.is_finished(), "공부 시작")
+	Learning.finish_session()
+	ok(Game.save_now(), "저장")
+	ok(Game.state.world.spots_found("forest").has("fm_moss"), "지역 표식 기록을 지우지 않음")
+	ok(Game.load_profile(1), "다시 열기")
+	ok(Game.state.world.spots_found("forest").has("fm_moss"), "저장 파일에도 남음")
+	ok(Game.has_codex("cx_fo1_forest"), "저장 뒤에도 도감 기록 유지")
+	main.queue_free()
+	await _frames(2)
+	Game.unload()

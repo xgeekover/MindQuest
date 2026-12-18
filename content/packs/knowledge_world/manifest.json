@@ -1,0 +1,28 @@
+{
+ "version": 1,
+ "review": "ai_reviewed",
+ "_doc": "지식 세계(E7) 팩. 새 지역 2곳(초록 숲, 바닷가)의 지역 학습소·주제·문항·도감·숨은 표식·출처. 지역 학습소는 core가 아닌 시설이라 마을 등급·'모든 시설' 미션에 세지 않는다(ADR-008). review: ai_reviewed = AI 교사 2인 검수 완료(2026-12-18, 실제 교사 검수 아님). OD-09: Joon이 이 AI 2인 검수를 배포 조건으로 갈음함(2026-12-18 '반영하고 지역 문항도 공개').",
+ "requires": [
+  "core",
+  "town_life",
+  "character"
+ ],
+ "files": {
+  "facilities": [
+   "facilities.json"
+  ],
+  "questions": [
+   "questions/forest.json",
+   "questions/seashore.json"
+  ],
+  "codex": [
+   "codex.json"
+  ],
+  "regions": [
+   "regions.json"
+  ],
+  "sources": [
+   "sources.json"
+  ]
+ }
+}

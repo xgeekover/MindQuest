@@ -30,3 +30,57 @@ signal ui_modal_changed(open: bool)
 signal minigame_finished(result: Dictionary)
 signal creation_finished(activity_id: String)
 signal request_screen(screen: String)
+## 지역 전환 (ADR-011). 문이 요청하고 RegionHost가 처리한다.
+signal region_travel_requested(region_id: String, gate: String)
+signal region_changed(region_id: String)
+## 시설 복구 단계가 오른 폭(마을 발전도 계산용). facility_stage_changed와 함께 낸다.
+signal facility_stage_raised(facility_id: String, from_stage: int, to_stage: int)
+## 살아있는 마을 (E2, TownLife가 낸다)
+signal td_changed(points: int, level: int)
+signal td_level_up(level: int)
+signal hearts_changed(npc_id: String, hearts: int)
+signal requests_changed
+signal facility_upgraded(facility_id: String, level: int)
+## 퀘스트 (E3, Quests가 낸다)
+signal quest_started(quest_id: String)
+signal quest_step_done(quest_id: String, step_id: String)
+signal quest_completed(quest_id: String)
+## 퀘스트 목록·진행·추적이 바뀌었다(화면 새로 그리기용).
+signal quests_changed
+## 보여 줄 퀘스트 이야기(시작·완료 대사)가 생겼다. 화면은 Quests.take_story()로 꺼낸다.
+signal quest_story_ready
+## 배움터 창을 열었다(퀘스트 "가 보기" 조건용). 건물 클릭·대화 버튼 어느 쪽으로 들어와도 낸다.
+signal facility_entered(facility_id: String)
+## 진행 사건(E4). Quests가 받은 사건(대화·공부·미니게임·만들기·방문, 상태 변화는 {})을 정리해 다시 낸다.
+## Projects처럼 같은 사건으로 진행하는 서비스가 받는다(사건 해석을 한곳에 둔다).
+signal progress_event(event: Dictionary)
+## 통합 프로젝트 (E4, Projects가 낸다)
+signal project_started(project_id: String)
+signal project_step_done(project_id: String, step_id: String)
+signal project_completed(project_id: String)
+## 프로젝트 목록·진행·기록이 바뀌었다(화면 새로 그리기용).
+signal projects_changed
+## 발표를 끝낸 프로젝트가 생겼다. 화면은 Projects.take_result()로 꺼내 자기 평가 창을 띄운다.
+signal project_result_ready
+## 창작 스튜디오 (E5, Studio가 낸다)
+signal creation_saved(creation_id: String)
+## 작품 목록(이름·지우기 포함)이 바뀌었다.
+signal creations_changed
+## 내 집 배치가 바뀌었다.
+signal home_changed
+## 마을 작품 게시판에 건 작품이 바뀌었다.
+signal gallery_changed
+## 캐릭터 생활 (E6, Character가 낸다)
+## 데리고 다니는 펫이 한 단계 자랐다(0 아기 · 1 어린이 · 2 어른).
+signal pet_grew(item_id: String, stage: int)
+## 펫 성장 점수·친밀도가 바뀌었다(화면 새로 그리기용).
+signal pets_changed
+## 옷장 세트가 바뀌었다.
+signal wardrobe_changed
+## 지식 세계 (E7, Explore가 낸다)
+## 탐험 지역이 새로 열렸다(마을 발전 단계 조건).
+signal region_unlocked(region_id: String)
+## 지역의 숨은 표식을 처음 찾았다.
+signal marker_found(region_id: String, marker_id: String)
+## 표식 카드를 열어 달라(지역의 표식을 눌렀을 때).
+signal open_marker(region_id: String, marker_id: String)

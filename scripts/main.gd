@@ -2,7 +2,9 @@ extends Node
 ## 진입점. 3D 마을(배경으로 항상 존재)과 UI 계층, 화면 흐름(타이틀 → 슬롯 → 캐릭터 만들기 → 마을)을 관리한다.
 ## 게임 규칙은 autoload 서비스, 화면은 scripts/ui 아래 클래스가 맡는다(Presentation 계층).
 
-var world: TownWorld
+var world: TownWorld          # 마을(1.x 동작 그대로). TownRegion이 감싼다.
+var regions: RegionHost       # 지역 전환 (ADR-011)
+var town_region: TownRegion
 var ui: CanvasLayer
 var ui_root: Control
 var screen_holder: Control
@@ -10,6 +12,11 @@ var modal_holder: Control
 var hud: Hud
 var toasts: ToastLayer
 var current_screen: Control
+## 큰 창이 열려 있는 동안 뒤의 3D 화면을 대신 보여 주는 정지 화면(드로우콜 R-15).
+var backdrop: TextureRect
+var world_frozen := false
+var _freezing := false
+const MIGRATION_FAILED_TEXT := "이 기록은 새 버전으로 옮기지 못했어요. 예전 기록은 안전하게 남아 있어요."
 var in_town := false
 var _title_spin := true
 
@@ -17,7 +24,16 @@ var _title_spin := true
 func _ready() -> void:
 	Settings.apply_display()
 	world = TownWorld.new()
-	add_child(world)
+	regions = RegionHost.new()
+	add_child(regions)
+	town_region = TownRegion.new(world)
+	regions.add_resident(town_region)
+	# 시험용 빈 지역: 디버그 빌드에서만 등록된다(배포 빌드에는 없음).
+	regions.register("test_empty", func(): return TestRegion.new(), true)
+	regions.register("home", func(): return HomeRegion.new(), false)
+	# E7 지식 세계: regions.json의 지역마다 하나씩(들어갈 때 짓는다)
+	for r in Content.regions():
+		regions.register(String(r["id"]), func(): return KnowledgeRegion.new(r), false)
 	ui = CanvasLayer.new()
 	ui.layer = 5
 	add_child(ui)
@@ -27,10 +43,19 @@ func _ready() -> void:
 	ui_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui_root.theme = UiTheme.build()
 	ui.add_child(ui_root)
+	backdrop = TextureRect.new()
+	backdrop.name = "FrozenWorld"
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	backdrop.stretch_mode = TextureRect.STRETCH_SCALE
+	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	backdrop.visible = false
+	ui_root.add_child(backdrop)
 	screen_holder = _layer("Screens")
 	var hud_holder := _layer("HudLayer")
 	modal_holder = _layer("Modals")
 	var toast_holder := _layer("Toasts")
+	toast_holder.z_index = 10   # 창 안에서 z를 올린 글씨(상점 카드)보다 알림이 위에 오게
 	hud = Hud.new()
 	hud.visible = false
 	hud_holder.add_child(hud)
@@ -41,11 +66,15 @@ func _ready() -> void:
 	EventBus.open_facility.connect(_on_open_facility)
 	EventBus.talk_to_npc.connect(_on_talk)
 	EventBus.request_screen.connect(_on_request_screen)
+	EventBus.region_travel_requested.connect(_on_travel)
+	EventBus.open_marker.connect(_on_open_marker)
 	EventBus.settings_changed.connect(_on_settings_changed)
 	EventBus.save_recovered.connect(func(s): EventBus.toast.emit("슬롯 %d 저장 파일에 문제가 있어 백업에서 되살렸어요." % s, "info"))
 	EventBus.leveled_up.connect(func(l): EventBus.toast.emit("레벨 업! 레벨 %d 달성!" % l, "level"))
 	EventBus.facility_stage_changed.connect(_on_stage_changed)
 	EventBus.town_grade_changed.connect(func(g): EventBus.toast.emit("마을 등급이 올랐어요: %s" % g["name"], "level"))
+	EventBus.quest_story_ready.connect(func(): _show_story.call_deferred())
+	EventBus.project_result_ready.connect(func(): _show_story.call_deferred())
 	EventBus.codex_unlocked.connect(func(id): EventBus.toast.emit("새 도감 카드: %s" % Content.codex_entry(id).get("title", ""), "codex"))
 	show_title()
 	if "--smoke-test" in OS.get_cmdline_user_args():
@@ -59,8 +88,15 @@ func _smoke_test() -> void:
 	var problems: Array = []
 	if not Content.load_errors.is_empty():
 		problems.append("content: %s" % [Content.load_errors])
-	if Content.facilities().size() != 6:
-		problems.append("facilities %d" % Content.facilities().size())
+	if Content.core_facilities().size() != 6:
+		problems.append("core facilities %d" % Content.core_facilities().size())
+	# 검수 전 지역 팩을 뺀 빌드(2.0.0)는 지역이 없어도 정상이다. 팩이 있으면 두 지역이 다 서야 한다.
+	if Content.has_pack("knowledge_world"):
+		for rid in ["forest", "seashore"]:
+			if not regions.has_region(rid) or Content.region(rid).get("markers", []).size() < 10:
+				problems.append("region %s" % rid)
+	elif not Content.regions().is_empty():
+		problems.append("regions without knowledge_world pack")
 	if Content.question_count() < 1300:
 		problems.append("questions %d" % Content.question_count())
 	for n in Audio.SFX + Audio.MUSIC:
@@ -71,7 +107,11 @@ func _smoke_test() -> void:
 		problems.append("facility sites %d" % sites)
 	if not (current_screen is TitleScreen):
 		problems.append("title screen not shown")
-	print("SMOKE facilities=%d topics=%d questions=%d renderer=%s" % [Content.facilities().size(), Content.all_topics().size(), Content.question_count(), RenderingServer.get_current_rendering_method()])
+	if regions.current_id() != "town":
+		problems.append("region %s" % regions.current_id())
+	if not OS.is_debug_build() and regions.has_region("test_empty"):
+		problems.append("test region in release build")
+	print("SMOKE facilities=%d topics=%d questions=%d renderer=%s regions=%s packs=%s debug=%s" % [Content.facilities().size(), Content.all_topics().size(), Content.question_count(), RenderingServer.get_current_rendering_method(), regions.region_ids(true), Content.pack_ids(), OS.is_debug_build()])
 	print("SMOKE " + ("PASS" if problems.is_empty() else "FAIL " + str(problems)))
 	Audio.shutdown()
 	await get_tree().create_timer(0.15).timeout
@@ -104,6 +144,7 @@ func _set_screen(s: Control) -> void:
 
 
 func show_title() -> void:
+	_back_to_town()
 	if Game.has_profile():
 		Game.unload()
 	in_town = false
@@ -131,6 +172,8 @@ func _on_slot_chosen(slot: int, exists: bool) -> void:
 	if exists:
 		if Game.load_profile(slot):
 			enter_town()
+		elif Game.last_load_error.begins_with("migration"):
+			EventBus.toast.emit(MIGRATION_FAILED_TEXT, "warn")
 		else:
 			EventBus.toast.emit("저장 파일을 열 수 없어요. 다른 칸을 골라 주세요.", "warn")
 	else:
@@ -143,6 +186,7 @@ func _on_slot_chosen(slot: int, exists: bool) -> void:
 
 func enter_town() -> void:
 	_set_screen(null)
+	_back_to_town()
 	in_town = true
 	world.refresh_all()
 	world.player.global_position = TownWorld.SPAWN
@@ -153,9 +197,13 @@ func enter_town() -> void:
 	hud.refresh()
 	Audio.play_music("town")
 	if not Game.tutorial_done():
-		EventBus.toast.emit("안내 로봇 미미가 기다려요! 느낌표(!)가 있는 미미에게 다가가 E 키를 눌러 보세요.", "info")
+		EventBus.toast.emit("안내 로봇 미미가 기다려요! 느낌표(!)가 있는 미미를 클릭해 보세요.", "info")
 	else:
 		EventBus.toast.emit("다시 만나서 반가워요, %s!" % Game.nickname(), "info")
+	# 버전 업데이트 안내(기록 옮김·읽기 전용·예전 버전에서 더 플레이함)는 한 번만 보여 준다.
+	for text in Game.take_notices():
+		EventBus.toast.emit(text, "info")
+	_show_story.call_deferred()
 
 
 # ------------------------------------------------------------ modals
@@ -164,11 +212,72 @@ func open_modal(panel: ModalPanel) -> ModalPanel:
 	modal_holder.add_child(panel)
 	panel.closed.connect(_on_modal_closed.bind(panel))
 	_update_modal_state()
+	if panel.freeze_world:
+		_freeze_world()
 	return panel
+
+
+func _wants_frozen_world() -> bool:
+	if not in_town:
+		return false
+	for ch in modal_holder.get_children():
+		if ch is ModalPanel and not ch.is_queued_for_deletion() and (ch as ModalPanel).freeze_world:
+			return true
+	return false
+
+
+## 큰 창 뒤의 마을은 어두운 막에 가려 움직임이 거의 보이지 않는데도 매 프레임 수백 번 그려진다.
+## 창을 연 뒤 UI를 뺀 3D 화면을 한 번 찍어 그림으로 깔고, 창이 닫힐 때까지 3D 그리기를 멈춘다.
+## 찍는 한 프레임 동안만 UI를 투명하게 한다(창은 원래 짧게 나타나는 효과가 있다).
+## 숨기지 않고 투명하게 하는 까닭: 숨기면 키보드 초점이 풀린다.
+func _freeze_world() -> void:
+	if world_frozen or _freezing or DisplayServer.get_name() == "headless":
+		return
+	_freezing = true
+	ui_root.modulate.a = 0.0
+	await RenderingServer.frame_post_draw
+	ui_root.modulate.a = 1.0
+	_freezing = false
+	if not _wants_frozen_world() or not is_inside_tree():
+		return
+	var img := get_viewport().get_texture().get_image()
+	if img == null or img.is_empty():
+		return
+	backdrop.texture = ImageTexture.create_from_image(img)
+	backdrop.visible = true
+	get_viewport().disable_3d = true
+	world_frozen = true
+
+
+func _unfreeze_world() -> void:
+	if not world_frozen:
+		return
+	get_viewport().disable_3d = false
+	backdrop.visible = false
+	backdrop.texture = null
+	world_frozen = false
 
 
 func _on_modal_closed(_panel: ModalPanel) -> void:
 	_update_modal_state.call_deferred()
+	_show_story.call_deferred()
+
+
+## 퀘스트 이야기 대사(E3)는 다른 창이 모두 닫혔을 때 하나씩 띄운다(공부·대화 중에는 기다린다).
+## 프로젝트 발표(E4)는 이야기보다 먼저 띄운다(발표 대사와 자기 평가).
+func _show_story() -> void:
+	if not in_town or top_modal():
+		return
+	if Projects.has_result():
+		var pp := ProjectPresentPanel.new()
+		pp.project_id = Projects.take_result()
+		open_modal(pp)
+		return
+	if not Quests.has_story():
+		return
+	var p := QuestStoryPanel.new()
+	p.story = Quests.take_story()
+	open_modal(p)
 
 
 func top_modal() -> ModalPanel:
@@ -188,9 +297,14 @@ func close_all_modals() -> void:
 func _update_modal_state() -> void:
 	var open := top_modal() != null
 	EventBus.ui_modal_changed.emit(open)
-	if in_town:
-		world.set_input_enabled(not open)
+	if in_town and regions.current:
+		regions.current.set_input_enabled(not open)
 	hud.set_menu_enabled(not open)
+	# 창이 열려 있는 동안 HUD는 어두운 막 뒤에 가려져 쓸 수 없다. 그리지 않는다(드로우콜 R-15).
+	if in_town:
+		hud.visible = not open
+	if not _wants_frozen_world():
+		_unfreeze_world()
 
 
 func open_menu(id: String) -> void:
@@ -200,17 +314,27 @@ func open_menu(id: String) -> void:
 		return
 	match id:
 		"bag":
-			open_modal(BagPanel.new())
+			var bag := BagPanel.new()
+			bag.host = self
+			open_modal(bag)
 		"shop":
 			open_modal(ShopPanel.new())
 		"missions":
 			open_modal(MissionsPanel.new())
+		"quests":
+			open_modal(QuestPanel.new())
+		"projects":
+			var pj := ProjectPanel.new()
+			pj.host = self
+			open_modal(pj)
 		"codex":
 			open_modal(CodexPanel.new())
 		"achievements":
 			open_modal(AchievementsPanel.new())
 		"progress":
 			open_modal(ProgressPanel.new())
+		"town":
+			open_modal(TownPanel.new())
 		"settings":
 			var sp := SettingsPanel.new()
 			sp.in_game = true
@@ -220,17 +344,44 @@ func open_menu(id: String) -> void:
 
 ## 화면의 카메라 버튼(왼쪽/오른쪽 회전, 크게/작게)
 func _on_camera_requested(action: String) -> void:
-	if not in_town or top_modal() or world == null or world.rig == null:
+	var rig := active_rig()
+	if not in_town or top_modal() or rig == null:
 		return
 	match action:
 		"rotate_left":
-			world.rig.rotate_by(-90)
+			rig.rotate_by(-90)
 		"rotate_right":
-			world.rig.rotate_by(90)
+			rig.rotate_by(90)
 		"zoom_in":
-			world.rig.zoom_by(-3)
+			rig.zoom_by(-3)
 		"zoom_out":
-			world.rig.zoom_by(3)
+			rig.zoom_by(3)
+
+
+## 지금 지역의 카메라(마을이면 world.rig).
+func active_rig() -> CameraRig:
+	return regions.current.get_rig() if regions and regions.current else null
+
+
+## 마을이 아닌 지역에 있으면 페이드 없이 마을로 돌아온다(타이틀·불러오기 때).
+func _back_to_town() -> void:
+	if regions and regions.current_id() != "town":
+		regions.switch_to("town", "", true)
+
+
+func _on_travel(region_id: String, gate: String) -> void:
+	if not in_town or top_modal():
+		return
+	regions.switch_to(region_id, gate)
+
+
+func _on_open_marker(region_id: String, marker_id: String) -> void:
+	if not in_town or top_modal():
+		return
+	var p := MarkerCardPanel.new()
+	p.region_id = region_id
+	p.marker_id = marker_id
+	open_modal(p)
 
 
 func _on_open_facility(facility_id: String) -> void:
@@ -259,6 +410,15 @@ func _on_request_screen(screen: String) -> void:
 		open_modal(p)
 	elif screen.begins_with("facility:"):
 		_on_open_facility(screen.get_slice(":", 1))
+	elif screen == "creations" or screen.begins_with("creations_pick:"):
+		var cp := CreationsPanel.new()
+		cp.host = self
+		cp.pick_key = screen.substr(len("creations_pick:")) if screen.begins_with("creations_pick:") else ""
+		open_modal(cp)
+	elif screen.begins_with("creation:"):
+		var vp := CreationViewPanel.new()
+		vp.creation_id = screen.substr(len("creation:"))
+		open_modal(vp)
 	else:
 		open_menu(screen)
 

@@ -1,11 +1,12 @@
 extends MinigameBase
 ## 작곡 패드(창작 활동): 칸을 눌러 음을 놓고 "들어 보기"로 연주한다. 음이 4개 이상이면 "완성!".
 ## 1~2학년: 도·레·미·솔·라 5음 × 8박 / 3~4학년: 도~시 7음 × 8박 / 5~6학년: 도~높은 도 8음 × 16박
-## 소리는 코드로 사인파를 합성한 WAV(AudioStreamWAV)로 만든다. 파일은 저장하지 않는다.
+## 소리는 코드로 사인파를 합성한 WAV(AudioStreamWAV)로 만든다(SongSynth). 소리 파일은 만들지 않는다.
+## 완성한 노래는 아이가 고를 때만 음 목록(줄·박)으로 보관함에 저장한다(E5, ADR-012).
 
 const MIN_NOTES := 4
-const MIX_RATE := 22050
-const STEP_SEC := 0.3
+const MIX_RATE := SongSynth.MIX_RATE
+const STEP_SEC := SongSynth.STEP_SEC
 const NOTES := {
 	"도": 261.63, "레": 293.66, "미": 329.63, "파": 349.23, "솔": 392.0, "라": 440.0, "시": 493.88, "높은 도": 523.25,
 }
@@ -149,27 +150,7 @@ func _clear() -> void:
 
 ## 사인파 합성. freqs가 비면 쉼표(무음).
 func _synth(step_freqs: Array, step_sec: float) -> AudioStreamWAV:
-	var per := int(MIX_RATE * step_sec)
-	var data := PackedByteArray()
-	data.resize(per * step_freqs.size() * 2)
-	var idx := 0
-	for freqs in step_freqs:
-		var amp := 0.0 if freqs.is_empty() else 0.5 / sqrt(float(freqs.size()))
-		for i in per:
-			var t := float(i) / MIX_RATE
-			var env := minf(1.0, t / 0.01) * maxf(0.0, 1.0 - t / step_sec)
-			var v := 0.0
-			for f in freqs:
-				v += sin(TAU * float(f) * t)
-			var sample := int(clampf(v * amp * env, -1.0, 1.0) * 32767.0)
-			data.encode_s16(idx, sample)
-			idx += 2
-	var wav := AudioStreamWAV.new()
-	wav.format = AudioStreamWAV.FORMAT_16_BITS
-	wav.mix_rate = MIX_RATE
-	wav.stereo = false
-	wav.data = data
-	return wav
+	return SongSynth.synth(step_freqs, step_sec)
 
 
 func _play_tone(freq: float) -> void:
@@ -178,14 +159,7 @@ func _play_tone(freq: float) -> void:
 
 
 func build_song() -> AudioStreamWAV:
-	var seq: Array = []
-	for s in steps:
-		var freqs: Array = []
-		for r in rows.size():
-			if grid_on[r][s]:
-				freqs.append(float(NOTES[rows[r]]))
-		seq.append(freqs)
-	return _synth(seq, STEP_SEC)
+	return SongSynth.song(rows, grid_on, steps)
 
 
 func play_song() -> void:
@@ -215,6 +189,35 @@ func _complete() -> void:
 		return
 	show_feedback(true, "멋진 노래가 완성됐어요!")
 	finish_creation()
+
+
+## 저장용 데이터(ADR-012).
+func export_data() -> Dictionary:
+	return CreationCodec.encode_music(rows, steps, grid_on)
+
+
+## 저장한 노래를 불러온다. 지금 패드에 없는 음·박은 건너뛰고, 모두 들어가면 true.
+func load_data(doc: Dictionary) -> bool:
+	if not CreationCodec.validate(doc).is_empty() or String(doc.get("kind", "")) != "music":
+		return false
+	var src_rows: Array = doc.get("rows", [])
+	var all_fit := true
+	_playing = true   # 불러오는 동안 미리 듣기 소리를 내지 않는다
+	for r in rows.size():
+		for s in steps:
+			if grid_on[r][s]:
+				set_cell(r, s, false)
+	for n in doc.get("notes", []):
+		var name := String(src_rows[int(n[0])])
+		var r := rows.find(name)
+		var s := int(n[1])
+		if r < 0 or s >= steps:
+			all_fit = false
+			continue
+		set_cell(r, s, true)
+	_playing = false
+	_refresh()
+	return all_fit
 
 
 func auto_play_for_test() -> void:

@@ -62,6 +62,12 @@ func test_stars_stage_grade() -> void:
 	eq(StarRules.facility_stage(2), 1)
 	eq(StarRules.facility_stage(6), 2)
 	eq(StarRules.facility_stage(99), 3)
+	# 주제 4개 이상(별 12개 이상)이면 기준 그대로, 3개(별 9개)면 비율대로 줄어 마지막 단계에 닿는다.
+	eq(StarRules.stage_thresholds(12), [2, 6, 10])
+	eq(StarRules.stage_thresholds(15), [2, 6, 10])
+	eq(StarRules.stage_thresholds(9), [2, 5, 8])
+	eq(StarRules.facility_stage(9, 9), 3, "주제 3개 시설도 별을 다 모으면 3단계")
+	eq(StarRules.facility_stage(9, 12), 2, "별 12개 시설은 9개로 2단계")
 	eq(StarRules.town_grade(0)["name"], "꺼진 마을")
 	eq(StarRules.town_grade(18)["name"], "지식의 도시")
 
@@ -74,6 +80,12 @@ func test_nickname_policy() -> void:
 	ok(NicknamePolicy.validate("민수010123") != "", "6자리 숫자 거절")
 	eq(NicknamePolicy.validate("민수12345"), "", "5자리 숫자는 허용")
 	ok(NicknamePolicy.validate("a<b>") != "", "기호 거절")
+	# 2.0.0: 하이픈·점·띄어쓰기로 나눈 전화번호·생일도 거절(제목 필터와 같은 규칙)
+	ok(NicknamePolicy.validate("1234-5678") != "", "하이픈 전화번호 거절")
+	ok(NicknamePolicy.validate("민수 15.03.04") != "", "점 생일 거절")
+	ok(NicknamePolicy.validate("12 34 56") != "", "띄어 쓴 숫자 거절")
+	eq(NicknamePolicy.validate("3학년-2반"), "", "짧은 숫자와 하이픈은 허용")
+	eq(NicknamePolicy.validate("곰돌이 7"), "", "숫자 하나는 허용")
 
 
 func test_answer_checker() -> void:

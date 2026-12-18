@@ -1,0 +1,254 @@
+[
+ {
+  "id": "up_math_4",
+  "facility": "math",
+  "stage": 4,
+  "name": "수학 아카데미 별관 '셈 놀이터'",
+  "desc": "배움터를 완전히 복구한 뒤, 마을 발전도가 4단계가 되면 생겨요.",
+  "cond": {
+   "type": "all",
+   "of": [
+    {
+     "type": "facility_stage",
+     "id": "math",
+     "n": 3
+    },
+    {
+     "type": "td_level",
+     "n": 4
+    }
+   ]
+  }
+ },
+ {
+  "id": "up_math_5",
+  "facility": "math",
+  "stage": 5,
+  "name": "수학 아카데미 '별 관측탑'",
+  "desc": "별관이 생긴 뒤, 마을 발전도가 7단계가 되면 생겨요.",
+  "cond": {
+   "type": "all",
+   "of": [
+    {
+     "type": "facility_stage",
+     "id": "math",
+     "n": 3
+    },
+    {
+     "type": "td_level",
+     "n": 7
+    }
+   ]
+  }
+ },
+ {
+  "id": "up_digital_4",
+  "facility": "digital",
+  "stage": 4,
+  "name": "디지털 센터 별관 '코딩 교실'",
+  "desc": "배움터를 완전히 복구한 뒤, 마을 발전도가 4단계가 되면 생겨요.",
+  "cond": {
+   "type": "all",
+   "of": [
+    {
+     "type": "facility_stage",
+     "id": "digital",
+     "n": 3
+    },
+    {
+     "type": "td_level",
+     "n": 4
+    }
+   ]
+  }
+ },
+ {
+  "id": "up_digital_5",
+  "facility": "digital",
+  "stage": 5,
+  "name": "디지털 센터 '안테나 탑'",
+  "desc": "별관이 생긴 뒤, 마을 발전도가 7단계가 되면 생겨요.",
+  "cond": {
+   "type": "all",
+   "of": [
+    {
+     "type": "facility_stage",
+     "id": "digital",
+     "n": 3
+    },
+    {
+     "type": "td_level",
+     "n": 7
+    }
+   ]
+  }
+ },
+ {
+  "id": "up_science_4",
+  "facility": "science",
+  "stage": 4,
+  "name": "과학 연구소 '온실'",
+  "desc": "배움터를 완전히 복구한 뒤, 마을 발전도가 4단계가 되면 생겨요.",
+  "cond": {
+   "type": "all",
+   "of": [
+    {
+     "type": "facility_stage",
+     "id": "science",
+     "n": 3
+    },
+    {
+     "type": "td_level",
+     "n": 4
+    }
+   ]
+  }
+ },
+ {
+  "id": "up_science_5",
+  "facility": "science",
+  "stage": 5,
+  "name": "과학 연구소 '관측 돔'",
+  "desc": "별관이 생긴 뒤, 마을 발전도가 7단계가 되면 생겨요.",
+  "cond": {
+   "type": "all",
+   "of": [
+    {
+     "type": "facility_stage",
+     "id": "science",
+     "n": 3
+    },
+    {
+     "type": "td_level",
+     "n": 7
+    }
+   ]
+  }
+ },
+ {
+  "id": "up_library_4",
+  "facility": "library",
+  "stage": 4,
+  "name": "지식 도서관 별관 '이야기 방'",
+  "desc": "배움터를 완전히 복구한 뒤, 마을 발전도가 4단계가 되면 생겨요.",
+  "cond": {
+   "type": "all",
+   "of": [
+    {
+     "type": "facility_stage",
+     "id": "library",
+     "n": 3
+    },
+    {
+     "type": "td_level",
+     "n": 4
+    }
+   ]
+  }
+ },
+ {
+  "id": "up_library_5",
+  "facility": "library",
+  "stage": 5,
+  "name": "지식 도서관 '종탑'",
+  "desc": "별관이 생긴 뒤, 마을 발전도가 7단계가 되면 생겨요.",
+  "cond": {
+   "type": "all",
+   "of": [
+    {
+     "type": "facility_stage",
+     "id": "library",
+     "n": 3
+    },
+    {
+     "type": "td_level",
+     "n": 7
+    }
+   ]
+  }
+ },
+ {
+  "id": "up_museum_4",
+  "facility": "museum",
+  "stage": 4,
+  "name": "역사 박물관 별관 '체험관'",
+  "desc": "배움터를 완전히 복구한 뒤, 마을 발전도가 4단계가 되면 생겨요.",
+  "cond": {
+   "type": "all",
+   "of": [
+    {
+     "type": "facility_stage",
+     "id": "museum",
+     "n": 3
+    },
+    {
+     "type": "td_level",
+     "n": 4
+    }
+   ]
+  }
+ },
+ {
+  "id": "up_museum_5",
+  "facility": "museum",
+  "stage": 5,
+  "name": "역사 박물관 '전망대'",
+  "desc": "별관이 생긴 뒤, 마을 발전도가 7단계가 되면 생겨요.",
+  "cond": {
+   "type": "all",
+   "of": [
+    {
+     "type": "facility_stage",
+     "id": "museum",
+     "n": 3
+    },
+    {
+     "type": "td_level",
+     "n": 7
+    }
+   ]
+  }
+ },
+ {
+  "id": "up_workshop_4",
+  "facility": "workshop",
+  "stage": 4,
+  "name": "창작 공방 별관 '전시실'",
+  "desc": "배움터를 완전히 복구한 뒤, 마을 발전도가 4단계가 되면 생겨요.",
+  "cond": {
+   "type": "all",
+   "of": [
+    {
+     "type": "facility_stage",
+     "id": "workshop",
+     "n": 3
+    },
+    {
+     "type": "td_level",
+     "n": 4
+    }
+   ]
+  }
+ },
+ {
+  "id": "up_workshop_5",
+  "facility": "workshop",
+  "stage": 5,
+  "name": "창작 공방 '야외 무대'",
+  "desc": "별관이 생긴 뒤, 마을 발전도가 7단계가 되면 생겨요.",
+  "cond": {
+   "type": "all",
+   "of": [
+    {
+     "type": "facility_stage",
+     "id": "workshop",
+     "n": 3
+    },
+    {
+     "type": "td_level",
+     "n": 7
+    }
+   ]
+  }
+ }
+]

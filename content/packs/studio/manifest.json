@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "review": "drafted",
+ "_doc": "창작 스튜디오(E5) 팩. 내 집 가구·바닥·벽(kind furniture·floor). home.size=[가로,세로] 칸, solid=지나갈 수 없음, display=작품을 거는 가구(paint·music·flipbook). 정해진 코인 가격으로만 사고 뽑기는 없다. requires는 배움 조건(시설 복구 단계)이다.",
+ "requires": [
+  "core"
+ ],
+ "files": {
+  "items": [
+   "items.json"
+  ]
+ }
+}

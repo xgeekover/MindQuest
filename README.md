@@ -1,10 +1,10 @@
 # MIND QUEST
 
-초등 1~6학년을 위한 Windows용 3D 아이소메트릭 교육 어드벤처. 꺼진 마을 MIND TOWN을 돌아다니며 수학·과학·국어·사회·디지털·예술 시설을 공부로 다시 밝힌다.
+초등 1~6학년을 위한 Windows용 3D 아이소메트릭 교육 어드벤처. 꺼진 마을 MIND TOWN을 돌아다니며 수학·과학·국어·사회·디지털·예술 시설을 공부로 다시 밝힌다. 2.0.0부터는 마을이 자라고, 퀘스트·프로젝트·내 집·펫·탐험 지역이 생겼다.
 
 - 엔진: Godot 4.8-stable, GDScript, Compatibility(OpenGL 3.3) 렌더러
 - 오프라인 전용. 광고·채팅·현금 결제·확률형 아이템 없음
-- 상태: 1.1.0 (문항 1,304개로 확대, 단축키 대신 화면 버튼). 자세한 판정은 [PROJECT_STATUS.md](PROJECT_STATUS.md)
+- 상태: 2.0.0 배포 준비(문항 1,464개. 2.0.0 새 문항은 AI 교사 역할 검수만 거쳤고 실제 교사 검수는 아직 아님). 자세한 판정은 [PROJECT_STATUS.md](PROJECT_STATUS.md), 바뀐 점은 [RELEASE_NOTES.md](RELEASE_NOTES.md)
 
 ## 화면 미리보기
 
@@ -30,6 +30,16 @@
 
 ![시설 복구](docs/gifs/04_restore.gif)
 
+## 2.0.0에서 생긴 것
+
+아래는 실제 게임 화면 캡처다(Linux, OpenGL 3.3, 1280×720).
+
+| | |
+|---|---|
+| ![자라는 마을](docs/phase-reports/E2_screens/09_town_td10.png) 마을 발전도 10단계의 마을(E2) | ![퀘스트](docs/phase-reports/E3_screens/34_menu_quests.png) 퀘스트 창(E3) |
+| ![프로젝트](docs/phase-reports/E4_screens/02_project_board_startable.png) 프로젝트 게시판(E4) | ![내 집](docs/phase-reports/E5_screens/08_home_decorated.png) 꾸민 내 집(E5) |
+| ![펫과 옷](docs/phase-reports/E6_screens/01_town_outfit_adult_pet.png) 액세서리와 어른 펫(E6) | ![초록 숲](docs/phase-reports/E7_screens/04_forest_magnifier_sparkles.png) 초록 숲과 돋보기 표식(E7) |
+
 ## 폴더 구조
 
 ```
@@ -37,13 +47,15 @@ mind-quest/
 ├─ project.godot, export_presets.cfg
 ├─ scenes/main.tscn            진입 장면
 ├─ scripts/
-│  ├─ domain/                  게임 규칙(순수 로직): 채점, 난이도, 보상, 수학 생성기
-│  │                           + 저장소 인터페이스(save_repository)와 JSON 구현(json_file_repository: 원자적 쓰기, 백업)
-│  ├─ autoload/                서비스: Game(저장), Content, Learning, Missions, Progression, Achievements, Settings, Audio, Tts, EventBus
+│  ├─ domain/                  게임 규칙(순수 로직): 채점, 난이도, 보상, 수학 생성기, 퀘스트 조건, 마을 발전도, 세이브 이전
+│  ├─ autoload/                서비스: Game(저장), Content, Learning, Missions, Progression, Achievements, TownLife, Quests,
+│  │                           Projects, Studio, Character, Explore, Settings, Audio, Tts, EventBus
+│  ├─ infra/                   저장소(save_repository, json_file_repository: 원자적 쓰기, 백업),
+│  │                           콘텐츠 팩 읽기(content_registry), 작품 파일(creation_store)
 │  ├─ world/                   3D 마을, 플레이어, 카메라, NPC, 시설
 │  ├─ ui/                      화면, 메뉴 창, 미니게임·활동 UI, 테마
 │  └─ main.gd                  화면 전환
-├─ content/                    교육 콘텐츠·아이템·미션 JSON (게임이 읽는 파일)
+├─ content/                    교육 콘텐츠·아이템·미션 JSON (게임이 읽는 파일). content/packs/ 아래에 확장 팩 6개
 ├─ assets/                     글꼴(OFL), 소리(코드로 합성한 WAV)
 ├─ tests/                      헤드리스 단위·통합 테스트
 ├─ tools/                      콘텐츠 작성·검증, 소리 생성, 화면 캡처, 성능 측정
@@ -72,6 +84,11 @@ bash tools/make_gifs.sh
 
 # Windows 빌드(내보내기 템플릿 4.8.stable 필요)
 godot --headless --path . --export-release "Windows Desktop" ../build/windows/MindQuest.exe
+# (선택) 지역 팩(knowledge_world)을 뺀 Windows 빌드. 2.0.0 배포판에는 쓰지 않음
+godot --headless --path . --export-release "Windows Desktop (검수 전 지역 제외)" ../build/windows-noregion/MindQuest.exe
+
+# 교사 검수 목록(엑셀) 다시 만들기 → docs/review/
+python3 tools/make_review_list.py
 ```
 
 ## 문서
@@ -84,10 +101,12 @@ godot --headless --path . --export-release "Windows Desktop" ../build/windows/Mi
 | [docs/03_ARCHITECTURE.md](docs/03_ARCHITECTURE.md) | 계층 구조 |
 | [docs/04_ERD.md](docs/04_ERD.md) | 저장 데이터 구조 |
 | [docs/05_UI_UX.md](docs/05_UI_UX.md) | 화면 설계, 접근성 |
-| [docs/adr/](docs/adr) | 결정 기록 6건(엔진, 렌더러, 저장, 콘텐츠·난이도, 아동 안전, 조명·드로우콜) |
-| [docs/phase-reports/](docs/phase-reports) | Phase 0~8 보고서 |
+| [docs/adr/](docs/adr) | 결정 기록 15건(1.x 6건 + 확장판 9건: 세이브 v2, 마을 발전도, 콘텐츠 팩, 퀘스트 조건, 지역, 작품 저장, 시간, 경제, 서비스 경계) |
+| [docs/expansion/](docs/expansion) | 확장판 설계(현재 상태, 기획, 구조, 세이브 이전, 로드맵, 시험 전략, 열린 결정) |
+| [docs/phase-reports/](docs/phase-reports) | Phase 0~8, 확장판 E1~E7, 2.0.0 정리 보고서 |
+| [docs/review/](docs/review) | 교사 검수 목록(엑셀) |
 | [TEST_REPORT.md](TEST_REPORT.md) | 테스트·성능·빌드 결과 |
 | [INSTALL_GUIDE.md](INSTALL_GUIDE.md) | Windows 설치와 실행 점검 |
-| [RELEASE_NOTES.md](RELEASE_NOTES.md) | 1.1.0·1.0.0 변경 내용, 알려진 문제 |
+| [RELEASE_NOTES.md](RELEASE_NOTES.md) | 2.0.0·1.1.1·1.1.0·1.0.0 변경 내용, 알려진 문제 |
 | [DECISION_REGISTER.md](DECISION_REGISTER.md), [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md), [MVP_FEATURE_BACKLOG.md](MVP_FEATURE_BACKLOG.md) | 결정, 열린 질문, 백로그 |
 | [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | 라이선스 고지(배포 시 함께 전달) |

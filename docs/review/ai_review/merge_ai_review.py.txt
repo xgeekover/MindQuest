@@ -1,0 +1,76 @@
+import json, glob, sys
+from openpyxl import load_workbook
+from openpyxl.styles import PatternFill, Font, Alignment
+from openpyxl.utils import get_column_letter as L
+base='/mnt/project-files/mind-quest/docs/review/'
+wb=load_workbook(base+'교사_검수_목록_2.0.0.xlsx')
+res={}
+for f in sorted(glob.glob(base+'ai_review/output/*.json')):
+    for x in json.load(open(f)): res[x['key']]=x
+F=PatternFill('solid',fgColor='EDE7F6'); H=PatternFill('solid',fgColor='D1C4E9')
+font=Font(name='맑은 고딕'); hfont=Font(name='맑은 고딕',bold=True)
+cols=['AI 판정','AI 심각도','AI 이유','AI 고칠 안','AI 근거']; flds=['판정','심각도','이유','고칠 안','근거']
+idcol={'대사·설명':3}
+mism=[]; used=set(); spans={}
+for ws in wb:
+    if ws.title in ('안내','출처'): continue
+    c0=ws.max_column+1
+    for i,h in enumerate(cols):
+        c=ws.cell(2,c0+i,h); c.font=hfont; c.fill=H; c.alignment=Alignment(wrap_text=True,vertical='center')
+        ws.column_dimensions[L(c0+i)].width=[10,9,40,40,30][i]
+    for r in range(3,ws.max_row+1):
+        k=f'{ws.title}|{r}'; x=res.get(k)
+        if not x: mism.append(('missing',k)); continue
+        used.add(k)
+        cid=str(ws.cell(r,idcol.get(ws.title,1)).value)
+        if str(x.get('id'))!=cid: mism.append(('id',k,cid,x.get('id')))
+        for i,fl in enumerate(flds):
+            c=ws.cell(r,c0+i,x.get(fl,'') or None); c.fill=F; c.font=font; c.alignment=Alignment(wrap_text=True,vertical='top')
+    spans[ws.title]=(L(c0),L(c0+1),ws.max_row)
+extra=set(res)-used
+print('mismatch',len(mism),mism[:8],'extra',len(extra))
+# guide note
+g=wb['안내']; g['A2']='이 사본에는 AI가 20년차 교사 역할로 미리 본 결과가 보라색 칸(AI 판정~AI 근거)에 들어 있어요. 실제 교사 검수가 아니므로 노란 칸은 비워 두었고, OD-09 A(교사 검수 뒤 배포)를 채우지 않아요.'
+g['A2'].font=Font(name='맑은 고딕',bold=True,color='7030A0')
+# summary sheet
+s=wb.create_sheet('AI 검수 요약',1)
+s['A1']='AI(교사 역할) 미리 검수 요약 — 실제 교사 검수가 아님'; s['A1'].font=Font(name='맑은 고딕',bold=True,size=13)
+s['A2']='결과 원본: docs/review/ai_review/output/*.json, 설명: docs/review/ai_review/AI_검수_결과.md'; s['A2'].font=font
+hdr=['시트','전체','통과','고침','빼기','확인 필요','높음','중간','낮음']
+for i,h in enumerate(hdr):
+    c=s.cell(4,i+1,h); c.font=hfont; c.fill=H
+r=5
+for t,(pc,sc,mr) in spans.items():
+    q=f"'{t}'"
+    s.cell(r,1,t)
+    s.cell(r,2,f"=ROWS({q}!${pc}$3:${pc}${mr})")
+    for j,v in enumerate(['통과','고침','빼기','확인 필요']):
+        s.cell(r,3+j,f'=COUNTIF({q}!${pc}$3:${pc}${mr},"{v}")')
+    for j,v in enumerate(['높음','중간','낮음']):
+        s.cell(r,7+j,f'=COUNTIF({q}!${sc}$3:${sc}${mr},"{v}")')
+    r+=1
+s.cell(r,1,'합계').font=hfont
+for c in range(2,10): s.cell(r,c,f'=SUM({L(c)}5:{L(c)}{r-1})').font=hfont
+for row in s.iter_rows(min_row=5,max_row=r):
+    for c in row:
+        if c.font!=hfont: c.font=font
+s.column_dimensions['A'].width=20
+for c in range(2,10): s.column_dimensions[L(c)].width=10
+# fix list
+t=wb.create_sheet('AI 고칠 거리',2)
+t['A1']="AI가 '통과'가 아니라고 본 항목(심각도 높은 순). 고칠지는 사람이 정해요."; t['A1'].font=Font(name='맑은 고딕',bold=True)
+h2=['시트','행','id','AI 판정','AI 심각도','AI 이유','AI 고칠 안','AI 근거']
+for i,h in enumerate(h2):
+    c=t.cell(2,i+1,h); c.font=hfont; c.fill=H
+order={'높음':0,'중간':1,'낮음':2,'':3}
+items=[x for x in res.values() if x['판정']!='통과']
+items.sort(key=lambda x:(order.get(x.get('심각도',''),3), x['key'].split('|')[0], int(x['key'].split('|')[1])))
+for n,x in enumerate(items,3):
+    sh,row=x['key'].split('|')
+    vals=[sh,int(row),x['id'],x['판정'],x.get('심각도',''),x.get('이유',''),x.get('고칠 안',''),x.get('근거','')]
+    for i,v in enumerate(vals):
+        c=t.cell(n,i+1,v or None); c.font=font; c.alignment=Alignment(wrap_text=True,vertical='top')
+for i,w in enumerate([16,6,18,9,9,45,45,30]): t.column_dimensions[L(i+1)].width=w
+t.freeze_panes='A3'
+out=base+'교사_검수_목록_2.0.0_AI검수.xlsx'
+wb.save(out); print('saved',out,len(items))

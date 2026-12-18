@@ -1,0 +1,16 @@
+[
+ {"id": "acc_glasses", "kind": "accessory", "name": "둥근 안경", "price": 60, "params": {"model": "glasses", "color": "#3b3b4f"}},
+ {"id": "acc_ribbon", "kind": "accessory", "name": "리본 핀", "price": 60, "params": {"model": "ribbon", "color": "#f06292"}},
+ {"id": "acc_scarf", "kind": "accessory", "name": "빨간 목도리", "price": 70, "params": {"model": "scarf", "color": "#e53935"}},
+ {"id": "acc_backpack", "kind": "accessory", "name": "탐험 가방", "price": 110, "params": {"model": "backpack", "color": "#8d6e63"}},
+ {"id": "acc_headphones", "kind": "accessory", "name": "헤드폰", "price": 120, "level": 5, "params": {"model": "headphones", "color": "#5c6bc0"}},
+ {"id": "acc_badge", "kind": "accessory", "name": "별 배지", "price": 150, "level": 8, "params": {"model": "badge", "color": "#ffca28"}},
+ {"id": "shoes_sneaker_red", "kind": "shoes", "name": "빨간 운동화", "price": 50, "params": {"model": "sneaker", "color": "#e53935"}},
+ {"id": "shoes_sneaker_blue", "kind": "shoes", "name": "파란 운동화", "price": 50, "params": {"model": "sneaker", "color": "#1e88e5"}},
+ {"id": "shoes_boot", "kind": "shoes", "name": "갈색 부츠", "price": 80, "params": {"model": "boot", "color": "#795548"}},
+ {"id": "shoes_rain", "kind": "shoes", "name": "노란 장화", "price": 80, "params": {"model": "rain", "color": "#fdd835"}},
+ {"id": "shoes_star", "kind": "shoes", "name": "별빛 운동화", "price": 140, "level": 8, "params": {"model": "star", "color": "#7e57c2"}},
+ {"id": "tool_magnifier", "kind": "tool", "name": "돋보기", "price": 0, "desc": "탐험 지역에서 숨은 표식을 찾을 때 써요.", "params": {"model": "magnifier", "color": "#ffb300"}},
+ {"id": "tool_map", "kind": "tool", "name": "마을 지도", "price": 0, "desc": "마을 지도를 펼쳐 배움터 자리를 봐요.", "params": {"model": "map", "color": "#a1887f"}},
+ {"id": "tool_jar", "kind": "tool", "name": "채집통", "price": 0, "desc": "모은 도감 카드를 배움터별로 담아 둬요.", "params": {"model": "jar", "color": "#4fc3f7"}}
+]

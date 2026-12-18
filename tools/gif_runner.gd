@@ -136,7 +136,7 @@ func run() -> void:
 	Game.complete_tutorial()
 	main.close_all_modals()
 	Progression.grant_coins(3000)
-	for f in Content.facilities():
+	for f in Content.town_facilities():
 		var fid := String(f["id"])
 		if fid == "math":
 			continue

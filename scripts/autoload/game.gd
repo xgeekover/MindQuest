@@ -6,8 +6,21 @@ const BREAK_REMINDER_SECONDS := 40 * 60
 
 var repository: SaveRepository = JsonFileRepository.new()
 var slot := 0
-var data := {}
+## 저장 문서와 슬라이스(ADR-015). 서비스는 state.<슬라이스> API를 쓰고, UI·월드는 Game·서비스 API만 쓴다.
+var state := GameState.new()
+## 저장 문서 전체. 하위 호환(테스트·도구)용이며 scripts/ 안에서는 이 파일 밖에서 쓰지 않는다(정적 검사).
+var data: Dictionary:
+	get:
+		return state.doc
+	set(v):
+		state.apply(v)
 var dirty := false
+## 더 새로운 버전이 쓴 기록을 열었을 때 true. 저장하지 않는다.
+var read_only := false
+## 불러올 때 알게 된 안내(옮김·읽기 전용·옛 버전에서 더 플레이함). 마을에 들어갈 때 한 번 보여 준다.
+var pending_notices: Array = []
+## 마지막 불러오기가 실패한 까닭("migration: ..."이면 새 버전으로 옮기지 못함).
+var last_load_error := ""
 var _autosave_timer := 0.0
 var _play_accum := 0.0
 var _session_seconds := 0.0
@@ -19,12 +32,18 @@ func _ready() -> void:
 
 
 func has_profile() -> bool:
-	return slot > 0 and not data.is_empty()
+	return slot > 0 and not state.is_empty()
+
+
+func app_version() -> String:
+	return String(ProjectSettings.get_setting("application/config/version", "0"))
 
 
 func new_profile(target_slot: int, nickname: String, band: int, avatar: Dictionary) -> bool:
 	slot = target_slot
-	data = SaveSchema.default_save(NicknamePolicy.sanitize(nickname), band, avatar)
+	state = GameState.new(SaveSchema.default_save(NicknamePolicy.sanitize(nickname), band, avatar))
+	read_only = false
+	pending_notices = []
 	_session_seconds = 0.0
 	_break_reminded_at = 0.0
 	EventBus.profile_loaded.emit()
@@ -33,10 +52,19 @@ func new_profile(target_slot: int, nickname: String, band: int, avatar: Dictiona
 
 func load_profile(target_slot: int) -> bool:
 	var res := repository.load_slot(target_slot)
+	last_load_error = String(res.get("error", ""))
 	if not res["ok"]:
 		return false
 	slot = target_slot
-	data = res["data"]
+	state = GameState.new(res["data"])
+	read_only = bool(res.get("read_only", false))
+	pending_notices = []
+	if bool(res.get("migrated", false)):
+		pending_notices.append("migrated")
+	if read_only:
+		pending_notices.append("read_only")
+	if bool(res.get("legacy_newer", false)):
+		pending_notices.append("legacy_newer")
 	_session_seconds = 0.0
 	_break_reminded_at = 0.0
 	if res["recovered"]:
@@ -46,19 +74,46 @@ func load_profile(target_slot: int) -> bool:
 	return true
 
 
+## 불러온 뒤 마을에 들어갈 때 한 번 보여 줄 안내 문구(T-E1-17, OD-03). 보여 준 뒤 비운다.
+const NOTICE_TEXTS := {
+	"migrated": "새 버전으로 기록을 옮겼어요. 예전 기록도 그대로 남아 있어요.",
+	"read_only": "더 새로운 MIND QUEST에서 저장한 기록이에요. 최신 버전으로 열어 주세요. 지금은 저장되지 않아요.",
+	"legacy_newer": "예전 버전에서 더 플레이한 기록이 있어요. 그 내용은 이 버전에 들어오지 않아요.",
+	"town_seeded": "마을 발전도가 새로 생겼어요. 지금까지 복구한 배움터와 모은 카드만큼 마을이 이미 자랐어요. 마을 게시판에서 볼 수 있어요.",
+	"town_upgrades": "완전히 복구한 배움터에 새 건물이 생겼어요. 마을 게시판에서 볼 수 있어요.",
+}
+
+
+func take_notices() -> Array:
+	var out: Array = []
+	for n in pending_notices:
+		if NOTICE_TEXTS.has(n):
+			out.append(NOTICE_TEXTS[n])
+	pending_notices = []
+	return out
+
+
 func unload() -> void:
 	if has_profile():
 		save_now()
 	slot = 0
-	data = {}
+	state = GameState.new()
+	read_only = false
+	pending_notices = []
 
 
 func save_now() -> bool:
 	if not has_profile():
 		return false
-	data["profile"]["updated_at"] = Time.get_datetime_string_from_system()
-	SaveSchema.trim_answer_log(data)
-	var ok := repository.save_slot(slot, data)
+	if read_only:
+		# 더 새로운 버전의 기록을 덮어쓰지 않는다(ADR-007).
+		dirty = false
+		_autosave_timer = 0.0
+		return false
+	state.profile.touch(Time.get_datetime_string_from_system())
+	state.learning.trim_log()
+	SaveMigrations.stamp(state.doc, app_version())
+	var ok := repository.save_slot(slot, state.doc)
 	if ok:
 		dirty = false
 		_autosave_timer = 0.0
@@ -77,7 +132,7 @@ func _process(delta: float) -> void:
 	_session_seconds += delta
 	if _play_accum >= 1.0:
 		var whole := int(_play_accum)
-		data["profile"]["play_seconds"] = int(data["profile"].get("play_seconds", 0)) + whole
+		state.profile.add_play_seconds(whole)
 		_play_accum -= whole
 	_autosave_timer += delta
 	if dirty and _autosave_timer >= AUTOSAVE_SECONDS:
@@ -111,51 +166,53 @@ func request_quit() -> void:
 # ------------------------------------------------------------ profile accessors
 
 func profile() -> Dictionary:
-	return data.get("profile", {})
+	return state.profile.raw()
 
 
 func band() -> int:
-	return int(profile().get("band", 1))
+	return state.profile.band()
 
 
 func set_band(b: int) -> void:
-	data["profile"]["band"] = clampi(b, 1, 3)
+	state.profile.set_band(b)
 	mark_dirty()
 	EventBus.profile_changed.emit()
 
 
 func nickname() -> String:
-	return String(profile().get("nickname", ""))
+	return state.profile.nickname()
 
 
 func level() -> int:
-	return int(profile().get("level", 1))
+	return state.profile.level()
 
 
 func exp_points() -> int:
-	return int(profile().get("exp", 0))
+	return state.profile.exp_points()
 
 
 func coins() -> int:
-	return int(profile().get("coins", 0))
+	return state.profile.coins()
 
 
 func avatar() -> Dictionary:
-	return data.get("avatar", SaveSchema.DEFAULT_AVATAR.duplicate())
+	if state.is_empty():
+		return SaveSchema.DEFAULT_AVATAR.duplicate()
+	return state.profile.avatar()
 
 
 func set_avatar_value(key: String, value: String) -> void:
-	data["avatar"][key] = value
+	state.profile.set_avatar_value(key, value)
 	mark_dirty()
 	EventBus.avatar_changed.emit()
 
 
 func stat(key: String) -> int:
-	return int(data.get("stats", {}).get(key, 0))
+	return state.profile.stat(key)
 
 
 func add_stat(key: String, n: int = 1) -> void:
-	data["stats"][key] = stat(key) + n
+	state.profile.add_stat(key, n)
 	mark_dirty()
 	EventBus.stats_changed.emit()
 
@@ -163,71 +220,58 @@ func add_stat(key: String, n: int = 1) -> void:
 # ------------------------------------------------------------ topics
 
 func topic_progress(topic_id: String) -> Dictionary:
-	var topics: Dictionary = data["topics"]
-	if not topics.has(topic_id):
-		topics[topic_id] = SaveSchema.new_topic_progress()
-	return topics[topic_id]
+	return state.learning.topic(topic_id)
 
 
 func has_topic_progress(topic_id: String) -> bool:
-	return data.get("topics", {}).has(topic_id)
+	return state.learning.has_topic(topic_id)
+
+
+## 화면 표시용 읽기: 진행이 없으면 빈 사전(새로 만들지 않음).
+func topic_progress_or_empty(topic_id: String) -> Dictionary:
+	return state.learning.topic_or_empty(topic_id)
 
 
 func log_answer(entry: Dictionary) -> void:
-	data["answer_log"].append(entry)
+	state.learning.log_answer(entry)
 	mark_dirty()
 
 
 func recent_question_ids(topic_id: String, n: int = 30) -> Array:
-	var out: Array = []
-	var log: Array = data.get("answer_log", [])
-	for i in range(log.size() - 1, -1, -1):
-		if log[i].get("topic", "") == topic_id:
-			out.append(String(log[i].get("q", "")))
-			if out.size() >= n:
-				break
-	return out
+	return state.learning.recent_question_ids(topic_id, n)
+
+
+func minigame_record(mg_id: String) -> Dictionary:
+	return state.learning.minigame_record(mg_id)
 
 
 # ------------------------------------------------------------ inventory / decor
 
 func has_item(item_id: String) -> bool:
-	return data.get("inventory", {}).has(item_id)
+	return state.inventory.has_item(item_id)
 
 
 func add_item(item_id: String, qty: int = 1) -> void:
-	var inv: Dictionary = data["inventory"]
-	if inv.has(item_id):
-		inv[item_id]["qty"] = int(inv[item_id]["qty"]) + qty
-	else:
-		inv[item_id] = {"qty": qty}
+	state.inventory.add_item(item_id, qty)
 	mark_dirty()
 	EventBus.item_acquired.emit(item_id)
 
 
 func item_qty(item_id: String) -> int:
-	return int(data.get("inventory", {}).get(item_id, {}).get("qty", 0))
+	return state.inventory.item_qty(item_id)
 
 
 func decor() -> Dictionary:
-	return data.get("decor", {})
+	return state.inventory.decor()
 
 
 func placed_count(item_id: String) -> int:
-	var n := 0
-	for k in decor().keys():
-		if decor()[k] == item_id:
-			n += 1
-	return n
+	return state.inventory.placed_count(item_id)
 
 
 func place_decor(plot: int, item_id: String) -> bool:
-	if item_id != "" and placed_count(item_id) >= item_qty(item_id):
+	if not state.inventory.place_decor(plot, item_id):
 		return false
-	if item_id == "":
-		data["decor"].erase(str(plot))
-	else:
-		data["decor"][str(plot)] = item_id
 	mark_dirty()
 	EventBus.decor_changed.emit()
 	return true
@@ -236,37 +280,36 @@ func place_decor(plot: int, item_id: String) -> bool:
 # ------------------------------------------------------------ codex / achievements
 
 func has_codex(codex_id: String) -> bool:
-	return data.get("codex", {}).has(codex_id)
+	return state.learning.has_codex(codex_id)
 
 
 func unlock_codex(codex_id: String) -> bool:
-	if codex_id == "" or has_codex(codex_id):
+	if not state.learning.unlock_codex(codex_id, Time.get_datetime_string_from_system()):
 		return false
-	data["codex"][codex_id] = Time.get_datetime_string_from_system()
 	mark_dirty()
 	EventBus.codex_unlocked.emit(codex_id)
 	return true
 
 
 func has_achievement(id: String) -> bool:
-	return data.get("achievements", {}).has(id)
+	return state.missions.has_achievement(id)
 
 
 func record_achievement(id: String) -> void:
-	data["achievements"][id] = Time.get_datetime_string_from_system()
+	state.missions.record_achievement(id, Time.get_datetime_string_from_system())
 	mark_dirty()
 
 
 # ------------------------------------------------------------ tutorial
 
 func tutorial_done() -> bool:
-	return bool(profile().get("tutorial_done", false))
+	return state.profile.tutorial_done()
 
 
 func complete_tutorial() -> void:
 	if not has_profile() or tutorial_done():
 		return
-	data["profile"]["tutorial_done"] = true
+	state.profile.set_tutorial_done()
 	mark_dirty()
 	EventBus.stats_changed.emit()
 	save_now()

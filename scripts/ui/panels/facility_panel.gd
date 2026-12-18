@@ -15,6 +15,8 @@ func _ready() -> void:
 	if view_band == 0:
 		view_band = Game.band()
 	super._ready()
+	# 퀘스트 "배움터에 들어가 보기" 조건(E3). 건물 클릭·대화 버튼 어느 길로 열어도 여기서 한 번 낸다.
+	EventBus.facility_entered.emit(facility_id)
 	Audio.play_music("study")
 
 
@@ -41,9 +43,15 @@ func _build() -> void:
 	top.add_child(st)
 	var sv := UiTheme.vbox(4)
 	st.add_child(sv)
-	sv.add_child(UiTheme.label("복구 %d / 3단계" % stage, 0, "ink", "bold"))
+	var region_id := String(_f.get("region", "town"))
+	# 지역 학습소(E7)는 무너진 건물이 아니므로 '복구' 대신 '탐구' 단계로 부른다.
+	sv.add_child(UiTheme.label(("복구 %d / 3단계" if region_id == "town" else "탐구 %d / 3단계") % stage, 0, "ink", "bold"))
 	var next_need := _next_stage_need(star_sum)
 	sv.add_child(UiTheme.label("별 %d개" % star_sum + ("" if next_need <= 0 else " · 다음 단계까지 %d개" % next_need), -4, "ink_soft"))
+	if region_id != "town":
+		sv.add_child(UiTheme.label("탐험 카드 %d / %d" % [Explore.found_count(region_id), Explore.marker_total(region_id)], -4, "ink_soft"))
+		# 지역 문항은 새로 쓴 것이라 교사 검수 상태를 보여 준다(OD-09, T-E7-02).
+		sv.add_child(UiTheme.label(Content.review_label(Content.pack_review(String(_f.get("_pack", "")))), -4, "ink_soft"))
 
 	var tabs := UiTheme.hbox(8)
 	body.add_child(tabs)
@@ -71,9 +79,9 @@ func _build() -> void:
 		body.add_child(gr)
 		gr.add_child(UiTheme.label("놀이·활동", 2, "ink", "bold"))
 		for mg in games:
-			var rec_mg: Dictionary = Game.data["minigames"].get(mg["id"], {})
+			var rec_mg: Dictionary = Game.minigame_record(String(mg["id"]))
 			var label := String(mg["name"])
-			if not rec_mg.is_empty() and String(mg.get("kind", "")) == "minigame":
+			if int(rec_mg.get("plays", 0)) > 0 and String(mg.get("kind", "")) == "minigame":
 				label += " (최고 %d)" % int(rec_mg.get("best", 0))
 			var b := UiTheme.color_button(label, accent, _open_minigame.bind(String(mg["id"])), -4)
 			b.tooltip_text = String(mg.get("desc", ""))
@@ -82,7 +90,7 @@ func _build() -> void:
 
 func _topic_row(t: Dictionary, recommended: bool) -> Control:
 	var tid := String(t["id"])
-	var prog: Dictionary = Game.data["topics"].get(tid, {})
+	var prog: Dictionary = Game.topic_progress_or_empty(tid)
 	var stars := int(prog.get("stars", 0))
 	var card := UiTheme.card("bg2", 10)
 	var row := UiTheme.hbox(12)
@@ -127,7 +135,7 @@ func _recommended(topics: Array) -> String:
 	var best := ""
 	var best_key := Vector2(99, 99999)
 	for t in topics:
-		var prog: Dictionary = Game.data["topics"].get(String(t["id"]), {})
+		var prog: Dictionary = Game.topic_progress_or_empty(String(t["id"]))
 		var stars := int(prog.get("stars", 0))
 		if stars >= 3:
 			continue
@@ -139,7 +147,7 @@ func _recommended(topics: Array) -> String:
 
 
 func _next_stage_need(star_sum: int) -> int:
-	for th in StarRules.STAGE_THRESHOLDS:
+	for th in StarRules.stage_thresholds(Progression.stage_max_stars(facility_id)):
 		if star_sum < int(th):
 			return int(th) - star_sum
 	return 0
@@ -150,7 +158,8 @@ func _teacher() -> Dictionary:
 	for n in Content.npcs():
 		if n["id"] == tid:
 			return n
-	return {}
+	# 지역 학습소(E7)는 마을 주민 대신 시설 정의의 안내 인물(guide)을 쓴다.
+	return _f.get("guide", {})
 
 
 func _teacher_line(teacher: Dictionary) -> String:

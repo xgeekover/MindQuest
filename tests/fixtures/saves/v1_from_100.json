@@ -1,0 +1,548 @@
+{
+	"achievements": {
+		"first_answer": "2026-12-17T05:07:30",
+		"level_5": "2026-12-17T05:07:30",
+		"perfect_1": "2026-12-17T05:07:30",
+		"purchases_5": "2026-12-17T05:07:30"
+	},
+	"answer_log": [
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m2_bigops:98e95788f4",
+			"topic": "m2_bigops"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m2_bigops:37afd9a0b3",
+			"topic": "m2_bigops"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m2_bigops:1e3bb9daa2",
+			"topic": "m2_bigops"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m2_bigops:44d419db99",
+			"topic": "m2_bigops"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m2_bigops:030b534c1e",
+			"topic": "m2_bigops"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m2_muldiv:1cef021e9c",
+			"topic": "m2_muldiv"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m2_muldiv:ea19c5ccdd",
+			"topic": "m2_muldiv"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m2_muldiv:d6be5d73fb",
+			"topic": "m2_muldiv"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m2_muldiv:0b6c95cf6d",
+			"topic": "m2_muldiv"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m2_muldiv:f5a9d1bdbc",
+			"topic": "m2_muldiv"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d2_files_02",
+			"topic": "d2_files"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d2_files_03",
+			"topic": "d2_files"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d2_files_01",
+			"topic": "d2_files"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d2_files_04",
+			"topic": "d2_files"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d2_files_06",
+			"topic": "d2_files"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d2_search_01",
+			"topic": "d2_search"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d2_search_02",
+			"topic": "d2_search"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d2_search_03",
+			"topic": "d2_search"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d2_search_06",
+			"topic": "d2_search"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d2_search_04",
+			"topic": "d2_search"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s2_lifecycle_03",
+			"topic": "s2_lifecycle"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s2_lifecycle_02",
+			"topic": "s2_lifecycle"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s2_lifecycle_01",
+			"topic": "s2_lifecycle"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s2_lifecycle_04",
+			"topic": "s2_lifecycle"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s2_lifecycle_06",
+			"topic": "s2_lifecycle"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": false,
+			"q": "s2_states_03",
+			"topic": "s2_states"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s2_states_02",
+			"topic": "s2_states"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s2_states_01",
+			"topic": "s2_states"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s2_states_05",
+			"topic": "s2_states"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s2_states_06",
+			"topic": "s2_states"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s2_magnet_01",
+			"topic": "s2_magnet"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s2_magnet_02",
+			"topic": "s2_magnet"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s2_magnet_03",
+			"topic": "s2_magnet"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s2_magnet_05",
+			"topic": "s2_magnet"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s2_magnet_04",
+			"topic": "s2_magnet"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l2_mimetic_03",
+			"topic": "l2_mimetic"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l2_mimetic_01",
+			"topic": "l2_mimetic"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 1,
+			"hints": 1,
+			"ms": 4000,
+			"ok": false,
+			"q": "l2_mimetic_02",
+			"topic": "l2_mimetic"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l2_mimetic_06",
+			"topic": "l2_mimetic"
+		},
+		{
+			"at": "2026-12-17T05:07:30",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l2_mimetic_05",
+			"topic": "l2_mimetic"
+		}
+	],
+	"avatar": {
+		"hair": "#2b1d14",
+		"hat": "hat_cap",
+		"outfit": "#e0524f",
+		"pet": "pet_puppy",
+		"skin": "#f2c8a0"
+	},
+	"codex": {
+		"cx_d2_files": "2026-12-17T05:07:30",
+		"cx_d2_search": "2026-12-17T05:07:30",
+		"cx_m2_bigops": "2026-12-17T05:07:30",
+		"cx_m2_muldiv": "2026-12-17T05:07:30",
+		"cx_s2_lifecycle": "2026-12-17T05:07:30",
+		"cx_s2_magnet": "2026-12-17T05:07:30"
+	},
+	"decor": {
+		"0": "decor_bench",
+		"3": "decor_lamp",
+		"5": "decor_tree"
+	},
+	"facility_stage": {
+		"digital": 1,
+		"math": 1,
+		"science": 1
+	},
+	"inventory": {
+		"decor_bench": {
+			"qty": 1
+		},
+		"decor_lamp": {
+			"qty": 1
+		},
+		"decor_tree": {
+			"qty": 1
+		},
+		"hat_cap": {
+			"qty": 1
+		},
+		"pet_puppy": {
+			"qty": 1
+		}
+	},
+	"minigames": {
+		"mg_calc_rush": {
+			"best": 7,
+			"plays": 1
+		}
+	},
+	"missions": {
+		"daily": {
+			"d_correct8": {
+				"base": 0,
+				"claimed": false
+			},
+			"d_creation1": {
+				"base": 0,
+				"claimed": false
+			},
+			"d_minigame2": {
+				"base": 0,
+				"claimed": false
+			}
+		},
+		"daily_day": "2026-12-17",
+		"main_index": 4
+	},
+	"profile": {
+		"band": 2,
+		"coins": 1115,
+		"created_at": "2026-12-17T05:07:30",
+		"exp": 130,
+		"level": 6,
+		"nickname": "중간탐험가",
+		"play_seconds": 0,
+		"tutorial_done": true,
+		"updated_at": "2026-12-17T05:07:30"
+	},
+	"schema_version": 1,
+	"stats": {
+		"answers": 40,
+		"correct": 38,
+		"creations": 1,
+		"hints": 1,
+		"minigames": 1,
+		"perfect_sessions": 6,
+		"purchases": 5,
+		"sessions": 8
+	},
+	"topics": {
+		"d2_files": {
+			"attempts": 5,
+			"correct": 5,
+			"correct_d2": 2,
+			"correct_d3": 0,
+			"last_played": "2026-12-17T05:07:30",
+			"level": 2,
+			"recent": [],
+			"stars": 1,
+			"wrong_streak": 0
+		},
+		"d2_search": {
+			"attempts": 5,
+			"correct": 5,
+			"correct_d2": 2,
+			"correct_d3": 0,
+			"last_played": "2026-12-17T05:07:30",
+			"level": 2,
+			"recent": [],
+			"stars": 1,
+			"wrong_streak": 0
+		},
+		"l2_mimetic": {
+			"attempts": 5,
+			"correct": 4,
+			"correct_d2": 2,
+			"correct_d3": 0,
+			"last_played": "2026-12-17T05:07:30",
+			"level": 2,
+			"recent": [],
+			"stars": 0,
+			"wrong_streak": 0
+		},
+		"m2_bigops": {
+			"attempts": 5,
+			"correct": 5,
+			"correct_d2": 0,
+			"correct_d3": 0,
+			"last_played": "2026-12-17T05:07:30",
+			"level": 2,
+			"recent": [],
+			"stars": 1,
+			"wrong_streak": 0
+		},
+		"m2_muldiv": {
+			"attempts": 5,
+			"correct": 5,
+			"correct_d2": 0,
+			"correct_d3": 0,
+			"last_played": "2026-12-17T05:07:30",
+			"level": 2,
+			"recent": [],
+			"stars": 1,
+			"wrong_streak": 0
+		},
+		"s2_lifecycle": {
+			"attempts": 5,
+			"correct": 5,
+			"correct_d2": 2,
+			"correct_d3": 0,
+			"last_played": "2026-12-17T05:07:30",
+			"level": 2,
+			"recent": [],
+			"stars": 1,
+			"wrong_streak": 0
+		},
+		"s2_magnet": {
+			"attempts": 5,
+			"correct": 5,
+			"correct_d2": 2,
+			"correct_d3": 0,
+			"last_played": "2026-12-17T05:07:30",
+			"level": 2,
+			"recent": [],
+			"stars": 1,
+			"wrong_streak": 0
+		},
+		"s2_states": {
+			"attempts": 5,
+			"correct": 4,
+			"correct_d2": 2,
+			"correct_d3": 0,
+			"last_played": "2026-12-17T05:07:30",
+			"level": 2,
+			"recent": [],
+			"stars": 0,
+			"wrong_streak": 0
+		}
+	}
+}

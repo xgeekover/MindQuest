@@ -1,0 +1,321 @@
+[
+ {
+  "id": "req_bori_price",
+  "npc": "npc_bori",
+  "kind": "study",
+  "text": "보리가 빵 가격표를 만들고 싶대요. 수학 아카데미에서 '{topic}' 학습을 정답 3개 이상으로 마쳐 주세요.",
+  "min_td": 1,
+  "cond_by_band": {
+   "1": {
+    "type": "study",
+    "topic": "m1_addsub",
+    "min_correct": 3
+   },
+   "2": {
+    "type": "study",
+    "topic": "m2_bigops",
+    "min_correct": 3
+   },
+   "3": {
+    "type": "study",
+    "topic": "m3_mixed",
+    "min_correct": 3
+   }
+  }
+ },
+ {
+  "id": "req_bori_recipe",
+  "npc": "npc_bori",
+  "kind": "study",
+  "text": "보리가 새 빵 재료를 알아보고 있어요. 과학 연구소에서 '{topic}' 학습을 정답 3개 이상으로 마쳐 주세요.",
+  "min_td": 1,
+  "cond_by_band": {
+   "1": {
+    "type": "study",
+    "topic": "s1_materials",
+    "min_correct": 3
+   },
+   "2": {
+    "type": "study",
+    "topic": "s2_states",
+    "min_correct": 3
+   },
+   "3": {
+    "type": "study",
+    "topic": "s3_solution",
+    "min_correct": 3
+   }
+  }
+ },
+ {
+  "id": "req_daon_route",
+  "npc": "npc_daon",
+  "kind": "study",
+  "text": "다온이 새 배달 길을 찾고 있어요. 역사 박물관에서 '{topic}' 학습을 정답 3개 이상으로 마쳐 주세요.",
+  "min_td": 1,
+  "cond_by_band": {
+   "1": {
+    "type": "study",
+    "topic": "h1_town",
+    "min_correct": 3
+   },
+   "2": {
+    "type": "study",
+    "topic": "h2_map",
+    "min_correct": 3
+   },
+   "3": {
+    "type": "study",
+    "topic": "h3_land",
+    "min_correct": 3
+   }
+  }
+ },
+ {
+  "id": "req_daon_spelling",
+  "npc": "npc_daon",
+  "kind": "study",
+  "text": "다온이 편지 글을 같이 살펴봐 달래요. 지식 도서관에서 '{topic}' 학습을 정답 3개 이상으로 마쳐 주세요.",
+  "min_td": 1,
+  "cond_by_band": {
+   "1": {
+    "type": "study",
+    "topic": "l1_marks",
+    "min_correct": 3
+   },
+   "2": {
+    "type": "study",
+    "topic": "l2_spelling",
+    "min_correct": 3
+   },
+   "3": {
+    "type": "study",
+    "topic": "l3_spelling",
+    "min_correct": 3
+   }
+  }
+ },
+ {
+  "id": "req_haram_math",
+  "npc": "npc_haram",
+  "kind": "study",
+  "text": "하람이 수학 문제를 같이 풀고 싶대요. 수학 아카데미에서 '{topic}' 학습을 정답 3개 이상으로 마쳐 주세요.",
+  "min_td": 1,
+  "cond_by_band": {
+   "1": {
+    "type": "study",
+    "topic": "m1_pattern",
+    "min_correct": 3
+   },
+   "2": {
+    "type": "study",
+    "topic": "m2_muldiv",
+    "min_correct": 3
+   },
+   "3": {
+    "type": "study",
+    "topic": "m3_factor",
+    "min_correct": 3
+   }
+  }
+ },
+ {
+  "id": "req_haram_safe",
+  "npc": "npc_haram",
+  "kind": "study",
+  "text": "하람이 인터넷을 안전하게 쓰는 법이 궁금하대요. 디지털 센터에서 '{topic}' 학습을 정답 3개 이상으로 마쳐 주세요.",
+  "min_td": 1,
+  "cond_by_band": {
+   "1": {
+    "type": "study",
+    "topic": "d1_privacy",
+    "min_correct": 3
+   },
+   "2": {
+    "type": "study",
+    "topic": "d2_password",
+    "min_correct": 3
+   },
+   "3": {
+    "type": "study",
+    "topic": "d3_security",
+    "min_correct": 3
+   }
+  }
+ },
+ {
+  "id": "req_saebom_plants",
+  "npc": "npc_saebom",
+  "kind": "study",
+  "text": "새봄이 꽃밭을 가꾸고 있어요. 과학 연구소에서 '{topic}' 학습을 정답 3개 이상으로 마쳐 주세요.",
+  "min_td": 4,
+  "cond_by_band": {
+   "1": {
+    "type": "study",
+    "topic": "s1_living",
+    "min_correct": 3
+   },
+   "2": {
+    "type": "study",
+    "topic": "s2_lifecycle",
+    "min_correct": 3
+   },
+   "3": {
+    "type": "study",
+    "topic": "s3_solution",
+    "min_correct": 3
+   }
+  }
+ },
+ {
+  "id": "req_saebom_colors",
+  "npc": "npc_saebom",
+  "kind": "study",
+  "text": "새봄이 꽃다발 색을 고르고 있어요. 창작 공방에서 '{topic}' 학습을 정답 3개 이상으로 마쳐 주세요.",
+  "min_td": 4,
+  "cond_by_band": {
+   "1": {
+    "type": "study",
+    "topic": "w1_colors",
+    "min_correct": 3
+   },
+   "2": {
+    "type": "study",
+    "topic": "w2_colorwheel",
+    "min_correct": 3
+   },
+   "3": {
+    "type": "study",
+    "topic": "w3_design",
+    "min_correct": 3
+   }
+  }
+ },
+ {
+  "id": "req_bori_calc",
+  "npc": "npc_bori",
+  "kind": "minigame",
+  "text": "보리가 거스름돈 계산을 연습하고 싶대요. 수학 아카데미의 '연산 레이스'에서 점수를 절반 이상 받아 주세요.",
+  "min_td": 1,
+  "cond": {
+   "type": "minigame",
+   "id": "mg_calc_rush",
+   "min_ratio": 0.5
+  }
+ },
+ {
+  "id": "req_daon_files",
+  "npc": "npc_daon",
+  "kind": "minigame",
+  "text": "다온의 우편물 정리를 도와주세요. 디지털 센터의 '폴더 정리왕'에서 점수를 절반 이상 받아 주세요.",
+  "min_td": 1,
+  "cond": {
+   "type": "minigame",
+   "id": "mg_file_sort",
+   "min_ratio": 0.5
+  }
+ },
+ {
+  "id": "req_daon_phishing",
+  "npc": "npc_daon",
+  "kind": "minigame",
+  "text": "다온이 이상한 메시지를 받았대요. 디지털 센터의 '수상한 메시지 감별사'에서 점수를 절반 이상 받아 주세요.",
+  "min_td": 1,
+  "cond": {
+   "type": "minigame",
+   "id": "mg_phishing",
+   "min_ratio": 0.5
+  }
+ },
+ {
+  "id": "req_haram_shapes",
+  "npc": "npc_haram",
+  "kind": "minigame",
+  "text": "하람이 모양 찾기 놀이를 하재요. 수학 아카데미의 '도형 탐정'에서 점수를 절반 이상 받아 주세요.",
+  "min_td": 1,
+  "cond": {
+   "type": "minigame",
+   "id": "mg_shape_hunt",
+   "min_ratio": 0.5
+  }
+ },
+ {
+  "id": "req_haram_train",
+  "npc": "npc_haram",
+  "kind": "minigame",
+  "text": "하람이 기차 놀이를 하고 싶대요. 수학 아카데미의 '규칙 기차'에서 점수를 절반 이상 받아 주세요.",
+  "min_td": 1,
+  "cond": {
+   "type": "minigame",
+   "id": "mg_pattern_train",
+   "min_ratio": 0.5
+  }
+ },
+ {
+  "id": "req_saebom_lab",
+  "npc": "npc_saebom",
+  "kind": "minigame",
+  "text": "새봄이 꽃집에서 쓸 실험을 해 보고 싶대요. 과학 연구소의 '실험실'에서 점수를 절반 이상 받아 주세요.",
+  "min_td": 4,
+  "cond": {
+   "type": "minigame",
+   "id": "act_lab",
+   "min_ratio": 0.5
+  }
+ },
+ {
+  "id": "req_bori_to_daon",
+  "npc": "npc_bori",
+  "kind": "talk",
+  "text": "보리가 다온에게 갓 구운 빵을 전해 달래요. 다온에게 말을 걸어 주세요.",
+  "min_td": 1,
+  "cond": {
+   "type": "talk",
+   "npc": "npc_daon"
+  }
+ },
+ {
+  "id": "req_daon_to_haram",
+  "npc": "npc_daon",
+  "kind": "talk",
+  "text": "다온이 하람에게 온 편지를 전해 달래요. 하람에게 말을 걸어 주세요.",
+  "min_td": 1,
+  "cond": {
+   "type": "talk",
+   "npc": "npc_haram"
+  }
+ },
+ {
+  "id": "req_haram_to_mimi",
+  "npc": "npc_haram",
+  "kind": "talk",
+  "text": "하람이 미미에게 고맙다는 말을 전해 달래요. 미미에게 말을 걸어 주세요.",
+  "min_td": 1,
+  "cond": {
+   "type": "talk",
+   "npc": "npc_mimi"
+  }
+ },
+ {
+  "id": "req_haram_to_library",
+  "npc": "npc_haram",
+  "kind": "talk",
+  "text": "하람이 다 읽은 책을 글벗 사서에게 돌려 달래요. 글벗 사서에게 말을 걸어 주세요.",
+  "min_td": 1,
+  "cond": {
+   "type": "talk",
+   "npc": "npc_library"
+  }
+ },
+ {
+  "id": "req_saebom_to_bori",
+  "npc": "npc_saebom",
+  "kind": "talk",
+  "text": "새봄이 보리에게 꽃 한 송이를 전해 달래요. 보리에게 말을 걸어 주세요.",
+  "min_td": 4,
+  "cond": {
+   "type": "talk",
+   "npc": "npc_bori"
+  }
+ }
+]

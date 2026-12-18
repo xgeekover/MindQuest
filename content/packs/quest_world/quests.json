@@ -1,0 +1,1622 @@
+[
+ {
+  "id": "q_ch2_1",
+  "kind": "main",
+  "chapter": 2,
+  "title": "2장-1 어두운 밤길",
+  "giver": "npc_mimi",
+  "band": [
+   1,
+   2,
+   3
+  ],
+  "desc": "배움터에 다시 불이 켜졌지만, 밤이 되면 마을 길이 어두워요.",
+  "requires": [
+   {
+    "type": "flag",
+    "name": "mission_done:main_all2"
+   }
+  ],
+  "steps": [
+   {
+    "id": "s1",
+    "text": "우편배달부 다온은 마을 길을 가장 잘 알아요. 어디가 어두운지 물어봐요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_daon"
+    }
+   },
+   {
+    "id": "s2",
+    "text": "마을이 자랄수록 길에 불을 밝힐 힘이 모여요.",
+    "cond": {
+     "type": "td_level",
+     "n": 6
+    }
+   },
+   {
+    "id": "s3",
+    "text": "미미에게 알아낸 것을 알려 줘요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_mimi"
+    }
+   }
+  ],
+  "rewards": [
+   {
+    "type": "give_coins",
+    "amount": 60
+   },
+   {
+    "type": "give_exp",
+    "amount": 100
+   },
+   {
+    "type": "give_item",
+    "id": "decor_lamp"
+   },
+   {
+    "type": "set_flag",
+    "name": "done_q_ch2_1"
+   },
+   {
+    "type": "start_quest",
+    "id": "q_ch2_2"
+   }
+  ],
+  "intro": [
+   "모든 배움터에 불이 켜졌어! 정말 고마워.",
+   "그런데 밤이 되면 마을 길이 너무 어두워. 다온이 어디가 어두운지 알고 있을 거야."
+  ],
+  "outro": [
+   "다온 말로는 도서관 가는 길이 제일 어둡대. 등불을 만들어 보자!",
+   "선물로 작은 가로등을 줄게. 마을 꾸미기에서 세워 봐!"
+  ]
+ },
+ {
+  "id": "q_ch2_2",
+  "kind": "main",
+  "chapter": 2,
+  "title": "2장-2 등불의 비밀",
+  "giver": "npc_science",
+  "band": [
+   1,
+   2,
+   3
+  ],
+  "desc": "등불을 만들려면 먼저 알아야 할 것이 있어요. 새싹 박사에게 배워요.",
+  "requires": [
+   {
+    "type": "flag",
+    "name": "done_q_ch2_1"
+   }
+  ],
+  "steps": [
+   {
+    "id": "s1",
+    "text": "새싹 박사에게 등불 만드는 법을 물어봐요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_science"
+    }
+   },
+   {
+    "id": "s2",
+    "text": "등불을 만드는 데 필요한 것을 알아보는 공부예요.",
+    "cond": {
+     "type": "study",
+     "topic": "s1_materials",
+     "min_correct": 3,
+     "sessions": 2
+    },
+    "band_alt": {
+     "2": {
+      "topic": "s2_magnet"
+     },
+     "3": {
+      "topic": "s3_electric"
+     }
+    }
+   },
+   {
+    "id": "s3",
+    "text": "마을이 더 자라면 등불을 켤 수 있어요.",
+    "cond": {
+     "type": "td_level",
+     "n": 7
+    }
+   },
+   {
+    "id": "s4",
+    "text": "새싹 박사에게 배운 것을 보여 줘요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_science"
+    }
+   }
+  ],
+  "rewards": [
+   {
+    "type": "give_coins",
+    "amount": 80
+   },
+   {
+    "type": "give_exp",
+    "amount": 150
+   },
+   {
+    "type": "add_td",
+    "amount": 20
+   },
+   {
+    "type": "set_flag",
+    "name": "done_q_ch2_2"
+   },
+   {
+    "type": "start_quest",
+    "id": "q_ch2_3"
+   }
+  ],
+  "intro": [
+   "등불을 만들고 싶다고? 좋아! 먼저 재료가 어떤 성질을 가졌는지 알아야 해."
+  ],
+  "outro": [
+   "이제 등불을 켤 준비가 됐어! 마을 친구들과 등불 축제를 열어 보면 어때?"
+  ]
+ },
+ {
+  "id": "q_ch2_3",
+  "kind": "main",
+  "chapter": 2,
+  "title": "2장-3 마을 등불 축제",
+  "giver": "npc_mimi",
+  "band": [
+   1,
+   2,
+   3
+  ],
+  "desc": "마을 친구들과 함께 등불 축제를 열어요.",
+  "requires": [
+   {
+    "type": "flag",
+    "name": "done_q_ch2_2"
+   }
+  ],
+  "steps": [
+   {
+    "id": "s1",
+    "text": "빵집 보리에게 축제 간식을 부탁해요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_bori"
+    }
+   },
+   {
+    "id": "s2",
+    "text": "등불에 붙일 그림을 그려요.",
+    "cond": {
+     "type": "creation",
+     "activity": "act_paint"
+    }
+   },
+   {
+    "id": "s3",
+    "text": "마을이 더 크게 자라면 축제를 열 수 있어요.",
+    "cond": {
+     "type": "td_level",
+     "n": 8
+    }
+   },
+   {
+    "id": "s4",
+    "text": "미미에게 축제 준비가 끝났다고 알려요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_mimi"
+    }
+   }
+  ],
+  "rewards": [
+   {
+    "type": "give_coins",
+    "amount": 120
+   },
+   {
+    "type": "give_exp",
+    "amount": 200
+   },
+   {
+    "type": "give_item",
+    "id": "decor_lamp"
+   },
+   {
+    "type": "add_td",
+    "amount": 30
+   },
+   {
+    "type": "set_flag",
+    "name": "ch2_done"
+   },
+   {
+    "type": "show_dialogue",
+    "title": "등불 축제",
+    "speaker": "npc_mimi",
+    "lines": [
+     "마을 곳곳에 등불이 반짝여!",
+     "네가 배운 것들이 마을을 밝혔어. 정말 멋져!",
+     "다음 이야기는 곧 이어져. 그동안 마을을 마음껏 돌아다녀 봐!"
+    ]
+   },
+   {
+    "type": "set_flag",
+    "name": "done_q_ch2_3"
+   }
+  ],
+  "intro": [
+   "드디어 등불 축제를 열 수 있어! 보리에게 간식을 부탁하고, 등불에 붙일 그림도 그려야 해."
+  ],
+  "outro": [
+   "축제 준비 끝! 모두 모여라!"
+  ]
+ },
+ {
+  "id": "q_math_1",
+  "kind": "facility",
+  "title": "셈 선생님의 연습 문제",
+  "giver": "npc_math",
+  "facility": "math",
+  "band": [
+   1,
+   2,
+   3
+  ],
+  "desc": "셈 선생님이 셈 연습을 함께 하자고 해요.",
+  "requires": [
+   {
+    "type": "facility_stage",
+    "id": "math",
+    "n": 1
+   }
+  ],
+  "steps": [
+   {
+    "id": "s1",
+    "text": "셈 연습부터 시작해요.",
+    "cond": {
+     "type": "study",
+     "topic": "m1_addsub",
+     "min_correct": 3
+    },
+    "band_alt": {
+     "2": {
+      "topic": "m2_muldiv"
+     },
+     "3": {
+      "topic": "m3_fracops"
+     }
+    }
+   },
+   {
+    "id": "s2",
+    "text": "계산 놀이로 손을 풀어요.",
+    "cond": {
+     "type": "minigame",
+     "id": "mg_calc_rush"
+    }
+   },
+   {
+    "id": "s3",
+    "text": "셈 선생님께 결과를 알려요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_math"
+    }
+   }
+  ],
+  "rewards": [
+   {
+    "type": "give_coins",
+    "amount": 30
+   },
+   {
+    "type": "give_exp",
+    "amount": 40
+   },
+   {
+    "type": "add_td",
+    "amount": 6
+   },
+   {
+    "type": "set_flag",
+    "name": "done_q_math_1"
+   }
+  ],
+  "intro": [
+   "어서 와! 오늘은 셈 연습을 같이 해 보자. 틀려도 괜찮아!"
+  ],
+  "outro": [
+   "훌륭해! 연습하면 셈이 점점 빨라져."
+  ]
+ },
+ {
+  "id": "q_math_2",
+  "kind": "facility",
+  "title": "모양과 규칙 찾기",
+  "giver": "npc_math",
+  "facility": "math",
+  "band": [
+   1,
+   2,
+   3
+  ],
+  "desc": "도형과 규칙 속에 숨은 수학을 찾아요.",
+  "requires": [
+   {
+    "type": "facility_stage",
+    "id": "math",
+    "n": 2
+   },
+   {
+    "type": "flag",
+    "name": "done_q_math_1"
+   }
+  ],
+  "steps": [
+   {
+    "id": "s1",
+    "text": "모양을 살펴보는 공부예요.",
+    "cond": {
+     "type": "study",
+     "topic": "m1_shapes",
+     "min_correct": 3,
+     "sessions": 2
+    },
+    "band_alt": {
+     "2": {
+      "topic": "m2_angles"
+     },
+     "3": {
+      "topic": "m3_area"
+     }
+    }
+   },
+   {
+    "id": "s2",
+    "text": "모양 찾기 놀이를 해요.",
+    "cond": {
+     "type": "minigame",
+     "id": "mg_shape_hunt"
+    }
+   },
+   {
+    "id": "s3",
+    "text": "셈 선생님께 찾은 것을 말해요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_math"
+    }
+   }
+  ],
+  "rewards": [
+   {
+    "type": "give_coins",
+    "amount": 30
+   },
+   {
+    "type": "give_exp",
+    "amount": 40
+   },
+   {
+    "type": "add_td",
+    "amount": 6
+   },
+   {
+    "type": "set_flag",
+    "name": "done_q_math_2"
+   }
+  ],
+  "intro": [
+   "주변을 잘 보면 모양과 규칙이 가득해. 같이 찾아볼까?"
+  ],
+  "outro": [
+   "눈이 정말 좋구나! 수학은 어디에나 있어."
+  ]
+ },
+ {
+  "id": "q_digital_1",
+  "kind": "facility",
+  "title": "안전한 디지털 생활",
+  "giver": "npc_digital",
+  "facility": "digital",
+  "band": [
+   1,
+   2,
+   3
+  ],
+  "desc": "픽셀 선생님과 내 정보를 지키는 법을 배워요.",
+  "requires": [
+   {
+    "type": "facility_stage",
+    "id": "digital",
+    "n": 1
+   }
+  ],
+  "steps": [
+   {
+    "id": "s1",
+    "text": "정보를 지키는 공부예요.",
+    "cond": {
+     "type": "study",
+     "topic": "d1_privacy",
+     "min_correct": 3
+    },
+    "band_alt": {
+     "2": {
+      "topic": "d2_password"
+     },
+     "3": {
+      "topic": "d3_security"
+     }
+    }
+   },
+   {
+    "id": "s2",
+    "text": "비밀번호 성 놀이를 해요.",
+    "cond": {
+     "type": "minigame",
+     "id": "mg_password"
+    }
+   },
+   {
+    "id": "s3",
+    "text": "픽셀 선생님께 배운 것을 말해요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_digital"
+    }
+   }
+  ],
+  "rewards": [
+   {
+    "type": "give_coins",
+    "amount": 30
+   },
+   {
+    "type": "give_exp",
+    "amount": 40
+   },
+   {
+    "type": "add_td",
+    "amount": 6
+   },
+   {
+    "type": "set_flag",
+    "name": "done_q_digital_1"
+   }
+  ],
+  "intro": [
+   "인터넷에서도 나를 지키는 방법이 있어. 같이 알아보자!"
+  ],
+  "outro": [
+   "이제 너는 디지털 안전 지킴이야!"
+  ]
+ },
+ {
+  "id": "q_digital_2",
+  "kind": "facility",
+  "title": "똑똑한 검색 탐정",
+  "giver": "npc_digital",
+  "facility": "digital",
+  "band": [
+   1,
+   2,
+   3
+  ],
+  "desc": "믿을 수 있는 정보를 찾는 법을 배워요.",
+  "requires": [
+   {
+    "type": "facility_stage",
+    "id": "digital",
+    "n": 2
+   },
+   {
+    "type": "flag",
+    "name": "done_q_digital_1"
+   }
+  ],
+  "steps": [
+   {
+    "id": "s1",
+    "text": "바르게 찾고 쓰는 공부예요.",
+    "cond": {
+     "type": "study",
+     "topic": "d1_manners",
+     "min_correct": 3
+    },
+    "band_alt": {
+     "2": {
+      "topic": "d2_search"
+     },
+     "3": {
+      "topic": "d3_infocheck"
+     }
+    }
+   },
+   {
+    "id": "s2",
+    "text": "검색 탐정 놀이를 해요.",
+    "cond": {
+     "type": "minigame",
+     "id": "mg_search"
+    }
+   },
+   {
+    "id": "s3",
+    "text": "픽셀 선생님께 결과를 알려요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_digital"
+    }
+   }
+  ],
+  "rewards": [
+   {
+    "type": "give_coins",
+    "amount": 30
+   },
+   {
+    "type": "give_exp",
+    "amount": 40
+   },
+   {
+    "type": "add_td",
+    "amount": 6
+   },
+   {
+    "type": "set_flag",
+    "name": "done_q_digital_2"
+   }
+  ],
+  "intro": [
+   "검색은 많이 하는 것보다 잘 고르는 게 중요해."
+  ],
+  "outro": [
+   "좋은 정보를 고르는 눈이 생겼구나!"
+  ]
+ },
+ {
+  "id": "q_science_1",
+  "kind": "facility",
+  "title": "새싹 박사의 실험 준비",
+  "giver": "npc_science",
+  "facility": "science",
+  "band": [
+   1,
+   2,
+   3
+  ],
+  "desc": "실험에 쓸 물질을 알아보고 실험을 해요.",
+  "requires": [
+   {
+    "type": "facility_stage",
+    "id": "science",
+    "n": 1
+   }
+  ],
+  "steps": [
+   {
+    "id": "s1",
+    "text": "물질의 성질을 알아보는 공부예요.",
+    "cond": {
+     "type": "study",
+     "topic": "s1_materials",
+     "min_correct": 3
+    },
+    "band_alt": {
+     "2": {
+      "topic": "s2_states"
+     },
+     "3": {
+      "topic": "s3_solution"
+     }
+    }
+   },
+   {
+    "id": "s2",
+    "text": "실험실 놀이를 해요.",
+    "cond": {
+     "type": "minigame",
+     "id": "act_lab"
+    }
+   },
+   {
+    "id": "s3",
+    "text": "새싹 박사에게 실험 결과를 알려요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_science"
+    }
+   }
+  ],
+  "rewards": [
+   {
+    "type": "give_coins",
+    "amount": 30
+   },
+   {
+    "type": "give_exp",
+    "amount": 40
+   },
+   {
+    "type": "add_td",
+    "amount": 6
+   },
+   {
+    "type": "set_flag",
+    "name": "done_q_science_1"
+   }
+  ],
+  "intro": [
+   "실험을 하려면 먼저 물질을 알아야 해. 준비됐니?"
+  ],
+  "outro": [
+   "멋진 실험이었어! 과학자의 눈이 반짝이는걸."
+  ]
+ },
+ {
+  "id": "q_science_2",
+  "kind": "facility",
+  "title": "생물과 자연 관찰",
+  "giver": "npc_science",
+  "facility": "science",
+  "band": [
+   1,
+   2,
+   3
+  ],
+  "desc": "살아 있는 것과 자연을 살펴봐요.",
+  "requires": [
+   {
+    "type": "facility_stage",
+    "id": "science",
+    "n": 2
+   },
+   {
+    "type": "flag",
+    "name": "done_q_science_1"
+   }
+  ],
+  "steps": [
+   {
+    "id": "s1",
+    "text": "살아 있는 것을 알아보는 공부예요.",
+    "cond": {
+     "type": "study",
+     "topic": "s1_living",
+     "min_correct": 3
+    },
+    "band_alt": {
+     "2": {
+      "topic": "s2_lifecycle"
+     },
+     "3": {
+      "topic": "s3_body"
+     }
+    }
+   },
+   {
+    "id": "s2",
+    "text": "자연과 과학을 알아보는 공부예요.",
+    "cond": {
+     "type": "study",
+     "topic": "s1_season",
+     "min_correct": 3
+    },
+    "band_alt": {
+     "2": {
+      "topic": "s2_earth"
+     },
+     "3": {
+      "topic": "s3_electric"
+     }
+    }
+   },
+   {
+    "id": "s3",
+    "text": "새싹 박사에게 관찰 일기를 보여 줘요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_science"
+    }
+   }
+  ],
+  "rewards": [
+   {
+    "type": "give_coins",
+    "amount": 30
+   },
+   {
+    "type": "give_exp",
+    "amount": 40
+   },
+   {
+    "type": "add_td",
+    "amount": 6
+   },
+   {
+    "type": "set_flag",
+    "name": "done_q_science_2"
+   }
+  ],
+  "intro": [
+   "오늘은 관찰하는 날이야. 생물도, 자연도 자세히 보자!"
+  ],
+  "outro": [
+   "관찰을 잘하면 새로운 걸 발견할 수 있어!"
+  ]
+ },
+ {
+  "id": "q_library_1",
+  "kind": "facility",
+  "title": "글벗 사서의 낱말 카드",
+  "giver": "npc_library",
+  "facility": "library",
+  "band": [
+   1,
+   2,
+   3
+  ],
+  "desc": "낱말 카드를 함께 정리해요.",
+  "requires": [
+   {
+    "type": "facility_stage",
+    "id": "library",
+    "n": 1
+   }
+  ],
+  "steps": [
+   {
+    "id": "s1",
+    "text": "낱말을 익히는 공부를 해요.",
+    "cond": {
+     "type": "study",
+     "topic": "l1_words",
+     "min_correct": 3
+    },
+    "band_alt": {
+     "2": {
+      "topic": "l2_mimetic"
+     },
+     "3": {
+      "topic": "l3_proverb"
+     }
+    }
+   },
+   {
+    "id": "s2",
+    "text": "'낱말 조각 맞추기' 놀이를 해요.",
+    "cond": {
+     "type": "minigame",
+     "id": "act_wordpuzzle"
+    }
+   },
+   {
+    "id": "s3",
+    "text": "글벗 사서에게 카드를 건네요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_library"
+    }
+   }
+  ],
+  "rewards": [
+   {
+    "type": "give_coins",
+    "amount": 30
+   },
+   {
+    "type": "give_exp",
+    "amount": 40
+   },
+   {
+    "type": "add_td",
+    "amount": 6
+   },
+   {
+    "type": "set_flag",
+    "name": "done_q_library_1"
+   }
+  ],
+  "intro": [
+   "도서관에 낱말 카드가 뒤섞였어. 같이 정리해 줄래?"
+  ],
+  "outro": [
+   "카드가 반듯해졌어! 고마워."
+  ]
+ },
+ {
+  "id": "q_library_2",
+  "kind": "facility",
+  "title": "생각을 글로",
+  "giver": "npc_library",
+  "facility": "library",
+  "band": [
+   1,
+   2,
+   3
+  ],
+  "desc": "글을 읽고 바르게 쓰는 연습을 해요.",
+  "requires": [
+   {
+    "type": "facility_stage",
+    "id": "library",
+    "n": 2
+   },
+   {
+    "type": "flag",
+    "name": "done_q_library_1"
+   }
+  ],
+  "steps": [
+   {
+    "id": "s1",
+    "text": "글을 읽고 생각하는 공부예요.",
+    "cond": {
+     "type": "study",
+     "topic": "l1_reading",
+     "min_correct": 3
+    },
+    "band_alt": {
+     "2": {
+      "topic": "l2_mainidea"
+     },
+     "3": {
+      "topic": "l3_factopinion"
+     }
+    }
+   },
+   {
+    "id": "s2",
+    "text": "바르게 쓰는 공부예요.",
+    "cond": {
+     "type": "study",
+     "topic": "l1_marks",
+     "min_correct": 3
+    },
+    "band_alt": {
+     "2": {
+      "topic": "l2_spelling"
+     },
+     "3": {
+      "topic": "l3_spelling"
+     }
+    }
+   },
+   {
+    "id": "s3",
+    "text": "글벗 사서에게 쓴 글을 보여 줘요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_library"
+    }
+   }
+  ],
+  "rewards": [
+   {
+    "type": "give_coins",
+    "amount": 30
+   },
+   {
+    "type": "give_exp",
+    "amount": 40
+   },
+   {
+    "type": "add_td",
+    "amount": 6
+   },
+   {
+    "type": "set_flag",
+    "name": "done_q_library_2"
+   }
+  ],
+  "intro": [
+   "좋은 글은 잘 읽는 것에서 시작해."
+  ],
+  "outro": [
+   "생각이 글에 잘 담겼구나!"
+  ]
+ },
+ {
+  "id": "q_museum_1",
+  "kind": "facility",
+  "title": "시간 여행 준비",
+  "giver": "npc_museum",
+  "facility": "museum",
+  "band": [
+   1,
+   2,
+   3
+  ],
+  "desc": "박물관에서 옛날 사람들의 이야기를 알아봐요.",
+  "requires": [
+   {
+    "type": "facility_stage",
+    "id": "museum",
+    "n": 1
+   }
+  ],
+  "steps": [
+   {
+    "id": "s1",
+    "text": "역사 박물관에 들어가 봐요.",
+    "cond": {
+     "type": "visit",
+     "region": "town",
+     "spot": "museum"
+    }
+   },
+   {
+    "id": "s2",
+    "text": "옛날을 알아보는 공부예요.",
+    "cond": {
+     "type": "study",
+     "topic": "h1_holiday",
+     "min_correct": 3
+    },
+    "band_alt": {
+     "2": {
+      "topic": "h2_heritage"
+     },
+     "3": {
+      "topic": "h3_ancient"
+     }
+    }
+   },
+   {
+    "id": "s3",
+    "text": "'연표 맞추기' 놀이를 해요.",
+    "cond": {
+     "type": "minigame",
+     "id": "act_timeline"
+    }
+   },
+   {
+    "id": "s4",
+    "text": "시간 큐레이터에게 알아낸 것을 알려요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_museum"
+    }
+   }
+  ],
+  "rewards": [
+   {
+    "type": "give_coins",
+    "amount": 30
+   },
+   {
+    "type": "give_exp",
+    "amount": 40
+   },
+   {
+    "type": "add_td",
+    "amount": 6
+   },
+   {
+    "type": "set_flag",
+    "name": "done_q_museum_1"
+   }
+  ],
+  "intro": [
+   "시간 여행을 떠나려면 먼저 박물관을 둘러봐야 해!"
+  ],
+  "outro": [
+   "훌륭한 시간 여행자가 되었구나!"
+  ]
+ },
+ {
+  "id": "q_museum_2",
+  "kind": "facility",
+  "title": "우리 마을 이야기",
+  "giver": "npc_museum",
+  "facility": "museum",
+  "band": [
+   1,
+   2,
+   3
+  ],
+  "desc": "마을과 사람들이 함께 사는 법을 알아봐요.",
+  "requires": [
+   {
+    "type": "facility_stage",
+    "id": "museum",
+    "n": 2
+   },
+   {
+    "type": "flag",
+    "name": "done_q_museum_1"
+   }
+  ],
+  "steps": [
+   {
+    "id": "s1",
+    "text": "마을과 사회를 알아보는 공부예요.",
+    "cond": {
+     "type": "study",
+     "topic": "h1_town",
+     "min_correct": 3
+    },
+    "band_alt": {
+     "2": {
+      "topic": "h2_community"
+     },
+     "3": {
+      "topic": "h3_land"
+     }
+    }
+   },
+   {
+    "id": "s2",
+    "text": "돈과 시장을 알아보는 공부예요.",
+    "cond": {
+     "type": "study",
+     "topic": "h1_money",
+     "min_correct": 3
+    },
+    "band_alt": {
+     "2": {
+      "topic": "h2_economy"
+     },
+     "3": {
+      "topic": "h3_market"
+     }
+    }
+   },
+   {
+    "id": "s3",
+    "text": "시간 큐레이터에게 알아낸 것을 말해요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_museum"
+    }
+   }
+  ],
+  "rewards": [
+   {
+    "type": "give_coins",
+    "amount": 30
+   },
+   {
+    "type": "give_exp",
+    "amount": 40
+   },
+   {
+    "type": "add_td",
+    "amount": 6
+   },
+   {
+    "type": "set_flag",
+    "name": "done_q_museum_2"
+   }
+  ],
+  "intro": [
+   "마을은 여러 사람이 함께 만들어 가는 곳이야."
+  ],
+  "outro": [
+   "이제 마을이 어떻게 돌아가는지 알겠지?"
+  ]
+ },
+ {
+  "id": "q_workshop_1",
+  "kind": "facility",
+  "title": "물감 작가의 전시회",
+  "giver": "npc_workshop",
+  "facility": "workshop",
+  "band": [
+   1,
+   2,
+   3
+  ],
+  "desc": "전시회에 걸 그림을 준비해요.",
+  "requires": [
+   {
+    "type": "facility_stage",
+    "id": "workshop",
+    "n": 1
+   }
+  ],
+  "steps": [
+   {
+    "id": "s1",
+    "text": "색과 디자인을 알아보는 공부예요.",
+    "cond": {
+     "type": "study",
+     "topic": "w1_colors",
+     "min_correct": 3
+    },
+    "band_alt": {
+     "2": {
+      "topic": "w2_colorwheel"
+     },
+     "3": {
+      "topic": "w3_design"
+     }
+    }
+   },
+   {
+    "id": "s2",
+    "text": "전시회에 걸 그림을 그려요.",
+    "cond": {
+     "type": "creation",
+     "activity": "act_paint"
+    }
+   },
+   {
+    "id": "s3",
+    "text": "물감 작가에게 그림을 보여 줘요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_workshop"
+    }
+   }
+  ],
+  "rewards": [
+   {
+    "type": "give_coins",
+    "amount": 30
+   },
+   {
+    "type": "give_exp",
+    "amount": 40
+   },
+   {
+    "type": "add_td",
+    "amount": 6
+   },
+   {
+    "type": "set_flag",
+    "name": "done_q_workshop_1"
+   }
+  ],
+  "intro": [
+   "곧 마을 전시회가 열려. 네 그림도 걸고 싶어!"
+  ],
+  "outro": [
+   "멋진 작품이야! 전시회에 꼭 걸게."
+  ]
+ },
+ {
+  "id": "q_workshop_2",
+  "kind": "facility",
+  "title": "소리와 움직임",
+  "giver": "npc_workshop",
+  "facility": "workshop",
+  "band": [
+   1,
+   2,
+   3
+  ],
+  "desc": "음악과 움직이는 그림을 만들어요.",
+  "requires": [
+   {
+    "type": "facility_stage",
+    "id": "workshop",
+    "n": 2
+   },
+   {
+    "type": "flag",
+    "name": "done_q_workshop_1"
+   }
+  ],
+  "steps": [
+   {
+    "id": "s1",
+    "text": "소리와 리듬을 알아보는 공부예요.",
+    "cond": {
+     "type": "study",
+     "topic": "w1_sound",
+     "min_correct": 3
+    },
+    "band_alt": {
+     "2": {
+      "topic": "w2_rhythm"
+     },
+     "3": {
+      "topic": "w3_music"
+     }
+    }
+   },
+   {
+    "id": "s2",
+    "text": "나만의 음악을 만들어요.",
+    "cond": {
+     "type": "creation",
+     "activity": "act_music"
+    }
+   },
+   {
+    "id": "s3",
+    "text": "움직이는 그림을 만들어요.",
+    "cond": {
+     "type": "creation",
+     "activity": "act_flipbook"
+    }
+   },
+   {
+    "id": "s4",
+    "text": "물감 작가에게 작품을 보여 줘요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_workshop"
+    }
+   }
+  ],
+  "rewards": [
+   {
+    "type": "give_coins",
+    "amount": 30
+   },
+   {
+    "type": "give_exp",
+    "amount": 40
+   },
+   {
+    "type": "add_td",
+    "amount": 6
+   },
+   {
+    "type": "set_flag",
+    "name": "done_q_workshop_2"
+   }
+  ],
+  "intro": [
+   "소리와 그림이 함께 움직이면 이야기가 생겨!"
+  ],
+  "outro": [
+   "와, 작은 공연을 본 것 같아!"
+  ]
+ },
+ {
+  "id": "q_bori_bread",
+  "kind": "resident",
+  "title": "보리의 빵 나누기",
+  "giver": "npc_bori",
+  "band": [
+   1,
+   2,
+   3
+  ],
+  "desc": "빵을 똑같이 나누려면 셈이 필요해요.",
+  "requires": [
+   {
+    "type": "hearts",
+    "npc": "npc_bori",
+    "n": 2
+   }
+  ],
+  "steps": [
+   {
+    "id": "s1",
+    "text": "빵을 나누는 셈 공부예요.",
+    "cond": {
+     "type": "study",
+     "topic": "m1_addsub",
+     "min_correct": 3
+    },
+    "band_alt": {
+     "2": {
+      "topic": "m2_fraction"
+     },
+     "3": {
+      "topic": "m3_ratio"
+     }
+    }
+   },
+   {
+    "id": "s2",
+    "text": "보리에게 나누는 방법을 알려 줘요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_bori"
+    }
+   }
+  ],
+  "rewards": [
+   {
+    "type": "give_coins",
+    "amount": 30
+   },
+   {
+    "type": "give_exp",
+    "amount": 30
+   },
+   {
+    "type": "add_heart",
+    "npc": "npc_bori",
+    "amount": 3
+   },
+   {
+    "type": "add_td",
+    "amount": 5
+   },
+   {
+    "type": "set_flag",
+    "name": "done_q_bori_bread"
+   },
+   {
+    "type": "give_item",
+    "id": "decor_bench"
+   }
+  ],
+  "intro": [
+   "빵을 친구들에게 똑같이 나눠 주고 싶은데, 어떻게 나누면 좋을까?"
+  ],
+  "outro": [
+   "고마워! 이제 다 같이 맛있게 먹을 수 있어."
+  ]
+ },
+ {
+  "id": "q_daon_letters",
+  "kind": "resident",
+  "title": "다온의 편지 배달",
+  "giver": "npc_daon",
+  "band": [
+   1,
+   2,
+   3
+  ],
+  "desc": "배움터에 편지를 함께 전해요.",
+  "requires": [
+   {
+    "type": "hearts",
+    "npc": "npc_daon",
+    "n": 2
+   }
+  ],
+  "steps": [
+   {
+    "id": "s1",
+    "text": "지식 도서관에 편지를 전해요.",
+    "cond": {
+     "type": "visit",
+     "region": "town",
+     "spot": "library"
+    }
+   },
+   {
+    "id": "s2",
+    "text": "역사 박물관에 편지를 전해요.",
+    "cond": {
+     "type": "visit",
+     "region": "town",
+     "spot": "museum"
+    }
+   },
+   {
+    "id": "s3",
+    "text": "길과 지도를 알아보는 공부예요.",
+    "cond": {
+     "type": "study",
+     "topic": "h1_town",
+     "min_correct": 3
+    },
+    "band_alt": {
+     "2": {
+      "topic": "h2_map"
+     },
+     "3": {
+      "topic": "h3_world"
+     }
+    }
+   },
+   {
+    "id": "s4",
+    "text": "다온에게 배달을 마쳤다고 알려요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_daon"
+    }
+   }
+  ],
+  "rewards": [
+   {
+    "type": "give_coins",
+    "amount": 30
+   },
+   {
+    "type": "give_exp",
+    "amount": 30
+   },
+   {
+    "type": "add_heart",
+    "npc": "npc_daon",
+    "amount": 3
+   },
+   {
+    "type": "add_td",
+    "amount": 5
+   },
+   {
+    "type": "set_flag",
+    "name": "done_q_daon_letters"
+   }
+  ],
+  "intro": [
+   "오늘은 편지가 너무 많아! 조금 도와줄래?"
+  ],
+  "outro": [
+   "덕분에 배달이 일찍 끝났어. 고마워!"
+  ]
+ },
+ {
+  "id": "q_haram_bugs",
+  "kind": "resident",
+  "title": "하람이의 곤충 관찰",
+  "giver": "npc_haram",
+  "band": [
+   1,
+   2,
+   3
+  ],
+  "desc": "하람이와 작은 생물을 관찰해요.",
+  "requires": [
+   {
+    "type": "hearts",
+    "npc": "npc_haram",
+    "n": 2
+   }
+  ],
+  "steps": [
+   {
+    "id": "s1",
+    "text": "살아 있는 것을 알아보는 공부예요.",
+    "cond": {
+     "type": "study",
+     "topic": "s1_living",
+     "min_correct": 3
+    },
+    "band_alt": {
+     "2": {
+      "topic": "s2_lifecycle"
+     },
+     "3": {
+      "topic": "s3_body"
+     }
+    }
+   },
+   {
+    "id": "s2",
+    "text": "실험실 놀이로 더 알아봐요.",
+    "cond": {
+     "type": "minigame",
+     "id": "act_lab"
+    }
+   },
+   {
+    "id": "s3",
+    "text": "하람이에게 관찰한 것을 알려 줘요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_haram"
+    }
+   }
+  ],
+  "rewards": [
+   {
+    "type": "give_coins",
+    "amount": 30
+   },
+   {
+    "type": "give_exp",
+    "amount": 30
+   },
+   {
+    "type": "add_heart",
+    "npc": "npc_haram",
+    "amount": 3
+   },
+   {
+    "type": "add_td",
+    "amount": 5
+   },
+   {
+    "type": "set_flag",
+    "name": "done_q_haram_bugs"
+   }
+  ],
+  "intro": [
+   "풀밭에서 신기한 곤충을 봤어! 같이 알아볼래?"
+  ],
+  "outro": [
+   "와, 신기하다! 나도 너처럼 관찰 일기를 써 볼래!"
+  ]
+ },
+ {
+  "id": "q_saebom_garden",
+  "kind": "resident",
+  "title": "새봄의 꽃밭 가꾸기",
+  "giver": "npc_saebom",
+  "band": [
+   1,
+   2,
+   3
+  ],
+  "desc": "계절에 맞는 꽃밭을 함께 꾸며요.",
+  "requires": [
+   {
+    "type": "hearts",
+    "npc": "npc_saebom",
+    "n": 2
+   }
+  ],
+  "steps": [
+   {
+    "id": "s1",
+    "text": "자연과 과학을 알아보는 공부예요.",
+    "cond": {
+     "type": "study",
+     "topic": "s1_season",
+     "min_correct": 3
+    },
+    "band_alt": {
+     "2": {
+      "topic": "s2_earth"
+     },
+     "3": {
+      "topic": "s3_solution"
+     }
+    }
+   },
+   {
+    "id": "s2",
+    "text": "꽃밭 그림을 그려요.",
+    "cond": {
+     "type": "creation",
+     "activity": "act_paint"
+    }
+   },
+   {
+    "id": "s3",
+    "text": "새봄에게 꽃밭 그림을 보여 줘요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_saebom"
+    }
+   }
+  ],
+  "rewards": [
+   {
+    "type": "give_coins",
+    "amount": 30
+   },
+   {
+    "type": "give_exp",
+    "amount": 30
+   },
+   {
+    "type": "add_heart",
+    "npc": "npc_saebom",
+    "amount": 3
+   },
+   {
+    "type": "add_td",
+    "amount": 5
+   },
+   {
+    "type": "set_flag",
+    "name": "done_q_saebom_garden"
+   },
+   {
+    "type": "give_item",
+    "id": "decor_flowerbed"
+   }
+  ],
+  "intro": [
+   "새 꽃집 앞에 꽃밭을 만들고 싶어. 어떤 꽃이 좋을까?"
+  ],
+  "outro": [
+   "그림처럼 예쁜 꽃밭이 될 거야. 고마워!"
+  ]
+ }
+]

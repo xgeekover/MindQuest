@@ -1,0 +1,53 @@
+{
+ "format": 1,
+ "_doc": "콘텐츠 팩 목록(ADR-009). load_order 순서로 읽고, id가 겹치면 덮어쓰지 않고 오류로 처리한다. core는 1.x 파일을 옮기지 않고 그대로 등록한다. 다른 팩은 content/packs/<id>/manifest.json에 같은 형식(files 경로는 팩 폴더 기준)으로 둔다. optional에 적은 팩은 폴더가 없으면 오류 없이 건너뛴다(2.0.0: 교사 검수 전 지역 팩을 빼고 내보내기).",
+ "load_order": [
+  "core",
+  "town_life",
+  "quest_world",
+  "projects",
+  "studio",
+  "character",
+  "knowledge_world"
+ ],
+ "optional": [
+  "knowledge_world"
+ ],
+ "packs": {
+  "core": {
+   "version": 1,
+   "requires": [],
+   "files": {
+    "facilities": [
+     "facilities.json"
+    ],
+    "questions": [
+     "questions/math.json",
+     "questions/science.json",
+     "questions/library.json",
+     "questions/museum.json",
+     "questions/digital.json",
+     "questions/workshop.json"
+    ],
+    "codex": [
+     "codex.json"
+    ],
+    "items": [
+     "items.json"
+    ],
+    "achievements": [
+     "achievements.json"
+    ],
+    "missions": [
+     "missions.json"
+    ],
+    "npcs": [
+     "npcs.json"
+    ],
+    "minigames": [
+     "minigames.json"
+    ]
+   }
+  }
+ }
+}

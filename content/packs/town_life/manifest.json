@@ -1,0 +1,27 @@
+{
+ "version": 1,
+ "_doc": "살아있는 마을(E2) 팩. 마을 발전도 단계별 소품, 주민 친밀도 대사, 주민 부탁, 시설 발전 4·5단계, 새 주민, 관련 업적. 점수표는 코드(TownDevRules)에 고정되어 있고 여기에는 없다.",
+ "requires": [
+  "core"
+ ],
+ "files": {
+  "npcs": [
+   "npcs.json"
+  ],
+  "bonds": [
+   "bonds.json"
+  ],
+  "requests": [
+   "requests.json"
+  ],
+  "upgrades": [
+   "upgrades.json"
+  ],
+  "town_props": [
+   "town_props.json"
+  ],
+  "achievements": [
+   "achievements.json"
+  ]
+ }
+}

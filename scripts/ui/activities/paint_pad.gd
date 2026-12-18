@@ -1,7 +1,8 @@
 extends MinigameBase
 ## 그림판(창작 활동): 색과 붓 크기를 골라 자유롭게 그린다. 3번 이상 그으면 "완성!"을 누를 수 있다.
 ## 1~2학년: 기본 6색, 굵은 붓 / 3~4학년: + 색 추가, 붓 크기 선택 / 5~6학년: + 따뜻한 색·차가운 색 안내
-## 그림은 파일로 저장하지 않는다(개인정보·저장 공간 최소화). 점수 대신 창작 보상을 받는다.
+## 점수 대신 창작 보상을 받는다. 완성한 그림은 아이가 고를 때만 보관함에 저장한다(E5, ADR-012).
+## export_data()/load_data(): 획을 캔버스 크기에 대한 비율(0~1000)로 바꿔 주고받는다.
 
 const MIN_STROKES := 3
 const BASE_COLORS := ["#2b2b3a", "#e53935", "#f6c21c", "#2e9b57", "#1e63d6", "#8e44ad"]
@@ -11,15 +12,40 @@ const MORE_COLORS := ["#ff8a65", "#795548", "#90caf9", "#ffffff"]
 ## 마우스로 그리는 캔버스. 선(stroke) 목록만 기억한다. 플립북에서도 재사용한다.
 class Canvas extends Control:
 	signal stroke_added
+	## 불러온 획을 실제 캔버스 크기에 맞춰 옮겼다(플립북이 다른 장도 함께 옮긴다).
+	signal rescaled(from: Vector2, to: Vector2)
 	var strokes: Array = []      # [{points: PackedVector2Array, color: Color, width: float}]
 	var color := Color("#2b2b3a")
 	var width := 8.0
 	var ghost: Array = []        # 플립북 앞 장면(흐리게)
 	var _drawing := false
+	## 불러온 획의 좌표 기준 크기. 화면에 놓이기 전에 불러오면 기준 크기로 두었다가 크기가 정해지면 옮긴다.
+	var basis := Vector2.ZERO
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		clip_contents = true
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_RESIZED and basis != Vector2.ZERO and size.x >= 1.0 and size.y >= 1.0 and size != basis:
+			var from := basis
+			strokes = CreationCodec.rescale_strokes(strokes, from, size)
+			ghost = CreationCodec.rescale_strokes(ghost, from, size)
+			basis = size
+			rescaled.emit(from, size)
+			queue_redraw()
+
+	## 지금 획 좌표의 기준 크기(저장할 때 쓴다).
+	func coord_size() -> Vector2:
+		if basis != Vector2.ZERO:
+			return basis
+		return size if size.x >= 1.0 and size.y >= 1.0 else CreationCodec.FALLBACK_SIZE
+
+	## 저장 데이터의 획을 불러온다. 지금 크기(없으면 기준 크기)에 맞춘다.
+	func load_strokes(data: Array) -> void:
+		basis = coord_size()
+		strokes = CreationCodec.decode_strokes(data, basis)
+		queue_redraw()
 
 	func _gui_input(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
@@ -167,6 +193,20 @@ func _complete() -> void:
 		return
 	show_feedback(true, "멋진 작품이 완성됐어요!")
 	finish_creation()
+
+
+## 저장용 데이터(ADR-012).
+func export_data() -> Dictionary:
+	return CreationCodec.encode_paint(canvas.strokes, canvas.coord_size())
+
+
+## 저장한 그림을 불러와 이어 그린다. 맞지 않는 데이터면 false.
+func load_data(doc: Dictionary) -> bool:
+	if not CreationCodec.validate(doc).is_empty() or String(doc.get("kind", "")) != "paint":
+		return false
+	canvas.load_strokes(doc.get("strokes", []))
+	_refresh()
+	return true
 
 
 func auto_play_for_test() -> void:

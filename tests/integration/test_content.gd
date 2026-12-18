@@ -3,8 +3,10 @@ extends "res://tests/test_case.gd"
 
 func test_content_loaded() -> void:
 	eq(Content.load_errors.size(), 0, "로드 오류: " + str(Content.load_errors))
-	eq(Content.facilities().size(), 6)
-	ok(Content.question_count() >= 1300, "문항 1300개 이상")
+	eq(Content.facilities().size(), 8, "core 6곳 + 지역 학습소 2곳(E7)")
+	eq(Content.core_facilities().size(), 6)
+	eq(Content.town_facilities().size(), 6, "마을에 서는 건물은 그대로 6곳")
+	ok(Content.question_count() >= 1460, "문항 1300개 이상")
 	ok(Content.codex_entries().size() >= 78)
 
 
@@ -51,3 +53,16 @@ func test_minigames_per_facility() -> void:
 		ok(Content.minigames_for(fid, 1).size() >= 3, fid + " 미니게임")
 	for fid in ["science", "library", "museum", "workshop"]:
 		ok(Content.minigames_for(fid, 2).size() >= 1, fid + " 활동")
+
+
+## 2.0.0: 태양계·생태계를 3~4학년군으로 옮겨 과학 5~6학년 주제가 3개가 됐다.
+## 모든 core 시설·학년군에서 별을 다 모으면 마지막 복구 단계에 닿아야 한다.
+func test_every_core_band_reaches_last_stage() -> void:
+	eq(Content.topic("s3_space")["band"], 2, "태양계와 별은 3~4학년군")
+	eq(Content.topic("s3_ecosystem")["band"], 2, "생태계와 환경은 3~4학년군")
+	for f in Content.core_facilities():
+		for band in [1, 2, 3]:
+			var mx := Progression.facility_max_stars(String(f["id"]), band)
+			ok(mx >= 9, "%s %d학년군 주제 3개 이상" % [f["id"], band])
+			eq(StarRules.facility_stage(mx, Progression.stage_max_stars(String(f["id"]), band)), StarRules.STAGE_THRESHOLDS.size(),
+				"%s %d학년군 별을 다 모으면 마지막 단계" % [f["id"], band])

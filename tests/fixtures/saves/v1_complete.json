@@ -1,0 +1,5208 @@
+{
+	"achievements": {
+		"answers_200": "2026-12-17T05:07:21",
+		"answers_50": "2026-12-17T05:07:21",
+		"answers_500": "2026-12-17T05:07:21",
+		"codex_10": "2026-12-17T05:07:21",
+		"correct_100": "2026-12-17T05:07:21",
+		"first_answer": "2026-12-17T05:07:21",
+		"hints_10": "2026-12-17T05:07:21",
+		"level_10": "2026-12-17T05:07:21",
+		"level_20": "2026-12-17T05:07:21",
+		"level_5": "2026-12-17T05:07:21",
+		"minigame_kinds_8": "2026-12-17T05:07:21",
+		"minigames_10": "2026-12-17T05:07:21",
+		"perfect_1": "2026-12-17T05:07:21",
+		"perfect_10": "2026-12-17T05:07:21",
+		"purchases_5": "2026-12-17T05:07:21",
+		"restore_digital": "2026-12-17T05:07:21",
+		"restore_library": "2026-12-17T05:07:21",
+		"restore_math": "2026-12-17T05:07:21",
+		"restore_museum": "2026-12-17T05:07:21",
+		"restore_science": "2026-12-17T05:07:21",
+		"restore_workshop": "2026-12-17T05:07:21",
+		"sessions_10": "2026-12-17T05:07:21",
+		"stars3_5": "2026-12-17T05:07:21",
+		"town_shining": "2026-12-17T05:07:21"
+	},
+	"answer_log": [
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_infocheck_02",
+			"topic": "d3_infocheck"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_infocheck_11",
+			"topic": "d3_infocheck"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_ecosystem_11",
+			"topic": "s3_ecosystem"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_ecosystem_10",
+			"topic": "s3_ecosystem"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_ecosystem_01",
+			"topic": "s3_ecosystem"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_ecosystem_12",
+			"topic": "s3_ecosystem"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_ecosystem_09",
+			"topic": "s3_ecosystem"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_ecosystem_13",
+			"topic": "s3_ecosystem"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_solution_02",
+			"topic": "s3_solution"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_solution_12",
+			"topic": "s3_solution"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_solution_03",
+			"topic": "s3_solution"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_solution_01",
+			"topic": "s3_solution"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_solution_09",
+			"topic": "s3_solution"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_solution_10",
+			"topic": "s3_solution"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_proverb_02",
+			"topic": "l3_proverb"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_proverb_03",
+			"topic": "l3_proverb"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_proverb_09",
+			"topic": "l3_proverb"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_proverb_01",
+			"topic": "l3_proverb"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_proverb_12",
+			"topic": "l3_proverb"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_proverb_10",
+			"topic": "l3_proverb"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_factopinion_03",
+			"topic": "l3_factopinion"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_factopinion_10",
+			"topic": "l3_factopinion"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_factopinion_11",
+			"topic": "l3_factopinion"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_factopinion_01",
+			"topic": "l3_factopinion"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_factopinion_09",
+			"topic": "l3_factopinion"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_factopinion_12",
+			"topic": "l3_factopinion"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_ancient_02",
+			"topic": "h3_ancient"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_ancient_10",
+			"topic": "h3_ancient"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_ancient_11",
+			"topic": "h3_ancient"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_ancient_01",
+			"topic": "h3_ancient"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_ancient_13",
+			"topic": "h3_ancient"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_ancient_09",
+			"topic": "h3_ancient"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_modern_09",
+			"topic": "h3_modern"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_modern_13",
+			"topic": "h3_modern"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_modern_12",
+			"topic": "h3_modern"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_modern_01",
+			"topic": "h3_modern"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_modern_11",
+			"topic": "h3_modern"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_modern_02",
+			"topic": "h3_modern"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_perspective_11",
+			"topic": "w3_perspective"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_perspective_13",
+			"topic": "w3_perspective"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_perspective_10",
+			"topic": "w3_perspective"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_perspective_09",
+			"topic": "w3_perspective"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_perspective_12",
+			"topic": "w3_perspective"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_perspective_14",
+			"topic": "w3_perspective"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_design_12",
+			"topic": "w3_design"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_design_13",
+			"topic": "w3_design"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_design_01",
+			"topic": "w3_design"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_design_08",
+			"topic": "w3_design"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_design_10",
+			"topic": "w3_design"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_design_11",
+			"topic": "w3_design"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_factor:aabde70553",
+			"topic": "m3_factor"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_factor:cb8dad7e84",
+			"topic": "m3_factor"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_factor:9027445a91",
+			"topic": "m3_factor"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_factor:76086bc75e",
+			"topic": "m3_factor"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_factor:ba01f8ece1",
+			"topic": "m3_factor"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_factor:5448053c5c",
+			"topic": "m3_factor"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_fracops:b75d2f6adc",
+			"topic": "m3_fracops"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_fracops:8cfc84c47d",
+			"topic": "m3_fracops"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_fracops:92cce5e61e",
+			"topic": "m3_fracops"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_fracops:d316b13a60",
+			"topic": "m3_fracops"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_fracops:36c052fc60",
+			"topic": "m3_fracops"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_fracops:9538c2a5ec",
+			"topic": "m3_fracops"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_ratio:9dda7ec9fc",
+			"topic": "m3_ratio"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_ratio:9781c084ec",
+			"topic": "m3_ratio"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_ratio:ea05311baf",
+			"topic": "m3_ratio"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_ratio:9b6bdb09c8",
+			"topic": "m3_ratio"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_ratio:c94e205b76",
+			"topic": "m3_ratio"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_ratio:6cc5613304",
+			"topic": "m3_ratio"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_area:8c242f3e00",
+			"topic": "m3_area"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_area:b432bd7965",
+			"topic": "m3_area"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_area:eb95957d82",
+			"topic": "m3_area"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_area:9a624a8ba2",
+			"topic": "m3_area"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_area:f774556628",
+			"topic": "m3_area"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_area:f3b43738c0",
+			"topic": "m3_area"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_ai_13",
+			"topic": "d3_ai"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_ai_04",
+			"topic": "d3_ai"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_ai_14",
+			"topic": "d3_ai"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_ai_06",
+			"topic": "d3_ai"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_ai_05",
+			"topic": "d3_ai"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": false,
+			"q": "d3_ai_16",
+			"topic": "d3_ai"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_infocheck_15",
+			"topic": "d3_infocheck"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_infocheck_04",
+			"topic": "d3_infocheck"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_infocheck_14",
+			"topic": "d3_infocheck"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": false,
+			"q": "d3_infocheck_16",
+			"topic": "d3_infocheck"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_infocheck_06",
+			"topic": "d3_infocheck"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_infocheck_13",
+			"topic": "d3_infocheck"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_copyright_02",
+			"topic": "d3_copyright"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_copyright_03",
+			"topic": "d3_copyright"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_copyright_10",
+			"topic": "d3_copyright"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_copyright_12",
+			"topic": "d3_copyright"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_copyright_09",
+			"topic": "d3_copyright"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_copyright_11",
+			"topic": "d3_copyright"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_security_10",
+			"topic": "d3_security"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_security_01",
+			"topic": "d3_security"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_security_09",
+			"topic": "d3_security"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_security_12",
+			"topic": "d3_security"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_security_02",
+			"topic": "d3_security"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_security_11",
+			"topic": "d3_security"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_algorithm_02",
+			"topic": "d3_algorithm"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_algorithm_10",
+			"topic": "d3_algorithm"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_algorithm_03",
+			"topic": "d3_algorithm"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_algorithm_01",
+			"topic": "d3_algorithm"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_algorithm_09",
+			"topic": "d3_algorithm"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_algorithm_11",
+			"topic": "d3_algorithm"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_ai_19",
+			"topic": "d3_ai"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_ai_18",
+			"topic": "d3_ai"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_ai_08",
+			"topic": "d3_ai"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_ai_17",
+			"topic": "d3_ai"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_ai_07",
+			"topic": "d3_ai"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_ai_20",
+			"topic": "d3_ai"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_ecosystem_04",
+			"topic": "s3_ecosystem"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_ecosystem_03",
+			"topic": "s3_ecosystem"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_ecosystem_14",
+			"topic": "s3_ecosystem"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_ecosystem_05",
+			"topic": "s3_ecosystem"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_ecosystem_06",
+			"topic": "s3_ecosystem"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_ecosystem_15",
+			"topic": "s3_ecosystem"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_solution_15",
+			"topic": "s3_solution"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_solution_06",
+			"topic": "s3_solution"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_solution_16",
+			"topic": "s3_solution"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_solution_13",
+			"topic": "s3_solution"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_solution_14",
+			"topic": "s3_solution"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_solution_04",
+			"topic": "s3_solution"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_electric_02",
+			"topic": "s3_electric"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_electric_11",
+			"topic": "s3_electric"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_electric_03",
+			"topic": "s3_electric"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_electric_12",
+			"topic": "s3_electric"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_electric_10",
+			"topic": "s3_electric"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_electric_09",
+			"topic": "s3_electric"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_body_09",
+			"topic": "s3_body"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_body_12",
+			"topic": "s3_body"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_body_13",
+			"topic": "s3_body"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_body_01",
+			"topic": "s3_body"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_body_10",
+			"topic": "s3_body"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_body_11",
+			"topic": "s3_body"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": false,
+			"q": "l3_proverb_15",
+			"topic": "l3_proverb"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_proverb_14",
+			"topic": "l3_proverb"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_proverb_04",
+			"topic": "l3_proverb"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_proverb_05",
+			"topic": "l3_proverb"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_proverb_16",
+			"topic": "l3_proverb"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_proverb_06",
+			"topic": "l3_proverb"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_factopinion_15",
+			"topic": "l3_factopinion"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_factopinion_13",
+			"topic": "l3_factopinion"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_factopinion_14",
+			"topic": "l3_factopinion"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_factopinion_04",
+			"topic": "l3_factopinion"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_factopinion_17",
+			"topic": "l3_factopinion"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_factopinion_16",
+			"topic": "l3_factopinion"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_spelling_13",
+			"topic": "l3_spelling"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_spelling_10",
+			"topic": "l3_spelling"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_spelling_12",
+			"topic": "l3_spelling"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_spelling_09",
+			"topic": "l3_spelling"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_spelling_02",
+			"topic": "l3_spelling"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_spelling_11",
+			"topic": "l3_spelling"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_argument_02",
+			"topic": "l3_argument"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_argument_01",
+			"topic": "l3_argument"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_argument_11",
+			"topic": "l3_argument"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_argument_10",
+			"topic": "l3_argument"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_argument_13",
+			"topic": "l3_argument"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_argument_09",
+			"topic": "l3_argument"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_proverb_17",
+			"topic": "l3_proverb"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_proverb_20",
+			"topic": "l3_proverb"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_proverb_18",
+			"topic": "l3_proverb"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_proverb_08",
+			"topic": "l3_proverb"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_proverb_19",
+			"topic": "l3_proverb"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_proverb_07",
+			"topic": "l3_proverb"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_ancient_03",
+			"topic": "h3_ancient"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_ancient_05",
+			"topic": "h3_ancient"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": false,
+			"q": "h3_ancient_14",
+			"topic": "h3_ancient"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_ancient_04",
+			"topic": "h3_ancient"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_ancient_15",
+			"topic": "h3_ancient"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_ancient_17",
+			"topic": "h3_ancient"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_modern_16",
+			"topic": "h3_modern"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_modern_14",
+			"topic": "h3_modern"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_modern_04",
+			"topic": "h3_modern"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_modern_05",
+			"topic": "h3_modern"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_modern_17",
+			"topic": "h3_modern"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_modern_03",
+			"topic": "h3_modern"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_land_01",
+			"topic": "h3_land"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_land_14",
+			"topic": "h3_land"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_land_09",
+			"topic": "h3_land"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_land_10",
+			"topic": "h3_land"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_land_11",
+			"topic": "h3_land"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_land_13",
+			"topic": "h3_land"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_market_01",
+			"topic": "h3_market"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_market_09",
+			"topic": "h3_market"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_market_12",
+			"topic": "h3_market"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_market_10",
+			"topic": "h3_market"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_market_11",
+			"topic": "h3_market"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_market_13",
+			"topic": "h3_market"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_world_09",
+			"topic": "h3_world"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_world_11",
+			"topic": "h3_world"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_world_10",
+			"topic": "h3_world"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_world_01",
+			"topic": "h3_world"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_world_13",
+			"topic": "h3_world"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_world_02",
+			"topic": "h3_world"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_perspective_02",
+			"topic": "w3_perspective"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_perspective_16",
+			"topic": "w3_perspective"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_perspective_18",
+			"topic": "w3_perspective"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_perspective_03",
+			"topic": "w3_perspective"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_perspective_04",
+			"topic": "w3_perspective"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_perspective_17",
+			"topic": "w3_perspective"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_design_16",
+			"topic": "w3_design"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_design_02",
+			"topic": "w3_design"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_design_17",
+			"topic": "w3_design"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_design_04",
+			"topic": "w3_design"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_design_14",
+			"topic": "w3_design"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": false,
+			"q": "w3_design_15",
+			"topic": "w3_design"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_music_08",
+			"topic": "w3_music"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_music_01",
+			"topic": "w3_music"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_music_12",
+			"topic": "w3_music"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_music_11",
+			"topic": "w3_music"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_music_02",
+			"topic": "w3_music"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_music_09",
+			"topic": "w3_music"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_anim_09",
+			"topic": "w3_anim"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_anim_05",
+			"topic": "w3_anim"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_anim_01",
+			"topic": "w3_anim"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_anim_12",
+			"topic": "w3_anim"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_anim_10",
+			"topic": "w3_anim"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_anim_11",
+			"topic": "w3_anim"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_perspective_06",
+			"topic": "w3_perspective"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_perspective_07",
+			"topic": "w3_perspective"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_perspective_19",
+			"topic": "w3_perspective"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_perspective_20",
+			"topic": "w3_perspective"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_perspective_08",
+			"topic": "w3_perspective"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_perspective_05",
+			"topic": "w3_perspective"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_design_19",
+			"topic": "w3_design"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_design_06",
+			"topic": "w3_design"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_design_07",
+			"topic": "w3_design"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_design_20",
+			"topic": "w3_design"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_design_05",
+			"topic": "w3_design"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_design_18",
+			"topic": "w3_design"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_factor:0e02973679",
+			"topic": "m3_factor"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_factor:740718c73c",
+			"topic": "m3_factor"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_factor:84db8d4f76",
+			"topic": "m3_factor"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_factor:9e04ee3849",
+			"topic": "m3_factor"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_factor:2c30ef9ff1",
+			"topic": "m3_factor"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_factor:cef626d5ab",
+			"topic": "m3_factor"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_fracops:ef44228ba4",
+			"topic": "m3_fracops"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_fracops:a724b4e6d4",
+			"topic": "m3_fracops"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_fracops:fdeb8a732c",
+			"topic": "m3_fracops"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_fracops:829150af73",
+			"topic": "m3_fracops"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_fracops:ea78553b2b",
+			"topic": "m3_fracops"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_fracops:f80087a390",
+			"topic": "m3_fracops"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_ratio:fdfd81c9a1",
+			"topic": "m3_ratio"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_ratio:1105d9a960",
+			"topic": "m3_ratio"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_ratio:f76730660d",
+			"topic": "m3_ratio"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_ratio:d6d54dd351",
+			"topic": "m3_ratio"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_ratio:33e636ec6e",
+			"topic": "m3_ratio"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_ratio:6914659f97",
+			"topic": "m3_ratio"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_area:ad2b3e5802",
+			"topic": "m3_area"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_area:e5db40082e",
+			"topic": "m3_area"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_area:e556805ef1",
+			"topic": "m3_area"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_area:74391c6c7d",
+			"topic": "m3_area"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_area:26912c74c4",
+			"topic": "m3_area"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_area:5f9a5c938d",
+			"topic": "m3_area"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_mixed:b655b202ac",
+			"topic": "m3_mixed"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_mixed:4b78117c27",
+			"topic": "m3_mixed"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_mixed:c11ea02808",
+			"topic": "m3_mixed"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_mixed:4cbd3e98df",
+			"topic": "m3_mixed"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_mixed:2bbd9b8c7a",
+			"topic": "m3_mixed"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_mixed:e2669920f9",
+			"topic": "m3_mixed"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_factor:46a66fcb60",
+			"topic": "m3_factor"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_factor:919aede55b",
+			"topic": "m3_factor"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_factor:843c933c34",
+			"topic": "m3_factor"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_factor:dfed0552ca",
+			"topic": "m3_factor"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_factor:45a3b502b8",
+			"topic": "m3_factor"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_factor:3fd8f4f2c6",
+			"topic": "m3_factor"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_ai_15",
+			"topic": "d3_ai"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_ai_10",
+			"topic": "d3_ai"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_ai_13",
+			"topic": "d3_ai"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_ai_04",
+			"topic": "d3_ai"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_ai_14",
+			"topic": "d3_ai"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_ai_06",
+			"topic": "d3_ai"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_infocheck_19",
+			"topic": "d3_infocheck"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_infocheck_08",
+			"topic": "d3_infocheck"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_infocheck_20",
+			"topic": "d3_infocheck"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_infocheck_18",
+			"topic": "d3_infocheck"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_infocheck_17",
+			"topic": "d3_infocheck"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_infocheck_07",
+			"topic": "d3_infocheck"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_copyright_15",
+			"topic": "d3_copyright"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_copyright_04",
+			"topic": "d3_copyright"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_copyright_13",
+			"topic": "d3_copyright"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_copyright_16",
+			"topic": "d3_copyright"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_copyright_14",
+			"topic": "d3_copyright"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_copyright_05",
+			"topic": "d3_copyright"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_security_16",
+			"topic": "d3_security"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_security_14",
+			"topic": "d3_security"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_security_05",
+			"topic": "d3_security"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_security_04",
+			"topic": "d3_security"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_security_06",
+			"topic": "d3_security"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "d3_security_13",
+			"topic": "d3_security"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_ecosystem_07",
+			"topic": "s3_ecosystem"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_ecosystem_17",
+			"topic": "s3_ecosystem"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_ecosystem_08",
+			"topic": "s3_ecosystem"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_ecosystem_19",
+			"topic": "s3_ecosystem"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_ecosystem_20",
+			"topic": "s3_ecosystem"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_ecosystem_18",
+			"topic": "s3_ecosystem"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_solution_07",
+			"topic": "s3_solution"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_solution_18",
+			"topic": "s3_solution"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_solution_08",
+			"topic": "s3_solution"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_solution_19",
+			"topic": "s3_solution"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_solution_17",
+			"topic": "s3_solution"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_solution_20",
+			"topic": "s3_solution"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_electric_14",
+			"topic": "s3_electric"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_electric_05",
+			"topic": "s3_electric"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_electric_13",
+			"topic": "s3_electric"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_electric_04",
+			"topic": "s3_electric"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_electric_15",
+			"topic": "s3_electric"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_electric_16",
+			"topic": "s3_electric"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_body_05",
+			"topic": "s3_body"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_body_03",
+			"topic": "s3_body"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": false,
+			"q": "s3_body_06",
+			"topic": "s3_body"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_body_04",
+			"topic": "s3_body"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_body_14",
+			"topic": "s3_body"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": false,
+			"q": "s3_body_15",
+			"topic": "s3_body"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_space_12",
+			"topic": "s3_space"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_space_02",
+			"topic": "s3_space"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_space_13",
+			"topic": "s3_space"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_space_09",
+			"topic": "s3_space"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_space_01",
+			"topic": "s3_space"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_space_10",
+			"topic": "s3_space"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_ecosystem_16",
+			"topic": "s3_ecosystem"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_ecosystem_02",
+			"topic": "s3_ecosystem"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_ecosystem_04",
+			"topic": "s3_ecosystem"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_ecosystem_03",
+			"topic": "s3_ecosystem"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_ecosystem_14",
+			"topic": "s3_ecosystem"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_ecosystem_05",
+			"topic": "s3_ecosystem"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_solution_05",
+			"topic": "s3_solution"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_solution_11",
+			"topic": "s3_solution"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_solution_15",
+			"topic": "s3_solution"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_solution_06",
+			"topic": "s3_solution"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_solution_16",
+			"topic": "s3_solution"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_solution_13",
+			"topic": "s3_solution"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_proverb_13",
+			"topic": "l3_proverb"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_proverb_11",
+			"topic": "l3_proverb"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": false,
+			"q": "l3_proverb_15",
+			"topic": "l3_proverb"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_proverb_14",
+			"topic": "l3_proverb"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_proverb_04",
+			"topic": "l3_proverb"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_proverb_05",
+			"topic": "l3_proverb"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": false,
+			"q": "l3_factopinion_06",
+			"topic": "l3_factopinion"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_factopinion_07",
+			"topic": "l3_factopinion"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_factopinion_19",
+			"topic": "l3_factopinion"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_factopinion_08",
+			"topic": "l3_factopinion"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_factopinion_18",
+			"topic": "l3_factopinion"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_factopinion_20",
+			"topic": "l3_factopinion"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_spelling_14",
+			"topic": "l3_spelling"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_spelling_04",
+			"topic": "l3_spelling"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_spelling_05",
+			"topic": "l3_spelling"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_spelling_15",
+			"topic": "l3_spelling"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_spelling_03",
+			"topic": "l3_spelling"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_spelling_16",
+			"topic": "l3_spelling"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_argument_03",
+			"topic": "l3_argument"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_argument_16",
+			"topic": "l3_argument"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_argument_14",
+			"topic": "l3_argument"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_argument_04",
+			"topic": "l3_argument"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": false,
+			"q": "l3_argument_17",
+			"topic": "l3_argument"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_argument_15",
+			"topic": "l3_argument"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_factopinion_05",
+			"topic": "l3_factopinion"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_factopinion_02",
+			"topic": "l3_factopinion"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_factopinion_15",
+			"topic": "l3_factopinion"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_factopinion_13",
+			"topic": "l3_factopinion"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_factopinion_14",
+			"topic": "l3_factopinion"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_factopinion_04",
+			"topic": "l3_factopinion"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_spelling_07",
+			"topic": "l3_spelling"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_spelling_19",
+			"topic": "l3_spelling"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_spelling_06",
+			"topic": "l3_spelling"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_spelling_20",
+			"topic": "l3_spelling"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_spelling_18",
+			"topic": "l3_spelling"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_spelling_08",
+			"topic": "l3_spelling"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_argument_20",
+			"topic": "l3_argument"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_argument_07",
+			"topic": "l3_argument"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_argument_08",
+			"topic": "l3_argument"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_argument_18",
+			"topic": "l3_argument"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_argument_06",
+			"topic": "l3_argument"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "l3_argument_19",
+			"topic": "l3_argument"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_ancient_06",
+			"topic": "h3_ancient"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_ancient_08",
+			"topic": "h3_ancient"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_ancient_07",
+			"topic": "h3_ancient"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_ancient_18",
+			"topic": "h3_ancient"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_ancient_19",
+			"topic": "h3_ancient"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_ancient_20",
+			"topic": "h3_ancient"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_modern_06",
+			"topic": "h3_modern"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_modern_07",
+			"topic": "h3_modern"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_modern_20",
+			"topic": "h3_modern"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_modern_08",
+			"topic": "h3_modern"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_modern_19",
+			"topic": "h3_modern"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_modern_18",
+			"topic": "h3_modern"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_land_05",
+			"topic": "h3_land"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_land_06",
+			"topic": "h3_land"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_land_03",
+			"topic": "h3_land"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_land_16",
+			"topic": "h3_land"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_land_04",
+			"topic": "h3_land"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_land_02",
+			"topic": "h3_land"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_market_15",
+			"topic": "h3_market"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_market_02",
+			"topic": "h3_market"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_market_03",
+			"topic": "h3_market"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_market_17",
+			"topic": "h3_market"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_market_18",
+			"topic": "h3_market"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": false,
+			"q": "h3_market_16",
+			"topic": "h3_market"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_world_16",
+			"topic": "h3_world"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_world_03",
+			"topic": "h3_world"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_world_15",
+			"topic": "h3_world"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_world_08",
+			"topic": "h3_world"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_world_05",
+			"topic": "h3_world"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_world_04",
+			"topic": "h3_world"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_ancient_16",
+			"topic": "h3_ancient"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_ancient_12",
+			"topic": "h3_ancient"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_ancient_03",
+			"topic": "h3_ancient"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_ancient_05",
+			"topic": "h3_ancient"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": false,
+			"q": "h3_ancient_14",
+			"topic": "h3_ancient"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "h3_ancient_04",
+			"topic": "h3_ancient"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_perspective_15",
+			"topic": "w3_perspective"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_perspective_01",
+			"topic": "w3_perspective"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_perspective_02",
+			"topic": "w3_perspective"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_perspective_16",
+			"topic": "w3_perspective"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_perspective_18",
+			"topic": "w3_perspective"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_perspective_03",
+			"topic": "w3_perspective"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_design_03",
+			"topic": "w3_design"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_design_09",
+			"topic": "w3_design"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_design_16",
+			"topic": "w3_design"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_design_02",
+			"topic": "w3_design"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_design_17",
+			"topic": "w3_design"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_design_04",
+			"topic": "w3_design"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_music_04",
+			"topic": "w3_music"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_music_15",
+			"topic": "w3_music"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_music_05",
+			"topic": "w3_music"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_music_16",
+			"topic": "w3_music"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_music_03",
+			"topic": "w3_music"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_music_14",
+			"topic": "w3_music"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_anim_17",
+			"topic": "w3_anim"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_anim_03",
+			"topic": "w3_anim"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_anim_16",
+			"topic": "w3_anim"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_anim_15",
+			"topic": "w3_anim"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_anim_04",
+			"topic": "w3_anim"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "w3_anim_14",
+			"topic": "w3_anim"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_factor:b6cb5946b8",
+			"topic": "m3_factor"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_factor:3122289a4b",
+			"topic": "m3_factor"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_factor:6104ee3923",
+			"topic": "m3_factor"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_factor:34d6d3fd28",
+			"topic": "m3_factor"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 1,
+			"ms": 4000,
+			"ok": false,
+			"q": "gen:m3_factor:46a66fcb60",
+			"topic": "m3_factor"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_factor:4cdec29c1d",
+			"topic": "m3_factor"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_fracops:5782b11d0c",
+			"topic": "m3_fracops"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_fracops:bf0d16f6e3",
+			"topic": "m3_fracops"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_fracops:f1c666cc5e",
+			"topic": "m3_fracops"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_fracops:22c005dd4c",
+			"topic": "m3_fracops"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 1,
+			"ms": 4000,
+			"ok": false,
+			"q": "gen:m3_fracops:9fe188071d",
+			"topic": "m3_fracops"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_fracops:8c7ab3e60a",
+			"topic": "m3_fracops"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_ratio:f43bebbdd3",
+			"topic": "m3_ratio"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_ratio:9ee4a8720c",
+			"topic": "m3_ratio"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_ratio:195e9e7a5a",
+			"topic": "m3_ratio"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_ratio:7491060279",
+			"topic": "m3_ratio"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 1,
+			"ms": 4000,
+			"ok": false,
+			"q": "gen:m3_ratio:41fd03929c",
+			"topic": "m3_ratio"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_ratio:f247e6f1cc",
+			"topic": "m3_ratio"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_area:a87e8fb96a",
+			"topic": "m3_area"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_area:394760f85d",
+			"topic": "m3_area"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_area:80732bf061",
+			"topic": "m3_area"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_area:188e76937e",
+			"topic": "m3_area"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 1,
+			"ms": 4000,
+			"ok": false,
+			"q": "gen:m3_area:6e1f1bfc1c",
+			"topic": "m3_area"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_area:1fe23b1053",
+			"topic": "m3_area"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_mixed:af6ca49e5a",
+			"topic": "m3_mixed"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_mixed:b28584ebfe",
+			"topic": "m3_mixed"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_mixed:461547daa6",
+			"topic": "m3_mixed"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_mixed:bcc487d8d4",
+			"topic": "m3_mixed"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 1,
+			"ms": 4000,
+			"ok": false,
+			"q": "gen:m3_mixed:4d92916540",
+			"topic": "m3_mixed"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 2,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_mixed:f1a008e085",
+			"topic": "m3_mixed"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_factor:7b2bbfd864",
+			"topic": "m3_factor"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_factor:975fb8ec8d",
+			"topic": "m3_factor"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_factor:cd18a2e6a0",
+			"topic": "m3_factor"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_factor:7176b11f51",
+			"topic": "m3_factor"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 1,
+			"ms": 4000,
+			"ok": false,
+			"q": "gen:m3_factor:2fa428636a",
+			"topic": "m3_factor"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_factor:36117235e4",
+			"topic": "m3_factor"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_fracops:61e72c00c5",
+			"topic": "m3_fracops"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_fracops:1a087549b0",
+			"topic": "m3_fracops"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_fracops:c0b38f971e",
+			"topic": "m3_fracops"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_fracops:d0b0e8672e",
+			"topic": "m3_fracops"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 1,
+			"ms": 4000,
+			"ok": false,
+			"q": "gen:m3_fracops:3d3fac718b",
+			"topic": "m3_fracops"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_fracops:9021ba69fa",
+			"topic": "m3_fracops"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_ratio:53e1aa725d",
+			"topic": "m3_ratio"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_ratio:863ebb48dd",
+			"topic": "m3_ratio"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_ratio:f0e69faddf",
+			"topic": "m3_ratio"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_ratio:4f13915155",
+			"topic": "m3_ratio"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 1,
+			"ms": 4000,
+			"ok": false,
+			"q": "gen:m3_ratio:2dceb2d160",
+			"topic": "m3_ratio"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_ratio:427d387c94",
+			"topic": "m3_ratio"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_area:34a461334a",
+			"topic": "m3_area"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_area:c8c0603b1f",
+			"topic": "m3_area"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_area:3237b21084",
+			"topic": "m3_area"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_area:5a7939bbb2",
+			"topic": "m3_area"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 1,
+			"ms": 4000,
+			"ok": false,
+			"q": "gen:m3_area:641309a9b5",
+			"topic": "m3_area"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_area:99298dbf03",
+			"topic": "m3_area"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_mixed:3d91f7638d",
+			"topic": "m3_mixed"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_mixed:ea192530e3",
+			"topic": "m3_mixed"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_mixed:9a40f42e85",
+			"topic": "m3_mixed"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_mixed:5e7cee8d0b",
+			"topic": "m3_mixed"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 1,
+			"ms": 4000,
+			"ok": false,
+			"q": "gen:m3_mixed:46e052a5b5",
+			"topic": "m3_mixed"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_mixed:c07d20f5c0",
+			"topic": "m3_mixed"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_factor:8a2840bc8e",
+			"topic": "m3_factor"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_factor:3122289a4b",
+			"topic": "m3_factor"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_factor:873f7dc5c9",
+			"topic": "m3_factor"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_factor:404aea5d3f",
+			"topic": "m3_factor"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 1,
+			"ms": 4000,
+			"ok": false,
+			"q": "gen:m3_factor:072feefa3a",
+			"topic": "m3_factor"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 3,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m3_factor:46d3f8832c",
+			"topic": "m3_factor"
+		}
+	],
+	"avatar": {
+		"hair": "#2b1d14",
+		"hat": "none",
+		"outfit": "#e0524f",
+		"pet": "none",
+		"skin": "#f2c8a0"
+	},
+	"codex": {
+		"cx_d3_ai": "2026-12-17T05:07:21",
+		"cx_d3_algorithm": "2026-12-17T05:07:21",
+		"cx_d3_copyright": "2026-12-17T05:07:21",
+		"cx_d3_infocheck": "2026-12-17T05:07:21",
+		"cx_d3_security": "2026-12-17T05:07:21",
+		"cx_h3_ancient": "2026-12-17T05:07:21",
+		"cx_h3_land": "2026-12-17T05:07:21",
+		"cx_h3_market": "2026-12-17T05:07:21",
+		"cx_h3_modern": "2026-12-17T05:07:21",
+		"cx_h3_world": "2026-12-17T05:07:21",
+		"cx_l3_argument": "2026-12-17T05:07:21",
+		"cx_l3_factopinion": "2026-12-17T05:07:21",
+		"cx_l3_proverb": "2026-12-17T05:07:21",
+		"cx_l3_spelling": "2026-12-17T05:07:21",
+		"cx_m3_area": "2026-12-17T05:07:21",
+		"cx_m3_factor": "2026-12-17T05:07:21",
+		"cx_m3_fracops": "2026-12-17T05:07:21",
+		"cx_m3_mixed": "2026-12-17T05:07:21",
+		"cx_m3_ratio": "2026-12-17T05:07:21",
+		"cx_s3_body": "2026-12-17T05:07:21",
+		"cx_s3_ecosystem": "2026-12-17T05:07:21",
+		"cx_s3_electric": "2026-12-17T05:07:21",
+		"cx_s3_solution": "2026-12-17T05:07:21",
+		"cx_s3_space": "2026-12-17T05:07:21",
+		"cx_w3_anim": "2026-12-17T05:07:21",
+		"cx_w3_design": "2026-12-17T05:07:21",
+		"cx_w3_music": "2026-12-17T05:07:21",
+		"cx_w3_perspective": "2026-12-17T05:07:21"
+	},
+	"decor": {
+		"0": "decor_bench",
+		"1": "decor_flowerbed",
+		"2": "decor_lamp",
+		"3": "decor_tree",
+		"4": "decor_snowman",
+		"5": "decor_balloon",
+		"6": "decor_swing",
+		"7": "decor_telescope"
+	},
+	"facility_stage": {
+		"digital": 3,
+		"library": 3,
+		"math": 3,
+		"museum": 3,
+		"science": 3,
+		"workshop": 3
+	},
+	"inventory": {
+		"decor_balloon": {
+			"qty": 1
+		},
+		"decor_bench": {
+			"qty": 1
+		},
+		"decor_flowerbed": {
+			"qty": 1
+		},
+		"decor_fountain": {
+			"qty": 1
+		},
+		"decor_lamp": {
+			"qty": 1
+		},
+		"decor_snowman": {
+			"qty": 1
+		},
+		"decor_statue": {
+			"qty": 1
+		},
+		"decor_swing": {
+			"qty": 1
+		},
+		"decor_telescope": {
+			"qty": 1
+		},
+		"decor_tree": {
+			"qty": 1
+		},
+		"hat_beanie": {
+			"qty": 1
+		},
+		"hat_cap": {
+			"qty": 1
+		},
+		"hat_crown": {
+			"qty": 1
+		},
+		"hat_flower": {
+			"qty": 1
+		},
+		"hat_grad": {
+			"qty": 1
+		},
+		"hat_helmet": {
+			"qty": 1
+		},
+		"hat_wizard": {
+			"qty": 1
+		},
+		"pet_bird": {
+			"qty": 1
+		},
+		"pet_kitty": {
+			"qty": 1
+		},
+		"pet_puppy": {
+			"qty": 1
+		},
+		"pet_robot": {
+			"qty": 1
+		}
+	},
+	"minigames": {
+		"act_flipbook": {
+			"best": 8,
+			"plays": 1
+		},
+		"act_lab": {
+			"best": 8,
+			"plays": 1
+		},
+		"act_music": {
+			"best": 8,
+			"plays": 1
+		},
+		"act_paint": {
+			"best": 8,
+			"plays": 1
+		},
+		"act_timeline": {
+			"best": 8,
+			"plays": 1
+		},
+		"act_wordpuzzle": {
+			"best": 8,
+			"plays": 1
+		},
+		"mg_calc_rush": {
+			"best": 8,
+			"plays": 1
+		},
+		"mg_file_sort": {
+			"best": 8,
+			"plays": 1
+		},
+		"mg_number_line": {
+			"best": 8,
+			"plays": 1
+		},
+		"mg_password": {
+			"best": 8,
+			"plays": 1
+		},
+		"mg_pattern_train": {
+			"best": 8,
+			"plays": 1
+		},
+		"mg_phishing": {
+			"best": 8,
+			"plays": 1
+		},
+		"mg_search": {
+			"best": 8,
+			"plays": 1
+		},
+		"mg_shape_hunt": {
+			"best": 8,
+			"plays": 1
+		}
+	},
+	"missions": {
+		"daily": {
+			"d_correct8": {
+				"base": 0,
+				"claimed": false
+			},
+			"d_creation1": {
+				"base": 0,
+				"claimed": false
+			},
+			"d_minigame2": {
+				"base": 0,
+				"claimed": false
+			}
+		},
+		"daily_day": "2026-12-17",
+		"main_index": 10
+	},
+	"profile": {
+		"band": 3,
+		"coins": 8803,
+		"created_at": "2026-12-17T05:07:21",
+		"exp": 635,
+		"level": 24,
+		"nickname": "빛나는도시",
+		"play_seconds": 0,
+		"tutorial_done": true,
+		"updated_at": "2026-12-17T05:07:21"
+	},
+	"schema_version": 1,
+	"stats": {
+		"answers": 522,
+		"correct": 499,
+		"creations": 0,
+		"hints": 11,
+		"minigames": 14,
+		"perfect_sessions": 65,
+		"purchases": 21,
+		"sessions": 87
+	},
+	"topics": {
+		"d3_ai": {
+			"attempts": 24,
+			"correct": 23,
+			"correct_d2": 16,
+			"correct_d3": 6,
+			"last_played": "2026-12-17T05:07:21",
+			"level": 3,
+			"recent": [
+				1,
+				1,
+				1,
+				1,
+				1,
+				1
+			],
+			"stars": 3,
+			"wrong_streak": 0
+		},
+		"d3_algorithm": {
+			"attempts": 6,
+			"correct": 6,
+			"correct_d2": 0,
+			"correct_d3": 0,
+			"last_played": "2026-12-17T05:07:21",
+			"level": 2,
+			"recent": [
+				1
+			],
+			"stars": 1,
+			"wrong_streak": 0
+		},
+		"d3_copyright": {
+			"attempts": 12,
+			"correct": 12,
+			"correct_d2": 6,
+			"correct_d3": 0,
+			"last_played": "2026-12-17T05:07:21",
+			"level": 3,
+			"recent": [
+				1,
+				1
+			],
+			"stars": 2,
+			"wrong_streak": 0
+		},
+		"d3_infocheck": {
+			"attempts": 18,
+			"correct": 17,
+			"correct_d2": 11,
+			"correct_d3": 6,
+			"last_played": "2026-12-17T05:07:21",
+			"level": 3,
+			"recent": [
+				1,
+				1,
+				1,
+				1,
+				1,
+				1
+			],
+			"stars": 2,
+			"wrong_streak": 0
+		},
+		"d3_security": {
+			"attempts": 12,
+			"correct": 12,
+			"correct_d2": 6,
+			"correct_d3": 0,
+			"last_played": "2026-12-17T05:07:21",
+			"level": 3,
+			"recent": [
+				1,
+				1
+			],
+			"stars": 2,
+			"wrong_streak": 0
+		},
+		"h3_ancient": {
+			"attempts": 24,
+			"correct": 22,
+			"correct_d2": 15,
+			"correct_d3": 6,
+			"last_played": "2026-12-17T05:07:21",
+			"level": 3,
+			"recent": [
+				1,
+				1,
+				1,
+				1,
+				0,
+				1
+			],
+			"stars": 3,
+			"wrong_streak": 0
+		},
+		"h3_land": {
+			"attempts": 12,
+			"correct": 12,
+			"correct_d2": 6,
+			"correct_d3": 0,
+			"last_played": "2026-12-17T05:07:21",
+			"level": 3,
+			"recent": [
+				1,
+				1
+			],
+			"stars": 2,
+			"wrong_streak": 0
+		},
+		"h3_market": {
+			"attempts": 12,
+			"correct": 11,
+			"correct_d2": 5,
+			"correct_d3": 0,
+			"last_played": "2026-12-17T05:07:21",
+			"level": 3,
+			"recent": [
+				1,
+				0
+			],
+			"stars": 1,
+			"wrong_streak": 1
+		},
+		"h3_modern": {
+			"attempts": 18,
+			"correct": 18,
+			"correct_d2": 12,
+			"correct_d3": 6,
+			"last_played": "2026-12-17T05:07:21",
+			"level": 3,
+			"recent": [
+				1,
+				1,
+				1,
+				1,
+				1,
+				1
+			],
+			"stars": 2,
+			"wrong_streak": 0
+		},
+		"h3_world": {
+			"attempts": 12,
+			"correct": 12,
+			"correct_d2": 6,
+			"correct_d3": 0,
+			"last_played": "2026-12-17T05:07:21",
+			"level": 3,
+			"recent": [
+				1,
+				1
+			],
+			"stars": 2,
+			"wrong_streak": 0
+		},
+		"l3_argument": {
+			"attempts": 18,
+			"correct": 17,
+			"correct_d2": 11,
+			"correct_d3": 6,
+			"last_played": "2026-12-17T05:07:21",
+			"level": 3,
+			"recent": [
+				1,
+				1,
+				1,
+				1,
+				1,
+				1
+			],
+			"stars": 2,
+			"wrong_streak": 0
+		},
+		"l3_factopinion": {
+			"attempts": 24,
+			"correct": 23,
+			"correct_d2": 16,
+			"correct_d3": 5,
+			"last_played": "2026-12-17T05:07:21",
+			"level": 3,
+			"recent": [
+				1,
+				1,
+				1,
+				1,
+				1,
+				1
+			],
+			"stars": 3,
+			"wrong_streak": 0
+		},
+		"l3_proverb": {
+			"attempts": 24,
+			"correct": 22,
+			"correct_d2": 15,
+			"correct_d3": 6,
+			"last_played": "2026-12-17T05:07:21",
+			"level": 3,
+			"recent": [
+				1,
+				1,
+				0,
+				1,
+				1,
+				1
+			],
+			"stars": 3,
+			"wrong_streak": 0
+		},
+		"l3_spelling": {
+			"attempts": 18,
+			"correct": 18,
+			"correct_d2": 12,
+			"correct_d3": 6,
+			"last_played": "2026-12-17T05:07:21",
+			"level": 3,
+			"recent": [
+				1,
+				1,
+				1,
+				1,
+				1,
+				1
+			],
+			"stars": 2,
+			"wrong_streak": 0
+		},
+		"m3_area": {
+			"attempts": 24,
+			"correct": 22,
+			"correct_d2": 16,
+			"correct_d3": 10,
+			"last_played": "2026-12-17T05:07:21",
+			"level": 3,
+			"recent": [
+				1,
+				1,
+				1,
+				1,
+				0,
+				1
+			],
+			"stars": 3,
+			"wrong_streak": 0
+		},
+		"m3_factor": {
+			"attempts": 42,
+			"correct": 39,
+			"correct_d2": 33,
+			"correct_d3": 27,
+			"last_played": "2026-12-17T05:07:21",
+			"level": 3,
+			"recent": [
+				1,
+				1,
+				1,
+				1,
+				0,
+				1
+			],
+			"stars": 3,
+			"wrong_streak": 0
+		},
+		"m3_fracops": {
+			"attempts": 30,
+			"correct": 28,
+			"correct_d2": 22,
+			"correct_d3": 16,
+			"last_played": "2026-12-17T05:07:21",
+			"level": 3,
+			"recent": [
+				1,
+				1,
+				1,
+				1,
+				0,
+				1
+			],
+			"stars": 3,
+			"wrong_streak": 0
+		},
+		"m3_mixed": {
+			"attempts": 18,
+			"correct": 16,
+			"correct_d2": 10,
+			"correct_d3": 5,
+			"last_played": "2026-12-17T05:07:21",
+			"level": 3,
+			"recent": [
+				1,
+				1,
+				1,
+				1,
+				0,
+				1
+			],
+			"stars": 2,
+			"wrong_streak": 0
+		},
+		"m3_ratio": {
+			"attempts": 24,
+			"correct": 22,
+			"correct_d2": 16,
+			"correct_d3": 10,
+			"last_played": "2026-12-17T05:07:21",
+			"level": 3,
+			"recent": [
+				1,
+				1,
+				1,
+				1,
+				0,
+				1
+			],
+			"stars": 3,
+			"wrong_streak": 0
+		},
+		"s3_body": {
+			"attempts": 12,
+			"correct": 10,
+			"correct_d2": 4,
+			"correct_d3": 0,
+			"last_played": "2026-12-17T05:07:21",
+			"level": 3,
+			"recent": [
+				1,
+				0
+			],
+			"stars": 1,
+			"wrong_streak": 1
+		},
+		"s3_ecosystem": {
+			"attempts": 24,
+			"correct": 24,
+			"correct_d2": 17,
+			"correct_d3": 6,
+			"last_played": "2026-12-17T05:07:21",
+			"level": 3,
+			"recent": [
+				1,
+				1,
+				1,
+				1,
+				1,
+				1
+			],
+			"stars": 3,
+			"wrong_streak": 0
+		},
+		"s3_electric": {
+			"attempts": 12,
+			"correct": 12,
+			"correct_d2": 6,
+			"correct_d3": 0,
+			"last_played": "2026-12-17T05:07:21",
+			"level": 3,
+			"recent": [
+				1,
+				1
+			],
+			"stars": 2,
+			"wrong_streak": 0
+		},
+		"s3_solution": {
+			"attempts": 24,
+			"correct": 24,
+			"correct_d2": 17,
+			"correct_d3": 6,
+			"last_played": "2026-12-17T05:07:21",
+			"level": 3,
+			"recent": [
+				1,
+				1,
+				1,
+				1,
+				1,
+				1
+			],
+			"stars": 3,
+			"wrong_streak": 0
+		},
+		"s3_space": {
+			"attempts": 6,
+			"correct": 6,
+			"correct_d2": 0,
+			"correct_d3": 0,
+			"last_played": "2026-12-17T05:07:21",
+			"level": 2,
+			"recent": [
+				1
+			],
+			"stars": 1,
+			"wrong_streak": 0
+		},
+		"w3_anim": {
+			"attempts": 12,
+			"correct": 12,
+			"correct_d2": 6,
+			"correct_d3": 0,
+			"last_played": "2026-12-17T05:07:21",
+			"level": 3,
+			"recent": [
+				1,
+				1
+			],
+			"stars": 2,
+			"wrong_streak": 0
+		},
+		"w3_design": {
+			"attempts": 24,
+			"correct": 23,
+			"correct_d2": 16,
+			"correct_d3": 6,
+			"last_played": "2026-12-17T05:07:21",
+			"level": 3,
+			"recent": [
+				1,
+				1,
+				1,
+				1,
+				1,
+				1
+			],
+			"stars": 3,
+			"wrong_streak": 0
+		},
+		"w3_music": {
+			"attempts": 12,
+			"correct": 12,
+			"correct_d2": 6,
+			"correct_d3": 0,
+			"last_played": "2026-12-17T05:07:21",
+			"level": 3,
+			"recent": [
+				1,
+				1
+			],
+			"stars": 2,
+			"wrong_streak": 0
+		},
+		"w3_perspective": {
+			"attempts": 24,
+			"correct": 24,
+			"correct_d2": 17,
+			"correct_d3": 6,
+			"last_played": "2026-12-17T05:07:21",
+			"level": 3,
+			"recent": [
+				1,
+				1,
+				1,
+				1,
+				1,
+				1
+			],
+			"stars": 3,
+			"wrong_streak": 0
+		}
+	}
+}

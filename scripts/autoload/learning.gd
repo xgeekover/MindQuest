@@ -153,7 +153,7 @@ func finish_session() -> Dictionary:
 	var topic_id := String(session["topic"])
 	var bonus := RewardRules.session_bonus(correct, total)
 	var before_stars := int(Game.topic_progress(topic_id).get("stars", 0))
-	var codex_before: int = Game.data["codex"].size()
+	var codex_before: int = Game.state.learning.codex_count()
 	Progression.grant_exp(int(bonus["exp"]))
 	Progression.grant_coins(int(bonus["coins"]))
 	Game.add_stat("sessions")
@@ -163,7 +163,7 @@ func finish_session() -> Dictionary:
 	var summary := {
 		"facility": session["facility"], "topic": topic_id, "total": total, "correct": correct,
 		"bonus_exp": bonus["exp"], "bonus_coins": bonus["coins"], "perfect": bonus["perfect"],
-		"stars": stars, "new_star": stars > before_stars, "new_codex": Game.data["codex"].size() > codex_before,
+		"stars": stars, "new_star": stars > before_stars, "new_codex": Game.state.learning.codex_count() > codex_before,
 		"level": int(Game.topic_progress(topic_id)["level"]),
 	}
 	session = {}
@@ -182,11 +182,11 @@ func abort_session() -> void:
 func record_minigame(minigame_id: String, score: int, max_score: int) -> Dictionary:
 	var ratio := 0.0 if max_score <= 0 else float(score) / float(max_score)
 	var reward := RewardRules.minigame_reward(ratio)
-	var rec: Dictionary = Game.data["minigames"].get(minigame_id, {"best": 0, "plays": 0})
+	var rec: Dictionary = Game.minigame_record(minigame_id)
 	var new_best := score > int(rec["best"])
 	rec["best"] = max(int(rec["best"]), score)
 	rec["plays"] = int(rec["plays"]) + 1
-	Game.data["minigames"][minigame_id] = rec
+	Game.state.learning.set_minigame_record(minigame_id, rec)
 	Game.add_stat("minigames")
 	Progression.grant_exp(int(reward["exp"]))
 	Progression.grant_coins(int(reward["coins"]))

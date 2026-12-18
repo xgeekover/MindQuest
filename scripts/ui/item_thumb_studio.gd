@@ -8,8 +8,13 @@ extends Node
 signal thumb_ready(key: String, tex: Texture2D)
 
 const SIZE := 160
+## 그림들을 큰 그림판(페이지) 한 장에 모아 둔다. 카드마다 다른 그림을 쓰면 그림마다 따로 그려져
+## 상점 한 칸에 그림 수만큼 드로우콜이 늘었다(E6 R-15). 같은 페이지 그림은 한 번에 그려진다.
+const PAGE := 1024
+const PER_ROW := PAGE / SIZE
 
 static var _cache := {}
+static var _pages: Array = []
 var _queue: Array = []
 var _busy := false
 
@@ -30,7 +35,7 @@ static func can_render() -> bool:
 ## 같은 아이템이라도 내 캐릭터 모습이 바뀌면 다시 그린다.
 static func key_for(it: Dictionary) -> String:
 	var k := String(it.get("kind", ""))
-	if k in ["hat", "outfit", "hair"]:
+	if k in ["hat", "outfit", "hair", "accessory", "shoes"]:
 		var av := _base_avatar()
 		return "%s|%s|%s|%s" % [it["id"], av.get("skin", ""), av.get("hair", ""), av.get("outfit", "")]
 	return String(it["id"])
@@ -44,6 +49,8 @@ static func _base_avatar() -> Dictionary:
 	var av: Dictionary = Game.avatar().duplicate() if Game.has_profile() else {}
 	av["hat"] = "none"
 	av["pet"] = "none"
+	av["accessory"] = "none"
+	av["shoes"] = "none"
 	return av
 
 
@@ -75,9 +82,9 @@ func _pump() -> void:
 func _model(it: Dictionary) -> Node3D:
 	var p: Dictionary = it.get("params", {})
 	match String(it.get("kind", "")):
-		"hat":
+		"hat", "accessory", "shoes":
 			var av := _base_avatar()
-			av["hat"] = String(it["id"])
+			av[String(it["kind"])] = String(it["id"])
 			return AvatarBuilder.build(av)
 		"outfit", "hair":
 			var av := _base_avatar()
@@ -85,8 +92,12 @@ func _model(it: Dictionary) -> Node3D:
 			return AvatarBuilder.build(av)
 		"pet":
 			return AvatarBuilder.pet_model(String(it["id"]))
+		"tool":
+			return AvatarBuilder.tool_model(String(p.get("model", "")), Color(String(p.get("color", "#bdbdbd"))))
 		"decor":
 			return MeshKit.decor_model(String(p.get("model", "")))
+		"furniture", "floor":
+			return HomeKit.model(it)
 	return null
 
 
@@ -123,6 +134,10 @@ func _render(it: Dictionary) -> Texture2D:
 		var bottom := 0.95
 		box = AABB(Vector3(box.position.x, bottom, box.position.z), Vector3(box.size.x, maxf(0.5, box.end.y - bottom), box.size.z))
 		box = AABB(Vector3(-0.42, box.position.y, -0.42), Vector3(0.84, box.size.y, 0.84))
+	elif kind == "shoes":
+		box = AABB(Vector3(-0.36, -0.02, -0.3), Vector3(0.72, 0.42, 0.6))   # 발 부분만
+	elif kind == "accessory":
+		box = AABB(Vector3(-0.5, 0.55, -0.5), Vector3(1.0, 1.2, 1.0))     # 몸 위쪽(가방은 뒤라 조금 넓게)
 	var center := box.get_center()
 	var dir := Vector3(0.55, 0.45, 1.0).normalized()
 	cam.position = center + dir * 12.0
@@ -135,9 +150,33 @@ func _render(it: Dictionary) -> Texture2D:
 	var tex: Texture2D = null
 	var img := vp.get_texture().get_image()
 	if img and not img.is_empty():
-		tex = ImageTexture.create_from_image(img)
+		tex = _pack(img)
 	vp.queue_free()
 	return tex
+
+
+## 그림 하나를 페이지의 빈 칸에 붙이고, 그 칸만 가리키는 그림을 돌려준다.
+static func _pack(img: Image) -> Texture2D:
+	if img.get_format() != Image.FORMAT_RGBA8:
+		img.convert(Image.FORMAT_RGBA8)
+	if _pages.is_empty() or int(_pages[-1]["used"]) >= PER_ROW * PER_ROW:
+		var page_img := Image.create_empty(PAGE, PAGE, false, Image.FORMAT_RGBA8)
+		_pages.append({"img": page_img, "tex": ImageTexture.create_from_image(page_img), "used": 0})
+	var pg: Dictionary = _pages[-1]
+	var i := int(pg["used"])
+	pg["used"] = i + 1
+	var at := Vector2i((i % PER_ROW) * SIZE, (i / PER_ROW) * SIZE)
+	var page_img: Image = pg["img"]
+	page_img.blit_rect(img, Rect2i(Vector2i.ZERO, Vector2i(SIZE, SIZE)), at)
+	(pg["tex"] as ImageTexture).update(page_img)
+	var a := AtlasTexture.new()
+	a.atlas = pg["tex"]
+	a.region = Rect2(Vector2(at), Vector2(SIZE, SIZE))
+	return a
+
+
+static func page_count() -> int:
+	return _pages.size()
 
 
 func _strip_shadows(n: Node) -> void:

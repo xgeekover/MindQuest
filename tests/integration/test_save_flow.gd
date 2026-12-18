@@ -46,7 +46,7 @@ func test_corrupt_main_recovers_from_backup() -> void:
 	ok(res["ok"] and res["recovered"], "백업에서 복구")
 	var back: Dictionary = res["data"]
 	eq(back["profile"]["nickname"], "복구")
-	ok(FileAccess.file_exists(DIR + "/slot_2.corrupt.json"), "손상본 보존")
+	ok(FileAccess.file_exists(repo.corrupt_path_for(2)), "손상본 보존")
 
 
 func test_schema_validate_and_trim() -> void:

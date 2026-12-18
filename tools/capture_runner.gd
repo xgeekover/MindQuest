@@ -54,7 +54,7 @@ func run() -> void:
 	# 진행된 마을 모습: 별·장식을 채워 복구 단계를 보여 준다.
 	Progression.grant_coins(3000)
 	Game.data["profile"]["level"] = 12
-	for f in Content.facilities():
+	for f in Content.town_facilities():
 		var fid := String(f["id"])
 		var k := 0
 		for t in Content.topics_for(fid, 1) + Content.topics_for(fid, 2):
@@ -79,6 +79,13 @@ func run() -> void:
 	Game.complete_tutorial()
 	main.world.refresh_all()
 	await _wait(10)
+	# E3: 모든 시설 2단계가 되면 2장 이야기 퀘스트가 시작되고 시작 대사가 뜬다.
+	if main.top_modal() is QuestStoryPanel:
+		await _shot("quest_story")
+	main.close_all_modals()
+	await _wait(6)
+	while Quests.has_story():
+		Quests.take_story()
 	await _shot("town_restored")
 	main.world.rig.zoom = 13.0
 	main.world.player.global_position = Vector3(0, 0, -14)
@@ -90,6 +97,50 @@ func run() -> void:
 	await _shot("dialogue")
 	main.close_all_modals()
 	await _wait(3)
+	# E2 살아있는 마을: 10단계 + 시설 발전 전부, 게시판·마을 정보 창·주민 대화
+	TownLife.add_td_points(TownDevRules.LEVEL_POINTS[9] - TownLife.td_points())
+	TownLife.check_upgrades()
+	main.world.refresh_all()
+	await _wait(10)
+	await _shot("town_td10")
+	main.world.rig.zoom = 13.0
+	main.world.player.global_position = TownWorld.BOARD_POS + Vector3(0, 0, 3)
+	await _wait(10)
+	await _shot("town_board")
+	main.world.rig.zoom = 20.0
+	main.world.player.global_position = TownWorld.SPAWN
+	main.open_menu("town")
+	await _wait(6)
+	await _shot("menu_town")
+	main.close_all_modals()
+	await _wait(3)
+	EventBus.talk_to_npc.emit(String(TownLife.request_list()[0]["npc"]))
+	await _wait(6)
+	await _shot("dialogue_bond")
+	main.close_all_modals()
+	await _wait(3)
+	for m2 in ["missions", "town"]:
+		main.open_menu(m2)
+		await _wait(6)
+		for sc in main.top_modal().find_children("*", "ScrollContainer", true, false):
+			(sc as ScrollContainer).scroll_vertical = 100000
+		await _wait(6)
+		await _shot("menu_%s_bottom" % m2)
+		main.close_all_modals()
+		await _wait(3)
+	# E3: 선생님 대화창의 퀘스트 받기, 화면 위 추적 칸
+	EventBus.talk_to_npc.emit("npc_math")
+	await _wait(6)
+	await _shot("dialogue_quest")
+	main.close_all_modals()
+	await _wait(3)
+	Quests.accept("q_math_1")
+	Quests.accept("q_science_1")
+	while Quests.has_story():
+		Quests.take_story()
+	main.close_all_modals()
+	await _wait(6)
+	await _shot("town_quest_tracker")
 	EventBus.open_facility.emit("math")
 	await _shot("facility_math")
 	main.close_all_modals()
@@ -135,7 +186,7 @@ func run() -> void:
 		await _shot("minigame_" + mg)
 		main.close_all_modals()
 		await _wait(3)
-	for m in ["bag", "shop", "missions", "codex", "achievements", "progress", "settings"]:
+	for m in ["bag", "shop", "missions", "quests", "codex", "achievements", "progress", "settings"]:
 		main.open_menu(m)
 		if m == "codex":
 			var cp = main.top_modal()
@@ -157,6 +208,10 @@ func run() -> void:
 	main.close_all_modals()
 	await _wait(3)
 	await _shot("a11y_contrast_large_town")
+	main.open_menu("quests")
+	await _shot("a11y_contrast_large_quests")
+	main.close_all_modals()
+	await _wait(3)
 	Settings.high_contrast = false
 	Settings.font_scale_index = 1
 	Settings.save_settings()

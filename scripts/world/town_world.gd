@@ -10,6 +10,25 @@ var rig: CameraRig
 var sites := {}            # facility id -> FacilitySite
 var npcs := {}             # npc id -> TownNpc
 var plots: Array[DecorPlot] = []
+var board: RequestBoard
+## E4 통합 프로젝트: 게시판과 프로젝트가 마을에 남기는 결과물(건물 id -> 노드).
+var project_board: ProjectBoard
+var gallery_board: GalleryBoard
+var home_gate: RegionGate
+## E7 탐험 지역 입구: 지역 id -> {"gate": RegionGate, "closed": Node3D, "sign": Label3D}
+var region_gates := {}
+var project_outputs := {}
+const PROJECT_BOARD_POS := Vector3(-9.2, 0, 0)
+const GARDEN_POS := Vector3(8.5, 0, 15.5)   # 과학 연구소와 도서관 사이, 기본 카메라에서 가리지 않는 자리
+const LANTERN_RADIUS := 6.8
+## E2 마을 소품: 마을 발전도 단계 -> 그 단계에서 생기는 소품을 한 메시로 구운 노드. 단계가 되면 보인다.
+var prop_levels := {}
+var _prop_shapes := {}     # 단계 -> [CollisionShape3D] (숨긴 소품은 길을 막지 않게 끈다)
+const BOARD_POS := Vector3(4.6, 0, -7.97)
+## 확장 E5: 동쪽 분수 뒤 '내 집' 오두막 문과 작품 게시판
+const HOME_GATE_POS := Vector3(25.5, 0, 1.5)
+const HOME_HOUSE_POS := Vector3(28.0, 0, 1.5)
+const GALLERY_POS := Vector3(24.5, 0, -4.2)
 var _lamp_core: MeshInstance3D
 var _lamp_light: OmniLight3D
 var _sun: DirectionalLight3D
@@ -21,7 +40,8 @@ func _ready() -> void:
 	_build_environment()
 	_build_ground()
 	_build_plaza()
-	for f in Content.facilities():
+	# 지역 학습소(E7, region이 town이 아닌 시설)는 마을이 아니라 그 지역 안에 선다.
+	for f in Content.town_facilities():
 		var site := FacilitySite.new()
 		site.setup(f)
 		add_child(site)
@@ -34,6 +54,19 @@ func _ready() -> void:
 		add_child(plot)
 		plots.append(plot)
 	_build_nature()
+	_build_town_props()
+	board = RequestBoard.new()
+	board.setup(BOARD_POS)
+	add_child(board)
+	project_board = ProjectBoard.new()
+	project_board.setup(PROJECT_BOARD_POS)
+	add_child(project_board)
+	_build_home_gate()
+	_build_region_gates()
+	gallery_board = GalleryBoard.new()
+	gallery_board.setup(GALLERY_POS)
+	add_child(gallery_board)
+	_build_project_outputs()
 	for n in Content.npcs():
 		var npc := TownNpc.new()
 		npc.setup(n)
@@ -53,15 +86,27 @@ func _ready() -> void:
 	EventBus.mission_updated.connect(refresh_highlights)
 	EventBus.mission_completed.connect(func(_m): refresh_highlights())
 	EventBus.profile_loaded.connect(refresh_all)
+	EventBus.td_changed.connect(func(_p, _l): refresh_town_life())
+	EventBus.requests_changed.connect(refresh_highlights)
+	EventBus.quests_changed.connect(refresh_highlights)
+	EventBus.projects_changed.connect(refresh_highlights)
+	EventBus.project_completed.connect(func(_p): refresh_projects())
+	EventBus.facility_upgraded.connect(_on_facility_upgraded)
+	EventBus.region_unlocked.connect(func(_r): refresh_region_gates())
 	refresh_all()
 
 
 func refresh_all() -> void:
 	for id in sites.keys():
 		sites[id].set_stage(Progression.facility_stage(id) if Game.has_profile() else 0, false)
+	for id in sites.keys():
+		sites[id].set_upgrade(TownLife.upgrade_level(id), false)
 	_refresh_plots()
 	_refresh_lamp()
+	refresh_town_life()
+	refresh_projects()
 	refresh_highlights()
+	refresh_region_gates()
 	if player:
 		player.rebuild_avatar()
 
@@ -96,6 +141,136 @@ func refresh_highlights() -> void:
 		var teacher := String(Content.facility(target).get("teacher", ""))
 		if npcs.has(teacher):
 			npcs[teacher].set_highlight(true)
+	# 주민 부탁 표시(E2). 부탁이 없으면 퀘스트 표시(E3): "!" 줄 퀘스트, "?" 이야기하러 가야 함.
+	for id in npcs.keys():
+		var mark := ""
+		if Game.has_profile():
+			mark = TownLife.npc_request_mark(id)
+			if mark == "":
+				mark = Projects.npc_mark(id)
+			if mark == "":
+				mark = Quests.npc_mark(id)
+		npcs[id].set_request_mark(mark)
+	if board:
+		board.refresh()
+	if project_board:
+		project_board.refresh()
+
+
+## 끝낸 프로젝트의 결과물을 보인다(E4). 한 번 생긴 것은 사라지지 않는다.
+func refresh_projects() -> void:
+	for b in project_outputs.keys():
+		(project_outputs[b] as Node3D).visible = Game.has_profile() and Game.state.world.building_unlocked(String(b))
+	if project_board:
+		project_board.refresh()
+
+
+## 텃밭(b_garden)과 별빛 축제 등불(b_festival)을 미리 구워 두고 숨긴다. 마을 신문은 게시판이 그린다.
+## 둘 다 부딪히지 않는 장식이다(길을 막지 않음). 드로우콜: 각각 불투명 1 + 빛나는 재질 몇 개.
+func _build_project_outputs() -> void:
+	var g := Node3D.new()
+	g.add_child(MeshKit.box(Vector3(4.4, 0.12, 3.4), Color("#8d6e4f"), Vector3(0, 0.06, 0)))
+	for x in [-2.25, 2.25]:
+		g.add_child(MeshKit.box(Vector3(0.12, 0.5, 3.5), Color("#a1785a"), Vector3(x, 0.25, 0)))
+	for z in [-1.75, 1.75]:
+		g.add_child(MeshKit.box(Vector3(4.6, 0.5, 0.12), Color("#a1785a"), Vector3(0, 0.25, z)))
+	# 사각형 이랑 셋: 상추(초록), 당근 잎, 토마토(빨강)
+	for i in 3:
+		var x := -1.4 + i * 1.4
+		g.add_child(MeshKit.box(Vector3(1.0, 0.18, 2.6), Color("#6d4c41"), Vector3(x, 0.2, 0)))
+		for k in 4:
+			var z := -0.95 + k * 0.63
+			match i:
+				0:
+					g.add_child(MeshKit.sphere(0.24, Color("#7cb342"), Vector3(x, 0.42, z), 0.0, 8))
+				1:
+					g.add_child(MeshKit.cone(0.14, 0.45, Color("#43a047"), Vector3(x, 0.52, z), 6))
+				_:
+					g.add_child(MeshKit.cylinder(0.04, 0.6, Color("#558b2f"), Vector3(x, 0.55, z), -1.0, 5))
+					g.add_child(MeshKit.sphere(0.13, Color("#e53935"), Vector3(x + 0.1, 0.7, z), 0.0, 8))
+	# 색 팻말(빨강+노랑 = 주황)
+	g.add_child(MeshKit.cylinder(0.05, 0.9, Color("#6d4c41"), Vector3(2.0, 0.45, 1.9), -1.0, 5))
+	g.add_child(MeshKit.box(Vector3(0.7, 0.4, 0.05), Color("#ff9800"), Vector3(2.0, 0.95, 1.9)))
+	var garden := MeshKit.bake(g)
+	garden.name = "ProjectGarden"
+	garden.position = GARDEN_POS
+	garden.rotation.y = atan2(GARDEN_POS.x, GARDEN_POS.z)   # 긴 쪽이 광장 둘레를 따라 놓인다
+	add_child(garden)
+	project_outputs["b_garden"] = garden
+	var f := Node3D.new()
+	var cols := [Color("#ffe57f"), Color("#80d8ff"), Color("#ffab91"), Color("#b388ff"), Color("#a5d6a7"), Color("#ffccbc")]
+	for i in 6:
+		var a := deg_to_rad(15.0 + 60.0 * i)
+		var p := Vector3(cos(a) * LANTERN_RADIUS, 0, sin(a) * LANTERN_RADIUS)
+		f.add_child(MeshKit.cylinder(0.06, 2.6, Color("#5d4037"), p + Vector3(0, 1.3, 0), -1.0, 6))
+		f.add_child(MeshKit.sphere(0.32, cols[i], p + Vector3(0, 2.85, 0), 1.4, 10))
+		f.add_child(MeshKit.torus(0.38, 0.46, Color("#ffd54f"), p + Vector3(0, 2.85, 0), 0.8))
+	var fest := MeshKit.bake(f)
+	fest.name = "ProjectFestival"
+	add_child(fest)
+	project_outputs["b_festival"] = fest
+	for b in project_outputs.keys():
+		(project_outputs[b] as Node3D).visible = false
+
+
+## 마을 발전도에 맞춰 소품을 보이고, 이사 온 주민만 마을에 둔다(E2). 한 번 생긴 것은 사라지지 않는다(TD는 줄지 않음).
+func refresh_town_life() -> void:
+	var lv := TownLife.td_level() if Game.has_profile() else 1
+	for l in prop_levels.keys():
+		var on := int(l) <= lv
+		(prop_levels[l] as Node3D).visible = on
+		for cs in _prop_shapes.get(l, []):
+			(cs as CollisionShape3D).disabled = not on
+	for id in npcs.keys():
+		npcs[id].set_present(TownLife.npc_present(id) if Game.has_profile() else int(Content.npc(id).get("min_td", 1)) <= 1)
+
+
+func _on_facility_upgraded(facility_id: String, level: int) -> void:
+	if sites.has(facility_id):
+		sites[facility_id].set_upgrade(level, true)
+
+
+## town_props.json의 소품을 단계별로 묶어 굽는다(드로우콜 예산 N-06: 단계마다 불투명 1 + 빛나는 재질 몇 개).
+func _build_town_props() -> void:
+	var groups := {}
+	for p in Content.town_props():
+		var lv := int(p.get("min_td", 2))
+		if not groups.has(lv):
+			groups[lv] = []
+		groups[lv].append(p)
+	var levels: Array = groups.keys()
+	levels.sort()
+	for lv in levels:
+		var root := Node3D.new()
+		var labels: Array = []
+		for p in groups[lv]:
+			var part := TownProps.parts(String(p.get("model", "")))
+			var pos: Array = p.get("pos", [0, 0])
+			part.position = Vector3(float(pos[0]), 0, float(pos[1]))
+			part.rotation.y = deg_to_rad(float(p.get("rot", 0)))
+			root.add_child(part)
+			if String(p.get("label", "")) != "":
+				labels.append([String(p["label"]), part.position])
+		var baked := MeshKit.bake(root)
+		baked.name = "TownProps_%d" % int(lv)
+		add_child(baked)
+		var shapes: Array = []
+		for p in groups[lv]:
+			var solid: Array = p.get("solid", [])
+			if solid.size() == 2:
+				var pos: Array = p.get("pos", [0, 0])
+				var body := MeshKit.static_box(baked, Vector3(float(solid[0]), 2.0, float(solid[1])),
+					Vector3(float(pos[0]), 1.0, float(pos[1])))
+				body.rotation.y = deg_to_rad(float(p.get("rot", 0)))
+				for ch in body.get_children():
+					if ch is CollisionShape3D:
+						shapes.append(ch)
+		for lab in labels:
+			var t := MeshKit.text3d(lab[0], 44, Color.WHITE, Color("#4e342e"))
+			t.position = (lab[1] as Vector3) + Vector3(0, 4.4, 0)
+			baked.add_child(t)
+		prop_levels[int(lv)] = baked
+		_prop_shapes[int(lv)] = shapes
 
 
 ## 지식의 등불: 마을 등급(0~4)에 따라 밝기가 올라간다.
@@ -174,6 +349,97 @@ func _build_road(to: Vector3) -> void:
 	add_child(road)
 
 
+## '내 집'으로 가는 문(E5). 작은 오두막 모양이고, 문 앞에서 누르면 내 집 지역으로 간다.
+func _build_home_gate() -> void:
+	var n := Node3D.new()
+	var d := HOME_HOUSE_POS - HOME_GATE_POS
+	n.add_child(MeshKit.box(Vector3(4.2, 0.2, 4.0), Color("#bcaaa4"), d + Vector3(0, 0.1, 0)))
+	n.add_child(MeshKit.box(Vector3(3.6, 2.4, 3.4), Color("#fff8e1"), d + Vector3(0, 1.4, 0)))
+	var roof := MeshKit.prism(Vector3(4.2, 1.4, 4.0), Color("#e57373"), d + Vector3(0, 3.3, 0))
+	roof.rotation_degrees = Vector3(0, 90, 0)
+	n.add_child(roof)
+	n.add_child(MeshKit.box(Vector3(0.12, 1.7, 1.0), Color("#8d6e63"), d + Vector3(-1.82, 1.05, 0)))
+	n.add_child(MeshKit.box(Vector3(0.1, 0.7, 0.8), Color("#fff3b0"), d + Vector3(-1.82, 1.6, 1.15), 0.5))
+	n.add_child(MeshKit.box(Vector3(0.1, 0.7, 0.8), Color("#fff3b0"), d + Vector3(-1.82, 1.6, -1.15), 0.5))
+	n.add_child(MeshKit.box(Vector3(1.2, 0.06, 1.4), Color("#d7c7a5"), Vector3(-0.2, 0.03, 0)))
+	n.add_child(MeshKit.cylinder(0.25, 1.0, Color("#a1887f"), d + Vector3(0.9, 3.9, -0.9), -1.0, 8))
+	home_gate = RegionGate.new()
+	home_gate.setup("to_home", "home", "from_town", "내 집에 들어가기")
+	home_gate.custom_model = MeshKit.bake(n)
+	home_gate.position = HOME_GATE_POS
+	add_child(home_gate)
+	MeshKit.static_box(home_gate, Vector3(3.6, 2.4, 3.4), d + Vector3(0, 1.2, 0))
+	var label := MeshKit.text3d("내 집", 44, Color.WHITE, Color("#c62828"))
+	label.position = d + Vector3(0, 4.6, 0)
+	home_gate.add_child(label)
+
+
+## 탐험 지역 입구 자리(E7). regions.json의 town_gate [x, z].
+static func region_gate_pos(region_id: String) -> Vector3:
+	var g: Array = Content.region(region_id).get("town_gate", [0, 0])
+	return Vector3(float(g[0]), 0, float(g[1]))
+
+
+func _near_region_gate(p: Vector3, dist: float) -> bool:
+	for r in Content.regions():
+		if region_gate_pos(String(r["id"])).distance_to(p) < dist:
+			return true
+	return false
+
+
+## 탐험 지역으로 가는 길 입구(E7). 나무 아치 + 이름 팻말. 닫혀 있으면 밧줄과 안내 팻말이 보인다.
+func _build_region_gates() -> void:
+	for r in Content.regions():
+		var rid := String(r["id"])
+		var pos := region_gate_pos(rid)
+		var theme := String(r.get("theme", "forest"))
+		var wood := Color("#8d6e63") if theme == "forest" else Color("#d7ccc8")
+		var trim := Color("#66bb6a") if theme == "forest" else Color("#4fc3f7")
+		var n := Node3D.new()
+		n.add_child(MeshKit.box(Vector3(3.6, 0.06, 3.0), Color("#d7c7a5") if theme == "forest" else Color("#f3e5ab"), Vector3(0, 0.03, -0.4)))
+		for sx in [-1.7, 1.7]:
+			n.add_child(MeshKit.box(Vector3(0.36, 3.0, 0.36), wood, Vector3(sx, 1.5, 0)))
+			n.add_child(MeshKit.sphere(0.32, trim, Vector3(sx, 3.15, 0), 0.0, 10))
+		n.add_child(MeshKit.box(Vector3(4.0, 0.34, 0.44), wood, Vector3(0, 2.85, 0)))
+		n.add_child(MeshKit.box(Vector3(2.6, 0.7, 0.12), Color("#fff8e1"), Vector3(0, 2.3, 0.24)))
+		if theme == "forest":
+			for k in 3:
+				n.add_child(MeshKit.cone(0.5, 1.1, Color("#43a047"), Vector3(-1.2 + 1.2 * k, 3.4, 0), 8))
+		else:
+			n.add_child(MeshKit.torus(0.22, 0.34, Color("#ff8a65"), Vector3(0, 3.35, 0)))
+		var gate := RegionGate.new()
+		gate.setup("to_" + rid, rid, "from_town", "%s 가기" % Josa.ro(String(r.get("name", rid))))
+		gate.locked_label = "%s 길 (닫힘)" % r.get("name", rid)
+		gate.lock_check = Explore.lock_reason.bind(rid)
+		gate.custom_model = MeshKit.bake(n)
+		gate.position = pos
+		gate.rotation.y = atan2(pos.x, pos.z)   # 아치 앞면(+z)이 마을 바깥을, 길은 마을 안쪽을 본다
+		add_child(gate)
+		for sx in [-1.7, 1.7]:
+			MeshKit.static_box(gate, Vector3(0.4, 3.0, 0.4), Vector3(sx, 1.5, 0))
+		var name_sign := MeshKit.text3d(String(r.get("name", rid)), 40, Color("#5d4037"), Color("#fff8e1"))
+		name_sign.position = Vector3(0, 2.3, 0.4)
+		gate.add_child(name_sign)
+		var closed := Node3D.new()
+		var rope := Node3D.new()
+		rope.add_child(MeshKit.box(Vector3(3.0, 0.08, 0.08), Color("#a1887f"), Vector3(0, 0.9, 0)))
+		rope.add_child(MeshKit.box(Vector3(3.0, 0.08, 0.08), Color("#a1887f"), Vector3(0, 0.5, 0)))
+		closed.add_child(MeshKit.bake(rope))
+		var lock_sign := MeshKit.text3d("발전 %d단계에 열려요" % int(r.get("unlock", {}).get("n", 1)), 28, Color.WHITE, Color("#6d4c41"))
+		lock_sign.position = Vector3(0, 1.35, 0.1)
+		closed.add_child(lock_sign)
+		gate.add_child(closed)
+		region_gates[rid] = {"gate": gate, "closed": closed}
+
+
+func refresh_region_gates() -> void:
+	for rid in region_gates.keys():
+		(region_gates[rid]["closed"] as Node3D).visible = not Explore.is_open(rid)
+	# 입구 앞에 서 있는 동안 길이 열리면 아래 안내 글이 "(닫힘)"으로 남지 않게 다시 보낸다.
+	if player:
+		player.refresh_target()
+
+
 func _build_nature() -> void:
 	# 나무·덤불·울타리는 수가 많아 MultiMesh로 묶는다(드로우콜 약 300 → 7, NFR-02).
 	var rng := RandomNumberGenerator.new()
@@ -202,6 +468,11 @@ func _build_nature() -> void:
 			continue
 		var leaf := Color("#5cae5a").lerp(Color("#3e8e41"), rng.randf())
 		var sc := rng.randf_range(0.9, 1.4)
+		# E5 '내 집' 오두막 자리. 색·크기를 뽑은 뒤에 건너뛰어 나머지 나무 자리는 E4와 같다.
+		if p.distance_to(HOME_HOUSE_POS) < 5.5:
+			continue
+		if _near_region_gate(p, 4.5):   # E7 탐험 지역 입구(같은 방식으로 건너뛴다)
+			continue
 		var b := Basis.from_scale(Vector3.ONE * sc)
 		shadow_x.append(Transform3D(Basis.from_scale(Vector3(sc, 1, sc)), p + Vector3(0, 0.035, 0)))
 		shadow_c.append(Color(0.1, 0.12, 0.1, 0.28))
@@ -228,9 +499,16 @@ func _build_nature() -> void:
 		for id in sites.keys():
 			if (sites[id] as Node3D).position.distance_to(p) < 6.5:
 				ok = false
+		if p.distance_to(GARDEN_POS) < 3.8:   # E4 텃밭 자리
+			ok = false
+		if p.distance_to(HOME_GATE_POS) < 3.5 or p.distance_to(GALLERY_POS) < 3.0:   # E5 내 집 문·작품 게시판
+			ok = false
 		if ok:
+			var bc := Color("#7cc36f").lerp(Color("#5aa65a"), rng.randf())
+			if _near_region_gate(p, 3.5):   # E7: 난수는 그대로 쓰고 자리만 비운다(다른 덤불 자리 유지)
+				continue
 			bush_x.append(Transform3D(Basis.IDENTITY, p + Vector3(0, 0.35, 0)))
-			bush_c.append(Color("#7cc36f").lerp(Color("#5aa65a"), rng.randf()))
+			bush_c.append(bc)
 	var bush_mesh := SphereMesh.new()
 	bush_mesh.radius = 0.55
 	bush_mesh.height = 1.1

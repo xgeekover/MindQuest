@@ -1,0 +1,24 @@
+import json,glob,os
+from collections import Counter
+base='/mnt/project-files/mind-quest/docs/review/ai_review_2/'
+A={};B={}
+for f in glob.glob(base+'output_a/*.json'):
+    for x in json.load(open(f)): A[x['key']]=x
+for f in glob.glob(base+'output_b/*.json'):
+    for x in json.load(open(f)): B[x['key']]=x
+CA={x['key']:x for x in json.load(open(base+'consult/c1_a.json'))}
+CB={x['key']:x for x in json.load(open(base+'consult/c1_b.json'))}
+assert set(CA)==set(CB) and len(CA)==72
+fin=[]
+for k in A:
+    a=CA.get(k,A[k]); b=CB.get(k,B[k])
+    st = '합의' if a['판정']==b['판정'] else '의견 갈림'
+    fin.append({'key':k,'id':A[k]['id'],'협의함':k in CA,'상태':st,'A':a,'B':b})
+json.dump(fin,open(base+'final.json','w'),ensure_ascii=False,indent=1)
+print(Counter((x['상태'],x['A']['판정'] if x['상태']=='합의' else 'x') for x in fin))
+for x in fin:
+    if x['상태']=='의견 갈림': print('GAP',x['id'],x['A']['판정'],x['A'].get('심각도'),'|',x['B']['판정'],x['B'].get('심각도'),'|',x['A'].get('협의','')[:80],'||',x['B'].get('협의','')[:80])
+print('--- agreed non-pass')
+for x in fin:
+    if x['상태']=='합의' and x['A']['판정']!='통과':
+        print(x['id'],x['A']['판정'],x['A'].get('심각도'),x['B'].get('심각도'),'|',x['A']['이유'][:70])

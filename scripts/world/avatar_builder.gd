@@ -1,7 +1,8 @@
 class_name AvatarBuilder
 extends RefCounted
 ## 아바타(플레이어 캐릭터)와 펫 모델을 단순 도형으로 만든다.
-## avatar dict: skin/hair/outfit = 색(#hex), hat/pet = 아이템 id 또는 "none"
+## avatar dict: skin/hair/outfit = 색(#hex), hat/pet/accessory/shoes = 아이템 id 또는 "none"
+## E6: 액세서리는 몸통·머리와 함께 한 메시로 굽고, 신발은 다리에 함께 굽는다(드로우콜이 늘지 않음).
 
 const SKINS := ["#f2c8a0", "#e0ac83", "#c68a62", "#8d5a3c", "#ffe0c4"]
 const HAIRS := ["#4a3020", "#1f1f1f", "#a0652c", "#e8c35d", "#c0392b"]
@@ -44,17 +45,24 @@ static func build(avatar: Dictionary) -> Node3D:
 			var hat := hat_model(String(it["params"].get("model", "")), _col(it["params"].get("color", ""), "#e85d5d"))
 			hat.position = Vector3(0, 0.22, 0)
 			head.add_child(hat)
+	var acc_id := String(avatar.get("accessory", "none"))
+	if acc_id != "none" and acc_id != "":
+		var acc := Content.item(acc_id)
+		if String(acc.get("kind", "")) == "accessory":
+			_accessory(trunk, head, String(acc["params"].get("model", "")), _col(acc["params"].get("color", ""), "#5c6bc0"))
 	var baked := MeshKit.bake(trunk)
 	baked.name = "Trunk"
 	body.add_child(baked)
 	# 다리: 축을 엉덩이(y 0.5)에 두어야 발이 땅에서 앞뒤로 흔들린다(예전엔 다리 가운데가 축이라 발이 땅을 파고들었다)
 	var pants := Color("#3d4a66")
+	var shoe_it := Content.item(String(avatar.get("shoes", "none")))
+	if String(shoe_it.get("kind", "")) != "shoes":
+		shoe_it = {}
 	for side in [["LegL", -0.14], ["LegR", 0.14]]:
 		var x: float = side[1]
-		body.add_child(_limb(String(side[0]), Vector3(x, 0.5, 0), [
-			MeshKit.cylinder(0.1, 0.46, pants, Vector3(0, -0.23, 0), -1.0, 10),
-			_shoe(Vector3(0, -0.45, 0.04)),
-		]))
+		var parts: Array = [MeshKit.cylinder(0.1, 0.46, pants, Vector3(0, -0.23, 0), -1.0, 10)]
+		parts.append_array(_shoe_parts(Vector3(0, -0.45, 0.04), shoe_it))
+		body.add_child(_limb(String(side[0]), Vector3(x, 0.5, 0), parts))
 	# 팔: 어깨 축(약 12도 벌린 상태)
 	for side in [["ArmL", -1.0], ["ArmR", 1.0]]:
 		var sx: float = side[1]
@@ -107,6 +115,78 @@ static func _face(head: Node3D, skin: Color, hair: Color) -> void:
 
 static func _shoe(pos: Vector3) -> MeshInstance3D:
 	return MeshKit.box(Vector3(0.17, 0.09, 0.26), Color("#2b2b3a"), pos)
+
+
+## 신발 조각(E6). 신발 아이템이 없으면 1.x와 같은 검은 신발 하나.
+## pos는 발바닥 가운데(다리 축 기준). 모양: sneaker 흰 밑창 · boot/rain 발목까지 · star 앞코 별.
+static func _shoe_parts(pos: Vector3, it: Dictionary) -> Array:
+	if it.is_empty():
+		return [_shoe(pos)]
+	var p: Dictionary = it.get("params", {})
+	var col := _col(p.get("color", ""), "#2b2b3a")
+	var out: Array = []
+	match String(p.get("model", "")):
+		"boot", "rain":
+			out.append(MeshKit.box(Vector3(0.18, 0.1, 0.27), col, pos))
+			out.append(MeshKit.cylinder(0.11, 0.16, col.darkened(0.08), pos + Vector3(0, 0.11, -0.02), -1.0, 10))
+			if String(p.get("model", "")) == "rain":
+				out.append(MeshKit.box(Vector3(0.185, 0.03, 0.275), Color.WHITE.lerp(col, 0.5), pos + Vector3(0, -0.035, 0)))
+		"star":
+			out.append(MeshKit.box(Vector3(0.17, 0.09, 0.26), col, pos))
+			out.append(MeshKit.box(Vector3(0.175, 0.03, 0.27), Color.WHITE, pos + Vector3(0, -0.04, 0)))
+			out.append(MeshKit.sphere(0.035, Color("#ffd54f"), pos + Vector3(0, 0.02, 0.13), 0.0, 6))
+		_:
+			out.append(MeshKit.box(Vector3(0.17, 0.09, 0.26), col, pos))
+			out.append(MeshKit.box(Vector3(0.175, 0.03, 0.27), Color.WHITE, pos + Vector3(0, -0.04, 0)))
+			out.append(MeshKit.box(Vector3(0.08, 0.015, 0.1), Color.WHITE, pos + Vector3(0, 0.05, 0.05)))
+	return out
+
+
+## 액세서리(E6). trunk는 몸통 좌표(발바닥 원점), head는 머리 중심(trunk 안 y 1.28) 노드다.
+static func _accessory(trunk: Node3D, head: Node3D, model: String, color: Color) -> void:
+	match model:
+		"glasses":
+			for x in [-0.1, 0.1]:
+				var ring := MeshKit.torus(0.05, 0.068, color, Vector3(x, 0.0, 0.36))
+				ring.rotation_degrees = Vector3(90, 0, 0)
+				head.add_child(ring)
+			head.add_child(MeshKit.box(Vector3(0.07, 0.016, 0.016), color, Vector3(0, 0.01, 0.37)))
+			for x in [-0.2, 0.2]:
+				head.add_child(MeshKit.box(Vector3(0.016, 0.016, 0.2), color, Vector3(x * 1.05, 0.01, 0.25)))
+		"ribbon":
+			for x in [-0.08, 0.08]:
+				var wing := MeshKit.sphere(0.07, color, Vector3(0.2 + x, 0.26, 0.06), 0.0, 10)
+				wing.scale = Vector3(1.0, 0.75, 0.5)
+				head.add_child(wing)
+			head.add_child(MeshKit.sphere(0.035, color.darkened(0.2), Vector3(0.2, 0.26, 0.08), 0.0, 8))
+		"scarf":
+			var wrap := MeshKit.torus(0.11, 0.2, color, Vector3(0, 1.04, 0))
+			wrap.scale = Vector3(1.0, 1.6, 1.0)
+			trunk.add_child(wrap)
+			var tail := MeshKit.box(Vector3(0.09, 0.26, 0.05), color.darkened(0.1), Vector3(0.1, 0.88, 0.27))
+			tail.rotation_degrees = Vector3(-12, 0, 8)
+			trunk.add_child(tail)
+		"backpack":
+			trunk.add_child(MeshKit.box(Vector3(0.4, 0.44, 0.18), color, Vector3(0, 0.8, -0.33)))
+			trunk.add_child(MeshKit.box(Vector3(0.41, 0.14, 0.2), color.darkened(0.2), Vector3(0, 0.98, -0.33)))
+			trunk.add_child(MeshKit.box(Vector3(0.22, 0.12, 0.05), color.lightened(0.15), Vector3(0, 0.7, -0.44)))
+			for x in [-0.15, 0.15]:
+				trunk.add_child(MeshKit.box(Vector3(0.05, 0.4, 0.03), color.darkened(0.25), Vector3(x, 0.82, 0.24)))
+		"headphones":
+			var band := MeshKit.torus(0.33, 0.37, color, Vector3(0, 0.02, 0))
+			band.rotation_degrees = Vector3(90, 0, 0)   # 귀에서 귀로 머리 위를 지나는 고리
+			head.add_child(band)
+			for x in [-0.33, 0.33]:
+				var cup := MeshKit.cylinder(0.1, 0.08, color.darkened(0.15), Vector3(x, 0.0, 0.0), -1.0, 12)
+				cup.rotation_degrees = Vector3(0, 0, 90)
+				head.add_child(cup)
+		"badge":
+			var coin := MeshKit.cylinder(0.065, 0.02, color, Vector3(-0.13, 0.86, 0.3), -1.0, 10)
+			coin.rotation_degrees = Vector3(90, 0, 0)
+			trunk.add_child(coin)
+			for i in 5:
+				var a := TAU * float(i) / 5.0 + PI / 2.0
+				trunk.add_child(MeshKit.sphere(0.022, color.lightened(0.3), Vector3(-0.13 + cos(a) * 0.05, 0.86 + sin(a) * 0.05, 0.315), 0.0, 6))
 
 
 ## 축 노드 하나에 조각들을 구워 붙인다.
@@ -182,7 +262,8 @@ static func hat_model(model: String, color: Color) -> Node3D:
 
 ## 펫 모델(원점은 바닥). 펫은 플레이어를 따라다니는 별도 노드다.
 ## 모든 펫에 눈(하이라이트 포함)을 달고 강아지·고양이에는 꼬리를 달았다(품질 점검 2026-12-16). 그림자 빼고 한 메시로 굽는다.
-static func pet_model(pet_id: String) -> Node3D:
+## E6: stage(0 아기 · 1 어린이 · 2 어른)마다 크기가 커지고, 어린이는 리본, 어른은 금메달을 단다(함께 구워 드로우콜 같음).
+static func pet_model(pet_id: String, stage: int = 0) -> Node3D:
 	var it := Content.item(pet_id)
 	if it.is_empty():
 		return null
@@ -241,10 +322,37 @@ static func pet_model(pet_id: String) -> Node3D:
 				g.add_child(MeshKit.sphere(0.03, Color("#e3f2fd"), Vector3(x, 0.6, 0.13), 1.5, 6))
 		_:
 			g.add_child(MeshKit.sphere(0.22, color, Vector3(0, 0.22, 0)))
-	var n := MeshKit.bake(g)
+	_pet_stage_mark(g, model, stage)
+	var k := PetRules.scale_for(stage)
+	g.scale = Vector3(k, k, k)
+	var holder := Node3D.new()
+	holder.add_child(g)
+	var n := MeshKit.bake(holder)
 	n.name = "Pet"
-	n.add_child(MeshKit.blob_shadow(0.3))
+	n.set_meta("stage", stage)
+	n.add_child(MeshKit.blob_shadow(0.3 * k))
 	return n
+
+
+## 단계 표시: 어린이(1) 리본, 어른(2) 금메달과 리본. 가슴 앞(모델마다 자리)에 단다.
+static func _pet_stage_mark(g: Node3D, model: String, stage: int) -> void:
+	if stage <= 0:
+		return
+	var at := Vector3(0, 0.36, 0.33)
+	match model:
+		"bird":
+			at = Vector3(0, 0.17, 0.2)
+		"robot":
+			at = Vector3(0, 0.36, 0.16)
+	var ribbon := Color("#e53935") if stage == 1 else Color("#1e88e5")
+	for x in [-0.045, 0.045]:
+		var w := MeshKit.sphere(0.04, ribbon, at + Vector3(x, 0.02, 0), 0.0, 8)
+		w.scale = Vector3(1.0, 0.7, 0.5)
+		g.add_child(w)
+	if stage >= 2:
+		var medal := MeshKit.cylinder(0.045, 0.015, Color("#ffc107"), at + Vector3(0, -0.06, 0.01), -1.0, 10)
+		medal.rotation_degrees = Vector3(90, 0, 0)
+		g.add_child(medal)
 
 
 ## 펫 눈: 검은 눈 + 흰 하이라이트.
@@ -268,3 +376,38 @@ static func robot_npc(color: Color) -> Node3D:
 	var out := MeshKit.bake(n)
 	out.add_child(MeshKit.blob_shadow(0.42))
 	return out
+
+
+## 탐험 도구 모델(E6, 가방·상점 그림용). 원점은 바닥.
+static func tool_model(model: String, color: Color) -> Node3D:
+	var g := Node3D.new()
+	match model:
+		"magnifier":
+			var ring := MeshKit.torus(0.2, 0.26, color, Vector3(0, 0.55, 0))
+			ring.rotation_degrees = Vector3(90, 0, 0)
+			g.add_child(ring)
+			var lens := MeshKit.cylinder(0.205, 0.02, Color("#b3e5fc"), Vector3(0, 0.55, 0), -1.0, 20)
+			lens.rotation_degrees = Vector3(90, 0, 0)
+			g.add_child(lens)
+			var handle := MeshKit.cylinder(0.045, 0.34, Color("#6d4c41"), Vector3(0.14, 0.18, 0), -1.0, 10)
+			handle.rotation_degrees = Vector3(0, 0, 25)
+			g.add_child(handle)
+		"map":
+			g.add_child(MeshKit.box(Vector3(0.62, 0.02, 0.46), Color("#fff3e0"), Vector3(0, 0.05, 0)))
+			g.add_child(MeshKit.box(Vector3(0.5, 0.025, 0.05), Color("#81c784"), Vector3(-0.02, 0.06, 0.1)))
+			g.add_child(MeshKit.box(Vector3(0.05, 0.025, 0.36), Color("#bcaaa4"), Vector3(0.08, 0.06, 0)))
+			g.add_child(MeshKit.sphere(0.04, Color("#e53935"), Vector3(0.18, 0.08, -0.12), 0.0, 8))
+			for x in [-0.33, 0.33]:
+				g.add_child(MeshKit.cylinder(0.04, 0.48, color, Vector3(x, 0.06, 0), -1.0, 10))
+				g.get_child(g.get_child_count() - 1).rotation_degrees = Vector3(90, 0, 0)
+		"jar":
+			g.add_child(MeshKit.cylinder(0.2, 0.42, Color("#e1f5fe"), Vector3(0, 0.21, 0), -1.0, 18))
+			g.add_child(MeshKit.cylinder(0.215, 0.08, color, Vector3(0, 0.46, 0), -1.0, 18))
+			g.add_child(MeshKit.torus(0.06, 0.09, color.darkened(0.2), Vector3(0, 0.52, 0)))
+			for i in 3:
+				var a := TAU * float(i) / 3.0
+				g.add_child(MeshKit.box(Vector3(0.1, 0.13, 0.01), Color("#ffd54f").lerp(Color("#81c784"), float(i) / 2.0),
+					Vector3(cos(a) * 0.08, 0.2 + 0.05 * i, sin(a) * 0.08)))
+		_:
+			g.add_child(MeshKit.sphere(0.2, color, Vector3(0, 0.2, 0)))
+	return MeshKit.bake(g)

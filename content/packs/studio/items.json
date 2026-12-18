@@ -1,0 +1,392 @@
+[
+ {
+  "id": "floor_wood",
+  "kind": "floor",
+  "name": "나무 바닥",
+  "price": 3,
+  "params": {
+   "model": "floor",
+   "color": "#c89a6a"
+  },
+  "level": 1,
+  "home": {
+   "size": [
+    1,
+    1
+   ]
+  }
+ },
+ {
+  "id": "floor_tile",
+  "kind": "floor",
+  "name": "하늘 타일",
+  "price": 3,
+  "params": {
+   "model": "floor",
+   "color": "#9fd3e6"
+  },
+  "level": 1,
+  "home": {
+   "size": [
+    1,
+    1
+   ]
+  }
+ },
+ {
+  "id": "floor_grass",
+  "kind": "floor",
+  "name": "잔디 바닥",
+  "price": 3,
+  "params": {
+   "model": "floor",
+   "color": "#8bc77a"
+  },
+  "level": 1,
+  "home": {
+   "size": [
+    1,
+    1
+   ]
+  }
+ },
+ {
+  "id": "floor_carpet",
+  "kind": "floor",
+  "name": "분홍 카펫",
+  "price": 4,
+  "params": {
+   "model": "floor",
+   "color": "#f2a7bd"
+  },
+  "level": 1,
+  "home": {
+   "size": [
+    1,
+    1
+   ]
+  }
+ },
+ {
+  "id": "wall_brick",
+  "kind": "furniture",
+  "name": "벽돌 벽",
+  "price": 4,
+  "params": {
+   "model": "wall",
+   "color": "#c0705a"
+  },
+  "level": 1,
+  "home": {
+   "size": [
+    1,
+    1
+   ],
+   "wall": true
+  }
+ },
+ {
+  "id": "wall_fence",
+  "kind": "furniture",
+  "name": "나무 울타리",
+  "price": 4,
+  "params": {
+   "model": "fence",
+   "color": "#b08560"
+  },
+  "level": 1,
+  "home": {
+   "size": [
+    1,
+    1
+   ],
+   "wall": true
+  }
+ },
+ {
+  "id": "furn_bed",
+  "kind": "furniture",
+  "name": "침대",
+  "price": 80,
+  "params": {
+   "model": "bed",
+   "color": "#7fa7e0"
+  },
+  "level": 1,
+  "home": {
+   "size": [
+    1,
+    2
+   ]
+  }
+ },
+ {
+  "id": "furn_desk",
+  "kind": "furniture",
+  "name": "책상",
+  "price": 60,
+  "params": {
+   "model": "desk",
+   "color": "#b98b5e"
+  },
+  "level": 1,
+  "home": {
+   "size": [
+    2,
+    1
+   ]
+  }
+ },
+ {
+  "id": "furn_chair",
+  "kind": "furniture",
+  "name": "의자",
+  "price": 25,
+  "params": {
+   "model": "chair",
+   "color": "#e0a84f"
+  },
+  "level": 1,
+  "home": {
+   "size": [
+    1,
+    1
+   ]
+  }
+ },
+ {
+  "id": "furn_bookshelf",
+  "kind": "furniture",
+  "name": "책꽂이",
+  "price": 70,
+  "params": {
+   "model": "bookshelf",
+   "color": "#8d6e4f"
+  },
+  "level": 1,
+  "home": {
+   "size": [
+    2,
+    1
+   ]
+  }
+ },
+ {
+  "id": "furn_sofa",
+  "kind": "furniture",
+  "name": "소파",
+  "price": 90,
+  "params": {
+   "model": "sofa",
+   "color": "#e57373"
+  },
+  "level": 1,
+  "home": {
+   "size": [
+    2,
+    1
+   ]
+  }
+ },
+ {
+  "id": "furn_table",
+  "kind": "furniture",
+  "name": "동그란 탁자",
+  "price": 40,
+  "params": {
+   "model": "table",
+   "color": "#d7b48a"
+  },
+  "level": 1,
+  "home": {
+   "size": [
+    1,
+    1
+   ]
+  }
+ },
+ {
+  "id": "furn_plant",
+  "kind": "furniture",
+  "name": "화분",
+  "price": 20,
+  "params": {
+   "model": "plant",
+   "color": "#5cae5a"
+  },
+  "level": 1,
+  "home": {
+   "size": [
+    1,
+    1
+   ]
+  }
+ },
+ {
+  "id": "furn_lamp",
+  "kind": "furniture",
+  "name": "스탠드",
+  "price": 30,
+  "params": {
+   "model": "standlamp",
+   "color": "#ffe08a"
+  },
+  "level": 1,
+  "home": {
+   "size": [
+    1,
+    1
+   ]
+  }
+ },
+ {
+  "id": "furn_rug",
+  "kind": "furniture",
+  "name": "동그란 깔개",
+  "price": 35,
+  "params": {
+   "model": "rug",
+   "color": "#9575cd"
+  },
+  "level": 1,
+  "home": {
+   "size": [
+    2,
+    2
+   ],
+   "solid": false
+  }
+ },
+ {
+  "id": "furn_frame",
+  "kind": "furniture",
+  "name": "그림 액자",
+  "price": 50,
+  "params": {
+   "model": "frame",
+   "color": "#a1785a"
+  },
+  "level": 1,
+  "home": {
+   "size": [
+    1,
+    1
+   ],
+   "display": "paint"
+  },
+  "desc": "그린 그림을 걸 수 있어요."
+ },
+ {
+  "id": "furn_musicbox",
+  "kind": "furniture",
+  "name": "음악 상자",
+  "price": 60,
+  "params": {
+   "model": "musicbox",
+   "color": "#f6c21c"
+  },
+  "level": 1,
+  "home": {
+   "size": [
+    1,
+    1
+   ],
+   "display": "music"
+  },
+  "desc": "만든 노래를 들려줘요."
+ },
+ {
+  "id": "furn_projector",
+  "kind": "furniture",
+  "name": "영사기",
+  "price": 70,
+  "params": {
+   "model": "projector",
+   "color": "#607d8b"
+  },
+  "level": 1,
+  "home": {
+   "size": [
+    1,
+    1
+   ],
+   "display": "flipbook"
+  },
+  "desc": "만든 플립북을 벽에 비춰요."
+ },
+ {
+  "id": "furn_globe",
+  "kind": "furniture",
+  "name": "지구본",
+  "price": 60,
+  "params": {
+   "model": "globe",
+   "color": "#42a5f5"
+  },
+  "level": 1,
+  "home": {
+   "size": [
+    1,
+    1
+   ]
+  },
+  "requires": [
+   {
+    "type": "facility_stage",
+    "id": "museum",
+    "n": 2
+   }
+  ],
+  "desc": "역사 박물관을 2단계로 복구하면 살 수 있어요."
+ },
+ {
+  "id": "furn_microscope",
+  "kind": "furniture",
+  "name": "현미경",
+  "price": 60,
+  "params": {
+   "model": "microscope",
+   "color": "#78909c"
+  },
+  "level": 1,
+  "home": {
+   "size": [
+    1,
+    1
+   ]
+  },
+  "requires": [
+   {
+    "type": "facility_stage",
+    "id": "science",
+    "n": 2
+   }
+  ],
+  "desc": "과학 연구소를 2단계로 복구하면 살 수 있어요."
+ },
+ {
+  "id": "furn_robot",
+  "kind": "furniture",
+  "name": "꼬마 로봇",
+  "price": 60,
+  "params": {
+   "model": "robot",
+   "color": "#90a4ae"
+  },
+  "level": 1,
+  "home": {
+   "size": [
+    1,
+    1
+   ]
+  },
+  "requires": [
+   {
+    "type": "facility_stage",
+    "id": "digital",
+    "n": 2
+   }
+  ],
+  "desc": "디지털 센터를 2단계로 복구하면 살 수 있어요."
+ }
+]

@@ -1,0 +1,239 @@
+[
+ {
+  "id": "q_tool_map",
+  "kind": "facility",
+  "title": "시간 큐레이터의 마을 지도",
+  "giver": "npc_museum",
+  "facility": "museum",
+  "band": [
+   1,
+   2,
+   3
+  ],
+  "desc": "마을 배움터를 둘러보고 지도를 받아요.",
+  "requires": [
+   {
+    "type": "facility_stage",
+    "id": "museum",
+    "n": 1
+   }
+  ],
+  "steps": [
+   {
+    "id": "s1",
+    "text": "지식 도서관에 들러 길을 익혀요.",
+    "cond": {
+     "type": "visit",
+     "region": "town",
+     "spot": "library"
+    }
+   },
+   {
+    "id": "s2",
+    "text": "과학 연구소에도 가 봐요.",
+    "cond": {
+     "type": "visit",
+     "region": "town",
+     "spot": "science"
+    }
+   },
+   {
+    "id": "s3",
+    "text": "창작 공방까지 가 봐요.",
+    "cond": {
+     "type": "visit",
+     "region": "town",
+     "spot": "workshop"
+    }
+   },
+   {
+    "id": "s4",
+    "text": "시간 큐레이터에게 본 것을 알려요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_museum"
+    }
+   }
+  ],
+  "rewards": [
+   {
+    "type": "give_item",
+    "id": "tool_map"
+   },
+   {
+    "type": "give_coins",
+    "amount": 20
+   },
+   {
+    "type": "give_exp",
+    "amount": 30
+   },
+   {
+    "type": "set_flag",
+    "name": "done_q_tool_map"
+   }
+  ],
+  "intro": [
+   "옛날 사람들은 걸어 다니며 지도를 그렸단다.",
+   "배움터 몇 곳을 둘러보고 오면 이 마을 지도를 줄게."
+  ],
+  "outro": [
+   "잘 다녀왔구나! 이 지도를 가방에 넣어 두렴.",
+   "가방의 도구 칸에서 언제든 펼쳐 볼 수 있어."
+  ]
+ },
+ {
+  "id": "q_tool_magnifier",
+  "kind": "facility",
+  "title": "새싹 박사의 돋보기",
+  "giver": "npc_science",
+  "facility": "science",
+  "band": [
+   1,
+   2,
+   3
+  ],
+  "desc": "생물을 자세히 관찰하고 돋보기를 받아요.",
+  "requires": [
+   {
+    "type": "facility_stage",
+    "id": "science",
+    "n": 1
+   }
+  ],
+  "steps": [
+   {
+    "id": "s1",
+    "text": "살아 있는 것을 알아보는 공부예요.",
+    "cond": {
+     "type": "study",
+     "topic": "s1_living",
+     "min_correct": 3
+    },
+    "band_alt": {
+     "2": {
+      "topic": "s2_lifecycle"
+     },
+     "3": {
+      "topic": "s3_body"
+     }
+    }
+   },
+   {
+    "id": "s2",
+    "text": "역사 박물관의 옛 물건도 자세히 봐요.",
+    "cond": {
+     "type": "visit",
+     "region": "town",
+     "spot": "museum"
+    }
+   },
+   {
+    "id": "s3",
+    "text": "새싹 박사에게 관찰한 것을 알려요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_science"
+    }
+   }
+  ],
+  "rewards": [
+   {
+    "type": "give_item",
+    "id": "tool_magnifier"
+   },
+   {
+    "type": "give_coins",
+    "amount": 25
+   },
+   {
+    "type": "give_exp",
+    "amount": 40
+   },
+   {
+    "type": "set_flag",
+    "name": "done_q_tool_magnifier"
+   }
+  ],
+  "intro": [
+   "과학자는 작은 것도 자세히 들여다본단다.",
+   "생물을 관찰하고 오면 내 돋보기를 줄게."
+  ],
+  "outro": [
+   "관찰 실력이 대단한걸! 이 돋보기는 이제 네 거야.",
+   "탐험 지역에 숨은 표식이 있으면 이 돋보기로 찾아보렴."
+  ]
+ },
+ {
+  "id": "q_tool_jar",
+  "kind": "resident",
+  "title": "하람이의 채집통",
+  "giver": "npc_haram",
+  "band": [
+   1,
+   2,
+   3
+  ],
+  "desc": "하람이와 함께 실험실 놀이를 하고 채집통을 받아요.",
+  "requires": [
+   {
+    "type": "hearts",
+    "npc": "npc_haram",
+    "n": 1
+   }
+  ],
+  "steps": [
+   {
+    "id": "s1",
+    "text": "과학 연구소에 가 봐요.",
+    "cond": {
+     "type": "visit",
+     "region": "town",
+     "spot": "science"
+    }
+   },
+   {
+    "id": "s2",
+    "text": "실험실 놀이를 해요.",
+    "cond": {
+     "type": "minigame",
+     "id": "act_lab"
+    }
+   },
+   {
+    "id": "s3",
+    "text": "하람이에게 다녀왔다고 알려요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_haram"
+    }
+   }
+  ],
+  "rewards": [
+   {
+    "type": "give_item",
+    "id": "tool_jar"
+   },
+   {
+    "type": "give_coins",
+    "amount": 20
+   },
+   {
+    "type": "give_exp",
+    "amount": 30
+   },
+   {
+    "type": "set_flag",
+    "name": "done_q_tool_jar"
+   }
+  ],
+  "intro": [
+   "나 도감 카드 모으는 거 좋아해!",
+   "연구소에서 실험실 놀이를 하고 오면 내 채집통을 하나 줄게."
+  ],
+  "outro": [
+   "와, 다녀왔구나! 이 채집통 가져가.",
+   "도감 카드를 배움터마다 나눠 담아 볼 수 있어."
+  ]
+ }
+]

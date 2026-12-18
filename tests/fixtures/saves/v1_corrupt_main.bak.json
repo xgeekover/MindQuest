@@ -1,0 +1,120 @@
+{
+	"achievements": {
+		"first_answer": "2026-12-17T05:07:21",
+		"perfect_1": "2026-12-17T05:07:21"
+	},
+	"answer_log": [
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m2_bigops:d2a0b747a3",
+			"topic": "m2_bigops"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m2_bigops:53e6039943",
+			"topic": "m2_bigops"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m2_bigops:8c92af2e80",
+			"topic": "m2_bigops"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m2_bigops:ceaf29bc90",
+			"topic": "m2_bigops"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m2_bigops:c1b7e9abed",
+			"topic": "m2_bigops"
+		}
+	],
+	"avatar": {
+		"hair": "#2b1d14",
+		"hat": "none",
+		"outfit": "#e0524f",
+		"pet": "none",
+		"skin": "#f2c8a0"
+	},
+	"codex": {
+		"cx_m2_bigops": "2026-12-17T05:07:21"
+	},
+	"decor": {},
+	"facility_stage": {},
+	"inventory": {},
+	"minigames": {},
+	"missions": {
+		"daily": {
+			"d_correct8": {
+				"base": 0,
+				"claimed": false
+			},
+			"d_creation1": {
+				"base": 0,
+				"claimed": false
+			},
+			"d_minigame2": {
+				"base": 0,
+				"claimed": false
+			}
+		},
+		"daily_day": "2026-12-17",
+		"main_index": 1
+	},
+	"profile": {
+		"band": 2,
+		"coins": 185,
+		"created_at": "2026-12-17T05:07:21",
+		"exp": 25,
+		"level": 2,
+		"nickname": "복구할기록",
+		"play_seconds": 0,
+		"tutorial_done": true,
+		"updated_at": "2026-12-17T05:07:21"
+	},
+	"schema_version": 1,
+	"stats": {
+		"answers": 5,
+		"correct": 5,
+		"creations": 0,
+		"hints": 0,
+		"minigames": 0,
+		"perfect_sessions": 1,
+		"purchases": 0,
+		"sessions": 1
+	},
+	"topics": {
+		"m2_bigops": {
+			"attempts": 5,
+			"correct": 5,
+			"correct_d2": 0,
+			"correct_d3": 0,
+			"last_played": "2026-12-17T05:07:21",
+			"level": 2,
+			"recent": [],
+			"stars": 1,
+			"wrong_streak": 0
+		}
+	}
+}

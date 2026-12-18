@@ -43,11 +43,15 @@ func rebuild() -> void:
 			cv.add_child(UiTheme.label(String(s.get("nickname", "")), 6, "ink", "title"))
 			cv.add_child(UiTheme.label("레벨 %d · %s" % [int(s.get("level", 1)), _band_name(int(s.get("band", 1)))], -2))
 			var upd := String(s.get("updated_at", "")).replace("T", " ")
-			cv.add_child(UiTheme.label("마지막 저장: %s" % upd.substr(0, 16), -6, "ink_soft"))
+			if upd != "":
+				cv.add_child(UiTheme.label("마지막 저장: %s" % upd.substr(0, 16), -6, "ink_soft"))
+			var note := _status_note(s)
+			if note != "":
+				cv.add_child(UiTheme.label(note, -6, "warn" if bool(s.get("read_only", false)) or bool(s.get("migration_failed", false)) else "primary", "bold"))
 			btn = UiTheme.button("이어하기", func(): slot_chosen.emit(slot, true))
 			cv.add_child(btn)
 			if _confirm_slot == slot:
-				cv.add_child(UiTheme.label("정말 지울까요? 지우면 되돌릴 수 없어요.", -4, "warn", "bold"))
+				cv.add_child(UiTheme.label(_delete_question(s), -4, "warn", "bold"))
 				var r2 := UiTheme.hbox(8)
 				cv.add_child(r2)
 				r2.add_child(UiTheme.color_button("지우기", UiTheme.c("warn"), func(): _delete(slot), -4))
@@ -64,6 +68,28 @@ func rebuild() -> void:
 	v.add_child(UiTheme.ghost_button("뒤로", func(): back_pressed.emit()))
 	if first_btn:
 		UiTheme.focus_later(first_btn)
+
+
+## 슬롯 카드에 붙이는 한 줄 안내(T-E1-17).
+func _status_note(s: Dictionary) -> String:
+	if bool(s.get("migration_failed", false)):
+		return "새 버전으로 옮기지 못했어요. 예전 기록은 남아 있어요"
+	if bool(s.get("read_only", false)):
+		return "더 새로운 버전의 기록이라 저장되지 않아요"
+	if bool(s.get("pending_migration", false)):
+		return "열면 새 버전으로 옮겨요(예전 기록은 남아요)"
+	if bool(s.get("legacy_newer", false)):
+		return "예전 버전에서 더 플레이한 기록이 있어요"
+	return ""
+
+
+func _delete_question(s: Dictionary) -> String:
+	var q := "정말 지울까요? 지우면 되돌릴 수 없어요."
+	if bool(s.get("has_v1", false)):
+		q += " 예전 버전 기록도 함께 지워져요."
+	if int(s.get("creations", 0)) > 0:
+		q += " 저장한 작품 %d개도 함께 지워져요." % int(s.get("creations", 0))
+	return q
 
 
 func _band_name(b: int) -> String:

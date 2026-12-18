@@ -2,7 +2,7 @@ extends MinigameBase
 ## 플립북 만들기(창작 활동): 여러 장에 조금씩 다른 그림을 그리고 빠르게 넘겨 움직이는 그림을 만든다.
 ## 앞 장의 그림이 흐리게 비쳐서(어니언 스킨) 조금씩 옮겨 그리기 쉽다.
 ## 1~2학년: 4장, 초당 4장 / 3~4학년: 6장, 빠르기 선택 / 5~6학년: 8장, 빠르기 선택 + 잔상 원리 안내
-## 4장 이상 그리면 "완성!". 그림은 저장하지 않는다.
+## 4장 이상 그리면 "완성!". 완성한 플립북은 아이가 고를 때만 보관함에 저장한다(E5, ADR-012).
 
 const PaintPad = preload("res://scripts/ui/activities/paint_pad.gd")
 const MIN_FRAMES := 4
@@ -49,6 +49,7 @@ func _build() -> void:
 	canvas.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	canvas.width = 10.0
 	canvas.stroke_added.connect(_on_stroke)
+	canvas.rescaled.connect(_on_rescaled)
 	row.add_child(canvas)
 	var side := UiTheme.vbox(8)
 	side.custom_minimum_size = Vector2(250, 0)
@@ -156,10 +157,19 @@ func _process(delta: float) -> void:
 		_preview.queue_redraw()
 
 
+## 불러온 장들을 실제 캔버스 크기에 맞춰 함께 옮긴다(지금 장은 캔버스가 이미 옮겼다).
+func _on_rescaled(from: Vector2, to: Vector2) -> void:
+	for i in frames.size():
+		if i != current:
+			frames[i] = CreationCodec.rescale_strokes(frames[i], from, to)
+	_save_current()
+	_preview.queue_redraw()
+
+
 func _draw_preview() -> void:
 	_preview.draw_rect(Rect2(Vector2.ZERO, _preview.size), Color.WHITE)
 	var idx := _play_frame if _playing else current
-	var src: Vector2 = canvas.size if canvas.size.x > 0 else Vector2(600, 400)
+	var src: Vector2 = canvas.coord_size()
 	var sc: float = min(_preview.size.x / src.x, _preview.size.y / src.y)
 	for s in frames[idx]:
 		var pts := PackedVector2Array()
@@ -182,6 +192,29 @@ func _complete() -> void:
 	_playing = false
 	show_feedback(true, "움직이는 그림이 완성됐어요!")
 	finish_creation()
+
+
+## 저장용 데이터(ADR-012). 빈 장도 순서대로 담는다.
+func export_data() -> Dictionary:
+	_save_current()
+	return CreationCodec.encode_flipbook(frames, canvas.coord_size(), _fps)
+
+
+## 저장한 플립북을 불러온다. 이 학년군의 장 수보다 많으면 앞에서부터 담고 false.
+func load_data(doc: Dictionary) -> bool:
+	if not CreationCodec.validate(doc).is_empty() or String(doc.get("kind", "")) != "flipbook":
+		return false
+	var src: Array = doc.get("frames", [])
+	canvas.basis = canvas.coord_size()
+	for i in frame_count:
+		frames[i] = CreationCodec.decode_strokes(src[i], canvas.basis) if i < src.size() else []
+	_fps = float(doc.get("fps", 4.0))
+	current = 0
+	canvas.strokes = frames[0].duplicate()
+	canvas.ghost = []
+	_select(0)
+	_preview.queue_redraw()
+	return src.size() <= frame_count
 
 
 func auto_play_for_test() -> void:

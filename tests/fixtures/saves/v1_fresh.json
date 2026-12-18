@@ -1,0 +1,57 @@
+{
+	"achievements": {},
+	"answer_log": [],
+	"avatar": {
+		"hair": "#2b1d14",
+		"hat": "none",
+		"outfit": "#e0524f",
+		"pet": "none",
+		"skin": "#f2c8a0"
+	},
+	"codex": {},
+	"decor": {},
+	"facility_stage": {},
+	"inventory": {},
+	"minigames": {},
+	"missions": {
+		"daily": {
+			"d_correct8": {
+				"base": 0,
+				"claimed": false
+			},
+			"d_creation1": {
+				"base": 0,
+				"claimed": false
+			},
+			"d_minigame2": {
+				"base": 0,
+				"claimed": false
+			}
+		},
+		"daily_day": "2026-12-17",
+		"main_index": 0
+	},
+	"profile": {
+		"band": 1,
+		"coins": 50,
+		"created_at": "2026-12-17T05:07:21",
+		"exp": 0,
+		"level": 1,
+		"nickname": "새싹",
+		"play_seconds": 0,
+		"tutorial_done": false,
+		"updated_at": "2026-12-17T05:07:21"
+	},
+	"schema_version": 1,
+	"stats": {
+		"answers": 0,
+		"correct": 0,
+		"creations": 0,
+		"hints": 0,
+		"minigames": 0,
+		"perfect_sessions": 0,
+		"purchases": 0,
+		"sessions": 0
+	},
+	"topics": {}
+}

@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "review": "drafted",
+ "_doc": "통합 프로젝트(E4) 팩. 학년군마다 프로젝트 하나(텃밭 1~2, 마을 신문 3~4, 별빛 축제 5~6). 단계는 준비·조사·만들기·발표이고 진행은 퀘스트 규칙(QuestRules)을 그대로 쓴다. 자기 평가는 기록만 하고 보상에 쓰지 않는다(OD-08). review: drafted = 교사 검수 전(OD-09 B).",
+ "requires": [
+  "core",
+  "town_life",
+  "quest_world"
+ ],
+ "files": {
+  "projects": [
+   "projects.json"
+  ],
+  "codex": [
+   "codex.json"
+  ]
+ }
+}

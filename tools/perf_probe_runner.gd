@@ -25,9 +25,36 @@ func _sample(label: String) -> Dictionary:
 		"static_mem_mb": snappedf(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, 0.1),
 		"video_mem_mb": snappedf(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, 0.1),
 		"frame_ms_sw": snappedf(ms, 0.1),
+		# 잰 순간 화면에 떠 있던 알림 수와 겹친 창 수(알림·창이 드로우콜에 더해진 것인지 가려 보려고)
+		"toasts": _visible_toasts(),
+		"modals": main.modal_holder.get_child_count() if main else 0,
+		"modal_controls": _modal_controls(),
 	}
+	if OS.get_environment("MQ_PERF_SHOTS") != "":
+		var img := get_viewport().get_texture().get_image()
+		img.save_png("/tmp/perf_%s.png" % label.replace("+", "_"))
 	print("PERF ", JSON.stringify(d))
 	return d
+
+
+func _modal_controls() -> int:
+	if main == null:
+		return 0
+	var n := 0
+	for ch in main.modal_holder.find_children("*", "CanvasItem", true, false):
+		if ch.is_visible_in_tree():
+			n += 1
+	return n
+
+
+func _visible_toasts() -> int:
+	if main == null or main.toasts == null:
+		return 0
+	var n := 0
+	for ch in main.toasts.find_children("*", "PanelContainer", true, false):
+		if ch.is_visible_in_tree():
+			n += 1
+	return n
 
 
 func run() -> void:
@@ -44,7 +71,7 @@ func run() -> void:
 	main.enter_town()
 	await _sample("town_start")
 	Progression.grant_coins(5000)
-	for f in Content.facilities():
+	for f in Content.town_facilities():
 		for t in Content.topics_for(String(f["id"]), 1) + Content.topics_for(String(f["id"]), 2) + Content.topics_for(String(f["id"]), 3):
 			Game.topic_progress(String(t["id"]))["stars"] = 3
 		Progression.refresh_facility(String(f["id"]))
@@ -55,9 +82,134 @@ func run() -> void:
 			Game.place_decor(i, String(it["id"]))
 			i += 1
 	main.world.refresh_all()
+	await _wait(5)
+	main.close_all_modals()   # E3: 2장 시작 대사 창이 뜨면 닫는다(퀘스트 추적 칸이 보이는 마을을 잰다)
+	await _wait(5)
+	print("QUEST tracked=", Quests.tracked_id(), " active=", Quests.active_ids().size())
 	await _sample("town_full")
+	# E2: 마을 발전도 10단계 + 시설 발전 전부(소품 35개·건물 12채·새 주민)
+	TownLife.add_td_points(TownDevRules.LEVEL_POINTS[9] - TownLife.td_points())
+	TownLife.check_upgrades()
+	main.world.refresh_all()
+	print("TD ", TownLife.td_level(), " upgrades ", TownLife.upgrade_steps())
+	await _sample("town_td10")
+	Quests.accept("q_math_1")
+	main.close_all_modals()
+	await _wait(5)
+	main.close_all_modals()
+	await _wait(5)
+	print("QUEST tracked=", Quests.tracked_id(), " hud=", main.hud.quest_text())
+	await _sample("town_td10+quest_tracker")
 	main.open_menu("shop")
-	await _sample("town_full+shop")
+	await _sample("town_td10+shop")
+	main.close_all_modals()
+	await _wait(5)
+	main.open_menu("quests")
+	await _sample("town_td10+quests_panel")
+	main.close_all_modals()
+	await _wait(5)
+	# E4: 프로젝트 결과물 셋(텃밭·마을 신문·별빛 축제 등불)이 모두 보이는 최대 마을 + 프로젝트 게시판 창
+	for b in ["b_garden", "b_newspaper", "b_festival"]:
+		Quests.apply_action({"type": "unlock_building", "id": b})
+	main.world.refresh_all()
+	await _wait(5)
+	main.close_all_modals()
+	await _wait(5)
+	await _sample("town_td10+projects")
+	main.open_menu("projects")
+	await _sample("town_td10+projects_panel")
+	main.close_all_modals()
+	await _wait(5)
+	# E5: 작품 3개가 걸린 마을 게시판 + 가구 최대(물건 40 + 바닥 144)인 내 집
+	var strokes: Array = []
+	for k in 40:
+		strokes.append({"c": ["#e53935", "#1e88e5", "#43a047"][k % 3], "w": 8, "p": [k * 20, 100, 500, 400 + k * 5, 900, 200]})
+	var pdoc := {"v": 1, "kind": "paint", "strokes": strokes}
+	for k in 3:
+		Studio.save_creation("paint", pdoc, "")
+	Studio.save_creation("flipbook", {"v": 1, "kind": "flipbook", "fps": 4.0, "frames": [strokes, strokes.slice(0, 20), strokes.slice(20)]}, "")
+	Studio.save_creation("music", {"v": 1, "kind": "music", "rows": ["도", "레", "미"], "steps": 8, "notes": [[0, 0], [1, 2], [2, 4]]}, "")
+	Studio.toggle_gallery("paint_001")
+	Studio.toggle_gallery("paint_002")
+	Studio.toggle_gallery("flipbook_001")
+	await _wait(5)
+	await _sample("town_td10+gallery3")
+	main.world.player.global_position = TownWorld.GALLERY_POS + Vector3(0.5, 0, 3.5)
+	await _sample("town_td10+gallery3_view")
+	# E6: 모자·액세서리·신발을 모두 입고 어른 펫(가장 큰 모습)을 데리고 다니는 마을 + 가방(미리보기)·지도·상점 새 칸
+	for iid in ["hat_wizard", "acc_backpack", "shoes_star", "pet_robot", "tool_map", "tool_jar"]:
+		Game.add_item(iid)
+	Game.set_avatar_value("hat", "hat_wizard" if not Content.item("hat_wizard").is_empty() else "hat_cap")
+	Game.set_avatar_value("accessory", "acc_backpack")
+	Game.set_avatar_value("shoes", "shoes_star")
+	Game.set_avatar_value("pet", "pet_robot")
+	Game.state.pets.set_growth("pet_robot", {"pts": 90, "stage": 2, "affinity": 0, "places": {}})
+	EventBus.pet_grew.emit("pet_robot", 2)
+	await _wait(5)
+	main.world.player.global_position = Vector3(0, 0, 4)
+	await _sample("town_td10+e6_outfit_pet2")
+	main.open_menu("bag")
+	await _sample("town_td10+e6_bag_colors_preview")
+	main.top_modal()._set_tab("wear")
+	await _sample("town_td10+e6_bag_wear_preview")
+	main.top_modal()._set_tab("pet")
+	await _sample("town_td10+e6_bag_pet_preview")
+	main.top_modal()._set_tab("tools")
+	main.top_modal()._open_map()
+	await _sample("town_td10+e6_map")
+	main.close_all_modals()
+	await _wait(5)
+	main.open_menu("shop")
+	main.top_modal()._set_kind("gear")
+	await _sample("town_td10+e6_shop_gear")
+	main.close_all_modals()
+	await _wait(5)
+	main.world.home_gate.interact()
+	for k in 200:
+		await _wait(1)
+		if not main.regions.busy and main.regions.current_id() == "home":
+			break
+	var ids: Array = []
+	for it in Content.items():
+		var kd := String(it.get("kind", ""))
+		if kd in ["furniture", "decor"] and Studio.placeable_ids().size() >= 0:
+			Game.add_item(String(it["id"]), 10)
+			if kd == "furniture":
+				ids.append(String(it["id"]))
+	Game.add_item("floor_wood", 150)
+	for z in 12:
+		for x in 12:
+			Studio.place("floor_wood", x, z, 0)
+	var placed := 0
+	var idx := 0
+	for z in range(0, 12):
+		for x in range(0, 12):
+			if placed >= HomeRules.MAX_OBJECTS:
+				break
+			for tries in ids.size():
+				var iid: String = ids[(idx + tries) % ids.size()]
+				if Studio.place(iid, x, z, 0) == "":
+					placed += 1
+					idx += tries + 1
+					break
+	for k in Studio.home_cells().keys():
+		var e: Dictionary = Studio.home_cells()[k]
+		var sp := HomeRules.spec(Content.item(String(e.get("item", ""))))
+		match String(sp.get("display", "")):
+			"paint": Studio.set_display(String(k), "paint_003")
+			"flipbook": Studio.set_display(String(k), "flipbook_001")
+			"music": Studio.set_display(String(k), "music_001")
+	await _wait(5)
+	print("HOME objects=", placed, " cells=", Studio.home_cells().size())
+	await _sample("home_full")
+	main.regions.current.enter_build()
+	main.regions.current.choose_item(ids[0])
+	await _sample("home_full+build")
+	main.regions.current.exit_build()
+	main._on_request_screen("creations")
+	await _sample("home_full+creations_panel")
+	main.close_all_modals()
+	await _wait(5)
 	for s in [1, 2, 3]:
 		Game.repository.delete_slot(s)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://perf_settings.cfg"))

@@ -1,0 +1,141 @@
+{
+ "points": {
+  "session": 3,
+  "minigame": 1,
+  "creation": 1,
+  "codex": 2,
+  "facility_step": 10,
+  "request": 3,
+  "heart": 2,
+  "upgrade": 20
+ },
+ "level_points": [
+  0,
+  20,
+  60,
+  120,
+  200,
+  300,
+  420,
+  560,
+  720,
+  900
+ ],
+ "heart_points": [
+  0,
+  3,
+  8,
+  15,
+  24,
+  35
+ ],
+ "talk_points": 1,
+ "request_heart": 2,
+ "request_rewards": {
+  "study": {
+   "exp": 20,
+   "coins": 12
+  },
+  "minigame": {
+   "exp": 15,
+   "coins": 8
+  },
+  "talk": {
+   "exp": 10,
+   "coins": 6
+  }
+ },
+ "session_length": {
+  "1": 4,
+  "2": 5,
+  "3": 6
+ },
+ "coin_samples": [
+  {
+   "fn": "answer_coins",
+   "correct": true,
+   "hints": 0,
+   "out": 5
+  },
+  {
+   "fn": "answer_coins",
+   "correct": true,
+   "hints": 1,
+   "out": 3
+  },
+  {
+   "fn": "session_bonus",
+   "correct": 4,
+   "total": 4,
+   "out": 20
+  },
+  {
+   "fn": "session_bonus",
+   "correct": 3,
+   "total": 5,
+   "out": 10
+  },
+  {
+   "fn": "minigame",
+   "ratio": 0.0,
+   "out": 4
+  },
+  {
+   "fn": "minigame",
+   "ratio": 0.75,
+   "out": 16
+  },
+  {
+   "fn": "minigame",
+   "ratio": 1.0,
+   "out": 20
+  }
+ ],
+ "summary": {
+  "1|보통(정답 75%, 부탁 3개)": {
+   "level_30": 8,
+   "td_30": 644,
+   "coins_per_day": 110.7
+  },
+  "1|천천히(정답 60%, 부탁 1개)": {
+   "level_30": 6,
+   "td_30": 398,
+   "coins_per_day": 66.0
+  },
+  "1|열심히(정답 90%, 부탁 3개)": {
+   "level_30": 9,
+   "td_30": 805,
+   "coins_per_day": 187.0
+  },
+  "2|보통(정답 75%, 부탁 3개)": {
+   "level_30": 8,
+   "td_30": 678,
+   "coins_per_day": 120.7
+  },
+  "2|천천히(정답 60%, 부탁 1개)": {
+   "level_30": 7,
+   "td_30": 424,
+   "coins_per_day": 76.0
+  },
+  "2|열심히(정답 90%, 부탁 3개)": {
+   "level_30": 9,
+   "td_30": 805,
+   "coins_per_day": 157.0
+  },
+  "3|보통(정답 75%, 부탁 3개)": {
+   "level_30": 8,
+   "td_30": 678,
+   "coins_per_day": 120.7
+  },
+  "3|천천히(정답 60%, 부탁 1개)": {
+   "level_30": 7,
+   "td_30": 458,
+   "coins_per_day": 86.0
+  },
+  "3|열심히(정답 90%, 부탁 3개)": {
+   "level_30": 9,
+   "td_30": 811,
+   "coins_per_day": 172.0
+  }
+ }
+}

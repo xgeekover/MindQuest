@@ -1,0 +1,8 @@
+extends "res://tests/test_case.gd"
+func test_back() -> void:
+	Game.repository = JsonFileRepository.new("user://nrcheck")
+	ok(Game.load_profile(1), "지역 제외 빌드가 저장한 기록을 전체 빌드에서 열기")
+	ok(Explore.is_open("forest") and Explore.is_open("seashore"), "지역 그대로 열림")
+	ok(Explore.is_found("forest", "fm_moss"), "표식 기록 유지")
+	ok(Game.has_codex("cx_fo1_forest"), "도감 유지")
+	Game.unload()

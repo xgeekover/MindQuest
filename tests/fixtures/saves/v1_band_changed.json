@@ -1,0 +1,466 @@
+{
+	"achievements": {
+		"first_answer": "2026-12-17T05:07:21",
+		"level_5": "2026-12-17T05:07:21",
+		"perfect_1": "2026-12-17T05:07:21"
+	},
+	"answer_log": [
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m1_addsub:e9f4937160",
+			"topic": "m1_addsub"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m1_addsub:2b288bc05e",
+			"topic": "m1_addsub"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m1_addsub:c26a762d92",
+			"topic": "m1_addsub"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m1_addsub:152c527c18",
+			"topic": "m1_addsub"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m1_multable:dc42986a3a",
+			"topic": "m1_multable"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m1_multable:cd5586531a",
+			"topic": "m1_multable"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m1_multable:00fc1eb549",
+			"topic": "m1_multable"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m1_multable:70370bbda2",
+			"topic": "m1_multable"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "m1_shapes_03",
+			"topic": "m1_shapes"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "m1_shapes_10",
+			"topic": "m1_shapes"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "m1_shapes_13",
+			"topic": "m1_shapes"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "m1_shapes_01",
+			"topic": "m1_shapes"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m1_pattern:228562c5d2",
+			"topic": "m1_pattern"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m1_pattern:8662b41b09",
+			"topic": "m1_pattern"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m1_pattern:c000103f3f",
+			"topic": "m1_pattern"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m1_pattern:877686afb2",
+			"topic": "m1_pattern"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m1_clock:a385fbbdb9",
+			"topic": "m1_clock"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m1_clock:13193eb344",
+			"topic": "m1_clock"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m1_clock:7d0103c02d",
+			"topic": "m1_clock"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m1_clock:64e0830515",
+			"topic": "m1_clock"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m1_addsub:349925f9b4",
+			"topic": "m1_addsub"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m1_addsub:e8fe166ffd",
+			"topic": "m1_addsub"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m1_addsub:0c25b38b75",
+			"topic": "m1_addsub"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m1_addsub:312b11a1db",
+			"topic": "m1_addsub"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m1_multable:393c1b0fd1",
+			"topic": "m1_multable"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m1_multable:7e35e8a9c4",
+			"topic": "m1_multable"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m1_multable:5c47eb9731",
+			"topic": "m1_multable"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "gen:m1_multable:eca5beef22",
+			"topic": "m1_multable"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_ecosystem_13",
+			"topic": "s3_ecosystem"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_ecosystem_09",
+			"topic": "s3_ecosystem"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_ecosystem_02",
+			"topic": "s3_ecosystem"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 1,
+			"ms": 4000,
+			"ok": false,
+			"q": "s3_ecosystem_12",
+			"topic": "s3_ecosystem"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_ecosystem_11",
+			"topic": "s3_ecosystem"
+		},
+		{
+			"at": "2026-12-17T05:07:21",
+			"d": 1,
+			"hints": 0,
+			"ms": 1500,
+			"ok": true,
+			"q": "s3_ecosystem_01",
+			"topic": "s3_ecosystem"
+		}
+	],
+	"avatar": {
+		"hair": "#2b1d14",
+		"hat": "none",
+		"outfit": "#e0524f",
+		"pet": "none",
+		"skin": "#f2c8a0"
+	},
+	"codex": {
+		"cx_m1_addsub": "2026-12-17T05:07:21",
+		"cx_m1_multable": "2026-12-17T05:07:21",
+		"cx_s3_ecosystem": "2026-12-17T05:07:21"
+	},
+	"decor": {},
+	"facility_stage": {
+		"math": 1
+	},
+	"inventory": {},
+	"minigames": {},
+	"missions": {
+		"daily": {
+			"d_correct8": {
+				"base": 0,
+				"claimed": false
+			},
+			"d_creation1": {
+				"base": 0,
+				"claimed": false
+			},
+			"d_minigame2": {
+				"base": 0,
+				"claimed": false
+			}
+		},
+		"daily_day": "2026-12-17",
+		"main_index": 2
+	},
+	"profile": {
+		"band": 3,
+		"coins": 645,
+		"created_at": "2026-12-17T05:07:21",
+		"exp": 45,
+		"level": 5,
+		"nickname": "학년바꿈",
+		"play_seconds": 0,
+		"tutorial_done": true,
+		"updated_at": "2026-12-17T05:07:21"
+	},
+	"schema_version": 1,
+	"stats": {
+		"answers": 34,
+		"correct": 33,
+		"creations": 0,
+		"hints": 1,
+		"minigames": 0,
+		"perfect_sessions": 7,
+		"purchases": 0,
+		"sessions": 8
+	},
+	"topics": {
+		"m1_addsub": {
+			"attempts": 8,
+			"correct": 8,
+			"correct_d2": 0,
+			"correct_d3": 0,
+			"last_played": "2026-12-17T05:07:21",
+			"level": 2,
+			"recent": [
+				1,
+				1,
+				1
+			],
+			"stars": 1,
+			"wrong_streak": 0
+		},
+		"m1_clock": {
+			"attempts": 4,
+			"correct": 4,
+			"correct_d2": 0,
+			"correct_d3": 0,
+			"last_played": "2026-12-17T05:07:21",
+			"level": 1,
+			"recent": [
+				1,
+				1,
+				1,
+				1
+			],
+			"stars": 0,
+			"wrong_streak": 0
+		},
+		"m1_multable": {
+			"attempts": 8,
+			"correct": 8,
+			"correct_d2": 0,
+			"correct_d3": 0,
+			"last_played": "2026-12-17T05:07:21",
+			"level": 2,
+			"recent": [
+				1,
+				1,
+				1
+			],
+			"stars": 1,
+			"wrong_streak": 0
+		},
+		"m1_pattern": {
+			"attempts": 4,
+			"correct": 4,
+			"correct_d2": 0,
+			"correct_d3": 0,
+			"last_played": "2026-12-17T05:07:21",
+			"level": 1,
+			"recent": [
+				1,
+				1,
+				1,
+				1
+			],
+			"stars": 0,
+			"wrong_streak": 0
+		},
+		"m1_shapes": {
+			"attempts": 4,
+			"correct": 4,
+			"correct_d2": 0,
+			"correct_d3": 0,
+			"last_played": "2026-12-17T05:07:21",
+			"level": 1,
+			"recent": [
+				1,
+				1,
+				1,
+				1
+			],
+			"stars": 0,
+			"wrong_streak": 0
+		},
+		"s3_ecosystem": {
+			"attempts": 6,
+			"correct": 5,
+			"correct_d2": 0,
+			"correct_d3": 0,
+			"last_played": "2026-12-17T05:07:21",
+			"level": 2,
+			"recent": [
+				1
+			],
+			"stars": 1,
+			"wrong_streak": 0
+		}
+	}
+}

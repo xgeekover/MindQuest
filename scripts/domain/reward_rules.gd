@@ -40,3 +40,16 @@ static func levelup_coins(new_level: int) -> int:
 ## 창작 활동(채점 없음) 참여 보상
 static func creation_reward() -> Dictionary:
 	return {"exp": 25, "coins": 10}
+
+
+## 주민 부탁 보상(고정값, ADR-014). 부탁 안에 든 학습·놀이 보상보다 작게 둔다:
+## 학습 세션 1번은 보통 코인 25~40(정답 코인 + 세션 보너스), 미니게임은 4~20이다.
+const REQUEST_REWARDS := {
+	"study": {"exp": 20, "coins": 12},
+	"minigame": {"exp": 15, "coins": 8},
+	"talk": {"exp": 10, "coins": 6},
+}
+
+
+static func request_reward(kind: String) -> Dictionary:
+	return REQUEST_REWARDS.get(kind, {"exp": 0, "coins": 0}).duplicate()

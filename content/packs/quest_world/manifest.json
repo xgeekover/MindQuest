@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "_doc": "퀘스트 세계(E3) 팩. 2장 이야기 퀘스트, 배움터 퀘스트(배움터마다 2개, 학년군은 band_alt), 주민 퀘스트(친밀도 하트 2개부터). 조건·행동 어휘는 ConditionEval·QuestRules에 고정되어 있다. 단계의 할 일 문장은 조건에서 만들고(QuestText), text는 짧은 안내 한 줄이다.",
+ "requires": [
+  "core",
+  "town_life"
+ ],
+ "files": {
+  "quests": [
+   "quests.json"
+  ]
+ }
+}

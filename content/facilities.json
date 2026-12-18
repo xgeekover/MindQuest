@@ -1,6 +1,7 @@
 [
  {
   "id": "math",
+  "core": true,
   "name": "수학 아카데미",
   "color": "#4F8EF7",
   "pos": [
@@ -119,6 +120,7 @@
  },
  {
   "id": "digital",
+  "core": true,
   "name": "디지털 센터",
   "color": "#22B8CF",
   "pos": [
@@ -223,6 +225,7 @@
  },
  {
   "id": "science",
+  "core": true,
   "name": "과학 연구소",
   "color": "#2EB872",
   "pos": [
@@ -297,7 +300,7 @@
    },
    {
     "id": "s3_ecosystem",
-    "band": 3,
+    "band": 2,
     "name": "생태계와 환경",
     "generator": false,
     "goal": ""
@@ -325,7 +328,7 @@
    },
    {
     "id": "s3_space",
-    "band": 3,
+    "band": 2,
     "name": "태양계와 별",
     "generator": false,
     "goal": ""
@@ -334,6 +337,7 @@
  },
  {
   "id": "library",
+  "core": true,
   "name": "지식 도서관",
   "color": "#F2A93B",
   "pos": [
@@ -431,6 +435,7 @@
  },
  {
   "id": "museum",
+  "core": true,
   "name": "역사 박물관",
   "color": "#A86ED8",
   "pos": [
@@ -535,6 +540,7 @@
  },
  {
   "id": "workshop",
+  "core": true,
   "name": "창작 공방",
   "color": "#F06292",
   "pos": [

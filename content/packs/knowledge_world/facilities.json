@@ -1,0 +1,128 @@
+[
+ {
+  "id": "forest_lab",
+  "core": false,
+  "region": "forest",
+  "name": "초록 숲 관찰소",
+  "color": "#43A047",
+  "pos": [
+   0,
+   0
+  ],
+  "guide": {
+   "name": "숲 해설사 초롱",
+   "lines": {
+    "1": [
+     "숲에서는 눈, 귀, 코로 천천히 살펴봐요.",
+     "모르는 열매는 먹지 않고 눈으로만 봐요."
+    ],
+    "2": [
+     "식물이 어디서 어떻게 사는지 같이 알아볼까요?",
+     "버섯과 곰팡이도 숲의 소중한 이웃이에요."
+    ],
+    "3": [
+     "잎 한 장 안에서도 많은 일이 일어나요.",
+     "뿌리, 줄기, 잎, 꽃이 하는 일을 살펴봐요."
+    ]
+   }
+  },
+  "desc": "숲의 생물과 식물을 관찰하며 배우는 곳이에요.",
+  "topics": [
+   {
+    "id": "fo1_forest",
+    "band": 1,
+    "name": "숲 속 관찰",
+    "generator": false,
+    "goal": "숲의 나무·열매·동물을 오감으로 살피고 숲 예절을 알아요.",
+    "source": "src_integrated_12"
+   },
+   {
+    "id": "fo2_plants",
+    "band": 2,
+    "name": "식물의 생활",
+    "generator": false,
+    "goal": "식물의 한살이와 여러 환경에 사는 식물을 알아요.",
+    "source": "src_sci_3_plants"
+   },
+   {
+    "id": "fo2_diverse",
+    "band": 2,
+    "name": "다양한 생물과 우리 생활",
+    "generator": false,
+    "goal": "균류·원생생물·세균의 특징과 쓰임을 알아요.",
+    "source": "src_sci_4_diverse"
+   },
+   {
+    "id": "fo3_plantparts",
+    "band": 3,
+    "name": "식물의 구조와 기능",
+    "generator": false,
+    "goal": "뿌리·줄기·잎·꽃·열매가 하는 일과 광합성을 알아요.",
+    "source": "src_sci_6_plants"
+   }
+  ]
+ },
+ {
+  "id": "sea_lab",
+  "core": false,
+  "region": "seashore",
+  "name": "바닷가 탐사소",
+  "color": "#039BE5",
+  "pos": [
+   0,
+   0
+  ],
+  "guide": {
+   "name": "바다 탐사대장 물결",
+   "lines": {
+    "1": [
+     "바다에 들어갈 때는 꼭 어른과 함께, 준비 운동부터 해요.",
+     "조개와 게는 살펴본 뒤 제자리에 놓아줘요."
+    ],
+    "2": [
+     "밀물과 썰물에 따라 갯벌이 드러났다 잠겼다 해요.",
+     "갯벌에는 작은 생물이 아주 많이 살아요."
+    ],
+    "3": [
+     "바닷가 절벽의 줄무늬는 오래된 이야기를 품고 있어요.",
+     "낮과 밤에 바람 방향이 왜 바뀔까요?"
+    ]
+   }
+  },
+  "desc": "바다와 갯벌, 지층과 날씨를 탐사하며 배우는 곳이에요.",
+  "topics": [
+   {
+    "id": "se1_seaside",
+    "band": 1,
+    "name": "바닷가 탐험과 물놀이 안전",
+    "generator": false,
+    "goal": "바닷가 생물을 살피고 물놀이 안전 수칙을 알아요.",
+    "source": "src_integrated_12"
+   },
+   {
+    "id": "se2_earthsea",
+    "band": 2,
+    "name": "지구와 바다",
+    "generator": false,
+    "goal": "육지와 바다의 특징, 밀물과 썰물, 갯벌의 가치를 알아요.",
+    "source": "src_sci_3_earthsea"
+   },
+   {
+    "id": "se3_strata",
+    "band": 3,
+    "name": "지층과 화석",
+    "generator": false,
+    "goal": "지층과 퇴적암이 만들어지는 과정과 화석을 알아요.",
+    "source": "src_sci_5_strata"
+   },
+   {
+    "id": "se3_weather",
+    "band": 3,
+    "name": "날씨와 우리 생활",
+    "generator": false,
+    "goal": "습도·이슬·구름·기압과 바닷가의 바람을 알아요.",
+    "source": "src_sci_5_weather"
+   }
+  ]
+ }
+]

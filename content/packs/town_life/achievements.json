@@ -1,0 +1,77 @@
+[
+ {
+  "id": "td_3",
+  "name": "마을이 깨어나요",
+  "desc": "마을 발전도가 3단계가 되었어요.",
+  "kind": "td_level",
+  "goal": 3,
+  "coins": 30
+ },
+ {
+  "id": "td_6",
+  "name": "활기찬 마을",
+  "desc": "마을 발전도가 6단계가 되었어요.",
+  "kind": "td_level",
+  "goal": 6,
+  "coins": 60
+ },
+ {
+  "id": "td_10",
+  "name": "모두의 마을",
+  "desc": "마을 발전도가 10단계가 되었어요.",
+  "kind": "td_level",
+  "goal": 10,
+  "coins": 120
+ },
+ {
+  "id": "requests_10",
+  "name": "든든한 이웃",
+  "desc": "주민 부탁을 10번 해결했어요.",
+  "kind": "stat",
+  "stat": "requests",
+  "goal": 10,
+  "coins": 30
+ },
+ {
+  "id": "requests_50",
+  "name": "마을의 해결사",
+  "desc": "주민 부탁을 50번 해결했어요.",
+  "kind": "stat",
+  "stat": "requests",
+  "goal": 50,
+  "coins": 80
+ },
+ {
+  "id": "heart_5",
+  "name": "단짝 친구",
+  "desc": "주민 한 명과 친밀도 하트 5개가 되었어요.",
+  "kind": "max_hearts",
+  "goal": 5,
+  "coins": 50
+ },
+ {
+  "id": "friends_all",
+  "name": "모두와 친구",
+  "desc": "마을 주민 모두와 하트 3개 이상이 되었어요.",
+  "kind": "friends",
+  "hearts": 3,
+  "goal": 4,
+  "coins": 60
+ },
+ {
+  "id": "upgrade_1",
+  "name": "더 멋진 배움터",
+  "desc": "배움터 하나를 발전 4단계로 키웠어요.",
+  "kind": "upgrades",
+  "goal": 1,
+  "coins": 40
+ },
+ {
+  "id": "upgrade_12",
+  "name": "배움터 박사",
+  "desc": "배움터 여섯 곳을 모두 발전 5단계로 키웠어요.",
+  "kind": "upgrades",
+  "goal": 12,
+  "coins": 150
+ }
+]

@@ -89,5 +89,8 @@ func test_shop_rules() -> void:
 	eq(Game.item_qty("decor_bench"), 2)
 	eq(String(Game.decor().get("2", "")), "decor_bench")
 	for it in Content.items():
+		if String(it.get("kind", "")) == "tool":
+			eq(int(it.get("price", 0)), 0, "도구는 팔지 않음(퀘스트로만): " + String(it["id"]))
+			continue
 		ok(int(it.get("price", 0)) > 0, "가격은 코인으로만: " + String(it["id"]))
 		ok(not it.has("cash") and not it.has("chance") and not it.has("random"), "현금·확률 필드 없음: " + String(it["id"]))

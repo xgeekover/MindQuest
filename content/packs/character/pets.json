@@ -1,0 +1,6 @@
+[
+ {"id": "pet_bird", "stages": [{"stage": 0, "need": 0}, {"stage": 1, "need": 30}, {"stage": 2, "need": 90}]},
+ {"id": "pet_puppy", "stages": [{"stage": 0, "need": 0}, {"stage": 1, "need": 30}, {"stage": 2, "need": 90}]},
+ {"id": "pet_kitty", "stages": [{"stage": 0, "need": 0}, {"stage": 1, "need": 30}, {"stage": 2, "need": 90}]},
+ {"id": "pet_robot", "stages": [{"stage": 0, "need": 0}, {"stage": 1, "need": 30}, {"stage": 2, "need": 90}]}
+]

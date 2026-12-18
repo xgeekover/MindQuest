@@ -91,7 +91,7 @@ func _spawn(text: String, kind: String, sound: bool = true) -> void:
 	match kind:
 		"achievement", "level":
 			color_key = "accent"
-		"codex", "mission":
+		"codex", "mission", "pet":
 			color_key = "success"
 		"warn":
 			color_key = "warn"
@@ -114,7 +114,7 @@ func _spawn(text: String, kind: String, sound: bool = true) -> void:
 	if sound:
 		if kind == "achievement":
 			Audio.play_sfx("achievement")
-		elif kind in ["codex", "mission"]:
+		elif kind in ["codex", "mission", "pet"]:
 			Audio.play_sfx("pop")
 	var tw := pc.create_tween()
 	if not Settings.reduce_motion:

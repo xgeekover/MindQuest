@@ -1,0 +1,4 @@
+[
+ {"id": "pet_child", "name": "쑥쑥 자라요", "desc": "함께 다닌 펫이 어린이로 자랐어요.", "kind": "pet_stage", "goal": 1, "coins": 30},
+ {"id": "pet_adult", "name": "든든한 친구", "desc": "함께 다닌 펫이 어른으로 자랐어요.", "kind": "pet_stage", "goal": 2, "coins": 60}
+]

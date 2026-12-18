@@ -1,0 +1,30 @@
+import json
+from openpyxl import load_workbook
+base='/mnt/project-files/mind-quest/docs/review/'
+wb=load_workbook(base+'교사_검수_목록_2.0.0.xlsx')
+rows=[]
+for ws in wb:
+    if ws.title in ('안내','출처'): continue
+    hdr=[c.value for c in ws[2]]
+    for r in range(3,ws.max_row+1):
+        d={'key':f'{ws.title}|{r}'}
+        for i,h in enumerate(hdr):
+            if h in ('검수 결과','의견') or h is None: continue
+            v=ws.cell(r,i+1).value
+            d[h]=v
+        rows.append(d)
+# sources
+s=wb['출처']; sh=[c.value for c in s[2]]
+src=[{'key':f'출처|{r}',**{h:s.cell(r,i+1).value for i,h in enumerate(sh) if h not in ('검수 결과','의견')}} for r in range(3,s.max_row+1)]
+json.dump(src,open(base+'ai_review_2/input/sources.json','w'),ensure_ascii=False,indent=1)
+lines=[json.dumps(d,ensure_ascii=False) for d in rows]
+total=sum(len(l.encode()) for l in lines); N=6; target=total/N
+batches=[[]]; acc=0
+for l in lines:
+    if acc>=target*len(batches) and len(batches)<N: batches.append([])
+    batches[-1].append(l); acc+=len(l.encode())
+for i,b in enumerate(batches,1):
+    open(base+f'ai_review_2/input/b{i}.jsonl','w').write('\n'.join(b)+'\n')
+    sheets=sorted({json.loads(x)['key'].split('|')[0] for x in b})
+    print(i,len(b),sum(len(x.encode()) for x in b),sheets)
+print('total',len(rows))

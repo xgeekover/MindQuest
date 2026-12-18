@@ -71,3 +71,43 @@ func test_all_minigames_play_through() -> void:
 			await _frames(1)
 	host.queue_free()
 	await _frames(1)
+
+
+## E4 프로젝트 만들기 활동: 틀린 카드는 놓이지 않고, 틀린 라운드는 점수에서 빠지며, 끝까지 하면 끝난다.
+func test_project_builder_rules() -> void:
+	var host := Control.new()
+	host.size = Vector2(1100, 560)
+	_tree().root.add_child(host)
+	var script: GDScript = load("res://scripts/ui/activities/project_builder.gd")
+	for pid in ["p_garden", "p_newspaper", "p_festival"]:
+		var info := Projects.activity_info(pid)
+		ok(not info.is_empty(), pid + " 활동 정보")
+		var mg = script.new()
+		mg.setup(info, 1, 77)
+		mg.finished.connect(_on_finished)
+		_result = {}
+		host.add_child(mg)
+		await _frames(2)
+		var n: int = mg.round_count()
+		ok(n >= 3 and n <= 8, pid + " 라운드 3~8개")
+		# 첫 라운드는 일부러 틀린다.
+		var r: Dictionary = mg.current_round()
+		if String(r["kind"]) == "order":
+			var cards: Array = r["cards"]
+			mg.tap_card_text(String(cards[cards.size() - 1]))
+			ok(not mg._placed.has(String(cards[cards.size() - 1])) or cards.size() == 1, pid + " 순서가 틀린 카드는 놓이지 않음")
+			for c in cards:
+				mg.tap_card_text(String(c))
+			eq(mg._placed.size(), cards.size(), pid + " 바른 순서로 다 놓음")
+		else:
+			mg.pick((int(r["answer"]) + 1) % Array(r["options"]).size())
+		eq(mg.score(), 0, pid + " 틀린 라운드는 점수에 안 들어감")
+		mg.next_round()
+		mg.auto_play_for_test()
+		await _frames(2)
+		eq(_result.get("kind", ""), "score", pid + " 끝까지 하면 finished")
+		eq(int(_result.get("max", -1)), n, pid + " 최대 = 라운드 수")
+		eq(int(_result.get("score", -1)), n - 1, pid + " 점수 = 한 번에 맞힌 라운드 수")
+		mg.queue_free()
+		await _frames(1)
+	host.queue_free()

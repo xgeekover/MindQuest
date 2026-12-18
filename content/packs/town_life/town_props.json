@@ -1,0 +1,365 @@
+[
+ {
+  "id": "lamp_math_in0",
+  "model": "lamp",
+  "min_td": 2,
+  "pos": [
+   -2.4,
+   -9.0
+  ],
+  "rot": 0
+ },
+ {
+  "id": "lamp_math_in1",
+  "model": "lamp",
+  "min_td": 2,
+  "pos": [
+   2.4,
+   -9.0
+  ],
+  "rot": 0
+ },
+ {
+  "id": "lamp_library_in0",
+  "model": "lamp",
+  "min_td": 2,
+  "pos": [
+   2.4,
+   9.0
+  ],
+  "rot": 0
+ },
+ {
+  "id": "lamp_library_in1",
+  "model": "lamp",
+  "min_td": 2,
+  "pos": [
+   -2.4,
+   9.0
+  ],
+  "rot": 0
+ },
+ {
+  "id": "bench_plaza_0",
+  "model": "bench",
+  "min_td": 3,
+  "pos": [
+   9.2,
+   0.0
+  ],
+  "rot": -90.0
+ },
+ {
+  "id": "bench_plaza_1",
+  "model": "bench",
+  "min_td": 3,
+  "pos": [
+   -4.6,
+   7.97
+  ],
+  "rot": 150.0
+ },
+ {
+  "id": "flowerbed_plaza_0",
+  "model": "flowerbed",
+  "min_td": 3,
+  "pos": [
+   4.8,
+   8.31
+  ],
+  "rot": -150.0
+ },
+ {
+  "id": "flowerbed_plaza_1",
+  "model": "flowerbed",
+  "min_td": 3,
+  "pos": [
+   -4.8,
+   -8.31
+  ],
+  "rot": 30.0
+ },
+ {
+  "id": "flower_cart",
+  "model": "flower_cart",
+  "min_td": 4,
+  "pos": [
+   -16.0,
+   0.5
+  ],
+  "rot": 90,
+  "solid": [
+   1.8,
+   1.4
+  ]
+ },
+ {
+  "id": "fountain",
+  "model": "fountain",
+  "min_td": 5,
+  "pos": [
+   17.0,
+   0.0
+  ],
+  "rot": 0,
+  "solid": [
+   2.6,
+   2.6
+  ]
+ },
+ {
+  "id": "lamp_digital_in0",
+  "model": "lamp",
+  "min_td": 6,
+  "pos": [
+   6.59,
+   -6.58
+  ],
+  "rot": 0
+ },
+ {
+  "id": "lamp_digital_in1",
+  "model": "lamp",
+  "min_td": 6,
+  "pos": [
+   8.99,
+   -2.42
+  ],
+  "rot": 0
+ },
+ {
+  "id": "lamp_science_in0",
+  "model": "lamp",
+  "min_td": 6,
+  "pos": [
+   8.99,
+   2.42
+  ],
+  "rot": 0
+ },
+ {
+  "id": "lamp_science_in1",
+  "model": "lamp",
+  "min_td": 6,
+  "pos": [
+   6.59,
+   6.58
+  ],
+  "rot": 0
+ },
+ {
+  "id": "lamp_museum_in0",
+  "model": "lamp",
+  "min_td": 6,
+  "pos": [
+   -6.59,
+   6.58
+  ],
+  "rot": 0
+ },
+ {
+  "id": "lamp_museum_in1",
+  "model": "lamp",
+  "min_td": 6,
+  "pos": [
+   -8.99,
+   2.42
+  ],
+  "rot": 0
+ },
+ {
+  "id": "lamp_workshop_in0",
+  "model": "lamp",
+  "min_td": 6,
+  "pos": [
+   -8.99,
+   -2.42
+  ],
+  "rot": 0
+ },
+ {
+  "id": "lamp_workshop_in1",
+  "model": "lamp",
+  "min_td": 6,
+  "pos": [
+   -6.59,
+   -6.58
+  ],
+  "rot": 0
+ },
+ {
+  "id": "stationery_shop",
+  "model": "shop",
+  "min_td": 7,
+  "pos": [
+   -21.0,
+   0.0
+  ],
+  "rot": 90,
+  "label": "도란 문구점",
+  "solid": [
+   4.4,
+   3.6
+  ]
+ },
+ {
+  "id": "bench_fountain_0",
+  "model": "bench",
+  "min_td": 7,
+  "pos": [
+   14.2,
+   3.4
+  ],
+  "rot": -110
+ },
+ {
+  "id": "bench_fountain_1",
+  "model": "bench",
+  "min_td": 7,
+  "pos": [
+   14.2,
+   -3.4
+  ],
+  "rot": -70
+ },
+ {
+  "id": "lamp_math_out0",
+  "model": "lamp",
+  "min_td": 8,
+  "pos": [
+   -2.4,
+   -16.0
+  ],
+  "rot": 0
+ },
+ {
+  "id": "lamp_math_out1",
+  "model": "lamp",
+  "min_td": 8,
+  "pos": [
+   2.4,
+   -16.0
+  ],
+  "rot": 0
+ },
+ {
+  "id": "lamp_digital_out0",
+  "model": "lamp",
+  "min_td": 8,
+  "pos": [
+   12.66,
+   -10.08
+  ],
+  "rot": 0
+ },
+ {
+  "id": "lamp_digital_out1",
+  "model": "lamp",
+  "min_td": 8,
+  "pos": [
+   15.06,
+   -5.92
+  ],
+  "rot": 0
+ },
+ {
+  "id": "lamp_science_out0",
+  "model": "lamp",
+  "min_td": 8,
+  "pos": [
+   15.06,
+   5.92
+  ],
+  "rot": 0
+ },
+ {
+  "id": "lamp_science_out1",
+  "model": "lamp",
+  "min_td": 8,
+  "pos": [
+   12.66,
+   10.08
+  ],
+  "rot": 0
+ },
+ {
+  "id": "lamp_library_out0",
+  "model": "lamp",
+  "min_td": 8,
+  "pos": [
+   2.4,
+   16.0
+  ],
+  "rot": 0
+ },
+ {
+  "id": "lamp_library_out1",
+  "model": "lamp",
+  "min_td": 8,
+  "pos": [
+   -2.4,
+   16.0
+  ],
+  "rot": 0
+ },
+ {
+  "id": "lamp_museum_out0",
+  "model": "lamp",
+  "min_td": 8,
+  "pos": [
+   -12.66,
+   10.08
+  ],
+  "rot": 0
+ },
+ {
+  "id": "lamp_museum_out1",
+  "model": "lamp",
+  "min_td": 8,
+  "pos": [
+   -15.06,
+   5.92
+  ],
+  "rot": 0
+ },
+ {
+  "id": "lamp_workshop_out0",
+  "model": "lamp",
+  "min_td": 8,
+  "pos": [
+   -15.06,
+   -5.92
+  ],
+  "rot": 0
+ },
+ {
+  "id": "lamp_workshop_out1",
+  "model": "lamp",
+  "min_td": 8,
+  "pos": [
+   -12.66,
+   -10.08
+  ],
+  "rot": 0
+ },
+ {
+  "id": "plaza_banners",
+  "model": "banners",
+  "min_td": 9,
+  "pos": [
+   0,
+   0
+  ],
+  "rot": 0
+ },
+ {
+  "id": "festival_lights",
+  "model": "festival",
+  "min_td": 10,
+  "pos": [
+   0,
+   0
+  ],
+  "rot": 0
+ }
+]

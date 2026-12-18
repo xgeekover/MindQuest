@@ -26,22 +26,21 @@ func _on_profile_loaded() -> void:
 func ensure_daily() -> void:
 	if not Game.has_profile():
 		return
-	var m: Dictionary = Game.data["missions"]
-	if String(m.get("daily_day", "")) == today() and not m.get("daily", {}).is_empty():
+	var ms := Game.state.missions
+	if ms.daily_day() == today() and not ms.daily().is_empty():
 		return
-	m["daily_day"] = today()
 	var picked := DailyMissions.pick(today(), Content.daily_pool(), DAILY_COUNT)
 	var daily := {}
 	for mission in picked:
 		daily[mission["id"]] = {"base": _metric(mission), "claimed": false}
-	m["daily"] = daily
+	ms.reset_daily(today(), daily)
 	Game.mark_dirty()
 
 
 func _metric(mission: Dictionary) -> int:
 	var key := String(mission.get("stat", ""))
 	if key == "codex":
-		return Game.data["codex"].size()
+		return Game.state.learning.codex_count()
 	return Game.stat(key)
 
 
@@ -49,7 +48,7 @@ func daily_list() -> Array:
 	var out: Array = []
 	if not Game.has_profile():
 		return out
-	var daily: Dictionary = Game.data["missions"].get("daily", {})
+	var daily: Dictionary = Game.state.missions.daily()
 	for mission in Content.daily_pool():
 		if daily.has(mission["id"]):
 			var st: Dictionary = daily[mission["id"]]
@@ -61,7 +60,7 @@ func daily_list() -> Array:
 func claim_daily(mission_id: String) -> bool:
 	for entry in daily_list():
 		if entry["mission"]["id"] == mission_id and not entry["claimed"] and entry["count"] >= entry["goal"]:
-			Game.data["missions"]["daily"][mission_id]["claimed"] = true
+			Game.state.missions.mark_daily_claimed(mission_id)
 			Progression.grant_exp(int(entry["mission"].get("exp", 30)))
 			Progression.grant_coins(int(entry["mission"].get("coins", 20)))
 			Game.mark_dirty()
@@ -71,8 +70,16 @@ func claim_daily(mission_id: String) -> bool:
 	return false
 
 
+## 메인 미션은 순서대로 진행한다. 진행은 끝낸 미션 id 목록(main_done)으로 저장하고(ADR-008),
+## 화면에 쓰는 "몇 번째인가"는 콘텐츠 순서에서 처음으로 끝나지 않은 미션의 위치로 계산한다.
 func main_index() -> int:
-	return int(Game.data.get("missions", {}).get("main_index", 0))
+	if not Game.has_profile():
+		return 0
+	var mains := Content.main_missions()
+	for i in mains.size():
+		if not Game.state.missions.is_main_done(String(mains[i]["id"])):
+			return i
+	return mains.size()
 
 
 func current_main() -> Dictionary:
@@ -89,7 +96,7 @@ func is_main_done(mission: Dictionary) -> bool:
 		"facility_stage":
 			return Progression.facility_stage(String(c["facility"])) >= int(c.get("stage", 1))
 		"all_stage":
-			for f in Content.facilities():
+			for f in Content.core_facilities():
 				if Progression.facility_stage(f["id"]) < int(c.get("stage", 1)):
 					return false
 			return true
@@ -111,7 +118,7 @@ func _on_change() -> void:
 		var m := current_main()
 		if m.is_empty() or not is_main_done(m):
 			break
-		Game.data["missions"]["main_index"] = main_index() + 1
+		Game.state.missions.mark_main_done(String(m["id"]))
 		Progression.grant_exp(int(m.get("exp", 50)))
 		Progression.grant_coins(int(m.get("coins", 30)))
 		Game.mark_dirty()

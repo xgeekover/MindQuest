@@ -191,7 +191,8 @@ func test_04_tutorial_dialogue() -> void:
 
 func test_05_all_menus_open_and_close() -> void:
 	var expect := {"bag": BagPanel, "shop": ShopPanel, "missions": MissionsPanel, "codex": CodexPanel,
-		"achievements": AchievementsPanel, "progress": ProgressPanel, "settings": SettingsPanel}
+		"achievements": AchievementsPanel, "progress": ProgressPanel, "settings": SettingsPanel,
+		"town": TownPanel, "quests": QuestPanel, "projects": ProjectPanel}
 	for id in expect.keys():
 		main.open_menu(id)
 		await _frames(2)
@@ -229,10 +230,251 @@ func test_05b_no_shortcuts_and_camera_buttons() -> void:
 	# 창이 열려 있으면 카메라 버튼이 꺼진다.
 	main.open_menu("bag")
 	await _frames(2)
-	var b := _find_button(main.hud, "크게")
-	ok(b != null and b.disabled, "창이 열리면 카메라 버튼 꺼짐")
+	# 2.0.0부터 창이 열리면 HUD 자체를 숨긴다(드로우콜 R-15). 버튼도 꺼져 있어야 한다.
+	ok(not main.hud.visible, "창이 열리면 HUD 숨김")
+	var hidden_b: Button = null
+	for b2 in main.hud.find_children("*", "Button", true, false):
+		if (b2 as Button).text == "크게":
+			hidden_b = b2
+	ok(hidden_b != null and hidden_b.disabled, "창이 열리면 카메라 버튼 꺼짐")
 	_press(main.top_modal(), "닫기")
 	await _frames(3)
+	ok(main.hud.visible, "창을 닫으면 HUD 다시 보임")
+	ok(hidden_b != null and not hidden_b.disabled, "창을 닫으면 카메라 버튼 켜짐")
+
+
+func test_05c_town_board_and_requests() -> void:
+	# E2: 마을 게시판 → 마을 정보 창 → 미션 창의 주민 부탁, 대화창의 하트
+	var board: RequestBoard = main.world.board
+	ok(board != null and board.is_in_group("interactable"), "마을 게시판 있음")
+	eq(String(board.interact_info()["kind"]), "board")
+	board.interact()
+	await _frames(3)
+	ok(main.top_modal() is TownPanel, "게시판 → 마을 정보 창")
+	ok(_find_button(main.top_modal(), "미션 창 열기") != null, "미션 창으로 가는 버튼")
+	ok(_press(main.top_modal(), "미션 창 열기"))
+	await _frames(4)
+	var mp = main.top_modal()
+	ok(mp is MissionsPanel, "미션 창으로 바뀜")
+	ok(_label_has(mp, "주민 부탁"), "미션 창에 주민 부탁")
+	eq(main.modal_holder.get_child_count(), 1, "창은 하나만")
+	_press(mp, "닫기")
+	await _frames(3)
+	var npc := ""
+	for e in TownLife.request_list():
+		npc = String(e["npc"])
+	EventBus.talk_to_npc.emit(npc)
+	await _frames(3)
+	var d = main.top_modal()
+	ok(d is DialoguePanel, "부탁한 주민과 대화")
+	ok(_label_has(d, "친밀도"), "대화창에 친밀도")
+	for l in d.find_children("*", "Label", true, false):
+		if (l as Label).text.begins_with("친밀도"):
+			ok((l as Label).size.x > 200.0, "친밀도 안내가 한 글자씩 줄바꿈되지 않음(폭 %d)" % int((l as Label).size.x))
+	ok(_label_has(d, "부탁"), "대화창에 부탁")
+	_press(d, "닫기")
+	await _frames(3)
+	ok(main.top_modal() == null)
+
+
+func test_05d_quests_offer_story_tracker() -> void:
+	# E3: 배움터를 복구하면 선생님이 퀘스트를 주고(대화창 "받기"), 시작 대사가 뜨고, 화면 위 추적 칸에 할 일이 보인다.
+	var guard := 0
+	while Progression.facility_stage("math") < 1 and guard < 10:
+		Learning.start_session("math", _band_topic("math"))
+		while not Learning.is_finished():
+			Learning.submit(_answer_for(Learning.current_question()), 0, 1000)
+		Learning.finish_session()
+		guard += 1
+	await _frames(2)
+	ok(Progression.facility_stage("math") >= 1, "수학 아카데미 1단계")
+	ok(Quests.available_ids("npc_math").has("q_math_1"), "선생님이 줄 퀘스트")
+	var qb := _find_button(main.hud, "새 퀘스트", false)
+	ok(qb != null, "추적 칸: 새 퀘스트 안내")
+	ok(main.world.npcs["npc_math"]._mark.visible, "선생님 머리 위 표시")
+	EventBus.talk_to_npc.emit("npc_math")
+	await _frames(3)
+	var d = main.top_modal()
+	ok(d is DialoguePanel, "선생님과 대화")
+	ok(_label_has(d, "퀘스트:"), "대화창에 퀘스트 제안")
+	ok(_press(d, "받기"), "대화창에서 받기")
+	await _frames(4)
+	ok(Quests.is_active("q_math_1"), "퀘스트 시작")
+	var st = main.top_modal()
+	ok(st is QuestStoryPanel, "시작 대사 창")
+	var pages := 0
+	while _find_button(st, "다음") != null and pages < 10:
+		_press(st, "다음")
+		pages += 1
+		await _frames(1)
+	ok(_press(st, "알겠어!"), "대사 끝")
+	await _frames(3)
+	ok(main.top_modal() == null, "대사 창 닫힘")
+	var tb := _find_button(main.hud, "퀘스트 ", false)
+	ok(tb != null and tb.text.contains("연습 문제"), "추적 칸에 퀘스트 이름: %s" % (tb.text if tb else ""))
+	ok(tb != null and not tb.text.contains("·"), "추적 칸에 주아 글꼴에 없는 글자 없음")
+	ok(tb != null and tb.size.x <= 780.0, "추적 칸이 화면을 넘지 않음")
+	ok(tb != null and tb.size.x >= 300.0, "추적 칸 글자가 보일 만큼 넓음(폭 %d)" % (int(tb.size.x) if tb else 0))
+	ok(_press(main.hud, "퀘스트 ", false), "추적 칸 누르기")
+	await _frames(3)
+	var qp = main.top_modal()
+	ok(qp is QuestPanel, "퀘스트 창")
+	ok(_label_has(qp, "진행 중인 퀘스트 1개"))
+	ok(_label_has(qp, "화면에 보는 중"))
+	ok(_label_has(qp, "할 일:"))
+	_press(qp, "닫기")
+	await _frames(3)
+	ok(main.top_modal() == null)
+
+
+func _study(fid: String, topic: String) -> void:
+	Learning.start_session(fid, topic)
+	while not Learning.is_finished():
+		Learning.submit(_answer_for(Learning.current_question()), 0, 1000)
+	Learning.finish_session()
+
+
+func _close_story_if_any() -> void:
+	await _frames(3)
+	var st = main.top_modal()
+	if st is QuestStoryPanel:
+		var pages := 0
+		while _find_button(st, "다음") != null and pages < 12:
+			_press(st, "다음")
+			pages += 1
+			await _frames(1)
+		_press(st, "알겠어!")
+		await _frames(3)
+
+
+func test_05e_project_board_make_present_rate() -> void:
+	# E4: 게시판 → 시작하기 → 준비 대화(계획 카드) → 조사 → 만들기(활동 창) → 발표(대화창 버튼) → 자기 평가 창
+	# → 마을에 텃밭 → 도감 "프로젝트 기록" 탭 → 보호자 화면 기록. 사람이 누르는 버튼으로 진행한다.
+	ok(main.world.project_board != null, "마을에 프로젝트 게시판")
+	for fid in ["science", "math", "workshop"]:
+		var guard := 0
+		while Progression.facility_stage(fid) < 1 and guard < 12:
+			_study(fid, _band_topic(fid))
+			guard += 1
+	await _frames(2)
+	ok(Projects.available_ids().has("p_garden"), "텃밭 프로젝트 시작 가능")
+	main.world.refresh_highlights()
+	ok(main.world.project_board._mark.visible, "게시판 위 느낌표")
+	main.world.project_board.interact()
+	await _frames(3)
+	var bp = main.top_modal()
+	ok(bp is ProjectPanel, "게시판을 누르면 프로젝트 창")
+	ok(_label_has(bp, "교사 검수 전"), "검수 상태 표시(매니페스트 drafted)")
+	ok(_press(bp, "시작하기"), "시작하기 버튼")
+	await _frames(3)
+	ok(Projects.is_active("p_garden"), "프로젝트 시작")
+	ok(main.top_modal() is QuestStoryPanel, "시작하면 게시판을 닫고 시작 대사")
+	await _close_story_if_any()
+	main.open_menu("projects")
+	await _frames(3)
+	bp = main.top_modal()
+	ok(bp is ProjectPanel and _label_has(bp, "1 준비: 지금"), "단계 칩")
+	_press(bp, "닫기")
+	await _frames(3)
+	ok(main.world.npcs["npc_science"]._mark.visible, "준비 단계 주민 표시")
+	EventBus.talk_to_npc.emit("npc_science")
+	await _frames(3)
+	var d = main.top_modal()
+	ok(d is DialoguePanel and _label_has(d, "텃밭"), "대화창에 계획 카드")
+	_press(d, "고마워!")
+	await _frames(3)
+	eq(Projects.phase("p_garden"), "research")
+	for r in Projects.summary("p_garden")["research"]:
+		_study(String(r["facility"]), String(r["topic"]))
+	eq(Projects.phase("p_garden"), "make", "조사 끝 → 만들기")
+	main.open_menu("projects")
+	await _frames(3)
+	bp = main.top_modal()
+	ok(_press(bp, "만들기 시작"), "만들기 시작 버튼")
+	await _frames(3)
+	var h = main.top_modal()
+	ok(h is MinigameHost and h._game != null, "만들기 활동 창")
+	if h is MinigameHost and h._game:
+		h._game.auto_play_for_test()
+		var t0 := Time.get_ticks_msec()
+		while Time.get_ticks_msec() - t0 < 3000 and _find_button(h, "프로젝트로 돌아가기") == null:
+			await _frames(1)
+		ok(_label_has(h, "만들기 완성!"), "만들기 결과 화면")
+		ok(_label_has(h, "한 번에 맞힌 라운드"), "라운드 기록")
+		_press(h, "프로젝트로 돌아가기")
+		await _frames(4)
+	eq(Projects.phase("p_garden"), "present", "만들기 끝 → 발표")
+	var back = main.top_modal()
+	ok(back is ProjectPanel, "만들기를 닫으면 게시판으로 돌아옴")
+	if back:
+		_press(back, "닫기")
+		await _frames(3)
+	var who := Projects.present_target("p_garden")
+	EventBus.talk_to_npc.emit(who)
+	await _frames(3)
+	d = main.top_modal()
+	ok(d is DialoguePanel and _label_has(d, "프로젝트 발표"), "발표 주민 대화창에 발표 카드")
+	ok(_press(d, "발표하기"), "발표하기 버튼")
+	await _frames(6)
+	ok(Projects.is_done("p_garden"), "발표로 완성")
+	var pp = main.top_modal()
+	ok(pp is ProjectPresentPanel, "발표·자기 평가 창")
+	var pages := 0
+	while pp and _find_button(pp, "다음") != null and pages < 12:
+		_press(pp, "다음")
+		pages += 1
+		await _frames(1)
+	ok(pp != null and _label_has(pp, "달라지지 않아요"), "별이 보상을 바꾸지 않는다는 안내")
+	var coins := Game.coins()
+	ok(pp and _press(pp, "별 2개", false), "자기 평가 별 2개")
+	await _frames(3)
+	eq(int(Game.state.projects.record("p_garden")["self"]), 2, "별 기록")
+	eq(Game.coins(), coins, "별을 골라도 코인 그대로")
+	if main.top_modal():
+		main.close_all_modals()
+		await _frames(3)
+	ok(main.world.project_outputs["b_garden"].visible, "마을에 텃밭이 생김")
+	main.open_menu("codex")
+	await _frames(3)
+	var cx = main.top_modal()
+	ok(_press(cx, "프로젝트 기록", false), "도감 프로젝트 기록 탭")
+	await _frames(2)
+	ok(_find_button(cx, "마을 텃밭 기록") != null, "프로젝트 기록 카드(열림)")
+	ok(_find_button(cx, "잠김 · '우리 마을 신문' 프로젝트 끝내기") != null, "다른 학년군 기록은 잠김 안내")
+	_press(cx, "닫기")
+	await _frames(3)
+	var lines := ProgressPanel.project_lines()
+	ok(not lines.is_empty() and str(lines).contains("별 2"), "보호자 화면 기록(보기 전용): %s" % str(lines))
+
+
+func _band_topic(fid: String) -> String:
+	for t in Content.facility(fid)["topics"]:
+		if int(t["band"]) == Game.band():
+			return String(t["id"])
+	return ""
+
+
+func _answer_for(q: Dictionary):
+	match String(q["type"]):
+		"choice": return int(q["answer"])
+		"number": return AnswerChecker.answer_text(q).trim_suffix(String(q.get("unit", "")))
+		"match":
+			var dd := {}
+			for p in q["answer"]:
+				dd[p[0]] = p[1]
+			return dd
+		"text": return q["answer"][0]
+		_: return q["answer"]
+
+
+func _label_has(root: Node, text: String) -> bool:
+	for l in root.find_children("*", "Label", true, false):
+		if (l as Label).text.contains(text):
+			return true
+	for r in root.find_children("*", "RichTextLabel", true, false):
+		if (r as RichTextLabel).text.contains(text):
+			return true
+	return false
 
 
 func test_06_shop_bag_decor() -> void:
@@ -401,6 +643,10 @@ func test_07_facility_to_quiz_flow() -> void:
 
 
 func test_08_every_topic_through_ui() -> void:
+	# 출제는 무작위라 시드를 고정하지 않으면 order 유형이 한 번도 안 나오는 경우가 있었다
+	# (1.1.0에서도 6번 중 1번 실패 확인, 2026-12-17). 같은 시드로 늘 같은 문항이 나오게 한다.
+	var saved_seed := Learning.rng.seed
+	Learning.rng.seed = 20261217
 	var types := {}
 	var visuals := {}
 	var n := 0
@@ -437,6 +683,7 @@ func test_08_every_topic_through_ui() -> void:
 	for ty in ["choice", "ox", "number", "order", "match"]:
 		ok(types.has(ty), "문항 유형 화면: " + ty)
 	ok(visuals.has("clock:"), "시계 그림")
+	Learning.rng.seed = saved_seed
 
 
 func test_09_every_question_renders() -> void:

@@ -1,0 +1,106 @@
+extends "res://tests/test_case.gd"
+## 정적 안전 검사 (T-E1-16, ADR-015, CP-01). 코드 글자를 직접 읽어 금지된 사용을 찾는다.
+## 주석 줄(#로 시작)은 보지 않는다.
+
+## CP-01: 네트워크·외부 연결 API 금지(오프라인 전용, 아이 개인정보 보호).
+const NETWORK_APIS := ["HTTPRequest", "HTTPClient", "StreamPeerTCP", "StreamPeerTLS", "TCPServer",
+	"PacketPeerUDP", "UDPServer", "WebSocketPeer", "WebSocketMultiplayerPeer", "WebRTCPeerConnection",
+	"WebRTCMultiplayerPeer", "ENetMultiplayerPeer", "ENetConnection", "MultiplayerPeer", "DTLSServer",
+	"OS.shell_open", "JavaScriptBridge", "IP.resolve_hostname"]
+## Domain 계층(순수 규칙)이 쓰면 안 되는 것: 장면 트리·자동 로드·파일 입출력.
+const DOMAIN_BANNED := ["get_tree(", "Engine.get_singleton", "Engine.get_main_loop", "FileAccess", "DirAccess",
+	"ResourceLoader", "extends Node", "extends Control", "extends Resource", "ProjectSettings"]
+const AUTOLOADS := ["EventBus", "Settings", "Content", "Game", "Progression", "Learning", "Missions",
+	"Achievements", "Audio", "Tts", "TownLife", "Quests", "Projects", "Studio", "Character"]
+
+
+func _files(dir: String, out: Array = []) -> Array:
+	var d := DirAccess.open(dir)
+	if d == null:
+		return out
+	for sub in d.get_directories():
+		_files(dir.path_join(sub), out)
+	for f in d.get_files():
+		if f.ends_with(".gd"):
+			out.append(dir.path_join(f))
+	return out
+
+
+## [줄 번호, 줄] 목록. 주석 줄은 뺀다.
+func _code_lines(path: String) -> Array:
+	var out: Array = []
+	var lines := FileAccess.get_file_as_string(path).split("\n")
+	for i in lines.size():
+		var t := lines[i].strip_edges()
+		if t.is_empty() or t.begins_with("#"):
+			continue
+		out.append([i + 1, lines[i]])
+	return out
+
+
+func test_no_network_apis() -> void:
+	var hits: Array = []
+	var files := _files("res://scripts")
+	ok(files.size() > 50, "검사한 스크립트 %d개" % files.size())
+	for f in files:
+		for pair in _code_lines(f):
+			for api in NETWORK_APIS:
+				if (pair[1] as String).contains(api):
+					hits.append("%s:%d %s" % [f, pair[0], api])
+	eq(hits, [], "네트워크 API 없음(CP-01)")
+
+
+func test_no_game_data_outside_game() -> void:
+	var hits: Array = []
+	for f in _files("res://scripts"):
+		if f == "res://scripts/autoload/game.gd":
+			continue
+		for pair in _code_lines(f):
+			if (pair[1] as String).contains("Game.data"):
+				hits.append("%s:%d" % [f, pair[0]])
+	eq(hits, [], "Game.data는 game.gd 밖에서 쓰지 않음(ADR-015, 상태는 슬라이스로)")
+
+
+func test_no_creation_export() -> void:
+	# OD-07 A: 창작물은 게임 안 보관함에만 둔다. PC로 내보내기(파일 대화상자·이미지/소리 파일 쓰기)를 하지 않는다.
+	var hits: Array = []
+	for f in _files("res://scripts"):
+		for pair in _code_lines(f):
+			for api in ["FileDialog", "save_png", "save_jpg", "save_webp", "save_to_wav", "OS.shell_open"]:
+				if (pair[1] as String).contains(api):
+					hits.append("%s:%d %s" % [f, pair[0], api])
+	eq(hits, [], "작품 내보내기 API 없음(OD-07 A)")
+
+
+func test_domain_is_pure() -> void:
+	var hits: Array = []
+	var files := _files("res://scripts/domain")
+	ok(files.size() >= 15, "Domain 스크립트 %d개" % files.size())
+	var rx := RegEx.new()
+	rx.compile("\\b(" + "|".join(PackedStringArray(AUTOLOADS)) + ")\\.")
+	for f in files:
+		for pair in _code_lines(f):
+			var line: String = pair[1]
+			for b in DOMAIN_BANNED:
+				if line.contains(b):
+					hits.append("%s:%d %s" % [f, pair[0], b])
+			var m := rx.search(line)
+			if m:
+				hits.append("%s:%d 자동 로드 %s" % [f, pair[0], m.get_string(1)])
+	eq(hits, [], "Domain은 트리·자동 로드·파일을 쓰지 않음")
+
+
+func test_guard_catches_violations() -> void:
+	# 검사 자체가 동작하는지: 일부러 어긴 글을 임시 파일로 만들어 본다.
+	var dir := "user://test_guard"
+	DirAccess.make_dir_recursive_absolute(dir)
+	var p := dir.path_join("bad.gd")
+	var fa := FileAccess.open(p, FileAccess.WRITE)
+	fa.store_string("# HTTPRequest 주석은 괜찮다\nvar h := HTTPRequest.new()\nvar x = Game.data\n")
+	fa.close()
+	var lines := _code_lines(p)
+	eq(lines.size(), 2, "주석 줄은 뺌")
+	ok((lines[0][1] as String).contains("HTTPRequest"), "네트워크 사용 잡음")
+	ok((lines[1][1] as String).contains("Game.data"), "Game.data 사용 잡음")
+	DirAccess.remove_absolute(p)
+	DirAccess.remove_absolute(dir)

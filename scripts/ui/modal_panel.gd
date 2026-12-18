@@ -9,6 +9,9 @@ var title_text := ""
 var panel_size := Vector2(1040, 620)
 var closable := true
 var accent := Color(0, 0, 0, 0)     # 제목 줄 색(시설 색 등). 투명이면 기본
+## 큰 창(가방·상점)은 열려 있는 동안 뒤의 3D 화면을 한 장으로 멈춰 둔다(드로우콜 R-15).
+## 창 안에서 바꾼 것이 마을에 바로 보여야 하는 창(장식·설정 등)은 false로 둔다.
+var freeze_world := false
 var body: VBoxContainer
 var frame: PanelContainer
 var _title_label: Label

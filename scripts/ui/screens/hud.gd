@@ -1,14 +1,15 @@
 class_name Hud
 extends Control
 ## 마을 화면 HUD: 왼쪽 위 별명·레벨·EXP, 오른쪽 위 코인·마을 등급, 가운데 위 현재 목표,
-## 아래 가운데 상호작용 안내, 맨 아래 메뉴 버튼 7개, 왼쪽 가운데 카메라 버튼 4개.
+## 아래 가운데 상호작용 안내, 맨 아래 메뉴 버튼 8개, 왼쪽 가운데 카메라 버튼 4개.
+## E3: 목표 아래에 퀘스트 추적 칸(버튼) 하나. 누르면 퀘스트 창이 열린다.
 ## 1.1.0부터 단축키 대신 모든 조작을 눈에 보이는 버튼으로 한다.
 
 signal menu_requested(id: String)
 signal camera_requested(action: String)
 
 const MENUS := [
-	["bag", "가방"], ["shop", "상점"], ["missions", "미션"], ["codex", "도감"],
+	["bag", "가방"], ["shop", "상점"], ["missions", "미션"], ["quests", "퀘스트"], ["codex", "도감"],
 	["achievements", "업적"], ["progress", "학습 기록"], ["settings", "설정"],
 ]
 const CAMERA_BUTTONS := [
@@ -22,6 +23,8 @@ var _exp_label: Label
 var _coin_label: Label
 var _grade_label: Label
 var _goal_label: Label
+var _quest_btn: Button
+const QUEST_MAX_W := 760.0
 var _hint_box: PanelContainer
 var _hint_label: Label
 var _hint_btn: Button
@@ -41,6 +44,7 @@ func _ready() -> void:
 	EventBus.mission_updated.connect(refresh)
 	EventBus.profile_loaded.connect(refresh)
 	EventBus.interact_target_changed.connect(_on_target)
+	EventBus.quests_changed.connect(refresh)
 
 
 func rebuild() -> void:
@@ -87,19 +91,26 @@ func _build() -> void:
 	_grade_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	trv.add_child(_grade_label)
 
-	# 가운데 위: 목표
-	var tc := CenterContainer.new()
+	# 가운데 위: 목표(1장 미션) + 퀘스트 추적 칸(E3)
+	var tc := VBoxContainer.new()
 	add_child(tc)
-	tc.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	tc.offset_top = 16
-	tc.offset_bottom = 70
+	tc.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 16)
+	tc.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	tc.alignment = BoxContainer.ALIGNMENT_BEGIN
+	tc.add_theme_constant_override("separation", 6)
 	tc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var goal_panel := UiTheme.card("bg", 10)
 	goal_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	goal_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	tc.add_child(goal_panel)
 	_goal_label = UiTheme.label("", -2, "ink")
 	_goal_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	goal_panel.add_child(_goal_label)
+	_quest_btn = UiTheme.ghost_button("", func(): menu_requested.emit("quests"), -4)
+	_quest_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_quest_btn.custom_minimum_size = Vector2(0, 48)
+	_quest_btn.visible = false
+	tc.add_child(_quest_btn)
 
 	# 아래: 메뉴 + 상호작용 안내
 	var bottom := VBoxContainer.new()
@@ -161,6 +172,8 @@ func set_menu_enabled(on: bool) -> void:
 		b.disabled = not on
 	if _hint_btn:
 		_hint_btn.disabled = not on
+	if _quest_btn:
+		_quest_btn.disabled = not on
 
 
 func refresh() -> void:
@@ -177,6 +190,40 @@ func refresh() -> void:
 	_grade_label.text = "마을 등급: %s" % g["name"]
 	var m := Missions.current_main()
 	_goal_label.text = "목표: %s" % m.get("title", "모든 미션 완료! 자유롭게 탐험해요") if not m.is_empty() else "목표: 모든 미션 완료! 자유롭게 탐험해요"
+	_refresh_quest()
+
+
+## 퀘스트 추적 칸: 화면에 보기로 고른 퀘스트의 할 일. 없으면 받을 수 있는 퀘스트 수. 둘 다 없으면 숨긴다.
+func quest_text() -> String:
+	var id := Quests.tracked_id()
+	if id != "":
+		var s := Quests.summary(id)
+		if not s.is_empty():
+			var t := "퀘스트 %s: %s" % [s["title"], s["goal"]]
+			if int(s["need"]) > 1:
+				t += " (%d/%d)" % [int(s["have"]), int(s["need"])]
+			return t
+	var n := Quests.available_ids().size()
+	return "새 퀘스트 %d개가 기다려요" % n if n > 0 else ""
+
+
+func _refresh_quest() -> void:
+	if _quest_btn == null:
+		return
+	var t := quest_text()
+	_quest_btn.text = t
+	_quest_btn.tooltip_text = t
+	_quest_btn.visible = t != ""
+	# 너무 긴 문장은 줄여 보인다(전체 문장은 퀘스트 창과 말풍선 도움말에).
+	# 줄임 설정이 켜져 있으면 버튼이 글자 폭을 재지 않으므로, 끈 채로 재고 넘칠 때만 줄인다.
+	_quest_btn.custom_minimum_size.x = 0.0
+	_quest_btn.clip_text = false
+	_quest_btn.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	var w := _quest_btn.get_combined_minimum_size().x
+	if w > QUEST_MAX_W:
+		_quest_btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		_quest_btn.clip_text = true
+		_quest_btn.custom_minimum_size.x = QUEST_MAX_W
 
 
 func _on_target(info: Dictionary) -> void:
