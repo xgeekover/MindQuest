@@ -17,6 +17,8 @@ var frame: PanelContainer
 var _title_label: Label
 var _close_btn: Button
 var _closing := false
+var _dim: ColorRect
+var _header: HBoxContainer
 
 
 func _ready() -> void:
@@ -27,6 +29,7 @@ func _ready() -> void:
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(dim)
+	_dim = dim
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -38,6 +41,7 @@ func _ready() -> void:
 	frame.add_child(outer)
 	var header := UiTheme.hbox(12)
 	outer.add_child(header)
+	_header = header
 	if accent.a > 0.0 and not Settings.high_contrast:
 		var bar := ColorRect.new()
 		bar.color = accent
@@ -77,6 +81,28 @@ func set_title(t: String) -> void:
 	title_text = t
 	if _title_label:
 		_title_label.text = t
+
+
+## 고대비·글자 크기가 바뀌면 창 틀(바탕·테두리)·제목·닫기 버튼도 새 색으로(X1: 고대비를 켜면 틀은 밝은 바탕 그대로인데
+## 글자만 흰색이 되어 설정 창 글자가 안 보이던 것). Main이 설정이 바뀔 때 부른다.
+func restyle_frame() -> void:
+	if frame == null:
+		return
+	var fresh := UiTheme.panel(18)
+	frame.add_theme_stylebox_override("panel", fresh.get_theme_stylebox("panel"))
+	fresh.free()
+	if _dim:
+		_dim.color = UiTheme.c("dim")
+	if _title_label:
+		_title_label.add_theme_color_override("font_color", UiTheme.c("ink"))
+		_title_label.add_theme_font_size_override("font_size", 32 + (UiTheme.body_size() - 20))
+	if _close_btn and _header:
+		var idx := _close_btn.get_index()
+		var nb := UiTheme.ghost_button("닫기", request_close)
+		_header.add_child(nb)
+		_header.move_child(nb, idx)
+		_close_btn.queue_free()
+		_close_btn = nb
 
 
 func rebuild() -> void:

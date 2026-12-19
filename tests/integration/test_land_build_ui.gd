@@ -100,7 +100,7 @@ func test_01_enter_land() -> void:
 	var room := HomeRegion.room_of(h.get_player().global_position)
 	ok(room.x > 0 and room.x < 12 and room.y > 0 and room.y < 12, "집 안에서 시작: %s" % room)
 	ok(absf(h.get_player().position.y) < 0.01, "바닥 위에 섬")
-	ok(_find_button(h.ui, "블록 짓기") != null, "블록 짓기 버튼")
+	ok(_find_button(h.ui, "블록 짓기", false) != null, "블록 짓기 버튼")
 	ok(_find_button(h.ui, "블록 가게") != null and _find_button(h.ui, "멀리 보기") != null, "가게·멀리 보기 버튼")
 	var f := FileAccess.file_exists(Game.repository.land_store().dir_for(1) + "/meta.json")
 	ok(f, "처음 땅을 파일로 저장")
@@ -120,7 +120,7 @@ func test_02_walk_out_door() -> void:
 
 func test_03_block_mode_place_dig_paint_fill_undo() -> void:
 	var h := _home()
-	_press(h.ui, "블록 짓기")
+	_press(h.ui, "블록 짓기", false)
 	await _frames(2)
 	ok(h.block_mode and not h.get_player().click_walk, "블록 짓기 모드(누르기는 짓기)")
 	ok(_find_button(h.ui, "놓기") != null and _find_button(h.ui, "파기") != null and _find_button(h.ui, "칠하기") != null, "도구 버튼")

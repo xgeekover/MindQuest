@@ -91,50 +91,16 @@ func _item_card(it: Dictionary) -> Control:
 	return card
 
 
-## 아이템 미리보기 그림(실제 게임 모델). 그림을 만들 수 없는 환경이면 예전처럼 글자 동그라미.
+## 아이템 미리보기 그림(X3: ItemIcon — 실제 게임 모델을 찍은 그림, 못 찍으면 코드로 그린 그림).
 func _preview(it: Dictionary, col: Color) -> Control:
-	if not ItemThumbStudio.can_render():
-		return UiTheme.badge(String(it["name"]).substr(0, 1), col, 44)
 	var holder := PanelContainer.new()
-	holder.add_theme_stylebox_override("panel", UiTheme.box(UiTheme.c("bg"), col.darkened(0.1), 16, 2, 0))
-	holder.custom_minimum_size = Vector2(84, 84)
+	holder.add_theme_stylebox_override("panel", UiTheme.box(UiTheme.c("bg"), col.darkened(0.1), 16, 2, 4))
+	holder.custom_minimum_size = Vector2(92, 92)
 	holder.tooltip_text = String(it["name"])
-	# 그림이 준비되기 전 잠깐은 첫 글자를 보여 준다(빈 칸이 보이지 않게)
-	var letter := UiTheme.label(String(it["name"]).substr(0, 1), 8, "ink_soft", "title")
-	letter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	letter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	holder.add_child(letter)
-	var t := Thumb.new()
-	t.z_index = THUMB_Z   # 그림도 따로 모으면 상자·버튼 바탕이 카드끼리 한 묶음으로 그려진다
-	t.placeholder = letter
-	t.setup(it)
-	holder.add_child(t)
+	var ic := ItemIcon.for_item(it, 84)
+	ic.z_index = THUMB_Z   # 그림도 따로 모으면 상자·버튼 바탕이 카드끼리 한 묶음으로 그려진다
+	holder.add_child(ic)
 	return holder
-
-
-class Thumb extends TextureRect:
-	var key := ""
-	var placeholder: Control
-
-	func setup(it: Dictionary) -> void:
-		expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		custom_minimum_size = Vector2(80, 80)
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		key = ItemThumbStudio.key_for(it)
-		texture = ItemThumbStudio.cached(it)
-		if texture and placeholder:
-			placeholder.visible = false
-		if texture == null:
-			var st := ItemThumbStudio.studio(Engine.get_main_loop() as SceneTree)
-			st.thumb_ready.connect(_on_ready)
-			st.request(it)
-
-	func _on_ready(k: String, tex: Texture2D) -> void:
-		if k == key:
-			texture = tex
-			if placeholder and is_instance_valid(placeholder):
-				placeholder.visible = false
 
 
 func _set_kind(k: String) -> void:

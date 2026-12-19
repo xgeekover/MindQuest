@@ -276,6 +276,11 @@ func run() -> void:
 		await _island_gif()
 		await _yard_gif()
 	await _build_gif()
+	# 8)·9)·10) 3.1.0(X2~X4): 들고 쌓기, 물건 그림, 카드 모양 창
+	await _hold_build_gif()
+	await _go("town", "home")
+	await _items_gif()
+	await _popups_gif()
 
 	Game.unload()
 	for s in [1, 2, 3]:
@@ -603,3 +608,126 @@ func _build_gif() -> void:
 	await _click(_find_button(h.ui, "다 했어요"))
 	await _wait(24)
 	_stop()
+
+
+# ------------------------------------------------------------ 3.1.0 (X2~X4)
+
+## 8) 들고 쌓기(X2): 블록 짓기를 켜면 손에 블록이 들리고, "앞에 놓기"를 누를 때마다 앞 칸에 쌓아 올린다.
+func _hold_build_gif() -> void:
+	var h := main.regions.current as HomeRegion
+	if h == null or h.session == null:
+		return
+	if h.block_mode:
+		h.exit_block_mode()
+	var bag := h.session.build.bag_for_write()
+	for id in ["c_blue", "c_green", "glass", "lamp_warm"]:
+		bag[id] = int(bag.get(id, 0)) + 12
+	h.build_state_changed.emit()
+	var gx := -4
+	var gz := 6
+	var gy := h.session.land.top_y(gx, gz)
+	h.player.teleport_local(Vector3(gx + 0.5, gy, gz + 0.5))
+	h.player.rotation.y = 0.0   # +z 쪽을 본다
+	h.rig.zoom = 11.0
+	await _wait(20)
+	_clear_toasts()
+	_start("08_hold_build")
+	await _wait(8)
+	await _click(_find_button(h.ui, "블록 짓기"))
+	await _wait(10)
+	var cols := [["c_blue", 3], ["lamp_warm", 2], ["c_green", 3]]
+	for i in cols.size():
+		var id := String(cols[i][0])
+		if not h.bag_ids().has(id):
+			continue
+		h.player.teleport_local(Vector3(gx + i + 0.5, gy, gz + 0.5))
+		h.player.rotation.y = 0.0
+		h.choose_block(id)
+		await _wait(8)
+		for k in int(cols[i][1]):
+			await _click(_find_button(h.ui, "앞에 놓기"))
+			await _wait(8)
+	await _wait(4)
+	h.player.teleport_local(Vector3(gx + 1.5, gy, gz + 0.5))
+	h.player.rotation.y = 0.0
+	await _wait(6)
+	await _click(_find_button(h.ui, "앞 파기"))
+	await _wait(14)
+	await _click(_find_button(h.ui, "다 했어요"))
+	await _wait(16)
+	_stop()
+
+
+## 9) 물건 그림(X3): 가방 입기 타일을 눌러 모자를 바꾸고, 펫·도구·장식 칸과 상점을 본다.
+func _items_gif() -> void:
+	for it in ["hat_cap", "hat_crown", "pet_kitty", "decor_lamp", "decor_bench"]:
+		if not Content.item(it).is_empty():
+			Game.add_item(it)
+	main.close_all_modals()
+	await _wait(10)
+	_clear_toasts()
+	_start("09_items")
+	await _wait(6)
+	main.open_menu("bag")
+	await _wait(14)
+	var bag = main.top_modal()
+	await _click(_find_button(bag, "입기"))
+	await _wait(14)
+	bag = main.top_modal()
+	for nm in ["Wear_hat_hat_crown", "Wear_hat_hat_cap"]:
+		var t := bag.find_child(nm, true, false) as Control
+		if t:
+			await _move_cursor(t.get_global_rect().get_center() + Vector2(8, 6))
+			_cursor.scale = Vector2(1.2, 1.2)
+			if t.has_signal("clicked"):
+				t.emit_signal("clicked")
+			elif t is BaseButton:
+				(t as BaseButton).pressed.emit()
+			await _wait(16)
+			_cursor.scale = Vector2(1.0, 1.0)
+			bag = main.top_modal()
+	for tab in ["펫", "도구", "장식·가구"]:
+		var b := _find_button(main.top_modal(), tab)
+		if b:
+			await _click(b)
+			await _wait(18)
+	main.close_all_modals()
+	await _wait(6)
+	main.open_menu("shop")
+	await _wait(30)
+	_stop()
+	main.close_all_modals()
+	await _wait(6)
+
+
+## 10) 카드 모양 창(X4): 미션·퀘스트·미미 안내 말풍선.
+func _popups_gif() -> void:
+	main.close_all_modals()
+	await _wait(6)
+	_clear_toasts()
+	_start("10_popups")
+	await _wait(4)
+	main.open_menu("missions")
+	await _wait(30)
+	main.close_all_modals()
+	await _wait(6)
+	main.open_menu("quests")
+	await _wait(26)
+	main.close_all_modals()
+	await _wait(6)
+	var d := DialoguePanel.new()
+	d.npc_id = "npc_mimi"
+	main.open_modal(d)
+	d._tutorial = true
+	d._page = 0
+	d.rebuild()
+	await _wait(16)
+	for i in 2:
+		await _click(_find_button(main.top_modal(), "다음"))
+		await _wait(16)
+	main.close_all_modals()
+	await _wait(6)
+	main.open_menu("achievements")
+	await _wait(28)
+	_stop()
+	main.close_all_modals()

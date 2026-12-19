@@ -101,44 +101,71 @@ func _look_changed() -> void:
 		preview.refresh()
 
 
-## 칸마다 고르기 상자 하나로 보여 준다. 가진 물건이 늘어도 버튼이 늘지 않아 화면 그리기 부담이
-## 일정하다(R-15: 물건마다 버튼을 두면 드로우콜이 300을 넘었다).
+## X3(Joon 2026-12-19 "가방…물건 등도 시각적으로"): 칸마다 가진 물건을 그림 타일로 보여 주고 눌러서 입는다.
+## (V2까지는 펼침 목록 하나였다: R-15 드로우콜. 타일 글씨·그림을 층(z)별로 모아 묶음이 타일 수만큼 늘지 않게 한다.)
+const TILE := Vector2(112, 128)
+const TILE_TEXT_Z := 1
+const TILE_ICON_Z := 3
+
+
 func _build_wear(v: VBoxContainer) -> void:
 	var av := Game.avatar()
 	var look := AvatarLook.resolve(av, BlockAvatarBuilder.legacy_slot(av))
 	for kind in EQUIP_KINDS:
 		var k := String(kind[0])
 		var item_kind := String(kind[2])
-		var row := UiTheme.hbox(10)
-		v.add_child(row)
-		var name_l := UiTheme.label(String(kind[1]), 0, "ink", "bold")
-		name_l.custom_minimum_size = Vector2(UiTheme.body_size() * 5, 0)   # 가장 긴 칸 이름(머리 장식)에 맞춰 상자 줄을 맞춘다
-		row.add_child(name_l)
-		var ids: Array = ["none"]
-		var names: Array = ["없음"]
+		var owned: Array = []
 		for it in Content.items():
 			if it["kind"] == item_kind and Game.has_item(String(it["id"])) \
 					and (item_kind != "accessory" or Character.can_wear(k, String(it["id"]))):
-				ids.append(String(it["id"]))
-				var label := String(it["name"])
-				if k == "pet":
-					label += " · " + PetRules.stage_name(Character.pet_stage(String(it["id"])))
-				names.append(label)
-		if ids.size() == 1:
-			row.add_child(UiTheme.label("상점에서 %s 살 수 있어요." % Josa.eul(String(kind[1])), -4, "ink_soft"))
+				owned.append(it)
+		var head := UiTheme.hbox(10)
+		v.add_child(head)
+		head.add_child(UiTheme.label(String(kind[1]), 0, "ink", "bold"))
+		if owned.is_empty():
+			head.add_child(UiTheme.label("상점에서 %s 살 수 있어요." % Josa.eul(String(kind[1])), -4, "ink_soft"))
 			continue
-		var pick := OptionButton.new()
-		pick.name = "Pick_" + k
-		pick.custom_minimum_size = Vector2(260, UiTheme.min_button_height())
-		pick.add_theme_font_size_override("font_size", UiTheme.body_size() - 2)
-		pick.tooltip_text = "%s 고르기" % String(kind[1])
-		for i in names.size():
-			pick.add_item(String(names[i]), i)
 		var cur := String(look.get(k, av.get(k, "none")))
-		pick.select(maxi(0, ids.find(cur)))
-		pick.get_popup().add_theme_font_size_override("font_size", UiTheme.body_size())
-		pick.item_selected.connect(func(idx: int): _equip(k, String(ids[idx])))
-		row.add_child(pick)
+		var flow := HFlowContainer.new()
+		flow.name = "Pick_" + k
+		flow.add_theme_constant_override("h_separation", 8)
+		flow.add_theme_constant_override("v_separation", 8)
+		v.add_child(flow)
+		flow.add_child(_tile("없음", null, cur == "none", _equip.bind(k, "none"), "Wear_%s_none" % k))
+		for it in owned:
+			var iid := String(it["id"])
+			var label := String(it["name"])
+			if k == "pet":
+				label += "\n" + PetRules.stage_name(Character.pet_stage(iid))
+			flow.add_child(_tile(label, it, cur == iid, _equip.bind(k, iid), "Wear_%s_%s" % [k, iid]))
+
+
+## 그림 + 이름 타일 버튼. 고른 것은 채운 버튼으로 보인다. it이 null이면 "없음" 그림.
+func _tile(text: String, it, selected: bool, cb: Callable, node_name: String = "") -> Button:
+	var b := UiTheme.button("", cb, -4) if selected else UiTheme.ghost_button("", cb, -4)
+	b.custom_minimum_size = TILE
+	b.tooltip_text = text.replace("\n", " ")
+	if node_name != "":
+		b.name = node_name
+	var col := UiTheme.vbox(2)
+	col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	col.offset_top = 6
+	col.offset_bottom = -4
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	b.add_child(col)
+	var ic: ItemIcon = ItemIcon.for_art("none", 72) if it == null else ItemIcon.for_item(it, 72)
+	ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	ic.z_index = TILE_ICON_Z
+	col.add_child(ic)
+	var l := UiTheme.label(text, -6, "ink" if not selected else "primary_ink", "bold" if selected else "body")
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(TILE.x - 10, 0)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.z_index = TILE_TEXT_Z
+	col.add_child(l)
+	return b
 
 
 func _equip(key: String, value: String) -> void:
@@ -215,7 +242,7 @@ func _wear_set(i: int) -> void:
 func _build_pet(v: VBoxContainer) -> void:
 	var pid := Character.current_pet()
 	if pid == "":
-		var l := UiTheme.label("지금 데리고 다니는 펫이 없어요. 꾸미기에서 펫을 고르거나 상점에서 데려올 수 있어요.", 0, "ink_soft")
+		var l := UiTheme.label("지금 데리고 다니는 펫이 없어요. 입기 칸이나 아래 가진 펫에서 고르거나, 상점에서 데려올 수 있어요.", 0, "ink_soft")
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		v.add_child(l)
 	else:
@@ -238,15 +265,22 @@ func _build_pet(v: VBoxContainer) -> void:
 		for a in ["pat", "play", "treat"]:
 			row.add_child(UiTheme.ghost_button(String(Character.CARE_TEXT[a]), _care.bind(a), -2))
 		v.add_child(UiTheme.label("돌보기는 공짜예요. 친밀도만 오르고, 안 해도 괜찮아요.", -4, "ink_soft"))
-	# 가진 펫 모두의 단계
-	var others: Array = []
+	# 가진 펫 모두(X3: 그림 타일, 누르면 그 펫을 데리고 다닌다)
+	var pets: Array = []
 	for it in Content.items():
 		if String(it["kind"]) == "pet" and Game.has_item(String(it["id"])):
-			others.append("%s %s" % [it["name"], PetRules.stage_name(Character.pet_stage(String(it["id"])))])
-	if others.size() > 0:
-		var l2 := UiTheme.label("가진 펫: " + " · ".join(others), -2, "ink")
-		l2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		v.add_child(l2)
+			pets.append(it)
+	if pets.size() > 0:
+		v.add_child(UiTheme.label("가진 펫 (누르면 데리고 다녀요)", 0, "ink", "bold"))
+		var flow := HFlowContainer.new()
+		flow.name = "OwnedPets"
+		flow.add_theme_constant_override("h_separation", 8)
+		flow.add_theme_constant_override("v_separation", 8)
+		v.add_child(flow)
+		for it in pets:
+			var iid := String(it["id"])
+			flow.add_child(_tile("%s\n%s" % [it["name"], PetRules.stage_name(Character.pet_stage(iid))], it, iid == pid,
+				_equip.bind("pet", iid), "Pet_" + iid))
 
 
 func _care(action: String) -> void:
@@ -264,19 +298,39 @@ const TOOL_WHERE := {
 }
 
 
+## X3: 모험 도구도 그림과 함께(어디서 받는지는 보스 세계 이름으로)
+static func _adv_tool_where(iid: String) -> String:
+	for w in Content.adv_worlds():
+		if String(w.get("reward_tool", "")) == iid:
+			return "%s 보스와 친구가 되면 받아요." % String(w.get("title", ""))
+	return "모험에서 받을 수 있어요."
+
+
 func _build_tools(v: VBoxContainer) -> void:
-	v.add_child(UiTheme.label("도구는 퀘스트로 받아요. 팔지 않고 잃어버리지도 않아요.", -2, "ink_soft"))
-	for iid in Character.TOOL_IDS:
+	v.add_child(UiTheme.label("도구는 퀘스트와 모험으로 받아요. 팔지 않고 잃어버리지도 않아요.", -2, "ink_soft"))
+	var ids: Array = Character.TOOL_IDS.duplicate()
+	for t in [Adventure.BOOTS, Adventure.LANTERN, Adventure.GLOVES]:
+		if not Content.item(t).is_empty():
+			ids.append(t)
+	for iid in ids:
 		var it := Content.item(String(iid))
 		if it.is_empty():
 			continue
 		var have := Character.has_tool(String(iid))
 		var card := UiTheme.card("bg2", 12)
 		v.add_child(card)
+		var line := UiTheme.hbox(12)
+		card.add_child(line)
+		var ic := ItemIcon.for_item(it, 76)
+		ic.name = "ToolIcon_" + String(iid)
+		ic.modulate = Color(1, 1, 1, 1.0 if have else 0.35)   # 없는 도구는 흐리게
+		line.add_child(ic)
 		var col := UiTheme.vbox(6)
-		card.add_child(col)
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line.add_child(col)
 		col.add_child(UiTheme.label(String(it["name"]) + ("" if have else " (아직 없어요)"), 2, "ink" if have else "ink_soft", "bold"))
-		var d := UiTheme.label(String(it.get("desc", "")) if have else String(TOOL_WHERE.get(iid, "")), -2, "ink_soft")
+		var where := String(TOOL_WHERE.get(iid, "")) if TOOL_WHERE.has(iid) else _adv_tool_where(String(iid))
+		var d := UiTheme.label(String(it.get("desc", "")) if have else where, -2, "ink_soft")
 		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		col.add_child(d)
 		if not have:
@@ -319,6 +373,11 @@ func _toggle_jar() -> void:
 # ---------------------------------------------------------------- 장식·가구
 
 func _build_decor(v: VBoxContainer) -> void:
+	var grid := GridContainer.new()
+	grid.name = "DecorGrid"
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
 	var any := false
 	for it in Content.items():
 		if not String(it["kind"]) in ["decor", "furniture", "floor"]:
@@ -328,14 +387,29 @@ func _build_decor(v: VBoxContainer) -> void:
 		if qty <= 0:
 			continue
 		any = true
+		# X3: 그림 카드(그림·이름·가진 수·놓은 수)
 		var card := UiTheme.card("bg2", 10)
-		var row := UiTheme.hbox(10)
-		card.add_child(row)
-		var l := UiTheme.label("%s  x%d (놓은 것 %d)" % [it["name"], qty, Game.placed_count(iid)], 0, "ink", "bold")
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(l)
-		v.add_child(card)
+		card.name = "Decor_" + iid
+		card.custom_minimum_size = Vector2(196, 0)
+		var col := UiTheme.vbox(4)
+		card.add_child(col)
+		var ic := ItemIcon.for_item(it, 88)
+		ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		ic.z_index = TILE_ICON_Z
+		col.add_child(ic)
+		var n := UiTheme.label(String(it["name"]), -2, "ink", "bold")
+		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		n.z_index = TILE_TEXT_Z
+		col.add_child(n)
+		var q := UiTheme.label("%d개 · 놓은 것 %d" % [qty, Game.placed_count(iid)], -4, "ink_soft")
+		q.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		q.z_index = TILE_TEXT_Z
+		col.add_child(q)
+		grid.add_child(card)
 	if not any:
 		v.add_child(UiTheme.label("아직 장식이나 가구가 없어요. 상점에서 사면 마을의 둥근 자리나 내 집에 놓을 수 있어요.", 0, "ink_soft"))
 	else:
-		v.add_child(UiTheme.label("장식은 광장 둘레의 둥근 자리에, 가구·바닥은 내 집에서 '꾸미기'를 눌러 놓아요. 장식은 내 집에도 놓을 수 있어요.", -2, "ink_soft"))
+		v.add_child(grid)
+		var tip := UiTheme.label("장식은 광장 둘레의 둥근 자리에, 가구·바닥은 내 집에서 '꾸미기'를 눌러 놓아요. 장식은 내 집에도 놓을 수 있어요.", -2, "ink_soft")
+		tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(tip)

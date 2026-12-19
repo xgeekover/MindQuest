@@ -174,7 +174,8 @@ func test_04_stage_clear_first_and_repeat() -> void:
 	await _frames(2)
 	ok(st.result_panel != null, "결과 창")
 	var rl := _find(st.result_panel, "Reward") as Label
-	ok(rl != null and rl.text.contains("처음") and rl.text.contains("코인 10"), "처음 보상 줄: %s" % (rl.text if rl else ""))
+	var rw_txt := _reward_text(st.result_panel)
+	ok(rl != null and rl.text.contains("처음") and rw_txt.contains("코인 10"), "처음 보상 줄(X4: 보상은 칩): %s" % rw_txt)
 	eq(Game.coins(), coins + 10, "처음 깨면 코인 10(OD-A10 A)")
 	ok(Game.exp_points() != exp0 or Game.level() != lvl0, "경험치 받음")
 	ok(Game.state.adventure.is_cleared("w1_s1"), "깬 기록")
@@ -189,7 +190,8 @@ func test_04_stage_clear_first_and_repeat() -> void:
 	st._finish_stage()
 	await _frames(2)
 	rl = _find(st.result_panel, "Reward") as Label
-	ok(rl != null and rl.text.contains("다시") and not rl.text.contains("코인"), "다시 깬 보상 줄: %s" % (rl.text if rl else ""))
+	rw_txt = _reward_text(st.result_panel)
+	ok(rl != null and rl.text.contains("다시") and not rw_txt.contains("코인"), "다시 깬 보상 줄: %s" % rw_txt)
 	eq(Game.coins(), c2, "다시 깨면 코인 0")
 	eq(int(Game.state.adventure.stage("w1_s1")["clears"]), 2, "깬 횟수 2")
 	# 결과 창 "모험 지도로"
@@ -402,3 +404,17 @@ func test_09_save_roundtrip() -> void:
 	ok(Adventure.is_world_open("w1"))
 	eq(Adventure.stars_of("w1_s1").size(), 3)
 	Adventure.set_assist(false)
+
+
+
+## 결과 창의 보상 글: "Reward" 줄 + 보상 칩(X4)
+func _reward_text(panel: Node) -> String:
+	var out := ""
+	var r := panel.find_child("Reward", true, false)
+	if r is Label:
+		out += (r as Label).text
+	var chips := panel.find_child("Rewards", true, false)
+	if chips:
+		for l in chips.find_children("*", "Label", true, false):
+			out += " " + (l as Label).text
+	return out

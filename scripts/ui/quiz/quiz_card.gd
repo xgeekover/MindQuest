@@ -1,6 +1,6 @@
 class_name QuizCard
 extends VBoxContainer
-## 문제 하나를 보여 주고 답을 받는 카드(문제 글·그림·유형별 답 입력·힌트·읽어 주기·정답 확인).
+## 문제 하나를 보여 주고 답을 받는 카드(문제 글·그림·유형별 답 입력·힌트·정답 확인).
 ## 학습 세션 화면(QuizPanel)과 모험 모드의 문제 카드(EncounterCard)가 같이 쓴다.
 ## 채점은 하지 않는다. "정답 확인"을 누르면 submitted 신호로 답·연 힌트 수·걸린 시간을 넘긴다.
 ## 시간 제한이 없다(ADR-004). 걸린 시간은 기록용이다.
@@ -64,8 +64,6 @@ func _build() -> void:
 	var prompt := UiTheme.label(String(q.get("prompt", "")), 8, "ink", "bold")
 	prompt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	prompt_row.add_child(prompt)
-	if Tts.is_available():
-		prompt_row.add_child(UiTheme.ghost_button("읽어 주기", func(): Tts.speak(speak_text(), true), -4))
 	var vis: Dictionary = q.get("visual", {})
 	if not vis.is_empty():
 		var vc := CenterContainer.new()

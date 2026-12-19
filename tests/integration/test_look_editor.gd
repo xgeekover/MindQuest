@@ -156,9 +156,9 @@ func test_bag_look_and_accessory_slots() -> void:
 	bag._equip("pattern", "pattern_dots")
 	bag._set_tab("wear")
 	for n in ["Pick_hat", "Pick_acc_head", "Pick_acc_face", "Pick_acc_body", "Pick_pattern"]:
-		ok(bag.find_child(n, true, false) is OptionButton or n == "Pick_hat", "입기 칸 " + n)
-	var face_pick := bag.find_child("Pick_acc_face", true, false) as OptionButton
-	ok(face_pick != null and face_pick.item_count == 2, "얼굴 칸에는 얼굴 장식만(없음·안경)")
+		ok(bag.find_child(n, true, false) is HFlowContainer or n == "Pick_hat", "입기 칸 " + n)
+	var face_pick := bag.find_child("Pick_acc_face", true, false) as HFlowContainer
+	ok(face_pick != null and face_pick.get_child_count() == 2, "얼굴 칸에는 얼굴 장식만(없음·안경)")
 	bag._set_tab("sets")
 	ok(Character.save_set(0))
 	ok(bag._set_summary(Character.get_set(0)).contains("땋은 머리"), "세트 요약에 머리 모양")

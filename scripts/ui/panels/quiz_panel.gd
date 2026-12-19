@@ -1,7 +1,7 @@
 class_name QuizPanel
 extends ModalPanel
 ## 학습 세션 화면: 문제 → 답하기(유형별) → 피드백(정답/해설) → … → 결과.
-## 채점·보상·난이도 조정은 Learning 서비스가 맡고, 문제 한 장의 입력·힌트·읽어 주기는 QuizCard가 맡는다.
+## 채점·보상·난이도 조정은 Learning 서비스가 맡고, 문제 한 장의 입력·힌트는 QuizCard가 맡는다.
 ## 시간 제한이 없다(ADR-004: 실패 부담 줄이기). 걸린 시간은 기록만 한다.
 
 var facility_id := ""
@@ -200,19 +200,21 @@ func _build_result() -> void:
 	var stars := UiTheme.label(UiTheme.stars_text(int(s.get("stars", 0))), 30, "accent", "title")
 	stars.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(stars)
-	var lines := PackedStringArray()
-	lines.append("보너스 EXP +%d · 코인 +%d" % [int(s.get("bonus_exp", 0)), int(s.get("bonus_coins", 0))])
+	# X4: 보상·소식을 칩으로(경험치·코인 그림, 만점·새 별·새 도감 카드)
+	var chips := GameCard.rewards(int(s.get("bonus_exp", 0)), int(s.get("bonus_coins", 0)))
+	chips.alignment = FlowContainer.ALIGNMENT_CENTER
+	# 칩 위 그림 색: 고대비에서는 칩 글자색(진한 색)으로, 보통 화면에서는 밝은 노랑
+	var art_c := UiTheme.c("primary_ink") if Settings.high_contrast else Color("#ffd54f")
 	if s.get("perfect", false):
-		lines.append("만점이에요! 보너스 코인을 더 받았어요.")
+		chips.add_child(GameCard.chip("만점! 보너스 코인", "trophy", "warn", art_c))
 	if s.get("new_star", false):
-		lines.append("새 별을 얻었어요! 시설 복구에 한 걸음 더 가까워졌어요.")
+		chips.add_child(GameCard.chip("새 별! 시설 복구에 한 걸음", "exp", "good", art_c))
 	if s.get("new_codex", false):
-		lines.append("지식 도감에 새 카드가 생겼어요.")
-	lines.append("다음 난이도: %d" % int(s.get("level", 1)))
-	for line in lines:
-		var l := UiTheme.label(line, 0, "ink")
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		v.add_child(l)
+		chips.add_child(GameCard.chip("지식 도감 새 카드", "quest_story", "info", art_c))
+	v.add_child(chips)
+	var lv := UiTheme.label("다음 난이도: %d" % int(s.get("level", 1)), -2, "ink_soft")
+	lv.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(lv)
 	var row := UiTheme.hbox(16)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_child(row)

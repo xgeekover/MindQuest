@@ -1,0 +1,41 @@
+{
+  "x4_01_missions": {
+    "draw": 152
+  },
+  "x4_01_missions_hc": {
+    "draw": 170
+  },
+  "x4_02_quests": {
+    "draw": 123
+  },
+  "x4_02_quests_hc": {
+    "draw": 141
+  },
+  "x4_02a_quests_offer": {
+    "draw": 140
+  },
+  "x4_02b_quests_active": {
+    "draw": 148
+  },
+  "x4_03_achievements": {
+    "draw": 191
+  },
+  "x4_04_dialogue_teacher": {
+    "draw": 104
+  },
+  "x4_04_dialogue_teacher_hc": {
+    "draw": 103
+  },
+  "x4_05_dialogue_mimi_tutorial": {
+    "draw": 115
+  },
+  "x4_06_quest_story": {
+    "draw": 116
+  },
+  "x4_07_quiz_result": {
+    "draw": 140
+  },
+  "x4_08_stage_result": {
+    "draw": 120
+  }
+}

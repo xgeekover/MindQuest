@@ -1,6 +1,6 @@
 class_name SettingsPanel
 extends ModalPanel
-## 설정: 소리, 글자 크기, 고대비, 읽어 주기, 시간 제한 없음, 움직임 줄이기, 쉬는 시간 알림, 전체 화면,
+## 설정: 소리, 글자 크기, 고대비, 시간 제한 없음, 움직임 줄이기, 쉬는 시간 알림, 전체 화면,
 ## 게임 안에서는 학년 단계·지금 저장·처음 화면으로.
 
 signal to_title
@@ -9,6 +9,9 @@ var in_game := false
 var _skip_rebuild := false
 var _save_timer: Timer
 var _msg := ""
+## X2: 키 바꾸기 — 누를 키를 기다리는 동작 id("" = 기다리지 않음)와 키 줄 안내 글
+var waiting_action := ""
+var _key_msg := ""
 
 
 func _ready() -> void:
@@ -22,14 +25,34 @@ func _ready() -> void:
 	add_child(_save_timer)
 
 
+var _scroll: ScrollContainer
+
+
+## 다시 그려도 보던 자리(스크롤)를 지킨다(X2: 아래쪽 키 설정을 바꿀 때 맨 위로 튀지 않게).
+func rebuild() -> void:
+	var keep := _scroll.scroll_vertical if is_instance_valid(_scroll) else 0
+	super.rebuild()
+	if keep > 0:
+		_restore_scroll.call_deferred(keep)
+
+
+func _restore_scroll(v: int) -> void:
+	if not is_instance_valid(_scroll):
+		return
+	await get_tree().process_frame   # 내용 높이가 잡힌 뒤
+	if is_instance_valid(_scroll):
+		_scroll.scroll_vertical = v
+
+
 func _build() -> void:
 	var content := UiTheme.vbox(12)
-	body.add_child(UiTheme.scroll(content, 500))
+	_scroll = UiTheme.scroll(content, 500)
+	body.add_child(_scroll)
 	content.add_child(UiTheme.label("소리", 2, "ink", "bold"))
 	content.add_child(_slider_row("전체 소리", "master_volume"))
 	content.add_child(_slider_row("배경 음악", "music_volume"))
 	content.add_child(_slider_row("효과음", "sfx_volume"))
-	content.add_child(UiTheme.label("보기와 읽기", 2, "ink", "bold"))
+	content.add_child(UiTheme.label("보기", 2, "ink", "bold"))
 	var fs := UiTheme.hbox(8)
 	fs.add_child(_row_label("글자 크기"))
 	for i in 3:
@@ -37,10 +60,6 @@ func _build() -> void:
 		fs.add_child(UiTheme.button(t, _set_font.bind(i), -2) if Settings.font_scale_index == i else UiTheme.ghost_button(t, _set_font.bind(i), -2))
 	content.add_child(fs)
 	content.add_child(_toggle("고대비 화면 (글자와 버튼을 더 또렷하게)", "high_contrast"))
-	content.add_child(_toggle("문제 읽어 주기 (컴퓨터 음성)", "tts_enabled"))
-	content.add_child(_toggle("1~2학년은 읽어 주기 자동으로 켜기", "tts_auto_for_band1"))
-	if not Tts.is_available():
-		content.add_child(UiTheme.label("이 컴퓨터에서는 읽어 주기 음성을 찾지 못했어요.", -4, "warn"))
 	content.add_child(UiTheme.label("편하게 하기", 2, "ink", "bold"))
 	content.add_child(_toggle("시간 제한 없애기 (미니게임을 천천히)", "no_time_limit"))
 	content.add_child(_toggle("움직임 줄이기 (화면 효과를 줄여요)", "reduce_motion"))
@@ -61,6 +80,7 @@ func _build() -> void:
 		cm.add_child(UiTheme.button(t, _set_camera_mode.bind(mid), -2) if Settings.camera_mode == mid else UiTheme.ghost_button(t, _set_camera_mode.bind(mid), -2))
 	content.add_child(cm)
 	content.add_child(UiTheme.label("뒤에서·내 눈으로 보기에서는 마우스 오른쪽 단추를 누른 채 끌면 둘러봐요.", -4, "ink_soft"))
+	_build_land_keys(content)
 	if in_game and Game.has_profile():
 		content.add_child(UiTheme.label("학습", 2, "ink", "bold"))
 		var br := UiTheme.hbox(8)
@@ -75,7 +95,101 @@ func _build() -> void:
 		content.add_child(row)
 		if _msg != "":
 			content.add_child(UiTheme.label(_msg, -2, "primary", "bold"))
-	content.add_child(UiTheme.label("조작: 땅을 클릭하면 그곳으로 걸어가요(WASD·방향키로도 걸을 수 있어요) · 건물이나 친구를 클릭하면 말을 걸어요 · 카메라는 왼쪽의 회전·크게·작게 버튼으로 바꿔요", -4, "ink_soft"))
+	content.add_child(UiTheme.label("조작: 땅을 클릭하면 그곳으로 걸어가요(걷기 키·방향키로도 걸을 수 있어요) · 건물이나 친구를 클릭하면 말을 걸어요 · 카메라는 왼쪽의 회전·크게·작게 버튼으로 바꿔요", -4, "ink_soft"))
+
+
+## X2: 내 땅 짓기(멀리 짓기)와 키 설정. 키는 버튼을 누른 뒤 쓰고 싶은 키를 누르면 바뀐다(Esc는 그만).
+func _build_land_keys(content: VBoxContainer) -> void:
+	content.add_child(UiTheme.label("내 땅 짓기", 2, "ink", "bold"))
+	content.add_child(_toggle("멀리 짓기 (마우스로 먼 곳에도 블록 놓기)", "far_build"))
+	var fb := UiTheme.label("끄면 캐릭터가 블록을 들고 가까운 곳(%d칸 안)에만 쌓아요. 켜면 멀리 있는 곳도 눌러서 쌓아요." % int(HomeRegion.REACH), -4, "ink_soft")
+	fb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(fb)
+	content.add_child(UiTheme.label("키 설정", 2, "ink", "bold"))
+	var hint := UiTheme.label("바꿀 줄의 키 버튼을 누른 다음, 쓰고 싶은 키를 누르세요. 이미 쓰는 키를 고르면 두 줄의 키를 서로 바꿔요. 방향키로도 늘 걸을 수 있어요.", -4, "ink_soft")
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(hint)
+	if _key_msg != "":
+		content.add_child(UiTheme.label(_key_msg, -2, "primary", "bold"))
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 24)
+	grid.add_theme_constant_override("v_separation", 6)
+	content.add_child(grid)
+	for d in Settings.KEY_DEFS:
+		var a := String(d[0])
+		var row := UiTheme.hbox(8)
+		var l := UiTheme.label(String(d[1]), -2, "ink")
+		l.custom_minimum_size = Vector2(250, 0)
+		row.add_child(l)
+		var t := "누를 키를 기다려요…" if waiting_action == a else Settings.key_text(Settings.key_of(a))
+		var b: Button
+		if waiting_action == a:
+			b = UiTheme.button(t, cancel_key_wait, -4)
+		else:
+			b = UiTheme.ghost_button(t, start_key_wait.bind(a), -4)
+		b.custom_minimum_size = Vector2(170, 0)
+		b.name = "Key_" + a
+		row.add_child(b)
+		grid.add_child(row)
+	content.add_child(UiTheme.ghost_button("키를 처음대로", reset_keys))
+
+
+func start_key_wait(action: String) -> void:
+	waiting_action = action
+	_key_msg = "'%s'에 쓸 키를 누르세요. 그만하려면 Esc를 눌러요." % Settings.key_label(action)
+	Audio.play_sfx("click")
+	rebuild()
+
+
+func cancel_key_wait() -> void:
+	waiting_action = ""
+	_key_msg = ""
+	rebuild()
+
+
+func reset_keys() -> void:
+	waiting_action = ""
+	Settings.reset_keys()
+	_key_msg = "키를 처음대로 돌렸어요."
+	Audio.play_sfx("click")
+	Settings.save_settings()
+
+
+## 기다리는 중에 누른 키를 받는다(시험도 이 함수를 부른다). 받았으면 true.
+func take_key(code: int) -> bool:
+	if waiting_action == "":
+		return false
+	var a := waiting_action
+	if code == KEY_ESCAPE:
+		cancel_key_wait()
+		return true
+	var r := Settings.set_key(a, code)
+	if not r["ok"]:
+		_key_msg = "그 키는 쓸 수 없어요(방향키·Esc·Enter·Tab). 다른 키를 누르세요."
+		Audio.play_sfx("wrong")
+		rebuild()
+		return true
+	waiting_action = ""
+	if String(r["swapped"]) != "":
+		_key_msg = "'%s'는 %s, '%s'는 %s(으)로 서로 바꿨어요." % [Settings.key_label(a), Settings.key_text(code),
+			Settings.key_label(String(r["swapped"])), Settings.key_text(Settings.key_of(String(r["swapped"])))]
+	else:
+		_key_msg = "'%s'를 %s(으)로 바꿨어요." % [Settings.key_label(a), Settings.key_text(code)]
+	Audio.play_sfx("click")
+	Settings.save_settings()
+	return true
+
+
+func _input(event: InputEvent) -> void:
+	if waiting_action == "" or not visible:
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		var k := event as InputEventKey
+		# 물리 키가 없는 드문 입력(화면 키보드 등)은 글자 키 코드를 그대로 쓴다(영문 자판에서는 같다).
+		var code := k.physical_keycode if k.physical_keycode != 0 else k.keycode
+		if take_key(code):
+			get_viewport().set_input_as_handled()
 
 
 func _set_camera_mode(m: String) -> void:

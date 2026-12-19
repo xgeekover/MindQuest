@@ -58,8 +58,6 @@ func _build_line() -> void:
 	var row := UiTheme.hbox(12)
 	body.add_child(row)
 	row.add_child(UiTheme.label("%d / %d" % [_page + 1, _lines.size()], -2, "ink_soft"))
-	if Tts.is_available():
-		row.add_child(UiTheme.ghost_button("읽어 주기", func(): Tts.speak(text, true), -4))
 	row.add_child(UiTheme.spacer())
 	row.add_child(UiTheme.button("다음", _next, 2))
 

@@ -9,37 +9,51 @@ func _ready() -> void:
 
 
 func _build() -> void:
-	var content := UiTheme.vbox(10)
+	# X4: 카드형(색 띠·아이콘·보상 칩·둥근 진행 막대). 문구·규칙은 그대로.
+	var content := UiTheme.vbox(12)
 	body.add_child(UiTheme.scroll(content, 500))
-	content.add_child(UiTheme.label("이야기 미션", 2, "ink", "bold"))
+	var cards: Array = []
+	content.add_child(GameCard.section("이야기 미션", "main"))
 	var cur := Missions.current_main()
 	if cur.is_empty():
-		var done_card := UiTheme.card("bg2", 12)
-		done_card.add_child(UiTheme.label("모든 이야기 미션을 마쳤어요! 마인드 타운이 다시 빛나고 있어요.", 0, "success", "bold"))
-		content.add_child(done_card)
+		var done_card := GameCard.make("main", "모든 이야기 미션을 마쳤어요!", "마인드 타운이 다시 빛나고 있어요.")
+		done_card["body"].add_child(GameCard.chip("다 마쳤어요", "check", "good", Color.WHITE))
+		content.add_child(done_card["root"])
+		cards.append(done_card["root"])
 	else:
-		var card := UiTheme.card("bg2", 14)
-		var v := UiTheme.vbox(6)
-		card.add_child(v)
-		v.add_child(UiTheme.label("지금: " + String(cur["title"]), 2, "primary", "bold"))
-		v.add_child(UiTheme.label(String(cur.get("desc", "")), 0, "ink"))
-		v.add_child(UiTheme.label("보상: 경험치 %d, 코인 %d" % [int(cur.get("exp", 0)), int(cur.get("coins", 0))], -2, "ink_soft"))
-		content.add_child(card)
+		var c := GameCard.make("main", String(cur["title"]), "지금 할 이야기 미션", 64)
+		c["root"].name = "MainMission"
+		var d := UiTheme.label(String(cur.get("desc", "")), 0, "ink")
+		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		c["body"].add_child(d)
+		c["body"].add_child(GameCard.rewards(int(cur.get("exp", 0)), int(cur.get("coins", 0))))
+		content.add_child(c["root"])
+		cards.append(c["root"])
 	var mains := Content.main_missions()
 	var idx := Missions.main_index()
 	if idx > 0:
-		var done_names: Array = []
+		var done := HFlowContainer.new()
+		done.name = "DoneMissions"
+		done.add_theme_constant_override("h_separation", 8)
+		done.add_theme_constant_override("v_separation", 6)
+		done.add_child(UiTheme.label("마친 미션", -2, "ink_soft", "bold"))
 		for i in mini(idx, mains.size()):
-			done_names.append(String(mains[i]["title"]))
-		content.add_child(UiTheme.label("마친 미션: " + ", ".join(done_names), -2, "ink_soft"))
-	content.add_child(UiTheme.label("오늘의 미션", 2, "ink", "bold"))
+			done.add_child(GameCard.chip(String(mains[i]["title"]), "check", "soft", GameCard.color_of("daily")))
+		content.add_child(done)
 	var daily := Missions.daily_list()
+	var ready := 0
+	for entry in daily:
+		if not bool(entry["claimed"]) and int(entry["count"]) >= int(entry["goal"]):
+			ready += 1
+	content.add_child(GameCard.section("오늘의 미션", "daily", ("받을 보상 %d개" % ready) if ready > 0 else ""))
 	if daily.is_empty():
 		content.add_child(UiTheme.label("오늘의 미션을 준비하고 있어요.", 0, "ink_soft"))
 	for entry in daily:
-		content.add_child(_daily_row(entry))
+		var r := _daily_row(entry)
+		content.add_child(r)
+		cards.append(r)
 	var head := UiTheme.hbox(10)
-	head.add_child(UiTheme.label("주민 부탁", 2, "ink", "bold"))
+	head.add_child(GameCard.section("주민 부탁", "request"))
 	head.add_child(UiTheme.spacer())
 	head.add_child(UiTheme.ghost_button("마을 정보 보기", _open_town, -2))
 	content.add_child(head)
@@ -49,27 +63,26 @@ func _build() -> void:
 	else:
 		content.add_child(UiTheme.label("놓쳐도 괜찮아요. 내일 새 부탁이 와요.", -4, "ink_soft"))
 	for e in reqs:
-		content.add_child(_request_row(e))
+		var r2 := _request_row(e)
+		content.add_child(r2)
+		cards.append(r2)
+	GameCard.appear(cards)
 
 
 func _request_row(e: Dictionary) -> Control:
-	var card := UiTheme.card("bg2", 10)
-	var row := UiTheme.hbox(12)
-	card.add_child(row)
-	var v := UiTheme.vbox(4)
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(v)
-	var l := UiTheme.label("%s: %s" % [e["npc_name"], e["text"]], 0, "ink", "bold")
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	v.add_child(l)
-	v.add_child(UiTheme.label("경험치 %d, 코인 %d · 친밀도와 마을 발전도도 올라요" % [int(e["reward"]["exp"]), int(e["reward"]["coins"])], -4, "ink_soft"))
+	var c := GameCard.make("request", String(e["text"]), "%s의 부탁" % String(e["npc_name"]))
+	c["body"].add_child(GameCard.rewards(int(e["reward"]["exp"]), int(e["reward"]["coins"]),
+		[GameCard.chip("친밀도·마을 발전도", "heart", "soft", GameCard.color_of("request"))]))
 	if bool(e["claimed"]):
-		row.add_child(UiTheme.label("받았어요", 0, "success", "bold"))
+		c["side"].add_child(GameCard.chip("받았어요", "check", "good", Color.WHITE))
 	else:
 		var b := UiTheme.button("보상 받기", _claim_request.bind(String(e["id"])), -2)
 		b.disabled = not bool(e["done"])
-		row.add_child(b)
-	return card
+		b.custom_minimum_size = Vector2(150, UiTheme.min_button_height())
+		c["side"].add_child(b)
+		if not bool(e["done"]):
+			c["side"].add_child(UiTheme.label("아직이에요", -4, "ink_soft"))
+	return c["root"]
 
 
 func _claim_request(req_id: String) -> void:
@@ -85,24 +98,17 @@ func _open_town() -> void:
 
 func _daily_row(entry: Dictionary) -> Control:
 	var m: Dictionary = entry["mission"]
-	var card := UiTheme.card("bg2", 10)
-	var row := UiTheme.hbox(12)
-	card.add_child(row)
-	var v := UiTheme.vbox(4)
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(v)
-	v.add_child(UiTheme.label(String(m["title"]), 0, "ink", "bold"))
-	var bar := UiTheme.progress(int(entry["count"]), int(entry["goal"]))
-	bar.custom_minimum_size = Vector2(300, 18)
-	v.add_child(bar)
-	v.add_child(UiTheme.label("%d / %d · 경험치 %d, 코인 %d" % [entry["count"], entry["goal"], int(m.get("exp", 30)), int(m.get("coins", 20))], -4, "ink_soft"))
+	var c := GameCard.make("daily", String(m["title"]))
+	c["body"].add_child(GameCard.progress(int(entry["count"]), int(entry["goal"]), "daily"))
+	c["body"].add_child(GameCard.rewards(int(m.get("exp", 30)), int(m.get("coins", 20))))
 	if bool(entry["claimed"]):
-		row.add_child(UiTheme.label("받았어요", 0, "success", "bold"))
+		c["side"].add_child(GameCard.chip("받았어요", "check", "good", Color.WHITE))
 	else:
 		var b := UiTheme.button("보상 받기", _claim.bind(String(m["id"])), -2)
 		b.disabled = int(entry["count"]) < int(entry["goal"])
-		row.add_child(b)
-	return card
+		b.custom_minimum_size = Vector2(150, UiTheme.min_button_height())
+		c["side"].add_child(b)
+	return c["root"]
 
 
 func _claim(mid: String) -> void:

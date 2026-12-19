@@ -90,14 +90,12 @@ func _build() -> void:
 		var mbody := UiTheme.label(String(m["body"]), 2, "ink")
 		mbody.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		dv.add_child(mbody)
-		dv.add_child(UiTheme.ghost_button("읽어 주기", func(): Tts.speak(String(m["title"]) + ". " + String(m["body"]), true), -2))
 	elif selected != "" and Game.has_codex(selected):
 		var e := Content.codex_entry(selected)
 		dv.add_child(UiTheme.title(String(e["title"]), 30))
 		var body_l := UiTheme.label(String(e["body"]), 2, "ink")
 		body_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		dv.add_child(body_l)
-		dv.add_child(UiTheme.ghost_button("읽어 주기", func(): Tts.speak(String(e["title"]) + ". " + String(e["body"]), true), -2))
 	else:
 		dv.add_child(UiTheme.label("왼쪽에서 열린 지식 카드를 골라 보세요.", 0, "ink_soft"))
 

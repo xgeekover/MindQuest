@@ -531,5 +531,7 @@ func _on_settings_changed() -> void:
 	if current_screen and current_screen.has_method("rebuild"):
 		current_screen.rebuild()
 	for ch in modal_holder.get_children():
+		if ch is ModalPanel:
+			(ch as ModalPanel).restyle_frame()
 		if ch is ModalPanel and ch.has_method("on_settings_changed"):
 			ch.on_settings_changed()

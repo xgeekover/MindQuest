@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "review": "drafted",
+ "_doc": "내 땅 블록 짓기(W2, ADR-020, docs/world3d/02 §5) 팩. 블록 종류(build_blocks). num은 땅 파일(slot_N/land/)에 그대로 적히므로 한 번 정하면 바꾸지 않는다(1~31 처음 땅·기본, 32~63 색 W4, 64~95 빛, 96~127 자연, 128~191 모양·가구, 192~255 남김). starter는 새 땅을 열 때 처음 가방에 넣는 개수(OD-W04 B). 교육 문항은 없다. build_shop(W3, OD-W13 A)은 내 땅 블록 가게: 공부로 번 코인으로 기본 블록 16개 묶음·순간이동 문·날기 시간을 산다. 진짜 돈·뽑기 없음. 값은 제안값(Joon이 바꿀 수 있음).",
+ "requires": [
+  "core"
+ ],
+ "files": {
+  "build_blocks": [
+   "blocks.json"
+  ],
+  "build_shop": [
+   "shop.json"
+  ]
+ }
+}

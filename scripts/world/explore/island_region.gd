@@ -703,6 +703,7 @@ func _build_ui() -> void:
 func _btn(text: String, cb: Callable) -> Button:
 	var b := UiTheme.ghost_button(text, cb, -2)
 	b.custom_minimum_size = Vector2(200, 52)
+	b.focus_mode = Control.FOCUS_NONE   # X2: 점프 키(스페이스 바)가 눌렀던 버튼까지 누르지 않게
 	return b
 
 

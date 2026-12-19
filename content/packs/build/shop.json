@@ -1,0 +1,78 @@
+[
+ {
+  "id": "shop_plank",
+  "kind": "blocks",
+  "block": "plank",
+  "count": 16,
+  "price": 8
+ },
+ {
+  "id": "shop_white",
+  "kind": "blocks",
+  "block": "white",
+  "count": 16,
+  "price": 8
+ },
+ {
+  "id": "shop_gray",
+  "kind": "blocks",
+  "block": "gray",
+  "count": 16,
+  "price": 8
+ },
+ {
+  "id": "shop_charcoal",
+  "kind": "blocks",
+  "block": "charcoal",
+  "count": 16,
+  "price": 8
+ },
+ {
+  "id": "shop_sand",
+  "kind": "blocks",
+  "block": "sand",
+  "count": 16,
+  "price": 8
+ },
+ {
+  "id": "shop_brick",
+  "kind": "blocks",
+  "block": "brick",
+  "count": 16,
+  "price": 10
+ },
+ {
+  "id": "shop_roof",
+  "kind": "blocks",
+  "block": "roof",
+  "count": 16,
+  "price": 10
+ },
+ {
+  "id": "shop_glass",
+  "kind": "blocks",
+  "block": "glass",
+  "count": 16,
+  "price": 12
+ },
+ {
+  "id": "shop_portal",
+  "kind": "blocks",
+  "block": "portal",
+  "count": 1,
+  "price": 20
+ },
+ {
+  "id": "shop_fly",
+  "kind": "fly",
+  "seconds": 180,
+  "price": 15,
+  "name": "날기 3분"
+ },
+ {
+  "id": "shop_colors",
+  "kind": "explored_colors",
+  "count": 16,
+  "price": 10
+ }
+]

@@ -36,5 +36,4 @@ func _build() -> void:
 	var region := Content.region(region_id)
 	row.add_child(UiTheme.label("%s 탐험 카드 %d / %d · %s" % [region.get("name", ""), Explore.found_count(region_id), Explore.marker_total(region_id), Content.review_label(Content.pack_review(String(region.get("_pack", ""))))], 0, "ink_soft", "bold"))
 	row.add_child(UiTheme.spacer())
-	row.add_child(UiTheme.ghost_button("읽어 주기", func(): Tts.speak(String(m["title"]) + ". " + String(m["body"]), true), -2))
 	row.add_child(UiTheme.button("확인", close, 0))

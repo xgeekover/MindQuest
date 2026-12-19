@@ -6,6 +6,8 @@ extends Node
 ## 그림을 만들지 못하는 환경(헤드리스 테스트 등)에서는 카드가 글자 동그라미를 그대로 보여 준다.
 
 signal thumb_ready(key: String, tex: Texture2D)
+## X3: 그림을 만들지 못했다(모델 없음·빈 그림). 받는 쪽은 코드로 그린 2D 그림(ItemIcon)을 그대로 둔다.
+signal thumb_failed(key: String)
 
 ## V2(VR-06): 그림을 2배 크기로 굽는다(1.x·2.x는 160). FHD에서 카드 그림이 흐리지 않게.
 const SIZE := 256
@@ -16,8 +18,16 @@ const PER_ROW := PAGE / SIZE
 
 static var _cache := {}
 static var _pages: Array = []
+## X3: 빈 그림(투명)만 나온 키. 다시 그리지 않는다.
+static var _failed := {}
+## X3: 처음 몇 장이 모두 비어 있으면 이 컴퓨터에서는 화면 밖 그리기가 안 되는 것으로 보고 더 그리지 않는다
+## (X1: 일부 Windows 그래픽 드라이버에서 3D가 깨져 보였다. 그때 상점이 빈 칸으로 보이지 않게).
+const BROKEN_AFTER := 4
+static var _ok_count := 0
+static var _blank_count := 0
 var _queue: Array = []
 var _busy := false
+var _inflight := {}   # 지금 그리는 키(같은 그림을 두 번 그리지 않게)
 
 
 static func studio(tree: SceneTree) -> ItemThumbStudio:
@@ -30,13 +40,22 @@ static func studio(tree: SceneTree) -> ItemThumbStudio:
 
 
 static func can_render() -> bool:
-	return DisplayServer.get_name() != "headless"
+	return DisplayServer.get_name() != "headless" and not render_broken()
+
+
+## 처음 BROKEN_AFTER장이 모두 빈 그림이었으면 true
+static func render_broken() -> bool:
+	return _ok_count == 0 and _blank_count >= BROKEN_AFTER
+
+
+static func failed(key: String) -> bool:
+	return _failed.has(key)
 
 
 ## 같은 아이템이라도 내 캐릭터 모습이 바뀌면 다시 그린다.
 static func key_for(it: Dictionary) -> String:
 	var k := String(it.get("kind", ""))
-	if k == "_look":
+	if k == "_look" or k == "_npc":
 		return String(it["id"])
 	if k in ["hat", "outfit", "hair", "accessory", "shoes", "pattern"]:
 		var av := _base_avatar()
@@ -73,7 +92,7 @@ func request(it: Dictionary) -> void:
 	if not can_render():
 		return
 	var key := key_for(it)
-	if _cache.has(key):
+	if _cache.has(key) or _failed.has(key) or _inflight.has(key):
 		return
 	for q in _queue:
 		if String(q[0]) == key:
@@ -87,10 +106,19 @@ func _pump() -> void:
 	_busy = true
 	while not _queue.is_empty():
 		var q: Array = _queue.pop_front()
+		if render_broken():
+			_failed[String(q[0])] = true
+			thumb_failed.emit(String(q[0]))
+			continue
+		_inflight[String(q[0])] = true
 		var tex: Texture2D = await _render(q[1])
+		_inflight.erase(String(q[0]))
 		if tex:
 			_cache[String(q[0])] = tex
 			thumb_ready.emit(String(q[0]), tex)
+		else:
+			_failed[String(q[0])] = true
+			thumb_failed.emit(String(q[0]))
 	_busy = false
 
 
@@ -99,6 +127,12 @@ func _model(it: Dictionary) -> Node3D:
 	match String(it.get("kind", "")):
 		"_look":
 			return AvatarBuilder.build(it["avatar"])
+		"_npc":   # X4: 대화 창 얼굴 그림(마을 주민 모습 그대로, town_npc.gd와 같은 규칙)
+			var npc: Dictionary = it["npc"]
+			var col := Color(String(npc.get("color", "#888888")))
+			if String(npc.get("kind", "person")) == "robot":
+				return AvatarBuilder.robot_npc(col)
+			return AvatarBuilder.build(BlockAvatarBuilder.npc_avatar(absi(hash(String(npc["id"]))), "#" + col.to_html(false)))
 		"hat", "accessory", "shoes", "pattern":
 			var av := _base_avatar()
 			av[String(it["kind"])] = String(it["id"])
@@ -153,6 +187,8 @@ func _render(it: Dictionary) -> Texture2D:
 		box = AABB(Vector3(-0.42, box.position.y, -0.42), Vector3(0.84, box.size.y, 0.84))
 	elif kind == "shoes":
 		box = AABB(Vector3(-0.36, -0.02, -0.3), Vector3(0.72, 0.42, 0.6))   # 발 부분만
+	elif kind == "_npc" and String(it["npc"].get("kind", "person")) != "robot":
+		box = AABB(Vector3(-0.5, 0.85, -0.5), Vector3(1.0, 1.05, 1.0))   # 머리와 어깨
 	elif kind == "_look" and String(it.get("frame", "")) == "head":
 		box = AABB(Vector3(-0.46, 1.0, -0.46), Vector3(0.92, 0.92, 0.92))
 	elif kind == "_look" and String(it.get("frame", "")) == "upper":
@@ -174,31 +210,80 @@ func _render(it: Dictionary) -> Texture2D:
 	await RenderingServer.frame_post_draw
 	var tex: Texture2D = null
 	var img := vp.get_texture().get_image()
-	if img and not img.is_empty():
+	if img and not img.is_empty() and not is_blank(img):
 		tex = _pack(img)
+		_ok_count += 1
+	else:
+		_blank_count += 1
 	vp.queue_free()
 	return tex
 
 
+## 그림판은 많아야 이만큼(한 장 2048² = 16MB). 다 차면 모아 둔 그림을 모두 버리고 새로 시작한다(X3 리뷰:
+## 꾸미기에서 색을 바꿀 때마다 입을 것 그림을 새로 찍어 그림판이 끝없이 늘었다). 이미 보이는 칸은 쥐고 있는 그림을 그대로 쓴다.
+const MAX_PAGES := 4
+static var _dirty := {}   # 페이지 번호 → true (올리기를 미룬 페이지)
+
+
 ## 그림 하나를 페이지의 빈 칸에 붙이고, 그 칸만 가리키는 그림을 돌려준다.
-static func _pack(img: Image) -> Texture2D:
+## upload=false면 페이지를 그래픽 카드로 올리는 일을 미루고, 뒤에 flush_pages()로 한 번에 올린다(X3 리뷰: 칸마다 16MB를 올렸다).
+static func _pack(img: Image, upload: bool = true) -> Texture2D:
 	if img.get_format() != Image.FORMAT_RGBA8:
 		img.convert(Image.FORMAT_RGBA8)
 	if _pages.is_empty() or int(_pages[-1]["used"]) >= PER_ROW * PER_ROW:
+		if _pages.size() >= MAX_PAGES:
+			_reset_pages()
 		var page_img := Image.create_empty(PAGE, PAGE, false, Image.FORMAT_RGBA8)
 		_pages.append({"img": page_img, "tex": ImageTexture.create_from_image(page_img), "used": 0})
-	var pg: Dictionary = _pages[-1]
+	var pi := _pages.size() - 1
+	var pg: Dictionary = _pages[pi]
 	var i := int(pg["used"])
 	pg["used"] = i + 1
 	var at := Vector2i((i % PER_ROW) * SIZE, (i / PER_ROW) * SIZE)
 	var page_img: Image = pg["img"]
 	page_img.blit_rect(img, Rect2i(Vector2i.ZERO, Vector2i(SIZE, SIZE)), at)
-	(pg["tex"] as ImageTexture).update(page_img)
+	if upload:
+		(pg["tex"] as ImageTexture).update(page_img)
+	else:
+		_dirty[pi] = true
 	var a := AtlasTexture.new()
 	a.atlas = pg["tex"]
 	# 가장자리 1px을 빼서 옆 칸 그림이 번져 보이지 않게 한다(V2, 2배 그림에서 위쪽에 가는 선이 보였다).
 	a.region = Rect2(Vector2(at) + Vector2.ONE, Vector2(SIZE - 2, SIZE - 2))
 	return a
+
+
+static func flush_pages() -> void:
+	for pi in _dirty.keys():
+		if int(pi) < _pages.size():
+			var pg: Dictionary = _pages[int(pi)]
+			(pg["tex"] as ImageTexture).update(pg["img"])
+	_dirty = {}
+
+
+static func _reset_pages() -> void:
+	flush_pages()
+	_pages = []
+	_cache = {}
+	ItemArtStudio._cache = {}
+
+
+## 거의 모두 투명한 그림인가(X3: 화면 밖 그리기가 실패하면 투명한 그림이 나온다).
+static func is_blank(img: Image) -> bool:
+	if img.get_format() != Image.FORMAT_RGBA8:
+		img.convert(Image.FORMAT_RGBA8)
+	var r := img.get_used_rect()
+	if r.size.x < 4 or r.size.y < 4:
+		return true
+	# 한 가지 색으로만 칠해졌으면(X1의 하늘색 빈 모양처럼) 그림이 아니라고 본다
+	var first := img.get_pixel(r.position.x + r.size.x / 2, r.position.y + r.size.y / 2)
+	var step := maxi(1, mini(r.size.x, r.size.y) / 12)
+	for y in range(r.position.y, r.end.y, step):
+		for x in range(r.position.x, r.end.x, step):
+			var c := img.get_pixel(x, y)
+			if c.a > 0.5 and (absf(c.r - first.r) + absf(c.g - first.g) + absf(c.b - first.b)) > 0.12:
+				return false
+	return true
 
 
 static func page_count() -> int:

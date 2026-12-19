@@ -143,6 +143,7 @@ func _build() -> void:
 		var b := UiTheme.ghost_button(String(m[1]), func(): menu_requested.emit(String(m[0])), -2)
 		b.custom_minimum_size = Vector2(112, 58)
 		b.tooltip_text = String(m[1])
+		b.focus_mode = Control.FOCUS_NONE   # X2: 눌렀던 버튼에 초점이 남으면 점프 키(스페이스 바)가 그 버튼도 누른다
 		menu_row.add_child(b)
 		_menu_buttons.append(b)
 
@@ -161,6 +162,7 @@ func _build() -> void:
 		var cb := UiTheme.ghost_button(String(c[1]), func(): camera_requested.emit(String(c[0])), -4)
 		cb.custom_minimum_size = Vector2(112, 44)
 		cb.tooltip_text = String(c[1])
+		cb.focus_mode = Control.FOCUS_NONE   # X2: 위와 같은 까닭
 		cam_col.add_child(cb)
 		_camera_buttons.append(cb)
 

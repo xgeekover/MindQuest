@@ -26,8 +26,8 @@ func _ready() -> void:
 	_place()
 	EventBus.toast.connect(show_toast)
 	EventBus.ui_modal_changed.connect(_on_modal_changed)
-	# 3D 섬·보스 마당(id가 isl_로 시작)은 오른쪽 위에 버튼 판이 있다. 다른 곳(마을·제목 화면 등)으로 가면 원래 자리로.
-	EventBus.region_changed.connect(func(rid: String): set_right_inset(250.0 if rid.begins_with("isl_") else 0.0))
+	# 3D 섬·보스 마당(id가 isl_로 시작)과 내 집(X1)은 오른쪽 위에 버튼 판이 있어 그 왼쪽에 띄운다. 다른 곳으로 가면 원래 자리로.
+	EventBus.region_changed.connect(func(rid: String): set_right_inset(inset_for_region(rid)))
 
 
 func _place() -> void:
@@ -52,6 +52,14 @@ func _place() -> void:
 		_box.offset_left = -436 - right_inset
 		_box.offset_top = 120
 		_box.offset_bottom = 120
+
+
+static func inset_for_region(rid: String) -> float:
+	if rid.begins_with("isl_"):
+		return 250.0
+	if rid == "home":
+		return 318.0   # HomeUi 패널 너비 306 + 여백
+	return 0.0
 
 
 func set_right_inset(px: float) -> void:

@@ -1,10 +1,10 @@
 # MIND QUEST
 
-초등 1~6학년을 위한 Windows용 3D 아이소메트릭 교육 어드벤처. 꺼진 마을 MIND TOWN을 돌아다니며 수학·과학·국어·사회·디지털·예술 시설을 공부로 다시 밝힌다. 2.0.0부터는 마을이 자라고, 퀘스트·프로젝트·내 집·펫·탐험 지역이 생겼다. 2.1.0에는 옆으로 달리고 뛰며 흐림이에게 문제를 풀어 주는 모험 모드가 더해졌고, 2.2.0에서는 캐릭터와 배경을 둥근 블록 장난감 느낌으로 새로 그리고 머리·얼굴·옷을 꾸밀 수 있게 했다. 3.0.0에서는 모험이 걸어 다니는 3D 섬으로 바뀌고, 섬에서 모은 블록으로 내 집 밖의 거의 끝없는 내 땅에 마음껏 짓고 사진을 남길 수 있다. 배경음악도 장면마다 부드러운 곡으로 바꿨다.
+초등 1~6학년을 위한 Windows용 3D 아이소메트릭 교육 어드벤처. 꺼진 마을 MIND TOWN을 돌아다니며 수학·과학·국어·사회·디지털·예술 시설을 공부로 다시 밝힌다. 2.0.0부터는 마을이 자라고, 퀘스트·프로젝트·내 집·펫·탐험 지역이 생겼다. 2.1.0에는 옆으로 달리고 뛰며 흐림이에게 문제를 풀어 주는 모험 모드가 더해졌고, 2.2.0에서는 캐릭터와 배경을 둥근 블록 장난감 느낌으로 새로 그리고 머리·얼굴·옷을 꾸밀 수 있게 했다. 3.0.0에서는 모험이 걸어 다니는 3D 섬으로 바뀌고, 섬에서 모은 블록으로 내 집 밖의 거의 끝없는 내 땅에 마음껏 짓고 사진을 남길 수 있다. 배경음악도 장면마다 부드러운 곡으로 바꿨다. 3.1.0에서는 블록을 손에 들고 앞에 쌓는 짓기와 키 설정, 물건 그림, 카드 모양 창이 더해졌다.
 
 - 엔진: Godot 4.8-stable, GDScript, Compatibility(OpenGL 3.3) 렌더러
 - 오프라인 전용. 광고·채팅·현금 결제·확률형 아이템 없음
-- 상태: 3.0.0 배포 준비(3D 탐험 섬 3·보스 마당 3, 블록 60종, 내 땅 짓기·사진, 장면별 배경음악, 문항 1,464개. 2.0.0 이후 새 글은 AI 교사 역할 검수만 거쳤고 실제 교사 검수는 아직 아님. Windows 실기·실제 소리 확인 전). 자세한 판정은 [PROJECT_STATUS.md](PROJECT_STATUS.md), 바뀐 점은 [RELEASE_NOTES.md](RELEASE_NOTES.md)
+- 상태: 3.1.0 배포 준비(Windows 피드백 X1~X4: 화면 깨짐 고침·키 설정·들고 쌓기·물건 그림·카드 모양 창, 3D 탐험 섬 3·보스 마당 3, 블록 60종, 내 땅 짓기·사진, 장면별 배경음악, 문항 1,464개. 2.0.0 이후 새 글은 AI 교사 역할 검수만 거쳤고 실제 교사 검수는 아직 아님. Windows 실기·실제 소리 확인 전). 자세한 판정은 [PROJECT_STATUS.md](PROJECT_STATUS.md), 바뀐 점은 [RELEASE_NOTES.md](RELEASE_NOTES.md)
 
 ## 화면 미리보기
 
@@ -45,6 +45,27 @@
 ### 7. 내 땅 짓기(3.0.0): "블록 짓기"로 블록을 고르고 땅을 눌러 쌓는다
 
 ![내 땅 짓기](docs/gifs/07_build.gif)
+
+### 8. 들고 쌓기(3.1.0): 블록을 손에 들고 "앞에 놓기"(F)를 누를 때마다 앞 칸에 쌓아 올린다
+
+![들고 쌓기](docs/gifs/08_hold_build.gif)
+
+### 9. 물건 그림(3.1.0): 가방 입기 타일을 눌러 바로 입고, 펫·도구·장식·상점도 그림으로 본다
+
+![물건 그림](docs/gifs/09_items.gif)
+
+### 10. 카드 모양 창(3.1.0): 미션·퀘스트·미미 안내·업적
+
+![카드 모양 창](docs/gifs/10_popups.gif)
+
+## 3.1.0에서 생긴 것
+
+Windows 실기에서 찾은 문제를 고치고(내 집 화면 깨짐, 내 집에서 마을로 바로 나가기, 고대비 설정 창 흐림), 소리 읽어 주기는 뺐다. 내 땅에서는 마인크래프트처럼 캐릭터가 블록을 들고 바로 앞에 쌓고, 걷기·점프·날기·짓기 키 14개를 설정에서 바꿀 수 있다(메뉴를 여는 단축키는 여전히 없고 화면 버튼도 그대로다). 마우스로는 가까운 곳(5칸 안)만 짓고, "멀리 짓기"를 켜면 먼 곳도 짓는다. 가방·상점·블록 가게의 물건은 그림으로 보이고, 미션·퀘스트·업적·대화·결과 창은 색 띠·그림·보상 칩이 있는 카드 모양이 되었다. 세이브 형식은 3.0.0과 같다. 계획과 단계 기록은 [docs/phase-reports/PLAN_X.md](docs/phase-reports/PLAN_X.md), 확인표는 [docs/world3d/UPGRADE_CHECKLIST_3.1.0.md](docs/world3d/UPGRADE_CHECKLIST_3.1.0.md).
+
+| | |
+|---|---|
+| ![미션](docs/world3d/screens/x4/x4_01_missions.png) 미션 창 | ![퀘스트](docs/world3d/screens/x4/x4_02b_quests_active.png) 퀘스트 창 |
+| ![가방 입기](docs/world3d/screens/x3/x3_01_bag_wear.png) 가방 입기 그림 타일 | ![블록 가게](docs/world3d/screens/x3/x3_09_build_shop.png) 블록 가게 |
 
 ## 3.0.0에서 생긴 것
 
@@ -151,10 +172,10 @@ python3 tools/make_review_list.py
 | [docs/adr/](docs/adr) | 결정 기록 18건(1.x 6건 + 확장판 9건: 세이브 v2, 마을 발전도, 콘텐츠 팩, 퀘스트 조건, 지역, 작품 저장, 시간, 경제, 서비스 경계 + 모험 3건: 옆 시점 모터, 퀴즈 전투 규칙, 모험 저장 키) |
 | [docs/expansion/](docs/expansion) | 확장판 설계(현재 상태, 기획, 구조, 세이브 이전, 로드맵, 시험 전략, 열린 결정) |
 | [docs/adventure/](docs/adventure) | 모험 모드 설계(기획, 구조, 기존 기능 연결, 로드맵, 시험 전략, 열린 결정, 고유성 지침), 2.1.0 업그레이드 확인표 |
-| [docs/phase-reports/](docs/phase-reports) | Phase 0~8, 확장판 E1~E7, 2.0.0 정리, 모험 A1~A6 보고서 |
+| [docs/phase-reports/](docs/phase-reports) | Phase 0~8, 확장판 E1~E7, 2.0.0 정리, 모험 A1~A6, 그래픽 V1~V5, 3D W1~W6, Windows 피드백 X1~X4·3.1.0 보고서 |
 | [docs/review/](docs/review) | 교사 검수 목록(엑셀) |
 | [TEST_REPORT.md](TEST_REPORT.md) | 테스트·성능·빌드 결과 |
 | [INSTALL_GUIDE.md](INSTALL_GUIDE.md) | Windows 설치와 실행 점검 |
-| [RELEASE_NOTES.md](RELEASE_NOTES.md) | 2.1.0·2.0.0·1.1.1·1.1.0·1.0.0 변경 내용, 알려진 문제 |
+| [RELEASE_NOTES.md](RELEASE_NOTES.md) | 3.1.0부터 1.0.0까지 변경 내용, 알려진 문제 |
 | [DECISION_REGISTER.md](DECISION_REGISTER.md), [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md), [MVP_FEATURE_BACKLOG.md](MVP_FEATURE_BACKLOG.md) | 결정, 열린 질문, 백로그 |
 | [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | 라이선스 고지(배포 시 함께 전달) |

@@ -20,6 +20,10 @@ const WALL_T := 0.3
 const SPAWN_LOCAL := Vector2(6.0, 10.4)
 const GATE_LOCAL := Vector2(6.0, 13.2)
 const PIC_SIZE := Vector2i(144, 104)
+## X2: 멀리 짓기를 끄면 블록을 놓고 파고 칠할 수 있는 거리(캐릭터 눈에서 칸 가운데까지, 칸 수)
+const REACH := 5.0
+const EYE_Y := 1.5
+const TOO_FAR_TEXT := "너무 멀어요. 가까이 가거나 설정에서 '멀리 짓기'를 켜요."
 
 var player: PlayerController
 var rig: CameraRig
@@ -59,6 +63,10 @@ var _portal_root: Node3D
 var _tmp_state: GameState      # 프로필 없이 만든 시험용
 var _land_owner: WeakRef        # 땅을 연 때의 Game.state(프로필이 바뀌면 이 땅은 더 만지지 않는다)
 var photo_busy := false         # W6: 사진 찍는 중(글자 숨긴 한 프레임)
+var _front_ghost: MeshInstance3D   # X2: 키로 놓거나 팔 앞 칸 표시
+var _front_ghost_mat: StandardMaterial3D
+var _held: MeshInstance3D           # X2: 블록 짓기 중 손에 든 블록
+var _held_id := ""
 var _fly_announced := false   # [{quad: MeshInstance3D, textures: Array, fps: float, t: float, i: int}]
 
 
@@ -123,6 +131,18 @@ func _ready() -> void:
 	_block_ghost.visible = false
 	_block_ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_block_ghost)
+	_front_ghost_mat = StandardMaterial3D.new()
+	_front_ghost_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_front_ghost_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_front_ghost_mat.albedo_color = Color(1.0, 0.92, 0.45, 0.34)   # 연한 노랑: 마우스 표시(초록·주황·파랑)와 구별
+	_front_ghost = MeshInstance3D.new()
+	var fgb := BoxMesh.new()
+	fgb.size = Vector3(1.02, 1.02, 1.02)
+	_front_ghost.mesh = fgb
+	_front_ghost.material_override = _front_ghost_mat
+	_front_ghost.visible = false
+	_front_ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_front_ghost)
 	session.changed.connect(_on_land_changed)
 	EventBus.saving.connect(_flush_land)
 	EventBus.settings_changed.connect(func(): if rig: rig.set_mode(Settings.camera_mode))
@@ -326,12 +346,15 @@ func enter_block_mode() -> void:
 	block_mode = true
 	player.click_walk = false
 	set_tool("place")
+	_update_held()
 
 
 func exit_block_mode() -> void:
 	block_mode = false
 	player.click_walk = true
 	_block_ghost.visible = false
+	_front_ghost.visible = false
+	_update_held()
 	_press_target = null
 	message = ""
 	build_state_changed.emit()
@@ -477,12 +500,233 @@ func _update_block_ghost(target) -> void:
 	var t: Vector3i = target
 	_block_ghost.position = Vector3(t) + Vector3(0.5, 0.5, 0.5)
 	var col := Color(0.3, 0.85, 0.4, 0.38)
-	if tool == "dig":
+	if not in_reach(t):
+		col = Color(1.0, 0.15, 0.15, 0.55)   # X2: 너무 멀어 못 놓는 곳
+	elif tool == "dig":
 		col = Color(0.95, 0.55, 0.25, 0.4)
 	elif tool == "paint":
 		col = Color(0.4, 0.6, 1.0, 0.4)
 	_block_ghost_mat.albedo_color = col
 	_block_ghost.visible = true
+
+
+# ---- X2: 가까이에서 짓기(마인크래프트처럼)·키 설정
+
+## 캐릭터 눈 위치(지역 기준)
+func eye_pos() -> Vector3:
+	return player.position + Vector3(0, EYE_Y, 0)
+
+
+## 그 칸을 지금 만질 수 있는가: 멀리 짓기가 켜져 있거나 눈에서 REACH칸 안
+func in_reach(c: Vector3i) -> bool:
+	if Settings.far_build:
+		return true
+	return eye_pos().distance_to(Vector3(c) + Vector3(0.5, 0.5, 0.5)) <= REACH
+
+
+## 끌어 채우는 상자의 모든 모서리 칸이 닿는가
+func box_in_reach(a: Vector3i, b: Vector3i) -> bool:
+	for x in [a.x, b.x]:
+		for y in [a.y, b.y]:
+			for z in [a.z, b.z]:
+				if not in_reach(Vector3i(x, y, z)):
+					return false
+	return true
+
+
+func _too_far() -> void:
+	message = TOO_FAR_TEXT
+	Audio.play_sfx("wrong")
+	build_state_changed.emit()
+
+
+## 캐릭터가 보는 방향(동서남북 넷 중 하나). 내 눈으로 보기에서는 카메라가 보는 쪽.
+func facing_dir() -> Vector3i:
+	var f: Vector3
+	if rig != null and rig.current_mode() == "first":
+		f = -rig.global_transform.basis.z
+	else:
+		var ry := player.rotation.y
+		f = Vector3(sin(ry), 0, cos(ry))
+	if absf(f.x) >= absf(f.z):
+		return Vector3i(1 if f.x >= 0.0 else -1, 0, 0)
+	return Vector3i(0, 0, 1 if f.z >= 0.0 else -1)
+
+
+## 위층 가리기로 숨긴 칸인가(키로도 만지지 않는다)
+func _hidden_cell(c: Vector3i) -> bool:
+	return cut_level >= 0 and c.y >= cut_level
+
+
+func _empty_at(c: Vector3i) -> bool:
+	var n := session.land.get_block(c)
+	return n == BlockTypes.AIR or session.land.types.liquid[n] == 1
+
+
+## 앞에 놓을 칸: 앞의 발 아래 구덩이 → 발 높이 → 머리 높이 → 그 위 순서로 처음 빈 칸(쌓아 올리기). 없으면 null.
+func front_place_target():
+	var base: Vector3i = player.cell() + facing_dir()
+	var mine := _player_cells()
+	for dy in [-1, 0, 1, 2]:
+		var c: Vector3i = base + Vector3i(0, dy, 0)
+		if _hidden_cell(c):
+			continue
+		if _empty_at(c) and not mine.has(c):
+			return c
+	return null
+
+
+## 앞에서 팔 칸: 머리 높이 → 발 높이 → 발 아래 순서로 처음 블록이 있는 칸. 없으면 null.
+func front_dig_target():
+	var base: Vector3i = player.cell() + facing_dir()
+	for dy in [1, 0, -1]:
+		var c: Vector3i = base + Vector3i(0, dy, 0)
+		if _hidden_cell(c):
+			continue
+		if not _empty_at(c):
+			return c
+	return null
+
+
+## 키·화면 버튼: 앞 칸에 들고 있는 블록 놓기. 블록 짓기가 꺼져 있으면 켠다.
+func place_front() -> Dictionary:
+	if not block_mode:
+		enter_block_mode()
+	if bag_ids().is_empty():
+		message = "가방에 블록이 없어요. 땅을 파거나 블록 가게에서 구해 보세요."
+		Audio.play_sfx("wrong")
+		build_state_changed.emit()
+		return {"ok": false, "reason": "bag"}
+	var t = front_place_target()
+	if t == null:
+		message = "앞이 꽉 막혔어요. 다른 쪽을 보거나 점프해서 쌓아요."
+		Audio.play_sfx("wrong")
+		build_state_changed.emit()
+		return {"ok": false, "reason": "blocked"}
+	var keep := tool
+	tool = "place"
+	var r := act_block(t)
+	tool = keep
+	_update_held()
+	return r
+
+
+## 키·화면 버튼: 앞 블록 파기. 블록 짓기가 꺼져 있으면 켠다.
+func dig_front() -> Dictionary:
+	if not block_mode:
+		enter_block_mode()
+	var t = front_dig_target()
+	if t == null:
+		message = "앞에 팔 블록이 없어요."
+		Audio.play_sfx("wrong")
+		build_state_changed.emit()
+		return {"ok": false, "reason": "empty"}
+	var keep := tool
+	tool = "dig"
+	var r := act_block(t)
+	tool = keep
+	_update_held()
+	return r
+
+
+## 가방 블록 줄에서 다음(step=1)·이전(step=−1) 블록을 든다.
+func cycle_block(step: int) -> void:
+	if not block_mode:
+		enter_block_mode()
+	var ids := bag_ids()
+	if ids.is_empty():
+		message = "가방에 블록이 없어요."
+		build_state_changed.emit()
+		return
+	var i := ids.find(block_id)
+	i = 0 if i < 0 else posmod(i + step, ids.size())
+	choose_block(String(ids[i]))
+	_update_held()
+
+
+## 설정의 키(X2). 처리했으면 true. 같은 일을 하는 화면 버튼이 늘 함께 있다.
+func handle_key(event: InputEvent) -> bool:
+	if photo_busy:
+		return false
+	if event.is_action_pressed("key_block_mode"):
+		if block_mode:
+			exit_block_mode()
+		else:
+			enter_block_mode()
+		return true
+	if event.is_action_pressed("key_place"):
+		place_front()
+		return true
+	if event.is_action_pressed("key_dig"):
+		dig_front()
+		return true
+	if event.is_action_pressed("key_next_block"):
+		cycle_block(1)
+		return true
+	if event.is_action_pressed("key_prev_block"):
+		cycle_block(-1)
+		return true
+	if event.is_action_pressed("key_undo"):
+		# 되돌리기 버튼이 보이는 때만(블록 짓기·집 꾸미기)
+		if build_mode:
+			undo_pressed()
+		elif block_mode:
+			undo_block()
+		return true
+	if build_mode:
+		return false   # 집 꾸미기 중에는 멀리 보기·날기 버튼이 없으니 키도 쓰지 않는다(X2 리뷰)
+	if event.is_action_pressed("key_far_view"):
+		toggle_far_view()
+		return true
+	if event.is_action_pressed("key_fly"):
+		if player.is_flying() or can_fly():
+			toggle_fly()
+		elif session.read_only:
+			message = LandSession.reason_text("read_only")
+			build_state_changed.emit()
+		else:
+			message = "날기 시간이 없어요. 블록 가게에서 날기 시간을 살 수 있어요."
+			build_state_changed.emit()
+		return true
+	return false
+
+
+## 블록 짓기 중 앞 칸 표시와 손에 든 블록(매 프레임, 가벼운 칸 읽기 몇 번)
+func _update_front_ghost() -> void:
+	if not block_mode or player == null or photo_busy:
+		_front_ghost.visible = false
+		return
+	var t = front_place_target() if tool != "dig" else front_dig_target()
+	if t == null:
+		_front_ghost.visible = false
+		return
+	_front_ghost.position = Vector3(t as Vector3i) + Vector3(0.5, 0.5, 0.5)
+	_front_ghost.visible = true
+
+
+func _update_held() -> void:
+	var want := block_id if block_mode and tool != "dig" and session.build.count(block_id) > 0 else ""
+	if want == _held_id and (want == "" or (_held != null and is_instance_valid(_held))):
+		return
+	if _held != null and is_instance_valid(_held):
+		_held.queue_free()
+	_held = null
+	_held_id = want
+	if want == "" or player == null:
+		return
+	var av := player.avatar_node()
+	var arm: Node3D = av.get_node_or_null("Body/ArmR") as Node3D if av != null else null
+	if arm == null:
+		return
+	var types := session.land.types
+	var col: Color = types.color[types.num_of(want)]
+	_held = BlockKit.box(Vector3(0.2, 0.2, 0.2), col, Vector3(0.03, -0.5, 0.1))
+	_held.name = "HeldBlock"
+	arm.add_child(_held)
+
+
+func held_block_id() -> String:
+	return _held_id
 
 
 # ---- 멀리 보기·처음 자리로·점프·날기
@@ -504,6 +748,15 @@ func teleport_to_cell(c: Vector3i) -> bool:
 	player.teleport_local(to)
 	Audio.play_sfx("open")
 	return true
+
+
+## 마을로 나가기(X1: 문까지 걸어가지 않아도, 짓기·꾸미기 중에도 패널 버튼으로 바로)
+func go_town() -> void:
+	if block_mode:
+		exit_block_mode()
+	if build_mode:
+		exit_build()
+	EventBus.region_travel_requested.emit("town", "home")
 
 
 func go_home_spot() -> void:
@@ -566,7 +819,7 @@ func _hide_for_photo() -> Array:
 		if l.visible:
 			l.visible = false
 			out.append(l)
-	for m in [_ghost, _sel, _block_ghost]:
+	for m in [_ghost, _sel, _block_ghost, _front_ghost]:
 		if m != null and m.visible:
 			m.visible = false
 			out.append(m)
@@ -658,6 +911,8 @@ func _physics_process(delta: float) -> void:
 	if session.save_due() and Game.has_profile():
 		Game.save_now()   # EventBus.saving → 땅 파일도 함께
 	view.focus(player.position)
+	_update_front_ghost()
+	_update_held()
 
 
 # ================================================================ 가구 그리기
@@ -1022,6 +1277,10 @@ func click_cell(cell: Vector2i) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not _input_on or rig == null or rig.camera == null:
 		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		if handle_key(event):
+			get_viewport().set_input_as_handled()
+		return
 	if teleport_pick:
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 			var r := ray_at(event.position)
@@ -1041,9 +1300,15 @@ func _unhandled_input(event: InputEvent) -> void:
 				_press_target = tg
 			else:
 				if tg != null and _press_target != null and tg != _press_target and tool == "place":
-					fill_blocks(_press_target, tg)
+					if box_in_reach(_press_target, tg):
+						fill_blocks(_press_target, tg)
+					else:
+						_too_far()
 				elif tg != null and tg == _press_target:
-					act_block(tg)
+					if in_reach(tg):
+						act_block(tg)
+					else:
+						_too_far()
 				_press_target = null
 				_update_block_ghost(block_target(ray_at(event.position)))
 			get_viewport().set_input_as_handled()

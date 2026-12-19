@@ -48,14 +48,15 @@ func _build() -> void:
 		v.add_child(UiTheme.label("지나간 흐림이도 다음 판에 다시 만나 반짝이로 만들 수 있어요.", -2, "ink_soft"))
 	if s.has("reward"):
 		var rw: Dictionary = s["reward"]
-		var txt := "처음 켠 큰 등불! " if bool(s.get("first", false)) else "다시 켠 큰 등불 · "
-		txt += "경험치 %d" % int(rw.get("exp", 0))
-		if int(rw.get("coins", 0)) > 0:
-			txt += " · 코인 %d" % int(rw.get("coins", 0))
+		var txt := "처음 켠 큰 등불!" if bool(s.get("first", false)) else "다시 켠 큰 등불"
 		var r := UiTheme.label(txt, 0, "ink", "bold")
 		r.name = "Reward"
 		r.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(r)
+		# X4: 받은 보상을 칩으로
+		var chips := GameCard.rewards(int(rw.get("exp", 0)), int(rw.get("coins", 0)))
+		chips.alignment = FlowContainer.ALIGNMENT_CENTER
+		v.add_child(chips)
 		if int(s.get("best_stars", 0)) > int(s.get("stars", 0)):
 			var b := UiTheme.label("지금까지 모은 별 %d개는 그대로 남아요." % int(s["best_stars"]), -2, "ink_soft")
 			b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -72,10 +73,19 @@ func _build() -> void:
 	Audio.play_sfx("achievement")
 
 
-func _line(done: bool, text: String) -> Label:
+## 별 까닭 한 줄(X4: 이룬 것은 초록 체크 칩 모양, 못 이룬 것은 옅게). 글은 예전처럼 ★/☆로 시작한다.
+func _line(done: bool, text: String) -> Control:
+	var row := UiTheme.hbox(8)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	var ic := ItemIcon.for_art("check" if done else "todo", 32, GameCard.color_of("daily"))
+	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(ic)
 	var l := UiTheme.label(("★ " if done else "☆ ") + text, 2, "ink" if done else "ink_soft", "bold" if done else "body")
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	return l
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	# 줄바꿈을 켜면 HBox 안에서 너비가 0이 되어 글자가 세로로 쌓인다(X4 화면 확인에서 찾음).
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	row.add_child(l)
+	return row
 
 
 func _choose(action: String) -> void:

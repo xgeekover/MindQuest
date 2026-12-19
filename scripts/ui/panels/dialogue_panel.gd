@@ -28,7 +28,7 @@ func _ready() -> void:
 			_npc = n
 	title_text = "%s · %s" % [_npc.get("name", ""), _npc.get("role", "")]
 	accent = Color(String(_npc.get("color", "#888888")))
-	panel_size = Vector2(900, 460)
+	panel_size = Vector2(980, 380)
 	_tutorial = npc_id == "npc_mimi" and not Game.tutorial_done()
 	# 친밀도 하트에 맞는 대사(E2). 하트가 없거나 대사 묶음이 없으면 기본 대사.
 	var lines: Array = TownLife.dialogue_lines(npc_id, Game.band())
@@ -38,11 +38,10 @@ func _ready() -> void:
 
 func _build() -> void:
 	var text: String = TUTORIAL[_page] if _tutorial else _line
-	var card := UiTheme.card("bg2", 18)
-	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_child(card)
-	var l := UiTheme.label(text, 4, "ink")
-	card.add_child(l)
+	# X4: 주민 얼굴 + 이름표 + 말풍선(최신 캐주얼 게임처럼 읽기 쉽게, 화면은 베끼지 않음)
+	var sp := GameCard.speech(_npc, text, accent if accent.a > 0.0 else UiTheme.c("primary"))
+	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(sp)
 	if not _tutorial:
 		_add_project_rows()
 		_add_bond_rows()
@@ -52,9 +51,7 @@ func _build() -> void:
 	var row := UiTheme.hbox(12)
 	body.add_child(row)
 	if _tutorial:
-		row.add_child(UiTheme.label("%d / %d" % [_page + 1, TUTORIAL.size()], -2, "ink_soft"))
-	if Tts.is_available():
-		row.add_child(UiTheme.ghost_button("읽어 주기", func(): Tts.speak(text, true), -4))
+		row.add_child(GameCard.page_dots(_page, TUTORIAL.size(), accent if accent.a > 0.0 else UiTheme.c("primary")))
 	row.add_child(UiTheme.spacer())
 	if _tutorial:
 		if _page < TUTORIAL.size() - 1:
@@ -80,10 +77,18 @@ func _add_bond_rows() -> void:
 	if TownLife.has_bond(npc_id):
 		var h := TownLife.hearts(npc_id)
 		var row := UiTheme.hbox(10)
-		var hearts := ""
+		# X4: 하트 그림(찬 하트는 분홍, 빈 하트는 옅은 회색). 글자 하트도 이름으로 남긴다(읽기·시험용).
+		var hrow := UiTheme.hbox(2)
+		hrow.name = "Hearts"
+		hrow.tooltip_text = "친밀도 하트 %d개" % h
 		for i in BondRules.MAX_HEARTS:
-			hearts += "♥" if i < h else "♡"
-		row.add_child(UiTheme.label(hearts, 2, "warn", "bold"))
+			var hc := Color("#e8708f") if i < h else Color("#d6d0c8")
+			if Settings.high_contrast:
+				hc = UiTheme.c("primary") if i < h else UiTheme.c("disabled")
+			var ic := ItemIcon.for_art("heart", 32, hc)
+			ic.name = "Heart%d_%s" % [i, "on" if i < h else "off"]
+			hrow.add_child(ic)
+		row.add_child(hrow)
 		var need := BondRules.need_for_next(TownLife.heart_points(npc_id))
 		var tip := "친밀도 %d / %d" % [h, BondRules.MAX_HEARTS]
 		if need > 0:
@@ -96,17 +101,10 @@ func _add_bond_rows() -> void:
 	for e in TownLife.request_list():
 		if e["npc"] != npc_id or e["claimed"]:
 			continue
-		var card := UiTheme.card("bg2", 10)
-		var r := UiTheme.hbox(10)
-		card.add_child(r)
-		var v := UiTheme.label(("부탁 해결! " if e["done"] else "부탁: ") + String(e["text"]), 0,
-			"success" if e["done"] else "primary", "bold")
-		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		v.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		r.add_child(v)
+		var c := GameCard.make("request", ("부탁 해결! " if e["done"] else "부탁: ") + String(e["text"]), "", 44)
 		if e["done"]:
-			r.add_child(UiTheme.button("보상 받기", _claim_request.bind(String(e["id"])), -2))
-		body.add_child(card)
+			c["side"].add_child(UiTheme.button("보상 받기", _claim_request.bind(String(e["id"])), -2))
+		body.add_child(c["root"])
 
 
 ## 이 주민이 주는 퀘스트(E3). 받기를 누르면 창을 닫고 시작 대사를 보여 준다. 한 번에 하나만 보인다.
@@ -116,15 +114,9 @@ func _add_quest_rows() -> void:
 		return
 	var id := String(offers[0])
 	var q := Quests.definition(id)
-	var card := UiTheme.card("bg2", 10)
-	var r := UiTheme.hbox(10)
-	card.add_child(r)
-	var v := UiTheme.label("퀘스트: %s" % q.get("title", id), 0, "primary", "bold")
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	r.add_child(v)
-	r.add_child(UiTheme.button("받기", _accept_quest.bind(id), -2))
-	body.add_child(card)
+	var c := GameCard.make("npc", "퀘스트: %s" % q.get("title", id), "", 44)
+	c["side"].add_child(UiTheme.button("받기", _accept_quest.bind(id), -2))
+	body.add_child(c["root"])
 
 
 ## 통합 프로젝트(E4): 방금 준비 단계를 끝냈으면 계획(조사 안내)을, 발표 차례면 "발표하기" 버튼을 보여 준다.
@@ -144,15 +136,9 @@ func _add_project_rows() -> void:
 		body.add_child(card)
 	for pid in Projects.presentable_for(npc_id):
 		var p := Projects.definition(String(pid))
-		var card2 := UiTheme.card("bg2", 10)
-		var r := UiTheme.hbox(10)
-		card2.add_child(r)
-		var v := UiTheme.label("프로젝트 발표: %s" % p.get("title", pid), 0, "success", "bold")
-		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		v.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		r.add_child(v)
-		r.add_child(UiTheme.button("발표하기", present_project.bind(String(pid)), -2))
-		body.add_child(card2)
+		var c2 := GameCard.make("explore", "프로젝트 발표: %s" % p.get("title", pid), "", 44)
+		c2["side"].add_child(UiTheme.button("발표하기", present_project.bind(String(pid)), -2))
+		body.add_child(c2["root"])
 
 
 ## 발표하기. 끝나면 창을 닫고, 발표 대사와 자기 평가 창이 이어서 뜬다.

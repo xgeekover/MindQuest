@@ -107,3 +107,40 @@ func test_guard_catches_violations() -> void:
 	ok((lines[1][1] as String).contains("Game.data"), "Game.data 사용 잡음")
 	DirAccess.remove_absolute(p)
 	DirAccess.remove_absolute(dir)
+
+
+## 3.1.0: .gitignore의 이름만 쓴 폴더 규칙(예: "build/")은 그 이름의 모든 폴더를 뺀다.
+## 3.0.0을 올릴 때 scripts/world/build 등 소스 37개가 저장소에서 빠졌다. 소스 폴더 이름과 겹치는 규칙이 없어야 한다.
+func _dirs(dir: String, out: Array = []) -> Array:
+	var d := DirAccess.open(dir)
+	if d == null:
+		return out
+	for sub in d.get_directories():
+		out.append(String(sub))
+		_dirs(dir.path_join(sub), out)
+	return out
+
+
+## 어디에 있든 빼는 것이 맞는 캐시 폴더(소스가 아님)
+const EVERYWHERE_IGNORED := ["__pycache__", ".godot"]
+
+
+func test_gitignore_keeps_source_dirs() -> void:
+	var f := FileAccess.open("res://.gitignore", FileAccess.READ)
+	if f == null:
+		ok(true, ".gitignore 없음(내보낸 판)")
+		return
+	var names: Array = []
+	for root in ["res://scripts", "res://content", "res://assets", "res://tools", "res://tests", "res://scenes"]:
+		_dirs(root, names)
+	ok(names.has("build"), "소스 안에 build 폴더가 있음(이 검사가 의미 있음)")
+	for raw in f.get_as_text().split("\n"):
+		var line := String(raw).strip_edges()
+		if line == "" or line.begins_with("#") or line.begins_with("!"):
+			continue
+		var bare := line.trim_suffix("/")
+		if line.begins_with("/") or bare.contains("/") or bare.contains("*"):
+			continue
+		if bare in EVERYWHERE_IGNORED:
+			continue
+		ok(not names.has(bare), ".gitignore 규칙 '%s'가 소스 폴더를 빼지 않음(맨 위만이면 '/%s')" % [line, line])

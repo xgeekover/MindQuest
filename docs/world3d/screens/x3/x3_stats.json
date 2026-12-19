@@ -1,0 +1,44 @@
+{
+  "x3_01_bag_wear": {
+    "draw": 61
+  },
+  "x3_02_bag_wear_bottom": {
+    "draw": 87
+  },
+  "x3_03_bag_pet": {
+    "draw": 57
+  },
+  "x3_04_bag_tools": {
+    "draw": 43
+  },
+  "x3_05_bag_decor": {
+    "draw": 65
+  },
+  "x3_06_shop_hat": {
+    "draw": 57
+  },
+  "x3_07_shop_gear": {
+    "draw": 65
+  },
+  "x3_08_shop_furniture": {
+    "draw": 65
+  },
+  "x3_09_build_shop": {
+    "draw": 161
+  },
+  "x3_10_block_panel": {
+    "draw": 172
+  },
+  "x3_11_fallback_bag_wear": {
+    "draw": 50
+  },
+  "x3_12_fallback_bag_tools": {
+    "draw": 43
+  },
+  "x3_13_fallback_shop_furniture": {
+    "draw": 65
+  },
+  "x3_14_fallback_shop_decor": {
+    "draw": 65
+  }
+}
