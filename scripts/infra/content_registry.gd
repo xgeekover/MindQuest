@@ -7,7 +7,7 @@ extends RefCounted
 
 const KINDS := ["facilities", "questions", "codex", "items", "achievements", "missions", "npcs", "minigames",
 	"bonds", "requests", "upgrades", "town_props", "quests", "projects", "pets", "regions", "sources",
-	"adv_worlds", "adv_stages", "adv_enemies"]
+	"adv_worlds", "adv_stages", "adv_enemies", "build_blocks", "build_shop", "adv_islands"]
 
 var base: String
 var errors: Array = []
@@ -32,7 +32,7 @@ func load_all() -> ContentRegistry:
 	data = {"facilities": [], "questions": [], "codex": [], "items": [], "achievements": [],
 		"missions": {"main": [], "daily_pool": []}, "npcs": [], "minigames": [],
 		"bonds": [], "requests": [], "upgrades": [], "town_props": [], "quests": [], "projects": [], "pets": [], "regions": [], "sources": [],
-		"adv_worlds": [], "adv_stages": [], "adv_enemies": []}
+		"adv_worlds": [], "adv_stages": [], "adv_enemies": [], "build_blocks": [], "build_shop": [], "adv_islands": []}
 	var manifest = _read_json("manifest.json")
 	if typeof(manifest) != TYPE_DICTIONARY:
 		errors.append("manifest.json missing or invalid")

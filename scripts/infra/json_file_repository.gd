@@ -48,6 +48,16 @@ func creation_store() -> CreationStore:
 	return CreationStore.new(base_dir)
 
 
+## 같은 폴더를 쓰는 내 땅 블록 저장소(W2, ADR-020).
+func land_store() -> LandStore:
+	return LandStore.new(base_dir)
+
+
+## 같은 폴더를 쓰는 내 땅 사진 저장소(W6, docs/world3d/02 §6.4).
+func photo_store() -> PhotoStore:
+	return PhotoStore.new(base_dir)
+
+
 func slot_exists(slot: int) -> bool:
 	for p in [path_for(slot), backup_path_for(slot), v1_path_for(slot), v1_backup_path_for(slot)]:
 		if FileAccess.file_exists(p):
@@ -209,13 +219,15 @@ func list_slots() -> Array:
 	return out
 
 
-## v1·v2 파일과 창작물 폴더(E5, ADR-012 7항)를 모두 지운다(지우기 전 화면에서 두 번 확인).
+## v1·v2 파일과 창작물 폴더(E5, ADR-012 7항), 내 땅 폴더(W2, ADR-020 3항), 사진 폴더(W6)를 모두 지운다(지우기 전 화면에서 두 번 확인).
 ## 손상본(.corrupt)은 분석용으로 남긴다.
 func delete_slot(slot: int) -> bool:
 	var dir := DirAccess.open(base_dir)
 	if dir == null:
 		return false
-	creation_store().remove_all(slot)
+	land_store().remove_all(slot)
+	photo_store().remove_all(slot)
+	creation_store().remove_all(slot)   # 마지막: 빈 slot_N 폴더도 여기서 지운다
 	for p in [path_for(slot), backup_path_for(slot), temp_path_for(slot),
 			v1_path_for(slot), v1_backup_path_for(slot), "%s/slot_%d.tmp.json" % [base_dir, slot]]:
 		if dir.file_exists(p.get_file()):

@@ -1,0 +1,57 @@
+{
+  "01_map_island_button": {
+    "draw": 33,
+    "nodes": 573,
+    "tris": 6640
+  },
+  "02_zone1_start": {
+    "draw": 61,
+    "nodes": 796,
+    "tris": 14108
+  },
+  "03_enemy_close": {
+    "draw": 45,
+    "nodes": 796,
+    "tris": 12816
+  },
+  "04_encounter_card": {
+    "draw": 45,
+    "nodes": 819,
+    "tris": 12664
+  },
+  "05_gate_hedge": {
+    "draw": 62,
+    "nodes": 796,
+    "tris": 16400
+  },
+  "06_lantern_result": {
+    "draw": 58,
+    "nodes": 817,
+    "tris": 15352
+  },
+  "07_bridge": {
+    "draw": 74,
+    "nodes": 796,
+    "tris": 18218
+  },
+  "08_zone2_hill": {
+    "draw": 56,
+    "nodes": 796,
+    "tris": 15898
+  },
+  "09_zone3_pond": {
+    "draw": 62,
+    "nodes": 796,
+    "tris": 16470
+  },
+  "10_wide": {
+    "draw": 109,
+    "nodes": 796,
+    "tris": 25908
+  },
+  "11_third_person": {
+    "draw": 64,
+    "nodes": 796,
+    "tris": 16008
+  }
+}

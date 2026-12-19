@@ -30,7 +30,7 @@ func _w(rel: String, v) -> void:
 func test_real_manifest_matches_110_content() -> void:
 	var reg := ContentRegistry.new().load_all()
 	eq(reg.errors.size(), 0, "실제 콘텐츠 오류 없음 %s" % str(reg.errors))
-	eq(reg.packs, ["core", "town_life", "quest_world", "projects", "studio", "character", "knowledge_world", "adventure"], "E2 town_life, E3 quest_world, E4 projects, E5 studio, E6 character, E7 knowledge_world, A4 adventure 팩 추가")
+	eq(reg.packs, ["core", "town_life", "quest_world", "projects", "studio", "character", "knowledge_world", "adventure", "build"], "E2 town_life, E3 quest_world, E4 projects, E5 studio, E6 character, E7 knowledge_world, A4 adventure, W2 build 팩 추가")
 	eq(reg.data["facilities"].size(), 8, "E7 지역 학습소 2곳만 더함(town_life 등은 시설을 더하지 않음)")
 	ok(reg.data["requests"].size() >= 9, "주민 부탁 템플릿")
 	eq(reg.data["questions"].size(), 1304 + 160, "E7 지역 문항 160개")

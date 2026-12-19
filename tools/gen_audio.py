@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """MIND QUEST 소리 파일 생성기(절차 합성, 외부 음원·라이선스 없음).
 
-python3 tools/gen_audio.py  ->  assets/audio/*.wav (22,050Hz, 16bit, 모노)
+python3 tools/gen_audio.py  ->  assets/audio/town.wav, study.wav (22,050Hz, 16bit, 모노)
+python3 tools/gen_audio.py --legacy-sfx  ->  2.2.0까지 쓰던 효과음도 다시 만든다(되돌릴 때만)
 같은 입력이면 항상 같은 파일이 나온다(난수 씨앗 고정).
+W1(2026-12-19)부터 효과음과 장면별 배경음악은 tools/gen_music.py가 만든다(OD-W12, ADR-021).
+town.wav·study.wav는 2.2.0까지의 배경음으로 지우지 않고 남겨 둔다.
 """
 import math
 import os
@@ -131,8 +134,10 @@ def music(name, chords, melody_seed, bpm, kind_lead, bars=16):
 
 
 if __name__ == "__main__":
+    import sys
     os.makedirs(OUT, exist_ok=True)
-    sfx()
+    if "--legacy-sfx" in sys.argv:
+        sfx()
     music("town", [60, 67, 69, 65], 21, 96, "bell")
     music("study", [62, 65, 60, 67], 42, 76, "sine")
     for f in sorted(os.listdir(OUT)):

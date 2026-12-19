@@ -16,7 +16,8 @@ func _init(s: Dictionary = {}) -> void:
 
 func _ready() -> void:
 	closable = false
-	panel_size = Vector2(820, 340 if summary.has("reward") else 300)
+	var rw0: Dictionary = summary.get("reward", {})
+	panel_size = Vector2(820, (380 if not (rw0.get("blocks", []) as Array).is_empty() else 340) if summary.has("reward") else 300)
 	accent = Color("#ffe27a")
 	title_text = Josa.i(Adventure.boss_name()) + " 친구가 됐어요!"
 	super._ready()
@@ -63,6 +64,9 @@ func _build() -> void:
 		var tool := String(rw.get("tool", ""))
 		if tool != "":
 			parts.append(String(Content.item(tool).get("name", tool)))
+		var blocks: Array = rw.get("blocks", [])
+		if not blocks.is_empty():
+			parts.append("모양 블록 %d종" % blocks.size())
 		var l3 := UiTheme.label("받은 것: " + " · ".join(parts), 0, "ink", "bold")
 		l3.name = "Reward"
 		l3.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -72,6 +76,12 @@ func _build() -> void:
 			l4.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			l4.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			v.add_child(l4)
+		if not blocks.is_empty():
+			var l5 := UiTheme.label("내 땅 가방에: " + ", ".join(blocks), -2, "ink_soft")
+			l5.name = "Blocks"
+			l5.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			l5.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			v.add_child(l5)
 	var row := UiTheme.hbox(16)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_child(row)

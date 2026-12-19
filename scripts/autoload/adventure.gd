@@ -289,6 +289,12 @@ static func topics_for(value, band: int) -> Array:
 	return []
 
 
+## 이미 있는 판으로 바꾼다(W4 섬: 구역마다 판을 들고 있다가 그 구역에 다시 들어오면 이어 간다).
+func use_run(r: AdventureRun) -> void:
+	run = r
+	_pending.clear()
+
+
 func end_stage() -> void:
 	run = null
 	_pending.clear()

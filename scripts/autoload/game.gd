@@ -111,6 +111,7 @@ func save_now() -> bool:
 		dirty = false
 		_autosave_timer = 0.0
 		return false
+	EventBus.saving.emit()   # W3: 내 땅 블록 파일을 세이브와 함께 쓴다
 	state.profile.touch(Time.get_datetime_string_from_system())
 	state.learning.trim_log()
 	SaveMigrations.stamp(state.doc, app_version())

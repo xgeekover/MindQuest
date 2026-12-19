@@ -18,7 +18,11 @@ var break_reminder := true
 var fullscreen := false
 ## 그래픽 품질(V1, ADR-019): 0 낮음(안티에일리어싱 2배·블록 나눔 2) · 1 보통(4배·3) · 2 높음(4배·4)
 var graphics_quality := 1
+## 내 땅 보기 방식(W3, OD-W01): iso 위에서(기본) · third 뒤에서 · first 내 눈으로
+var camera_mode := "iso"
 var config_path := PATH
+const CAMERA_MODES := ["iso", "third", "first"]
+const CAMERA_MODE_NAMES := ["위에서", "뒤에서", "내 눈으로"]
 
 const QUALITY_NAMES := ["낮음", "보통", "높음"]
 const QUALITY_MSAA := [Viewport.MSAA_2X, Viewport.MSAA_4X, Viewport.MSAA_4X]
@@ -51,6 +55,9 @@ func load_settings() -> void:
 	break_reminder = bool(cfg.get_value("a11y", "break_reminder", break_reminder))
 	fullscreen = bool(cfg.get_value("display", "fullscreen", fullscreen))
 	graphics_quality = clampi(int(cfg.get_value("display", "graphics_quality", graphics_quality)), 0, 2)
+	camera_mode = String(cfg.get_value("display", "camera_mode", camera_mode))
+	if not camera_mode in CAMERA_MODES:
+		camera_mode = "iso"
 
 
 func save_settings() -> void:
@@ -68,6 +75,7 @@ func save_settings() -> void:
 	cfg.set_value("a11y", "break_reminder", break_reminder)
 	cfg.set_value("display", "fullscreen", fullscreen)
 	cfg.set_value("display", "graphics_quality", graphics_quality)
+	cfg.set_value("display", "camera_mode", camera_mode)
 	cfg.save(config_path)
 	EventBus.settings_changed.emit()
 

@@ -1,7 +1,7 @@
 {
  "version": 1,
  "review": "drafted",
- "_doc": "모험 모드(A4~A5, ADR-016~018) 팩. 세계 3개(adv_worlds)·스테이지 12개(adv_stages, 지도는 tools/adventure/gen_a5_stages.py로 만듦)·흐림이 종류(adv_enemies)와 모험 도감·업적·도구 3개·미미 안내 퀘스트. 스테이지 지도는 글자 지도(docs/adventure/02 §4, 글자 뜻은 StageGrid). 문제는 기존 문항·생성기에서 가져오고 새 문항은 없다. 모험 문은 2.1.0(A6) 전까지 디버그 빌드에서만 보인다(Adventure.PUBLIC).",
+ "_doc": "모험 모드(A4~A5, ADR-016~018) 팩. 세계 3개(adv_worlds)·스테이지 12개(adv_stages, 지도는 tools/adventure/gen_a5_stages.py로 만듦)·흐림이 종류(adv_enemies)와 모험 도감·업적·도구 3개·미미 안내 퀘스트. 스테이지 지도는 글자 지도(docs/adventure/02 §4, 글자 뜻은 StageGrid). 문제는 기존 문항·생성기에서 가져오고 새 문항은 없다. 모험 문은 2.1.0(A6) 전까지 디버그 빌드에서만 보인다(Adventure.PUBLIC). W4: 3D 탐험 섬(adv_islands, islands.json은 tools/world3d/gen_island_w1.py로 만듦). 섬이 있는 세계는 옆 시점 스테이지 대신 섬으로 간다(OD-W02 B).",
  "requires": [
   "core",
   "town_life",
@@ -29,6 +29,9 @@
   ],
   "quests": [
    "quests.json"
+  ],
+  "adv_islands": [
+   "islands.json"
   ]
  }
 }

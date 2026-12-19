@@ -9,7 +9,8 @@
   "studio",
   "character",
   "knowledge_world",
-  "adventure"
+  "adventure",
+  "build"
  ],
  "optional": [
   "knowledge_world"

@@ -237,8 +237,20 @@ func _build_ui() -> void:
 	root.add_child(side)
 	_list = UiTheme.vbox(10)
 	side.add_child(_list)
+	# W4(OD-W02 B): 섬이 있는 세계는 옆 시점 스테이지 버튼 대신 섬 버튼 하나. 보스 버튼은 W5부터 3D 보스 마당으로 간다.
+	var isl := Content.adv_island_for_world(world_id)
+	if not isl.is_empty():
+		var iid := String(isl["id"])
+		var ib := UiTheme.button("", func(): enter_island(iid), 0)
+		ib.name = "Island_" + iid
+		ib.custom_minimum_size = Vector2(400, 68)
+		ib.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		_list.add_child(ib)
+		_buttons[iid] = ib
 	for st in stages():
 		var sid := String(st["id"])
+		if not isl.is_empty() and String(st.get("kind", "stage")) != "boss":
+			continue
 		var b := UiTheme.button("", func(): enter_stage(sid), 0)
 		b.name = "Stage_" + sid
 		b.custom_minimum_size = Vector2(400, 68)
@@ -278,13 +290,16 @@ func _place(c: Control, ax: float, ay: float, l: float, t: float, r: float, b: f
 
 ## 버튼 글·등불·도움 모드 글을 기록에 맞춘다.
 func refresh() -> void:
+	var has_island := not Content.adv_island_for_world(world_id).is_empty()
 	for i in stages().size():
 		var st: Dictionary = stages()[i]
 		var sid := String(st["id"])
 		var open := Adventure.stage_open(sid)
 		var rec := Adventure.stage_record(sid)
 		var cleared := bool(rec.get("clear", false))
-		var t := "%d. %s" % [i + 1, String(st.get("title", sid))]
+		# 섬이 있는 세계는 버튼이 "1. 섬"·"2. 보스" 둘뿐이다(W4)
+		var num := 2 if has_island else i + 1
+		var t := "%d. %s" % [num, String(st.get("title", sid))]
 		if not open:
 			t += "  (닫힘)"
 		elif String(st.get("kind", "stage")) == "boss":
@@ -303,6 +318,12 @@ func refresh() -> void:
 		var lamp: MeshInstance3D = _lamps.get(sid)
 		if lamp:
 			lamp.material_override = MeshKit.mat(StageProps.LANTERN_ON if cleared else StageProps.LANTERN_OFF, 1.4 if cleared else 0.0)
+	var isl := Content.adv_island_for_world(world_id)
+	if not isl.is_empty():
+		var ib: Button = _buttons.get(String(isl["id"]))
+		if ib:
+			ib.text = island_button_text(isl)
+			ib.modulate = Color(1, 1, 1, 1) if Adventure.is_world_open(world_id) else Color(1, 1, 1, 0.6)
 	if _assist_btn:
 		_assist_btn.text = "도움 모드: %s" % ("켜짐" if Adventure.assist_on() else "꺼짐")
 
@@ -324,7 +345,47 @@ func enter_stage(stage_id: String) -> bool:
 	if host == null:
 		return false
 	Audio.play_sfx("pop")
+	# W5: 섬이 있는 세계의 보스는 3D 보스 마당으로(옆 시점 보스 방 지역은 기록·시험을 위해 그대로 둔다)
+	var st := Content.adv_stage(stage_id)
+	var isl := Content.adv_island_for_world(String(st.get("world", "")))
+	if not isl.is_empty() and String(st.get("kind", "stage")) == "boss":
+		return host.switch_to(IslandBossRegion.region_for(String(isl["id"])), "from_map")
 	return host.switch_to(stage_id, "from_map")
+
+
+## 섬 버튼 글: "1. 셈셈 들판 섬 · 등불 2/3 · 별 7 · 카드 1"
+static func island_button_text(isl: Dictionary) -> String:
+	var lit := 0
+	var stars := 0
+	var cards := 0
+	for z in isl.get("zones", []):
+		var sid := String(z.get("stage", ""))
+		if Adventure.stage_record(sid).get("clear", false):
+			lit += 1
+		for b in Adventure.stars_of(sid):
+			stars += int(b)
+		if Adventure.codex_taken(sid):
+			cards += 1
+	var t := "1. %s  · 등불 %d/%d" % [String(isl.get("title", "")), lit, (isl.get("zones", []) as Array).size()]
+	if stars > 0:
+		t += " · 별 %d" % stars
+	if cards > 0:
+		t += " · 카드 %d" % cards
+	return t
+
+
+## 섬으로 간다(W4). 세계가 닫혀 있으면 까닭만.
+func enter_island(island_id: String) -> bool:
+	var isl := Content.adv_island(island_id)
+	if isl.is_empty() or not Adventure.is_world_open(String(isl.get("world", ""))):
+		say(Adventure.world_lock_reason(String(isl.get("world", ""))))
+		Audio.play_sfx("wrong")
+		return false
+	var host := get_parent() as RegionHost
+	if host == null:
+		return false
+	Audio.play_sfx("pop")
+	return host.switch_to(island_id, "from_map")
 
 
 func go_town() -> void:
@@ -368,21 +429,37 @@ func on_enter(_gate: String = "") -> void:
 	refresh()
 	cam.current = true
 	ui.visible = true
-	say(_welcome())
+	var gift := sync_boss_blocks()
+	say(gift if gift != "" else _welcome())
+
+
+## 옆 시점(2.2.0 등)에서 이미 친구가 된 보스의 모양 블록 묶음을 맞춘다(W5 리뷰: 그 섬에 다시 가지 않아도). 알릴 한 줄 또는 "".
+func sync_boss_blocks() -> String:
+	if not Game.has_profile() or Game.read_only:
+		return ""
+	var got: Array = []
+	for isl in Content.adv_islands():
+		if Adventure.boss_done(String(isl.get("world", ""))):
+			got.append_array(IslandRewards.on_boss(isl, Game.state.explore3d, Game.state.build))
+	if got.is_empty():
+		return ""
+	Game.mark_dirty()
+	Game.save_now()
+	return IslandRegion.boss_gift_text(got)
 
 
 ## 지도 아래 안내 한 줄: 가진 모험 도구를 알려 준다.
 func _welcome() -> String:
 	var lines := []
 	if Character.has_tool(Adventure.BOOTS):
-		lines.append("구름 장화로 공중에서 한 번 더 뛰어요")
+		lines.append("구름 장화로 더 높이 뛰어요")
 	if Character.has_tool(Adventure.LANTERN):
 		lines.append("등불 랜턴으로 숨은 발판을 비춰요")
 	if Character.has_tool(Adventure.GLOVES):
-		lines.append("덩굴 장갑으로 덩굴 벽을 올라요")
+		lines.append("덩굴 장갑으로 덩굴 벽에 잎 발판을 돋게 해요")
 	if lines.is_empty():
 		return "가고 싶은 곳을 골라요."
-	return ". ".join(lines) + ". 지나온 스테이지의 숨은 카드를 찾아봐요!"
+	return ". ".join(lines) + ". 섬의 높은 곳에 있는 도감 카드를 찾아봐요!"
 
 
 func on_exit() -> void:

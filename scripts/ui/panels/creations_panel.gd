@@ -5,6 +5,7 @@ extends ModalPanel
 ## - 내 집 전시 가구에서 열면(pick_key) 그 가구에 걸 작품을 고른다.
 ## - 파일이 망가진 작품은 "열 수 없는 작품"으로 보이고, 지우기만 할 수 있다. 나머지는 그대로 열린다.
 ## - 밖으로 내보내기(PC에 그림 파일 저장)는 없다(OD-07 기본안 A).
+## - W6: '사진' 칸(kind = "photo")에 내 땅에서 찍은 사진을 24장까지 둔다. 보기·지우기(두 번 확인)만 한다(마을에 걸지 않음).
 
 var host: Node
 ## 내 집 전시 가구 자리. 비어 있지 않으면 '고르기' 모드.
@@ -13,6 +14,8 @@ var kind := "paint"
 var _confirm_id := ""
 var _rename_id := ""
 var _msg := ""
+
+const PHOTO := "photo"
 
 
 func _ready() -> void:
@@ -33,6 +36,8 @@ func _build() -> void:
 		for k in CreationCodec.KINDS:
 			var text := "%s %d/%d" % [CreationCodec.KIND_NAMES[k], Studio.count(k), Studio.PER_KIND_MAX]
 			tabs.add_child(UiTheme.button(text, _set_kind.bind(k)) if kind == k else UiTheme.ghost_button(text, _set_kind.bind(k)))
+		var pt := "사진 %d/%d" % [Studio.photo_count(), PhotoStore.MAX]
+		tabs.add_child(UiTheme.button(pt, _set_kind.bind(PHOTO)) if kind == PHOTO else UiTheme.ghost_button(pt, _set_kind.bind(PHOTO)))
 		tabs.add_child(UiTheme.spacer())
 		tabs.add_child(UiTheme.label("마을 게시판 %d/%d" % [Studio.gallery_ids().size(), StudioSlice.GALLERY_MAX], -2, "ink_soft", "bold"))
 	else:
@@ -46,6 +51,9 @@ func _build() -> void:
 		var m := UiTheme.label(_msg, -2, "primary", "bold")
 		m.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		body.add_child(m)
+	if kind == PHOTO:
+		_build_photos()
+		return
 	var items := Studio.list(kind)
 	if items.is_empty():
 		var e := UiTheme.label("아직 %s 없어요. %s에서 만든 뒤 '보관함에 저장'을 눌러 보세요." % [
@@ -60,6 +68,73 @@ func _build() -> void:
 	for e in items:
 		grid.add_child(_card(e))
 	body.add_child(UiTheme.scroll(grid, 440))
+
+
+func _build_photos() -> void:
+	var ids := Studio.photo_ids()
+	if ids.is_empty():
+		var e := UiTheme.label("아직 사진이 없어요. 내 집과 내 땅에서 '사진 찍기'를 눌러 보세요. 화면 글자는 빼고 찍혀요.", 0, "ink_soft")
+		e.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		body.add_child(e)
+		return
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	for id in ids:
+		grid.add_child(_photo_card(String(id)))
+	body.add_child(UiTheme.scroll(grid, 440))
+
+
+func _photo_card(id: String) -> Control:
+	var tex := Studio.photo_thumb(id)
+	var broken := tex == null
+	var card := UiTheme.card("bg2", 10)
+	card.custom_minimum_size = Vector2(320, 0)
+	var v := UiTheme.vbox(6)
+	card.add_child(v)
+	var pic := TextureRect.new()
+	pic.custom_minimum_size = Vector2(296, 166)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.texture = tex
+	v.add_child(pic)
+	var title := UiTheme.label("열 수 없는 사진" if broken else PhotoStore.title_of(id), 0, "ink", "bold")
+	v.add_child(title)
+	if broken:
+		var why := UiTheme.label("파일이 망가져서 열 수 없어요. 지워도 다른 사진은 그대로예요.", -4, "ink_soft")
+		why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(why)
+	if _confirm_id == id:
+		v.add_child(UiTheme.label("정말 지울까요? 되돌릴 수 없어요.", -2, "primary", "bold"))
+		var row := UiTheme.hbox(6)
+		v.add_child(row)
+		row.add_child(UiTheme.color_button("지우기", UiTheme.c("warn"), _delete_photo.bind(id), -2))
+		row.add_child(UiTheme.ghost_button("그만두기", _cancel_delete, -2))
+		return card
+	var row1 := UiTheme.hbox(6)
+	v.add_child(row1)
+	var see := UiTheme.button("보기", _view_photo.bind(id), -4)
+	see.disabled = broken
+	row1.add_child(see)
+	var del := UiTheme.ghost_button("지우기", _ask_delete.bind(id), -4)
+	del.disabled = Game.read_only
+	row1.add_child(del)
+	return card
+
+
+func _view_photo(id: String) -> void:
+	var h := host if host else get_tree().current_scene
+	if h and h.has_method("open_modal"):
+		var p := PhotoViewPanel.new()
+		p.photo_id = id
+		h.open_modal(p)
+
+
+func _delete_photo(id: String) -> void:
+	_confirm_id = ""
+	_msg = "사진을 지웠어요." if Studio.delete_photo(id) else "지우지 못했어요."
+	rebuild()
 
 
 static func _where(k: String) -> String:

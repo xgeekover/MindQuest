@@ -17,6 +17,8 @@ var pets: PetSlice
 var wardrobe: WardrobeSlice
 var projects: ProjectSlice
 var adventure: AdventureSlice
+var build: BuildSlice
+var explore3d: Explore3dSlice
 
 
 func _init(d: Dictionary = {}) -> void:
@@ -32,6 +34,8 @@ func _init(d: Dictionary = {}) -> void:
 	wardrobe = WardrobeSlice.new(self)
 	projects = ProjectSlice.new(self)
 	adventure = AdventureSlice.new(self)
+	build = BuildSlice.new(self)
+	explore3d = Explore3dSlice.new(self)
 	apply(d)
 
 

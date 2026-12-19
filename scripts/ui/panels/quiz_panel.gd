@@ -34,6 +34,7 @@ func _ready() -> void:
 	title_text = "%s · %s" % [f.get("name", ""), t.get("name", "")]
 	panel_size = Vector2(1100, 640)
 	Learning.start_session(facility_id, topic_id)
+	Audio.push_scene("quiz", self)   # 문제를 푸는 동안 퀴즈·공부 곡(W1)
 	super._ready()
 
 

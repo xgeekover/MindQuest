@@ -19,6 +19,7 @@ func _ready() -> void:
 
 func _on_profile_loaded() -> void:
 	_undo.clear()
+	_photo_thumbs.clear()
 
 
 func _store() -> CreationStore:
@@ -318,6 +319,11 @@ func can_undo() -> bool:
 	return not _undo.is_empty()
 
 
+## 되돌리면 돌아갈 배치(읽기만, 없으면 {}). 내 땅 블록과 겹치는지 먼저 볼 때 쓴다(W3).
+func peek_undo() -> Dictionary:
+	return _undo.back() if not _undo.is_empty() else {}
+
+
 ## 바로 앞 배치로 되돌린다. 그 사이 광장에 놓아서 개수가 모자라면 되돌리지 않는다.
 func undo() -> bool:
 	if not _ready_to_write() or _undo.is_empty():
@@ -359,4 +365,93 @@ func set_display(key: String, creation_id: String) -> bool:
 	else:
 		e["show"] = creation_id
 	_commit()
+	return true
+
+
+# ================================================================ 내 땅 사진(W6, docs/world3d/02 §6.4)
+## 사진은 메인 세이브에 목록을 두지 않고 슬롯 폴더의 JPG 파일만 쓴다(2.2.0은 photos 폴더를 모르고 건드리지 않는다).
+
+var _photo_thumbs: Dictionary = {}   # "슬롯:id" → 작은 그림(작품 보관함을 열 때마다 JPG를 다시 풀지 않게)
+
+
+func photo_store() -> PhotoStore:
+	if Game.repository == null or not Game.repository.has_method("photo_store"):
+		return null
+	return Game.repository.photo_store()
+
+
+## 이 세이브의 사진 id 목록(새것 먼저). 남의 사진 폴더(2.2.0에서 지운 슬롯에 남은 것)는 옆으로 옮기고 보이지 않는다.
+func photo_ids() -> Array:
+	var ps := photo_store()
+	if ps == null or not Game.has_profile():
+		return []
+	if not ps.claim(Game.slot, Game.state.build.land_id(), not Game.read_only)["ours"]:
+		return []
+	return ps.list(Game.slot)
+
+
+func photo_count() -> int:
+	return photo_ids().size()
+
+
+## 지금 사진을 찍을 수 없으면 까닭(아이에게 보일 문장), 찍을 수 있으면 "".
+func photo_block_reason() -> String:
+	if not Game.has_profile() or photo_store() == null:
+		return "지금은 사진을 저장할 수 없어요."
+	if Game.read_only:
+		return "보기만 하는 중이라 사진을 저장할 수 없어요."
+	if Game.state.build.land_id() == "":
+		return "내 땅을 연 뒤에 사진을 찍을 수 있어요."
+	if not photo_store().claim(Game.slot, Game.state.build.land_id())["ours"]:
+		return "사진 폴더를 정리하지 못해서 지금은 사진을 저장할 수 없어요. 게임을 다시 켜 보세요."
+	if photo_count() >= PhotoStore.MAX:
+		return "사진이 %d장 가득 찼어요. 작품 보관함 '사진'에서 지운 뒤 찍어 보세요." % PhotoStore.MAX
+	return ""
+
+
+## 찍은 화면을 저장한다. 돌려주는 값 {ok, id, text} (text = 아이에게 보일 문장)
+func save_photo(img: Image) -> Dictionary:
+	var why := photo_block_reason()
+	if why != "":
+		return {"ok": false, "id": "", "text": why}
+	if photo_store().owner_of(Game.slot) == "":
+		Game.save_now()   # 첫 사진: 주인 표시(땅 id)를 쓰기 전에 그 땅 id가 세이브에 있도록
+	var r := photo_store().save(Game.slot, img, -1, Game.state.build.land_id())
+	if not r["ok"]:
+		var text: String = {"full": "사진이 %d장 가득 찼어요." % PhotoStore.MAX,
+			"not_ours": "사진 폴더를 정리하지 못해서 지금은 사진을 저장할 수 없어요. 게임을 다시 켜 보세요.",
+			"bad_image": "사진을 찍지 못했어요. 다시 눌러 보세요."}.get(String(r["reason"]), "사진을 저장하지 못했어요.")
+		return {"ok": false, "id": "", "text": text}
+	EventBus.creations_changed.emit()
+	return {"ok": true, "id": String(r["id"]),
+		"text": "사진을 찍었어요(%d/%d). 작품 보관함 '사진'에서 볼 수 있어요." % [photo_count(), PhotoStore.MAX]}
+
+
+## 작품 보관함 카드용 작은 그림(288×162). 망가진 사진이면 null.
+func photo_thumb(id: String) -> Texture2D:
+	var key := "%d:%s" % [Game.slot, id]
+	if _photo_thumbs.has(key):
+		return _photo_thumbs[key]
+	var img := photo_image(id)
+	var tex: Texture2D = null
+	if img != null:
+		img.resize(288, 162, Image.INTERPOLATE_BILINEAR)
+		tex = ImageTexture.create_from_image(img)
+	_photo_thumbs[key] = tex
+	return tex
+
+
+func photo_image(id: String) -> Image:
+	var ps := photo_store()
+	return ps.load_image(Game.slot, id) if ps != null and Game.has_profile() else null
+
+
+## 아이가 고른 사진을 지운다(화면에서 두 번 확인한 뒤 부른다).
+func delete_photo(id: String) -> bool:
+	if not Game.has_profile() or Game.read_only or photo_store() == null or not id in photo_ids():
+		return false
+	if not photo_store().delete(Game.slot, id):
+		return false
+	_photo_thumbs.erase("%d:%s" % [Game.slot, id])
+	EventBus.creations_changed.emit()
 	return true

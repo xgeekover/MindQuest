@@ -1,27 +1,49 @@
 extends Node
-## 배경음·효과음. 사운드 파일은 tools/gen_audio.py가 절차 합성으로 만든 WAV이다.
+## 배경음·효과음 (W1, ADR-021).
+## - 효과음: tools/gen_music.py가 만든 WAV(assets/audio/*.wav).
+## - 배경음악: 장면마다 곡 하나(assets/audio/music/<장면>.ogg, tools/gen_music.py). 끝과 처음이 이어지는 곡을 되풀이한다.
+##   분위기(Joon 2026-12-19, OD-W10): 탐험·보스 = 마림바·우쿨렐레(만든 곡), 짓기(내 집) = 칼림바·플루트(만든 곡),
+##   처음 화면·마을 = 공개 곡(CC0). 파일 이름은 MUSIC_FILES.
+## - 장면 바꾸기: 지역이 바뀌면(region_changed) 지역에 맞는 장면으로, 곡은 1.5초 겹쳐 바꾼다.
+## - 위에 얹는 장면(퀴즈): 문제 창이 열리면 push_scene("quiz", 창), 창이 닫히면 저절로 앞 장면으로 돌아간다.
+##   퀴즈는 곡이 없는 조용한 장면이다(Joon 2026-12-19).
+##   앞 곡은 멈춘 자리에서 이어 들린다(처음부터 다시 시작하지 않음).
+## - 음악 음량이 0이면 곡을 재생하지 않는다.
+## - 2.2.0까지의 town.wav·study.wav는 파일만 남겨 두고 쓰지 않는다.
 
 const SFX := ["click", "correct", "wrong", "levelup", "coin", "restore", "open", "close", "step", "achievement", "pop"]
-const MUSIC := ["town", "study"]
+## 장면 이름. 곡이 있는 장면은 MUSIC_FILES에, 곡 없이 조용한 장면은 SILENT_SCENES에 있다.
+const MUSIC := ["title", "town", "explore", "boss", "build"]
+## 퀴즈·공부는 배경음악을 빼고 조용히(Joon 2026-12-19 "퀴즈/공부는 배경음악을 빼도 될 것 같아").
+## 문제 창이 떠 있는 동안 앞 곡이 줄어 멈췄다가, 창이 닫히면 멈춘 자리에서 이어진다.
+const SILENT_SCENES := ["quiz"]
+const MUSIC_DIR := "res://assets/audio/music/%s.ogg"
+## 장면 → 곡 파일 이름(확장자 빼고)
+## 처음 화면·마을은 공개 곡(CC0, Joon 2026-12-19): 처음 = JRPG Piano(Joth), 마을 = Wintery loop(Emma_MA).
+## 출처는 THIRD_PARTY_NOTICES.md. 짓기·탐험·보스는 tools/gen_music.py가 만든 곡.
+const MUSIC_FILES := {"title": "title_jrpg_piano", "town": "town_wintery_loop", "explore": "explore", "boss": "boss", "build": "build"}
+const FADE_SCENE := 1.5
+const FADE_OVERLAY := 0.8
+## 2.2.0까지 쓰던 이름 → 장면(옛 호출을 위한 것)
+const LEGACY := {"study": "quiz"}
 
 var _sfx_players: Array[AudioStreamPlayer] = []
-var _music_player: AudioStreamPlayer
 var _streams := {}
-var _current_music := ""
+var _music := {}          # 장면 -> AudioStreamPlayer
+var _gain := {}           # 장면 -> 지금 크기(0~1)
+var _base_scene := ""     # 지역·화면이 정한 장면
+var _overlays: Array = [] # [{scene, owner_id}] 위에 얹은 장면(마지막이 맨 위)
+var _fade := FADE_SCENE
 var _closed := false  # 종료 절차가 시작되면 새 소리를 내지 않는다.
 
 
 func _ready() -> void:
 	_ensure_bus("Music")
 	_ensure_bus("SFX")
-	for n in SFX + MUSIC:
+	for n in SFX:
 		var path := "res://assets/audio/%s.wav" % n
 		if ResourceLoader.exists(path):
 			_streams[n] = load(path)
-	_music_player = AudioStreamPlayer.new()
-	_music_player.bus = "Music"
-	add_child(_music_player)
-	_music_player.finished.connect(func(): if _current_music != "": _music_player.play())
 	for i in 6:
 		var p := AudioStreamPlayer.new()
 		p.bus = "SFX"
@@ -29,9 +51,11 @@ func _ready() -> void:
 		_sfx_players.append(p)
 	apply_volumes()
 	EventBus.settings_changed.connect(apply_volumes)
+	EventBus.settings_changed.connect(_refresh)
 	EventBus.leveled_up.connect(func(_l): play_sfx("levelup"))
 	EventBus.facility_stage_changed.connect(func(_f, _s): play_sfx("restore"))
 	EventBus.achievement_unlocked.connect(func(_a): play_sfx("achievement"))
+	EventBus.region_changed.connect(func(rid): play_scene(scene_for_region(rid)))
 
 
 func _ensure_bus(bus_name: String) -> void:
@@ -56,7 +80,28 @@ func _set_bus(bus_name: String, linear: float) -> void:
 	AudioServer.set_bus_volume_db(idx, linear_to_db(maxf(linear, 0.001)))
 
 
+## 지역 id → 장면. 마을·시험 빈 지역 = 마을, 내 집 = 짓기, 보스 방 = 보스, 그 밖(숲·바닷가·모험 지도·스테이지) = 탐험.
+static func scene_for_region(region_id: String) -> String:
+	if region_id == "town" or region_id == "test_empty" or region_id == "":
+		return "town"
+	if region_id == "home":
+		return "build"
+	if region_id.ends_with("_boss"):
+		return "boss"
+	return "explore"
+
+
+static func is_scene(scene: String) -> bool:
+	return scene in MUSIC or scene in SILENT_SCENES
+
+
+static func music_path(scene: String) -> String:
+	return MUSIC_DIR % String(MUSIC_FILES.get(scene, scene))
+
+
 func has_stream(sound: String) -> bool:
+	if sound in MUSIC:
+		return ResourceLoader.exists(music_path(sound))
 	return _streams.has(sound)
 
 
@@ -72,17 +117,140 @@ func play_sfx(sound: String) -> void:
 	_sfx_players[0].play()
 
 
-func play_music(track: String) -> void:
-	if _closed or track == _current_music or not _streams.has(track):
+## 바탕 장면을 바꾼다(지역·처음 화면). 위에 얹은 장면이 있으면 그것이 끝난 뒤에 들린다.
+func play_scene(scene: String) -> void:
+	if not is_scene(scene) or scene == _base_scene:
 		return
-	_current_music = track
-	_music_player.stream = _streams[track]
-	_music_player.play()
+	_base_scene = scene
+	_fade = FADE_SCENE
+	_refresh()
+
+
+## 옛 이름 호출(2.2.0까지): play_music("town"), play_music("study")
+func play_music(track: String) -> void:
+	var scene: String = LEGACY.get(track, track)
+	play_scene(scene)
+
+
+## 창 하나가 열려 있는 동안만 장면을 얹는다(창이 트리에서 빠지면 저절로 내려온다).
+func push_scene(scene: String, owner_node: Node) -> void:
+	if not is_scene(scene) or owner_node == null:
+		return
+	var oid := owner_node.get_instance_id()
+	for o in _overlays:
+		if o["owner_id"] == oid:
+			return
+	_overlays.append({"scene": scene, "owner_id": oid})
+	owner_node.tree_exiting.connect(func(): pop_scene(oid), CONNECT_ONE_SHOT)
+	_fade = FADE_OVERLAY
+	_refresh()
+
+
+func pop_scene(owner_id: int) -> void:
+	var before := _overlays.size()
+	for i in range(_overlays.size() - 1, -1, -1):
+		if _overlays[i]["owner_id"] == owner_id:
+			_overlays.remove_at(i)
+	if _overlays.size() != before:
+		_fade = FADE_OVERLAY
+		_refresh()
+
+
+## 지금 들려야 하는 장면(맨 위 얹은 장면, 없으면 바탕 장면).
+func current_scene() -> String:
+	if not _overlays.is_empty():
+		return String(_overlays[-1]["scene"])
+	return _base_scene
+
+
+func base_scene() -> String:
+	return _base_scene
+
+
+func music_muted() -> bool:
+	return Settings.music_volume <= 0.001 or Settings.master_volume <= 0.001
+
+
+func _player(scene: String) -> AudioStreamPlayer:
+	if _music.has(scene):
+		return _music[scene]
+	if scene in SILENT_SCENES or not has_stream(scene):
+		return null
+	var st = load(music_path(scene))
+	if st is AudioStreamOggVorbis:
+		(st as AudioStreamOggVorbis).loop = true
+	var p := AudioStreamPlayer.new()
+	p.bus = "Music"
+	p.stream = st
+	p.volume_db = linear_to_db(0.001)
+	add_child(p)
+	_music[scene] = p
+	_gain[scene] = 0.0
+	return p
+
+
+## 들려야 할 장면만 켜고 나머지는 줄여 멈춘다. 실제 크기 변화는 _process(겹쳐 바꾸기)가 한다.
+func _refresh() -> void:
+	if _closed:
+		return
+	if music_muted():
+		for s in _music:
+			_gain[s] = 0.0
+			_apply_gain(s)
+		return
+	var want := current_scene()
+	if want == "":
+		return
+	var p := _player(want)
+	if p == null:
+		return
+	if not p.playing:
+		p.play()
+	p.stream_paused = false
+
+
+func _process(delta: float) -> void:
+	step_fade(delta)
+
+
+## 겹쳐 바꾸기 한 걸음(시험에서도 부른다).
+func step_fade(delta: float) -> void:
+	var want := current_scene() if not music_muted() else ""
+	var rate := delta / maxf(0.05, _fade)
+	for s in _music:
+		var g: float = _gain[s]
+		var target := 1.0 if s == want else 0.0
+		if g == target:
+			continue
+		g = minf(target, g + rate) if target > g else maxf(target, g - rate)
+		if absf(g - target) < 0.0005:
+			g = target
+		_gain[s] = g
+		_apply_gain(s)
+
+
+func _apply_gain(scene: String) -> void:
+	var p: AudioStreamPlayer = _music[scene]
+	var g: float = _gain[scene]
+	p.volume_db = linear_to_db(maxf(g, 0.001))
+	if g <= 0.0 and p.playing:
+		p.stream_paused = true   # 멈춘 자리를 기억했다가 다시 들릴 때 이어서
+
+
+func gain_of(scene: String) -> float:
+	return float(_gain.get(scene, 0.0))
+
+
+func is_scene_paused(scene: String) -> bool:
+	return not _music.has(scene) or (_music[scene] as AudioStreamPlayer).stream_paused or not (_music[scene] as AudioStreamPlayer).playing
 
 
 func stop_music() -> void:
-	_current_music = ""
-	_music_player.stop()
+	_base_scene = ""
+	_overlays.clear()
+	for s in _music:
+		_gain[s] = 0.0
+		(_music[s] as AudioStreamPlayer).stop()
 
 
 ## 모든 소리를 멈춘다. 종료 직전에 재생 중인 스트림이 남으면 오디오 서버가 참조를 쥔 채
@@ -92,8 +260,10 @@ func stop_all() -> void:
 	for p in _sfx_players:
 		p.stop()
 		p.stream = null
-	if _music_player:
-		_music_player.stream = null
+	for s in _music:
+		(_music[s] as AudioStreamPlayer).stream = null
+	_music.clear()
+	_gain.clear()
 
 
 ## 종료 직전 호출: 모든 소리를 멈추고 이후 재생 요청을 막는다(닫히는 화면이 소리를 다시 켜지 않게).

@@ -12,6 +12,8 @@ const MODAL_WIDTH := 760.0
 var _box: VBoxContainer
 var _modal := false
 var _pending: Array = []   # 창이 열려 있는 동안 차례를 기다리는 알림 [text, kind]
+## 오른쪽 위에 버튼 판이 있는 화면(3D 섬·보스 마당)에서 알림을 그만큼 왼쪽에 띄운다(W6: 알림이 버튼 판 뒤에 가려지던 것).
+var right_inset := 0.0
 
 
 func _ready() -> void:
@@ -24,6 +26,8 @@ func _ready() -> void:
 	_place()
 	EventBus.toast.connect(show_toast)
 	EventBus.ui_modal_changed.connect(_on_modal_changed)
+	# 3D 섬·보스 마당(id가 isl_로 시작)은 오른쪽 위에 버튼 판이 있다. 다른 곳(마을·제목 화면 등)으로 가면 원래 자리로.
+	EventBus.region_changed.connect(func(rid: String): set_right_inset(250.0 if rid.begins_with("isl_") else 0.0))
 
 
 func _place() -> void:
@@ -44,10 +48,17 @@ func _place() -> void:
 		_box.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 		_box.grow_vertical = Control.GROW_DIRECTION_END
 		_box.custom_minimum_size = Vector2(420, 0)
-		_box.offset_right = -16
-		_box.offset_left = -436
+		_box.offset_right = -16 - right_inset
+		_box.offset_left = -436 - right_inset
 		_box.offset_top = 120
 		_box.offset_bottom = 120
+
+
+func set_right_inset(px: float) -> void:
+	if is_equal_approx(px, right_inset):
+		return
+	right_inset = px
+	_place()
 
 
 func is_modal_mode() -> bool:

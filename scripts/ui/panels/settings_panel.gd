@@ -53,6 +53,14 @@ func _build() -> void:
 		gq.add_child(UiTheme.button(t, _set_quality.bind(i), -2) if Settings.graphics_quality == i else UiTheme.ghost_button(t, _set_quality.bind(i), -2))
 	content.add_child(gq)
 	content.add_child(UiTheme.label("느린 컴퓨터에서는 낮음이 더 부드러워요. 캐릭터 모양은 다음에 만들 때 바뀌어요.", -4, "ink_soft"))
+	var cm := UiTheme.hbox(8)
+	cm.add_child(_row_label("내 땅 보기"))
+	for i in Settings.CAMERA_MODES.size():
+		var t := String(Settings.CAMERA_MODE_NAMES[i])
+		var mid := String(Settings.CAMERA_MODES[i])
+		cm.add_child(UiTheme.button(t, _set_camera_mode.bind(mid), -2) if Settings.camera_mode == mid else UiTheme.ghost_button(t, _set_camera_mode.bind(mid), -2))
+	content.add_child(cm)
+	content.add_child(UiTheme.label("뒤에서·내 눈으로 보기에서는 마우스 오른쪽 단추를 누른 채 끌면 둘러봐요.", -4, "ink_soft"))
 	if in_game and Game.has_profile():
 		content.add_child(UiTheme.label("학습", 2, "ink", "bold"))
 		var br := UiTheme.hbox(8)
@@ -68,6 +76,12 @@ func _build() -> void:
 		if _msg != "":
 			content.add_child(UiTheme.label(_msg, -2, "primary", "bold"))
 	content.add_child(UiTheme.label("조작: 땅을 클릭하면 그곳으로 걸어가요(WASD·방향키로도 걸을 수 있어요) · 건물이나 친구를 클릭하면 말을 걸어요 · 카메라는 왼쪽의 회전·크게·작게 버튼으로 바꿔요", -4, "ink_soft"))
+
+
+func _set_camera_mode(m: String) -> void:
+	Settings.camera_mode = m
+	Audio.play_sfx("click")
+	Settings.save_settings()
 
 
 func _row_label(t: String) -> Label:

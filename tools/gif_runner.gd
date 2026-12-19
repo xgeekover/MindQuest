@@ -270,10 +270,12 @@ func run() -> void:
 	main.world.rig.target = old_target
 	focus.queue_free()
 
-	# 5)·6) 모험 모드(2.1.0)
-	if main.regions.has_region(AdventureMapRegion.ID):
-		await _adventure_stage()
-		await _adventure_boss()
+	# 5)·6)·7) 3.0.0: 3D 탐험 섬, 3D 보스 마당, 내 땅 블록 짓기(W6). 2.1.0의 옆 시점 모험 녹화(_adventure_stage·_adventure_boss)는
+	# 3.0.0에서 옆 시점을 숨겨(OD-W02 B) 부르지 않는다. 예전 GIF(05_adventure·06_boss)는 docs/gifs/에 그대로 둔다.
+	if main.regions.has_region("isl_w1"):
+		await _island_gif()
+		await _yard_gif()
+	await _build_gif()
 
 	Game.unload()
 	for s in [1, 2, 3]:
@@ -452,3 +454,152 @@ func _adventure_boss() -> void:
 	_boss_reg = null
 	main.close_all_modals()
 	_feed.queue_free()
+
+
+# ------------------------------------------------------------ 3.0.0 3D 탐험·보스 마당·내 땅 (W6)
+
+## 3D 장면에서 지역 기준 칸 자리를 화면 점으로
+func _screen_of(reg: Node3D, cam: Camera3D, local: Vector3) -> Vector2:
+	return cam.unproject_position(reg.to_global(local))
+
+
+## 땅을 누른 것처럼: 커서를 옮기고 누른 뒤 그 칸으로 걸어간다(실제 클릭 걷기와 같은 walk_to)
+func _walk_click(r: IslandRegion, local: Vector3, max_frames: int = 60) -> void:
+	await _move_cursor(_screen_of(r, r.rig.camera, local), 8)
+	_cursor.scale = Vector2(1.2, 1.2)
+	r.player.walk_to(r.to_global(local))
+	await _wait(2)
+	_cursor.scale = Vector2(1.0, 1.0)
+	for f in max_frames:
+		await _wait()
+		if r.encounter != null:
+			return
+		if Vector2(r.player.position.x, r.player.position.z).distance_to(Vector2(local.x, local.z)) < 0.6:
+			return
+
+
+## 5) 셈셈 들판 3D 섬: 땅을 눌러 걷고, 빛 조각을 줍고, 흐림이를 만나 문제를 풀면 블록 조각을 받는다.
+func _island_gif() -> void:
+	for w in ["w1", "w2", "w3"]:
+		Game.state.adventure.open_world(w)
+	await _go(AdventureMapRegion.ID)
+	await _go("isl_w1", "from_map")
+	var r := main.regions.current as IslandRegion
+	r.rig.zoom = 15.0
+	await _wait(20)
+	_clear_toasts()
+	_start("05_island")
+	await _wait(8)
+	await _walk_click(r, Vector3(5.5, 2, 12.5))
+	await _wait(6)
+	# 흐림이가 오가는 길(8~14, z10)로 걸어가 만난다
+	for t in [Vector3(9.5, 2, 10.5), Vector3(12.5, 2, 10.5), Vector3(13.5, 2, 9.5)]:
+		await _walk_click(r, t)
+		if r.encounter != null:
+			break
+	if r.encounter != null:
+		var card = r.encounter
+		await _answer_card(card)
+		await _wait(10)
+		card.confirm()
+		await _wait(24)
+	await _walk_click(r, Vector3(10.5, 2, 6.5))
+	await _wait(16)
+	_stop()
+	main.close_all_modals()
+
+
+## 6) 3D 보스 마당(멍그셈): 안개 공을 피하고, 내려앉으면 특별 문제로 마지막 안개 칸을 걷어 친구가 된다.
+## 피하기는 시험용 피하기 봇이 화면 버튼과 같은 입력(가고 싶은 쪽·점프)으로 움직인다. 녹화를 줄이려고 안개는 마지막 한 칸만 남긴다.
+func _yard_gif() -> void:
+	for w in ["w2", "w3"]:
+		if Game.state.adventure.mark_boss(w):
+			Game.add_stat("adv_bosses")
+	await _go("isl_w1_boss", "from_map")
+	var y := main.regions.current as IslandBossRegion
+	y.manual(true)
+	Adventure.boss["cleared"] = int(Adventure.boss["total"]) - 1
+	y.boss_node.set_clear_ratio(float(Adventure.boss["cleared"]) / float(Adventure.boss["total"]))
+	y._refresh_hud()
+	await _wait(6)
+	_clear_toasts()
+	_start("06_boss_yard")
+	await _wait(6)
+	var Dodge3D = load("res://tests/fixtures/dodge_bot_3d.gd")
+	for f in 420:
+		if y.win_panel != null:
+			break
+		if y.card != null:
+			var card = y.card
+			if card.phase == "question":
+				await _answer_card(card)
+			elif card.phase == "result":
+				await _wait(14)
+				card.confirm()
+			continue
+		# 한 화면(1/12초) = 물리 다섯 걸음
+		for k in 5:
+			if y.card != null or y.win_panel != null:
+				break
+			var inp: Dictionary = Dodge3D.input(y.arena, y.player.motor)
+			y.step_once(inp["wish"], inp["jump"])
+		await _wait()
+	await _wait(36)
+	_stop()
+	y.manual(false)
+	main.close_all_modals()
+
+
+## 7) 내 땅 블록 짓기: '블록 짓기' → 블록 고르기 → 땅을 눌러 하나씩 쌓아 작은 집을 짓는다(집 앞 내 땅).
+func _build_gif() -> void:
+	await _go("home", "from_town")
+	var h := main.regions.current as HomeRegion
+	if h == null or h.session == null:
+		return
+	var bag := h.session.build.bag_for_write()
+	for id in ["c_red", "c_yellow", "glass", "roof"]:
+		bag[id] = int(bag.get(id, 0)) + 12
+	h.build_state_changed.emit()
+	# 집 앞(남쪽) 땅: 캐릭터 앞쪽 줄에 짓는다
+	var gx := 2
+	var gz := 11
+	var gy := h.session.land.top_y(gx, gz)
+	var base := Vector3i(gx - 2, gy, gz)
+	h.player.teleport_local(Vector3(gx + 0.5, gy, gz - 2.5))
+	h.rig.zoom = 13.0
+	await _wait(20)
+	_clear_toasts()
+	_start("07_build")
+	await _wait(8)
+	await _click(_find_button(h.ui, "블록 짓기"))
+	await _wait(8)
+	var plan := [["c_red", [Vector3i(0, 0, 0), Vector3i(1, 0, 0), Vector3i(2, 0, 0), Vector3i(3, 0, 0),
+			Vector3i(0, 1, 0), Vector3i(3, 1, 0)]],
+		["glass", [Vector3i(1, 1, 0), Vector3i(2, 1, 0)]],
+		["c_yellow", [Vector3i(0, 2, 0), Vector3i(1, 2, 0), Vector3i(2, 2, 0), Vector3i(3, 2, 0)]],
+		["roof", [Vector3i(1, 3, 0), Vector3i(2, 3, 0)]]]
+	for step in plan:
+		var id := String(step[0])
+		var btn := _find_button(h.ui, HomeRegion._block_name(id))
+		if btn:
+			var sc := btn.get_parent()
+			while sc != null and not (sc is ScrollContainer):
+				sc = sc.get_parent()
+			if sc:
+				(sc as ScrollContainer).ensure_control_visible(btn)
+				await _wait(2)
+			await _click(btn)
+		else:
+			h.choose_block(id)
+		await _wait(4)
+		for off in step[1]:
+			var c: Vector3i = base + (off as Vector3i)
+			await _move_cursor(_screen_of(h, h.rig.camera, Vector3(c.x + 0.5, c.y + 0.5, c.z + 0.5)), 5)
+			_cursor.scale = Vector2(1.2, 1.2)
+			h.act_block(c)
+			await _wait(3)
+			_cursor.scale = Vector2(1.0, 1.0)
+	await _wait(6)
+	await _click(_find_button(h.ui, "다 했어요"))
+	await _wait(24)
+	_stop()

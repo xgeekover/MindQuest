@@ -246,3 +246,59 @@ Linux 실행 시 나오는 오류 로그 3줄(`status < 0`, `synth is null` 2번
 - 빌드: Linux 배포판 `SMOKE adventure version=2.2.0 worlds=3 stages=12 bosses=3`·`SMOKE PASS`(시험 방 없음), 디버그판 `SMOKE PASS`. Windows exe 2개는 내보내기만(실행 불가 환경). 묶음 `../mind-quest-release/2.2.0/`(zip sha256 c3c17fc6…).
 - README GIF 6개 다시 찍고 프레임 눈으로 확인.
 - 미검증: Windows 실기·실제 GPU·터치·TTS 소리, 아이들 반응, exe 속성 버전 칸(비어 있음).
+
+## 25. W1 장면별 배경음악·부드러운 효과음 확인 (2026-12-19, 커밋·배포 안 함)
+
+- 자동 테스트(/tmp 사본): 363개, 9,984검사, 실패 0. 새 테스트 `tests/integration/test_scene_music.gd`(7개 65검사: 지역 → 장면, 곡 6개·길이·효과음, 겹쳐 바꾸기, 문제 창 퀴즈 곡 얹기·내리기, 지역 신호, 음악 음량 0, 옛 이름). 검증기 PASS, 경고 0(배경음악 6곡 6.8MB), 검증기 자체 시험 PASS.
+- 시작 점검(디버그, Xvfb): SMOKE PASS.
+- 곡 숫자(OGG를 풀어 잼): 길이 90.0~106.7초, RMS −20.1~−23.9dB, 최고값 0.57 이하, 급한 튐 0, 끝·처음 표본 차 0.008 이하.
+- 미검증: 실제 소리(귀로 듣기), Windows 소리 장치, 보스 방에서 곡이 자주 바뀌는 느낌.
+- 보고 뒤(13:45) 퀴즈 곡 빼기·처음·마을 공개 곡(CC0) 반영 후 다시: 363개, 9,986검사, 실패 0. 검증기 PASS(곡 5개 4.9MB). SMOKE PASS.
+
+## 26. W2 블록 땅 기반 확인 (2026-12-19, 커밋·배포 안 함)
+
+- 자동 테스트(/tmp 사본): 413개, 10,550검사, 실패 0(W1 끝 363개 9,986검사 + 새 50개). 새 테스트: unit `test_build_blocks`·`test_land_data`·`test_build_rules`·`test_land_store`·`test_land_mesher`·`test_voxel_motor`·`test_voxel_path`, integration `test_build_save`. 기존 `test_content_registry` 팩 목록 기대값에 build 더함.
+- 실제 2.2.0(`09cf613`) 실행: build 칸 있는 세이브와 `land/` 폴더 슬롯을 읽고 다시 저장해도 build 칸·땅 파일(md5) 그대로. 2.2.0 슬롯 지우기는 `land/`를 남김 → 지금 코드가 땅 id로 막는 것을 시험(test_build_save).
+- 검증기 PASS, 경고 0(블록 18종, 처음 가방 172개). 검증기 자체 시험 PASS(블록 7가지 더함). 시작 점검(디버그, Xvfb): SMOKE PASS.
+- 측정(Xvfb·llvmpipe, 1920×1080): 블록 하나 바꾸기 최대 13.7ms(마을처럼 1.25만 블록)·11.7ms(2.66만)·8.8ms(땅 파기) — 16ms 기준 통과. 확대 30 드로우콜 66~68(W3 기준 60보다 많음, 비침 겉면 때문, W3에서 다룸).
+- 미검증: 실제 Windows GPU, 짓기 화면에서의 손맛(W3), 200만 개를 다 채운 땅의 저장·읽기 시간.
+
+## 27. W3 내 땅 짓기 화면 확인 (2026-12-19, 커밋·배포 안 함)
+
+- 자동 테스트(/tmp 사본): 442개, 10,797검사, 실패 0(W2 끝 413개 10,550검사 + 새 29개). 새 테스트: unit `test_land_session`(18개), integration `test_land_build_ui`(11개, 실제 main 장면). 바꾼 기대값: `test_build_blocks`(블록 19종·처음 가방 174), `test_land_mesher`(작은 장식 상자).
+- 실제 2.2.0(`09cf613`) 실행: W3 build 하위 키(땅 시계·순간이동 문·날기 시간)가 있는 세이브와 땅 폴더를 읽고 다시 저장해도 `build kept true LAND kept true`.
+- 검증기 PASS, 경고 0(블록 19종·처음 가방 174·가게 10). 검증기 자체 시험 PASS(W3 5가지 더함). 시작 점검(디버그, Xvfb): SMOKE PASS.
+- 측정(Xvfb·llvmpipe, 1920×1080): 확대 30 드로우콜 46(1.25만 블록)·41(2.66만, W3 기준 60 통과)·31(땅 파기). 블록 하나 바꾸기 최대 13.8·11.9·15.4ms. 게임 화면 전체 드로우콜 84~151.
+- FHD 캡처 10장(`docs/world3d/screens/w3/`)으로 4가지 문제를 찾아 고침. 코드 리뷰 의견 14건 중 12건 고침(PHASE_W3 §6).
+- 미검증: 실제 Windows GPU, 마우스·터치 손맛, 뒤에서·내 눈으로 보기 둘러보기 감, 가게 값·묘목 시간이 알맞은지.
+
+## 28. W4 3D 탐험 섬 1 셈셈 들판 확인 (2026-12-19, 커밋·배포 안 함)
+
+- 자동 테스트(/tmp 사본): 467개, 11,048검사, 실패 0(W3 끝 442개 10,797검사 + 새 25개). 새 테스트: unit `test_island_map`(9개, 도달 검사·벽·점프·보상), integration `test_island_region`(16개, 실제 main 장면). 바꾼 기대값: `test_adventure_a4`(섬 버튼), `test_build_blocks`(35종), `test_regions`(섬 지역). 옆 시점 모험 시험은 그대로 통과.
+- 실제 2.2.0(`09cf613`) 실행: W4 세이브 칸 `explore3d`가 있는 세이브를 읽고 다시 저장해도 `EXPLORE3D kept true`, build·땅 파일 그대로.
+- 검증기 PASS, 경고 0(섬 1·구역 3·색 블록 16). 검증기 자체 시험 PASS(W4 8가지 더함). SMOKE PASS(`islands=1`).
+- 측정(Xvfb·llvmpipe, 1920×1080): 섬 화면 드로우콜 45~74, 멀리 보기 109(기준 150), 모험 지도 33.
+- FHD 캡처 11장(`docs/world3d/screens/w4/`)·도달 검사로 3가지, 코드 리뷰로 9가지 고침(PHASE_W4 §5·§6).
+- 미검증: 실제 Windows GPU, 걷기·점프 손맛·터치, 섬 길·흐림이 빠르기·조각 수가 아이에게 알맞은지.
+
+## 29. W5 섬 2·3·3D 보스 마당·새 블록 확인 (2026-12-19, 커밋·배포 안 함)
+
+- 자동 테스트(/tmp 사본, 한 번에): 487개, 11,772검사, 실패 0(W4 끝 467개 11,048검사 + 새 20개). 새 테스트: unit `test_island_w5`(11개: 세 섬 도달 검사·도구 발판·블록 모두 열 수 있음·마당·안개 공), integration `test_island_w5_region`(9개, 실제 main 장면). 바꾼 기대값: `test_build_blocks`(60종), `test_regions`(마당 지역), `test_island_region`(보스 문 → 마당), `test_adventure_a5_play`(옆 시점 보스 방 들어가는 길).
+- 실제 2.2.0(`09cf613`) 실행: 섬 셋 `explore3d`와 새 블록 가방을 읽고 다시 저장해도 `EXPLORE3D kept true`·`build kept true`·땅 파일 그대로.
+- 검증기 PASS, 경고 0(섬 3·구역 9·탐험 블록 32·보스 모양 블록 9). 검증기 자체 시험 PASS(W5 6가지 더함). SMOKE PASS(`islands=3`).
+- 측정(Xvfb·llvmpipe, 1920×1080): 섬 2·3 드로우콜 43~75, 멀리 보기 122·114(기준 150), 보스 마당 55~87, 내 땅 새 블록 92.
+- 피하기 봇: 세 보스 × 세 학년군 모두 맞음 0, 가만히 있으면 맞음(무작위 없음).
+- FHD 캡처 16장(`docs/world3d/screens/w5/`)으로 2가지, 코드 리뷰로 10가지 고침(PHASE_W5 §5·§6).
+- 미검증: 실제 Windows GPU, 걷기·점프·피하기 손맛·터치, 3D 피하기·구름 다리가 1~2학년에게 알맞은지.
+
+
+## 30. W6 다듬기·3.0.0 준비 확인 (2026-12-19, 커밋·배포 안 함)
+
+- 자동 테스트(/tmp 사본, 한 번에): 504개, 11,963검사, 실패 0(W5 끝 487개 11,772검사 + 새 17개). 새 테스트: unit `test_photo_store`(8개: 줄여 저장·24장·망가진 파일·주인 표시·남의 폴더 옮기기·16:9 자르기·임시 파일), integration `test_photo_w6`(9개, 실제 main 장면: 사진 찍기 버튼·헤드리스에서 멈추지 않음·찍는 도중 지역을 떠나도 화면 층 돌아옴·보관함 사진 칸·2.2.0이 남긴 폴더). 바꾼 것: `test_static_guards`(사진 저장소의 JPG 바이트 만들기 한 줄만 예외).
+- 첫 전체 실행 실패 1(`test_static_guards`가 사진 저장소를 내보내기로 봄) → 예외를 좁게 더한 뒤 다시 전체 실행 실패 0.
+- 실제 2.2.0(`09cf613`) 실행: 사진 폴더 있는 슬롯을 읽고 저장해도 사진 파일 그대로(`PHOTOS kept true`), 슬롯을 지우면 `photos/`가 남음 → 3.0.0이 새 캐릭터에게 가리고 옆으로 옮김(시험).
+- 검증기 PASS·경고 0, 자체 시험 PASS.
+- 배포판 시작 점검(Linux, Xvfb): 배포판·디버그판 모두 `SMOKE PASS`, `version=3.0.0 worlds=3 stages=12 bosses=3 islands=3`, 배포판 `debug=false`·시험 방 없음. 소리 장치 오류 3줄은 환경 탓(2.2.0 배포판도 같음).
+- FHD 캡처 5장(`docs/world3d/screens/w6/`): 찍힌 사진에 화면 글자·3D 글자 없음. README 움직이는 그림 7개 다시 녹화(05 섬·06 보스 마당·07 짓기 새로), 녹화로 섬 알림이 버튼 판 뒤에 가려지는 것을 찾아 고침.
+- 코드 리뷰 의견 13건 중 11건 고침(PHASE_W6 §6).
+- 미검증: Windows exe 실행, 실제 소리, 손맛·터치, 창을 내린 채 찍은 사진.

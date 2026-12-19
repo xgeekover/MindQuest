@@ -16,7 +16,7 @@ C = os.environ.get("MQ_CONTENT_DIR") or os.path.join(ROOT, "content")
 BASELINE = os.environ.get("MQ_BASELINE") or os.path.join(ROOT, "tools", "question_ids_baseline.json")
 KINDS = ["facilities", "questions", "codex", "items", "achievements", "missions", "npcs", "minigames",
          "bonds", "requests", "upgrades", "town_props", "quests", "projects", "pets", "regions", "sources",
-         "adv_worlds", "adv_stages", "adv_enemies"]
+         "adv_worlds", "adv_stages", "adv_enemies", "build_blocks", "build_shop", "adv_islands"]
 SCRIPT_DIRS = ("res://scripts/ui/minigames/", "res://scripts/ui/activities/")
 # CP-03: 무작위 보상(확률형) 금지. CP-05: 연속 접속·스트릭 보상 금지. 콘텐츠 키 이름으로 막는다.
 PROB_KEYS = re.compile(r"(chance|probab|odds|drop_rate|droprate|random_reward|gacha|loot|lottery|weight_table)", re.I)
@@ -1350,6 +1350,329 @@ def check_baseline(questions, update):
             warn("%s: 문제 글이 바뀜. 뜻이 달라졌다면 새 id를 쓴다(R-08)" % qid)
 
 
+BLOCK_BASELINE = os.environ.get("MQ_BLOCK_BASELINE") or os.path.join(ROOT, "tools", "build_block_numbers.json")
+BLOCK_SHAPES = {"cube", "cross", "deco"}
+CROSS_LOOKS = {"plant", "fire", "flower", "mushroom"}   # W3·W5 십자 모양(작은 장식)
+DECO_LOOKS = {"pillar", "fence", "window", "lattice"}    # W5 모양 블록, scripts/domain/build/block_types.gd LOOKS와 같다
+BLOCK_GROUPS = {"terrain", "basic", "nature", "color", "light", "shape", "furniture"}
+BLOCK_UNLOCKS = {"start", "dig", "tree", "none", "explore", "shop", "boss"}
+HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
+
+
+ISLAND_OPS = {"box", "clear"}
+
+
+def _xyz(v):
+    return isinstance(v, list) and len(v) == 3 and all(isinstance(n, int) for n in v)
+
+
+def check_islands(data):
+    """W4 3D 탐험 섬(adv_islands). 길이 이어지는지(도달 검사)는 GDScript 시험(test_island_reach)이 실제 땅으로 본다."""
+    blocks = {b.get("id"): b for b in data.get("build_blocks", [])}
+    stages = {s.get("id"): s for s in data.get("adv_stages", [])}
+    worlds = {w.get("id"): w for w in data.get("adv_worlds", [])}
+    enemies = {e.get("id"): e for e in data.get("adv_enemies", [])}
+    colors = sorted(b for b, d in blocks.items() if d.get("group") == "color" and d.get("unlock") == "explore")
+    explore_groups = sorted({d.get("group") for d in blocks.values() if d.get("unlock") == "explore"})
+    boss_shapes = sorted(b for b, d in blocks.items() if d.get("unlock") == "boss")
+    tools = {"tool_cloud_boots", "tool_lantern", "tool_vine_gloves"}   # scripts/autoload/adventure.gd BOOTS·LANTERN·GLOVES
+    seen_ids = set()
+    seen_groups = []
+    seen_boss_blocks = []
+    n_zones = 0
+    for isl in data.get("adv_islands", []):
+        iid = isl.get("id")
+        if not re.match(r"^isl_[a-z0-9_]+$", str(iid)):
+            err("섬 id 형식 오류: %s" % iid)
+        check_text("island %s.title" % iid, isl.get("title"), 16)
+        w = worlds.get(isl.get("world"))
+        if w is None:
+            err("섬 %s: 없는 세계 %s" % (iid, isl.get("world")))
+            continue
+        for o in isl.get("ops", []):
+            if o.get("op") not in ISLAND_OPS or not _xyz(o.get("a")) or not _xyz(o.get("b")):
+                err("섬 %s: 잘못된 op %s" % (iid, o))
+                continue
+            if o["op"] == "box":
+                b = blocks.get(o.get("block"))
+                if b is None:
+                    err("섬 %s: 없는 블록 %s" % (iid, o.get("block")))
+                elif b.get("unlock") == "none":
+                    err("섬 %s: 놓을 수 없는 블록 %s" % (iid, o.get("block")))
+            for v in (o["a"], o["b"]):
+                if not (-2048 <= v[0] <= 2047 and -31 <= v[1] <= 120 and -2048 <= v[2] <= 2047):
+                    err("섬 %s: 땅 밖 좌표 %s" % (iid, v))
+        group = isl.get("block_group", "color")
+        if group not in explore_groups:
+            err("섬 %s: block_group %s는 탐험으로 여는 블록 묶음(%s)이어야 함" % (iid, group, "·".join(explore_groups)))
+        elif group in seen_groups:
+            err("섬 %s: block_group %s를 다른 섬도 씀" % (iid, group))
+        seen_groups.append(group)
+        group_blocks = sorted(b for b, d in blocks.items() if d.get("group") == group and d.get("unlock") == "explore")
+        for tc in isl.get("tool_cells", []):
+            if tc.get("tool") not in tools:
+                err("섬 %s: tool_cells 도구 %s 모름" % (iid, tc.get("tool")))
+            b = blocks.get(tc.get("block"))
+            if b is None or not b.get("solid", True):
+                err("섬 %s: tool_cells 블록 %s는 단단한 블록이어야 함" % (iid, tc.get("block")))
+            if not tc.get("cells") or not all(_xyz(c) for c in tc.get("cells", [])):
+                err("섬 %s: tool_cells 칸 목록 오류" % iid)
+                continue
+            zr = isl.get("z", [0, 31])
+            xs = [z.get("x", [0, 0]) for z in isl.get("zones", [])]
+            need = {stages.get(z.get("stage"), {}).get("codex_needs_tool") for z in isl.get("zones", [])}
+            if need != {tc.get("tool")}:
+                err("섬 %s: tool_cells 도구 %s는 구역 도감 카드 도구(%s)와 같아야 함" % (iid, tc.get("tool"), need))
+            for c in tc["cells"]:
+                if not (any(x[0] <= c[0] <= x[1] for x in xs) and zr[0] <= c[2] <= zr[1]):
+                    err("섬 %s: tool_cells 칸 %s가 섬 밖" % (iid, c))
+                # 도구가 없으면 그 칸을 비우므로 지도 상자와 겹치면 땅에 구멍이 난다
+                for o in isl.get("ops", []):
+                    if o.get("op") == "box" and _xyz(o.get("a")) and _xyz(o.get("b")) and all(
+                            min(o["a"][k], o["b"][k]) <= c[k] <= max(o["a"][k], o["b"][k]) for k in range(3)):
+                        err("섬 %s: tool_cells 칸 %s가 지도 상자와 겹침" % (iid, c))
+                        break
+        for bb in isl.get("boss_blocks", []):
+            if bb not in boss_shapes:
+                err("섬 %s: boss_blocks %s는 보스가 여는 모양 블록이어야 함" % (iid, bb))
+            seen_boss_blocks.append(bb)
+        yard = isl.get("boss_yard")
+        if not isinstance(yard, dict):
+            err("섬 %s: boss_yard 없음" % iid)
+        else:
+            for k in ("floor", "under", "rim"):
+                b = blocks.get(yard.get(k))
+                if b is None or not b.get("solid", True):
+                    err("섬 %s: boss_yard.%s %s는 단단한 블록" % (iid, k, yard.get(k)))
+            for d in yard.get("deco", []):
+                if d not in blocks or blocks[d].get("liquid") or blocks[d].get("unlock") == "none":
+                    err("섬 %s: boss_yard.deco %s는 있는 블록이고 물·놓을 수 없는 블록이 아니어야 함" % (iid, d))
+            if "sky" in yard and not HEX.match(str(yard["sky"])):
+                err("섬 %s: boss_yard.sky 형식" % iid)
+        if "fog_color" in isl and not HEX.match(str(isl["fog_color"])):
+            err("섬 %s: fog_color 형식" % iid)
+        world_stages = sorted((s for s in stages.values() if s.get("world") == isl.get("world") and s.get("kind", "stage") == "stage"),
+                              key=lambda s: s.get("order", 0))
+        zones = isl.get("zones", [])
+        if [z.get("stage") for z in zones] != [s.get("id") for s in world_stages]:
+            err("섬 %s: 구역은 세계 %s의 스테이지와 같은 순서·같은 수여야 함" % (iid, isl.get("world")))
+        prev_x = None
+        for zi, z in enumerate(zones):
+            n_zones += 1
+            sid = z.get("stage")
+            xr = z.get("x")
+            if not (isinstance(xr, list) and len(xr) == 2 and xr[0] <= xr[1]):
+                err("섬 %s 구역 %s: x 범위 오류" % (iid, sid))
+                continue
+            if prev_x is not None and xr[0] <= prev_x:
+                err("섬 %s 구역 %s: 구역이 서쪽에서 동쪽 차례로 겹치지 않아야 함" % (iid, sid))
+            prev_x = xr[1]
+            def inside(v, what):
+                if not _xyz(v):
+                    err("섬 %s 구역 %s: %s 좌표 오류 %s" % (iid, sid, what, v))
+                elif not xr[0] <= v[0] <= xr[1]:
+                    err("섬 %s 구역 %s: %s가 구역 밖 %s" % (iid, sid, what, v))
+            for k in ("start", "lantern"):
+                inside(z.get(k), k)
+            gates = 0
+            for e in z.get("enemies", []):
+                eid = e.get("id")
+                if eid in seen_ids:
+                    err("섬 %s: 흐림이 id 겹침 %s" % (iid, eid))
+                seen_ids.add(eid)
+                kind = enemies.get(e.get("kind"))
+                if kind is None:
+                    err("섬 %s: 없는 흐림이 종류 %s" % (iid, e.get("kind")))
+                    continue
+                if kind.get("role") == "gate":
+                    gates += 1
+                    inside(e.get("at"), "큰 흐림이")
+                elif kind.get("role") == "normal":
+                    inside(e.get("a"), "흐림이 길 시작")
+                    inside(e.get("b"), "흐림이 길 끝")
+                else:
+                    err("섬 %s: 섬에 둘 수 없는 흐림이 %s" % (iid, e.get("kind")))
+            if gates != 1:
+                err("섬 %s 구역 %s: 큰 흐림이는 하나" % (iid, sid))
+            if len(z.get("shards", [])) < 4:
+                err("섬 %s 구역 %s: 빛 조각은 4개 이상" % (iid, sid))
+            for v in z.get("shards", []):
+                inside(v, "빛 조각")
+            ch = z.get("chest")
+            if ch:
+                if ch.get("id") in seen_ids:
+                    err("섬 %s: 상자 id 겹침 %s" % (iid, ch.get("id")))
+                seen_ids.add(ch.get("id"))
+                inside(ch.get("at"), "상자")
+                if ch.get("block") not in group_blocks:
+                    err("섬 %s: 상자 블록 %s는 탐험으로 여는 %s 묶음 블록이어야 함" % (iid, ch.get("block"), group))
+            if stages.get(sid, {}).get("codex"):
+                inside(z.get("codex_at"), "도감 카드")
+            br = z.get("bridge")
+            if zi < len(zones) - 1:
+                if not (br and _xyz(br.get("a")) and _xyz(br.get("b")) and br.get("block") in blocks):
+                    err("섬 %s 구역 %s: 다음 구역으로 가는 다리 없음" % (iid, sid))
+        bd = isl.get("boss_door", {})
+        if bd.get("stage") != w.get("boss_stage"):
+            err("섬 %s: 보스 문은 세계의 보스 스테이지 %s" % (iid, w.get("boss_stage")))
+        order = list(isl.get("piece_order", []))
+        chest_blocks = [z["chest"]["block"] for z in zones if z.get("chest")]
+        if sorted(order + chest_blocks) != group_blocks:
+            err("섬 %s: 조각으로 여는 순서 + 상자 블록은 %s 묶음 블록 %d종을 한 번씩" % (iid, group, len(group_blocks)))
+        for k, lo, hi in (("unlock_give", 1, 64), ("pieces_per_block", 1, 10), ("piece_coins", 0, 20)):
+            v = isl.get(k)
+            if not isinstance(v, int) or not lo <= v <= hi:
+                err("섬 %s: %s는 %d~%d" % (iid, k, lo, hi))
+    if data.get("adv_islands") and sorted(seen_groups) != explore_groups:
+        err("섬 블록 묶음 %s: 탐험으로 여는 묶음(%s)마다 섬 하나" % ("·".join(sorted(seen_groups)), "·".join(explore_groups)))
+    if data.get("adv_islands") and sorted(seen_boss_blocks) != boss_shapes:
+        err("섬 boss_blocks: 보스가 여는 모양 블록 %d종을 한 번씩" % len(boss_shapes))
+    n_explore = sum(1 for d in blocks.values() if d.get("unlock") == "explore")
+    return len(data.get("adv_islands", [])), n_zones, n_explore, len(boss_shapes)
+
+
+def check_build(data, update):
+    """W2(ADR-020, docs/world3d/02 §5): 블록 종류. num은 땅 파일에 적히므로 고정 번호표와 맞아야 한다."""
+    blocks = data.get("build_blocks", [])
+    nums = {}
+    ids = {b.get("id") for b in blocks}
+    starter_total = 0
+    for b in blocks:
+        bid = b.get("id")
+        n = b.get("num")
+        if not isinstance(n, int) or not 1 <= n <= 255:
+            err("블록 %s: num은 1~255 정수" % bid)
+        elif n in nums:
+            err("블록 %s: num %d을 %s도 씀" % (bid, n, nums[n]))
+        else:
+            nums[n] = bid
+        if not re.match(r"^[a-z][a-z0-9_]{1,23}$", str(bid)):
+            err("블록 id 형식 오류: %s" % bid)
+        check_text("block %s.name" % bid, b.get("name"), 12)
+        for k in ("color", "top_color"):
+            if k in b and not HEX.match(str(b[k])):
+                err("블록 %s: %s 형식(#rrggbb) 오류" % (bid, k))
+        if "color" not in b:
+            err("블록 %s: color 없음" % bid)
+        if b.get("shape", "cube") not in BLOCK_SHAPES:
+            err("블록 %s: 모르는 모양 %s" % (bid, b.get("shape")))
+        if b.get("group") not in BLOCK_GROUPS:
+            err("블록 %s: 모르는 묶음 %s" % (bid, b.get("group")))
+        if b.get("unlock") not in BLOCK_UNLOCKS:
+            err("블록 %s: 모르는 여는 길 %s" % (bid, b.get("unlock")))
+        if b.get("liquid") and (b.get("solid") or not b.get("transparent")):
+            err("블록 %s: 물은 단단하지 않고 비쳐야 함" % bid)
+        if "look" in b and not ((b.get("shape") == "cross" and b["look"] in CROSS_LOOKS) or (b.get("shape") == "deco" and b["look"] in DECO_LOOKS)):
+            err("블록 %s: look은 십자 모양(%s)·모양 블록(%s)에만" % (bid, "·".join(sorted(CROSS_LOOKS)), "·".join(sorted(DECO_LOOKS))))
+        if b.get("shape") == "deco" and ("look" not in b or b.get("transparent") or b.get("liquid")):
+            err("블록 %s: 모양 블록은 look이 있고 비치거나 물이 아니어야 함" % bid)
+        if b.get("unlock") == "boss" and b.get("group") != "shape":
+            err("블록 %s: 보스가 여는 블록은 모양 블록 묶음" % bid)
+        if b.get("shape") == "cross" and b.get("solid"):
+            err("블록 %s: 십자 모양은 단단하지 않아야 함" % bid)
+        if not 0.0 <= float(b.get("glow", 0)) <= 1.0:
+            err("블록 %s: glow는 0~1" % bid)
+        if b.get("drops") not in ids:
+            err("블록 %s: 떨어뜨리는 블록 %s 없음" % (bid, b.get("drops")))
+        st = b.get("starter", 0)
+        if not isinstance(st, int) or not 0 <= st <= 9999:
+            err("블록 %s: starter는 0~9999" % bid)
+        else:
+            starter_total += st
+        if st and not b.get("placeable", True):
+            err("블록 %s: 놓을 수 없는 블록을 처음 가방에 넣음" % bid)
+        g = b.get("grows")
+        if g is not None:
+            if b.get("shape") != "cross":
+                err("블록 %s: 자라는 블록은 십자 모양" % bid)
+            for k in ("trunk", "leaves"):
+                if g.get(k) not in ids:
+                    err("블록 %s: grows.%s %s 없음" % (bid, k, g.get(k)))
+            if not 3 <= int(g.get("height", 0)) <= 8:
+                err("블록 %s: grows.height는 3~8" % bid)
+    portals = [b for b in blocks if b.get("portal")]
+    if len(portals) > 1:
+        err("순간이동 문 블록이 %d개(하나만)" % len(portals))
+    byid = {b.get("id"): b for b in blocks}
+    for s in data.get("build_shop", []):
+        sid = s.get("id")
+        if s.get("kind") not in ("blocks", "fly", "explored_colors"):
+            err("블록 가게 %s: 모르는 종류 %s" % (sid, s.get("kind")))
+        if not isinstance(s.get("price"), int) or not 1 <= s["price"] <= 200:
+            err("블록 가게 %s: 값은 코인 1~200" % sid)
+        if s.get("currency", "coin") != "coin":
+            err("블록 가게 %s: 게임 코인 외 결제 금지" % sid)
+        if s.get("kind") == "blocks":
+            b = byid.get(s.get("block"))
+            if b is None:
+                err("블록 가게 %s: 없는 블록 %s" % (sid, s.get("block")))
+            elif not b.get("placeable", True):
+                err("블록 가게 %s: 놓을 수 없는 블록" % sid)
+            if not isinstance(s.get("count"), int) or not 1 <= s["count"] <= 64:
+                err("블록 가게 %s: 개수는 1~64" % sid)
+        if s.get("kind") == "explored_colors" and (not isinstance(s.get("count"), int) or not 1 <= s["count"] <= 64):
+            err("블록 가게 %s: 개수는 1~64" % sid)
+        if s.get("kind") == "fly":
+            if not isinstance(s.get("seconds"), int) or not 30 <= s["seconds"] <= 600:
+                err("블록 가게 %s: 날기 시간은 30~600초" % sid)
+            check_text("build_shop %s.name" % sid, s.get("name"), 12)
+    for need in ("grass", "dirt", "stone", "bedrock"):
+        if need not in ids:
+            err("처음 땅 블록 %s 없음" % need)
+    for b in blocks:
+        if b.get("id") == "bedrock" and (b.get("breakable", True) or b.get("placeable", True)):
+            err("단단한 바닥은 부술 수도 놓을 수도 없어야 함")
+    # 고정 번호표: 한 번 적힌 id의 num은 바뀌거나 빠지면 안 된다(옛 땅 파일이 깨짐).
+    base = {}
+    if os.path.exists(BLOCK_BASELINE):
+        base = json.load(open(BLOCK_BASELINE, encoding="utf-8")).get("numbers", {})
+    cur = {b["id"]: b["num"] for b in blocks if "id" in b and isinstance(b.get("num"), int)}
+    for bid, n in base.items():
+        if bid not in cur:
+            err("블록 %s(num %d)이 없어짐: 옛 땅 파일을 읽을 수 없게 됨" % (bid, n))
+        elif cur[bid] != n:
+            err("블록 %s num이 %d → %d로 바뀜: 바꾸면 안 됨" % (bid, n, cur[bid]))
+    for bid, n in base.items():
+        if bid not in cur and n in nums:
+            err("빠진 블록 %s의 num %d을 %s가 다시 씀" % (bid, n, nums[n]))
+    new = {k: v for k, v in cur.items() if k not in base}
+    if new:
+        if update or not base:
+            merged = dict(base)
+            merged.update(new)
+            json.dump({"_doc": "블록 번호 고정표(ADR-020). 땅 파일에 num이 적히므로 한 번 적힌 줄은 바꾸거나 지우지 않는다. 새 블록은 validate_content.py --update-baseline으로 더한다.",
+                       "numbers": dict(sorted(merged.items(), key=lambda kv: kv[1]))},
+                      open(BLOCK_BASELINE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            print("블록 번호표에 %d종 더함" % len(new))
+        else:
+            warn("블록 번호표에 없는 새 블록 %s: --update-baseline으로 더할 것" % ", ".join(sorted(new)))
+    return len(blocks), starter_total
+
+
+def check_audio():
+    """W1(ADR-021): 장면별 배경음악 5곡과 효과음 11개가 있는지, 곡 크기 합계 예산(15MB) 안인지."""
+    base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "audio")
+    # 퀴즈·공부는 곡 없음, 처음·마을은 공개 곡(CC0)(Joon 2026-12-19). audio.gd MUSIC_FILES와 같아야 함
+    music = ["title_jrpg_piano", "town_wintery_loop", "explore", "boss", "build"]
+    sfx = ["click", "correct", "wrong", "levelup", "coin", "restore", "open", "close", "step", "achievement", "pop"]
+    total = 0
+    for m in music:
+        f = os.path.join(base, "music", m + ".ogg")
+        if not os.path.exists(f):
+            err("배경음악 없음: music/%s.ogg" % m)
+            continue
+        size = os.path.getsize(f)
+        total += size
+        if size > 3 * 1024 * 1024:
+            warn("배경음악 %s.ogg가 3MB를 넘음(%d)" % (m, size))
+    if total > 15 * 1024 * 1024:
+        err("배경음악 합계 %d바이트 > 15MB 예산" % total)
+    for n in sfx:
+        if not os.path.exists(os.path.join(base, n + ".wav")):
+            err("효과음 없음: %s.wav" % n)
+    return len(music), total
+
+
 def main():
     build = "--build" in sys.argv
     if build:
@@ -1451,6 +1774,9 @@ def main():
     character_counts = check_character(data, items)
     knowledge_counts = check_knowledge(data, topics)
     adventure_counts = check_adventure(data, topics, items, per_topic)
+    audio_counts = check_audio()
+    build_counts = check_build(data, "--update-baseline" in sys.argv)
+    island_counts = check_islands(data)
     check_baseline(data["questions"], "--update-baseline" in sys.argv)
     print("팩 %d · 시설 %d(core %d) · 주제 %d(생성기 %d) · 문항 %d · 도감 %d · 아이템 %d · 미니게임/활동 %d" % (
         len(json.load(open(os.path.join(C, "manifest.json"), encoding="utf-8"))["load_order"]), len(facs), len(core), len(topics), len([t for t in topics if t in GEN_TOPICS]), total, len(codex), len(items), len(mgs)))
@@ -1461,6 +1787,9 @@ def main():
     print("캐릭터 생활: 액세서리 %d · 신발 %d · 도구 %d · 펫 성장 %d" % character_counts)
     print("지식 세계: 지역 %d · 지역 주제 %d · 지역 문항 %d · 탐험 표식 %d · 출처 %d" % knowledge_counts)
     print("모험 모드: 세계 %d · 스테이지 %d · 흐림이 종류 %d" % adventure_counts)
+    print("배경음악: 장면 %d곡 · 합계 %.1fMB" % (audio_counts[0], audio_counts[1] / 1048576))
+    print("블록 땅: 블록 종류 %d · 처음 가방 %d개 · 블록 가게 %d" % (build_counts + (len(data.get("build_shop", [])),)))
+    print("3D 탐험 섬: 섬 %d · 구역 %d · 탐험 블록 %d · 보스 모양 블록 %d" % island_counts)
     for w in warnings:
         print("경고:", w)
     for e in errors:

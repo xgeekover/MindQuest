@@ -63,9 +63,12 @@ func test_no_game_data_outside_game() -> void:
 
 func test_no_creation_export() -> void:
 	# OD-07 A: 창작물은 게임 안 보관함에만 둔다. PC로 내보내기(파일 대화상자·이미지/소리 파일 쓰기)를 하지 않는다.
+	# 예외 하나(W6): 내 땅 사진 저장소는 사진을 메모리에서 JPG 바이트로 만들어 세이브 폴더 안(slot_N/photos)에만 쓴다.
 	var hits: Array = []
 	for f in _files("res://scripts"):
 		for pair in _code_lines(f):
+			if f == "res://scripts/infra/photo_store.gd" and (pair[1] as String).contains("save_jpg_to_buffer("):
+				continue
 			for api in ["FileDialog", "save_png", "save_jpg", "save_webp", "save_to_wav", "OS.shell_open"]:
 				if (pair[1] as String).contains(api):
 					hits.append("%s:%d %s" % [f, pair[0], api])

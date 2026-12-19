@@ -1,0 +1,42 @@
+{
+  "huge": {
+    "build": {
+      "blocks": 26585,
+      "build_all_ms": 234.0,
+      "chunks": 32,
+      "edit_one_ms": 6.0,
+      "per_chunk_ms": 7.3,
+      "tris": 61764
+    },
+    "zoom_14": {
+      "draw_calls": 19,
+      "frame_ms_software": 104.9,
+      "primitives": 34336
+    },
+    "zoom_30": {
+      "draw_calls": 30,
+      "frame_ms_software": 122.1,
+      "primitives": 56152
+    }
+  },
+  "village": {
+    "build": {
+      "blocks": 12483,
+      "build_all_ms": 148.0,
+      "chunks": 44,
+      "edit_one_ms": 7.4,
+      "per_chunk_ms": 3.4,
+      "tris": 37840
+    },
+    "zoom_14": {
+      "draw_calls": 13,
+      "frame_ms_software": 71.4,
+      "primitives": 13628
+    },
+    "zoom_30": {
+      "draw_calls": 28,
+      "frame_ms_software": 76.6,
+      "primitives": 25440
+    }
+  }
+}

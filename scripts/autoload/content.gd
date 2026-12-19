@@ -33,6 +33,10 @@ var _regions: Array = []
 var _region_by_id := {}
 var _source_by_id := {}
 var _adv_worlds: Array = []
+var _build_blocks: Array = []
+var _block_types: BlockTypes
+var _build_shop: Array = []
+var _adv_islands: Array = []
 var _adv_stage_by_id := {}
 var _adv_stages: Array = []
 var _adv_enemy_by_id := {}
@@ -124,6 +128,11 @@ func reload() -> void:
 	_adv_enemy_by_id.clear()
 	for en in reg.data["adv_enemies"]:
 		_adv_enemy_by_id[en["id"]] = en
+	_build_blocks = reg.data["build_blocks"].duplicate()
+	_build_blocks.sort_custom(func(a, b): return int(a.get("num", 0)) < int(b.get("num", 0)))
+	_block_types = BlockTypes.from_list(_build_blocks)
+	_build_shop = reg.data["build_shop"].duplicate()
+	_adv_islands = reg.data["adv_islands"].duplicate()
 	_minigames = reg.data["minigames"]
 	_minigame_by_id.clear()
 	for mg in _minigames:
@@ -295,6 +304,43 @@ func quests() -> Array:
 
 func quest(id: String) -> Dictionary:
 	return _quest_by_id.get(id, {})
+
+
+# ---------------------------------------------------------------- 블록 땅 (W2, build 팩)
+
+## 블록 종류(num 순서).
+func build_blocks() -> Array:
+	return _build_blocks
+
+
+## 내 땅 블록 가게 물건(W3, OD-W13 A).
+func build_shop() -> Array:
+	return _build_shop
+
+
+## 3D 탐험 섬(W4, adventure 팩 islands.json).
+func adv_islands() -> Array:
+	return _adv_islands
+
+
+func adv_island(id: String) -> Dictionary:
+	for i in _adv_islands:
+		if String(i.get("id", "")) == id:
+			return i
+	return {}
+
+
+## 이 모험 세계의 섬(없으면 {}: 그 세계는 아직 옆 시점 스테이지).
+func adv_island_for_world(world_id: String) -> Dictionary:
+	for i in _adv_islands:
+		if String(i.get("world", "")) == world_id:
+			return i
+	return {}
+
+
+## 블록 종류 표(번호·성질 빠른 찾기). 땅 데이터·메시·규칙이 쓴다.
+func block_types() -> BlockTypes:
+	return _block_types
 
 
 # ---------------------------------------------------------------- 통합 프로젝트 (E4, projects 팩)

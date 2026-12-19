@@ -1,10 +1,10 @@
 # MIND QUEST
 
-초등 1~6학년을 위한 Windows용 3D 아이소메트릭 교육 어드벤처. 꺼진 마을 MIND TOWN을 돌아다니며 수학·과학·국어·사회·디지털·예술 시설을 공부로 다시 밝힌다. 2.0.0부터는 마을이 자라고, 퀘스트·프로젝트·내 집·펫·탐험 지역이 생겼다. 2.1.0에는 옆으로 달리고 뛰며 흐림이에게 문제를 풀어 주는 모험 모드가 더해졌고, 2.2.0에서는 캐릭터와 배경을 둥근 블록 장난감 느낌으로 새로 그리고 머리·얼굴·옷을 꾸밀 수 있게 했다.
+초등 1~6학년을 위한 Windows용 3D 아이소메트릭 교육 어드벤처. 꺼진 마을 MIND TOWN을 돌아다니며 수학·과학·국어·사회·디지털·예술 시설을 공부로 다시 밝힌다. 2.0.0부터는 마을이 자라고, 퀘스트·프로젝트·내 집·펫·탐험 지역이 생겼다. 2.1.0에는 옆으로 달리고 뛰며 흐림이에게 문제를 풀어 주는 모험 모드가 더해졌고, 2.2.0에서는 캐릭터와 배경을 둥근 블록 장난감 느낌으로 새로 그리고 머리·얼굴·옷을 꾸밀 수 있게 했다. 3.0.0에서는 모험이 걸어 다니는 3D 섬으로 바뀌고, 섬에서 모은 블록으로 내 집 밖의 거의 끝없는 내 땅에 마음껏 짓고 사진을 남길 수 있다. 배경음악도 장면마다 부드러운 곡으로 바꿨다.
 
 - 엔진: Godot 4.8-stable, GDScript, Compatibility(OpenGL 3.3) 렌더러
 - 오프라인 전용. 광고·채팅·현금 결제·확률형 아이템 없음
-- 상태: 2.2.0 배포 준비(그래픽 개편, 문항 1,464개, 모험 세계 3·스테이지 12·보스 3. 2.0.0 이후 새 글은 AI 교사 역할 검수만 거쳤고 실제 교사 검수는 아직 아님. Windows 실기 확인 전). 자세한 판정은 [PROJECT_STATUS.md](PROJECT_STATUS.md), 바뀐 점은 [RELEASE_NOTES.md](RELEASE_NOTES.md)
+- 상태: 3.0.0 배포 준비(3D 탐험 섬 3·보스 마당 3, 블록 60종, 내 땅 짓기·사진, 장면별 배경음악, 문항 1,464개. 2.0.0 이후 새 글은 AI 교사 역할 검수만 거쳤고 실제 교사 검수는 아직 아님. Windows 실기·실제 소리 확인 전). 자세한 판정은 [PROJECT_STATUS.md](PROJECT_STATUS.md), 바뀐 점은 [RELEASE_NOTES.md](RELEASE_NOTES.md)
 
 ## 화면 미리보기
 
@@ -30,17 +30,31 @@
 
 ![시설 복구](docs/gifs/04_restore.gif)
 
-### 5. 모험(2.1.0): 화면 버튼으로 달리고 뛰다 흐림이를 만나 문제를 풀면 반짝이 친구가 된다
+### 5. 3D 탐험 섬(3.0.0): 땅을 눌러 걷고, 빛 조각을 줍고, 흐림이에게 문제를 풀어 주면 블록 조각을 받는다
 
-길은 시험용 봇이 실제 버튼 입력으로 움직였다. 틀려도 하트·코인·빛 조각을 잃지 않는다.
+땅을 누르는 커서는 녹화용으로 그려 넣었고, 걷기는 게임의 클릭 걷기와 같은 길찾기로 움직였다. 틀려도 하트·코인·빛 조각을 잃지 않는다.
 
-![모험 스테이지](docs/gifs/05_adventure.gif)
+![3D 탐험 섬](docs/gifs/05_island.gif)
 
-### 6. 보스: 안개 공을 피하다 보스가 내려앉으면 특별 문제로 안개 칸을 걷어 낸다
+### 6. 3D 보스 마당(3.0.0): 안개 공을 피하다 보스가 내려앉으면 특별 문제로 안개 칸을 걷어 낸다
 
-녹화를 짧게 하려고 졸음 안개 부엉이의 안개를 마지막 한 칸만 남겨 두었다. 걷은 칸은 다시 차지 않고, 시간 제한도 없다.
+피하기는 시험용 봇이 이동 버튼과 같은 입력으로 움직였다. 녹화를 짧게 하려고 뭉게셈의 안개를 마지막 한 칸만 남겨 두었다. 친구가 되면 모양 블록을 받는다.
 
-![보스](docs/gifs/06_boss.gif)
+![3D 보스 마당](docs/gifs/06_boss_yard.gif)
+
+### 7. 내 땅 짓기(3.0.0): "블록 짓기"로 블록을 고르고 땅을 눌러 쌓는다
+
+![내 땅 짓기](docs/gifs/07_build.gif)
+
+## 3.0.0에서 생긴 것
+
+옆 시점 모험 대신 걸어 다니는 3D 섬 세 개와 보스 마당 세 곳이 생겼고(옛 스테이지 기록은 섬의 켜진 등불·다리로 이어진다), 내 집 밖은 블록을 놓고 파고 칠할 수 있는 거의 끝없는 내 땅이 되었다. 블록은 주운 만큼만 쓰고(섬·보스·땅 파기·게임 코인 가게), 멀리 보고 눌러 가기·순간이동 문·날기로 넓은 땅을 오간다. 내 땅에서 찍은 사진은 작품 보관함에 24장까지 남는다. 처음 화면·마을은 공개 곡(CC0), 짓기·탐험·보스는 새로 만든 곡이고 문제 풀 때는 조용하다. 설계와 단계별 기록은 [docs/world3d/](docs/world3d/README.md), 확인표는 [docs/world3d/UPGRADE_CHECKLIST_3.0.0.md](docs/world3d/UPGRADE_CHECKLIST_3.0.0.md).
+
+| | |
+|---|---|
+| ![반짝 회로 동굴 섬](docs/world3d/screens/w5/06_isl2_wide.jpg) 반짝 회로 동굴 섬(넓게 보기) | ![새싹 탐구 숲 섬](docs/world3d/screens/w5/09_isl3_pond_vine_steps.jpg) 새싹 탐구 숲 섬의 덩굴 장갑 발판 |
+| ![보스 마당](docs/world3d/screens/w5/11_yard_w1_dodge.jpg) 뭉게셈 보스 마당 | ![새 블록](docs/world3d/screens/w5/16_land_new_blocks.jpg) 빛·자연·모양 블록 |
+| ![날기](docs/world3d/screens/w3/08_flying.jpg) 내 땅에서 날기 | ![사진 칸](docs/world3d/screens/w6/03_creations_photo_tab.jpg) 작품 보관함의 사진 칸 |
 
 ## 2.2.0에서 생긴 것
 
@@ -52,6 +66,8 @@
 | ![마을](docs/visual/screens/v3/04_town_full_z30.jpg) 블록 마을(다 자란 마을, 가장 넓게) | ![모험](docs/visual/screens/v4/05_stage_w3_s1.png) 새싹 탐구 숲 스테이지 |
 
 ## 2.1.0에서 생긴 것
+
+(3.0.0에서는 옆 시점 화면을 숨기고 같은 기록을 3D 섬에서 이어 간다. 2.1.0 녹화: [모험 스테이지](docs/gifs/05_adventure.gif), [보스](docs/gifs/06_boss.gif))
 
 마을 가장자리의 모험 문(배움터 하나를 1단계 복구하면 열림)으로 들어가는 옆 시점 모험이다. 세 세계(셈셈 들판·반짝 회로 동굴·새싹 탐구 숲)에 스테이지 9개와 보스 방 3개, 모험 도구 3개(구름 장화·등불 랜턴·덩굴 장갑)가 있다. 2.0.0 기록은 그대로 이어지고, 2.1.0에서 저장한 기록도 2.0.0에서 열린다. 확인표는 [docs/adventure/UPGRADE_CHECKLIST_2.1.0.md](docs/adventure/UPGRADE_CHECKLIST_2.1.0.md).
 
@@ -78,16 +94,16 @@ mind-quest/
 ├─ scenes/main.tscn            진입 장면
 ├─ scripts/
 │  ├─ domain/                  게임 규칙(순수 로직): 채점, 난이도, 보상, 수학 생성기, 퀘스트 조건, 마을 발전도, 세이브 이전,
-│  │                           모험(adventure/: 칸 기반 움직임, 흐림이 규칙, 보스 규칙)
+│  │                           모험(adventure/: 칸 기반 움직임, 흐림이 규칙, 보스 규칙), 블록 땅(build/), 3D 섬·보스 마당(explore/)
 │  ├─ autoload/                서비스: Game(저장), Content, Learning, Missions, Progression, Achievements, TownLife, Quests,
 │  │                           Projects, Studio, Character, Explore, Adventure, Settings, Audio, Tts, EventBus
 │  ├─ infra/                   저장소(save_repository, json_file_repository: 원자적 쓰기, 백업),
-│  │                           콘텐츠 팩 읽기(content_registry), 작품 파일(creation_store)
-│  ├─ world/                   3D 마을, 플레이어, 카메라, NPC, 시설, 모험 스테이지·보스 방(adventure/)
+│  │                           콘텐츠 팩 읽기(content_registry), 작품 파일(creation_store), 내 땅(land_store), 사진(photo_store)
+│  ├─ world/                   3D 마을, 플레이어, 카메라, NPC, 시설, 모험 지도·옛 스테이지(adventure/), 블록 땅 그리기(build/), 3D 섬·보스 마당(explore/)
 │  ├─ ui/                      화면, 메뉴 창, 미니게임·활동 UI, 테마
 │  └─ main.gd                  화면 전환
-├─ content/                    교육 콘텐츠·아이템·미션 JSON (게임이 읽는 파일). content/packs/ 아래에 확장 팩 7개(모험 팩 포함)
-├─ assets/                     글꼴(OFL), 소리(코드로 합성한 WAV)
+├─ content/                    교육 콘텐츠·아이템·미션 JSON (게임이 읽는 파일). content/packs/ 아래에 확장 팩 8개(모험·블록 팩 포함)
+├─ assets/                     글꼴(OFL), 효과음(코드로 합성한 WAV), 배경음악(만든 곡 OGG, 공개 곡 CC0 2개)
 ├─ tests/                      헤드리스 단위·통합 테스트
 ├─ tools/                      콘텐츠 작성·검증, 소리 생성, 화면 캡처, 성능 측정
 └─ docs/                       요구사항, 기획, 교육과정, 아키텍처, ERD, UI/UX, ADR, Phase 보고서

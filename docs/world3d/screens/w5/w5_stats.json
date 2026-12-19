@@ -1,0 +1,82 @@
+{
+  "01_map_w2": {
+    "draw": 34,
+    "nodes": 573,
+    "tris": 6646
+  },
+  "02_isl2_cloud_pit": {
+    "draw": 65,
+    "nodes": 819,
+    "tris": 15420
+  },
+  "03_isl2_belts": {
+    "draw": 75,
+    "nodes": 819,
+    "tris": 18280
+  },
+  "04_isl2_circuit": {
+    "draw": 68,
+    "nodes": 819,
+    "tris": 17144
+  },
+  "05_isl2_lantern_steps": {
+    "draw": 43,
+    "nodes": 819,
+    "tris": 11288
+  },
+  "06_isl2_wide": {
+    "draw": 122,
+    "nodes": 819,
+    "tris": 26756
+  },
+  "07_isl3_forest": {
+    "draw": 66,
+    "nodes": 808,
+    "tris": 16336
+  },
+  "08_isl3_mushroom": {
+    "draw": 71,
+    "nodes": 808,
+    "tris": 19658
+  },
+  "09_isl3_pond_vine_steps": {
+    "draw": 61,
+    "nodes": 808,
+    "tris": 15948
+  },
+  "10_isl3_wide": {
+    "draw": 114,
+    "nodes": 808,
+    "tris": 27788
+  },
+  "11_yard_w1_dodge": {
+    "draw": 72,
+    "nodes": 629,
+    "tris": 14578
+  },
+  "12_yard_w2_dodge": {
+    "draw": 87,
+    "nodes": 652,
+    "tris": 15692
+  },
+  "13_yard_w3_dodge": {
+    "draw": 68,
+    "nodes": 633,
+    "tris": 14500
+  },
+  "14_yard_card": {
+    "draw": 79,
+    "nodes": 666,
+    "tris": 14828
+  },
+  "15_yard_win": {
+    "draw": 55,
+    "nodes": 654,
+    "tris": 10480
+  },
+  "16_land_new_blocks": {
+    "draw": 92,
+    "nodes": 613,
+    "tris": 19990
+  }
+}

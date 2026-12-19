@@ -20,6 +20,7 @@ func _ready() -> void:
 	accent = _color
 	_p = Adventure.boss_question()
 	title_text = "마지막 큰 문제!" if bool(_p.get("final", false)) else Adventure.boss_name() + "의 특별 문제"
+	Audio.push_scene("quiz", self)   # 문제 카드가 떠 있는 동안 퀴즈·공부 곡(W1)
 	super._ready()
 
 

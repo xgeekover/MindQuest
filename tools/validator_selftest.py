@@ -133,6 +133,39 @@ def main():
     ok.append(case("모험 구름 다리 없앰 → 넓은 구멍(A5)", rows_edit("w2_s1", lambda r: [x.replace("%", ".") for x in r]), "구멍이"))
     ok.append(case("모험 바람 구멍 없앰 → 높은 오르막(A5)", rows_edit("w3_s1", lambda r: [x.replace("w", ".") for x in r]), "높아짐"))
     ok.append(case("모험 도구 모델(A5)", lambda c: edit(c, av + "items.json", lambda d: [x["params"].update({"model": "torch"}) for x in d if x["id"] == "tool_lantern"]), "모르는 도구 모델"))
+    bb = "packs/build/blocks.json"
+    blk = lambda d, bid: [b for b in d if b["id"] == bid][0]
+    ok.append(case("블록 번호 겹침(W2)", lambda c: edit(c, bb, lambda d: blk(d, "sand").update({"num": 6})), "num 6을"))
+    ok.append(case("블록 번호 바꿈(W2 고정표)", lambda c: edit(c, bb, lambda d: blk(d, "glass").update({"num": 40})), "바꾸면 안 됨"))
+    ok.append(case("블록 빠짐(W2 고정표)", lambda c: edit(c, bb, lambda d: d.remove(blk(d, "roof"))), "없어짐"))
+    ok.append(case("블록 물인데 단단함(W2)", lambda c: edit(c, bb, lambda d: blk(d, "water").update({"solid": True})), "물은 단단하지"))
+    ok.append(case("블록 색 형식(W2)", lambda c: edit(c, bb, lambda d: blk(d, "plank").update({"color": "red"})), "color 형식"))
+    ok.append(case("블록 단단한 바닥 부수기(W2)", lambda c: edit(c, bb, lambda d: blk(d, "bedrock").update({"breakable": True})), "단단한 바닥은"))
+    ok.append(case("블록 확률 키(W2, CP-03)", lambda c: edit(c, bb, lambda d: blk(d, "leaves").update({"drop_chance": 0.2})), "CP-03"))
+    ok.append(case("블록 생김새 잘못(W3)", lambda c: edit(c, bb, lambda d: blk(d, "plank").update({"look": "fire"})), "look은"))
+    bs = "packs/build/shop.json"
+    sh = lambda d, sid: [x for x in d if x["id"] == sid][0]
+    ok.append(case("블록 가게 현금 결제(W3)", lambda c: edit(c, bs, lambda d: sh(d, "shop_plank").update({"currency": "won"})), "게임 코인 외"))
+    ok.append(case("블록 가게 값 범위(W3)", lambda c: edit(c, bs, lambda d: sh(d, "shop_glass").update({"price": 0})), "코인 1~200"))
+    ok.append(case("블록 가게 없는 블록(W3)", lambda c: edit(c, bs, lambda d: sh(d, "shop_brick").update({"block": "gold"})), "없는 블록"))
+    ok.append(case("블록 가게 날기 시간(W3)", lambda c: edit(c, bs, lambda d: sh(d, "shop_fly").update({"seconds": 3600})), "날기 시간"))
+    ia = "packs/adventure/islands.json"
+    z0 = lambda d: d[0]["zones"][0]
+    ok.append(case("섬 큰 흐림이 둘(W4)", lambda c: edit(c, ia, lambda d: z0(d)["enemies"][0].update({"kind": [e for e in z0(d)["enemies"] if e.get("at")][0]["kind"], "at": z0(d)["enemies"][0]["a"]})), "큰 흐림이는 하나"))
+    ok.append(case("섬 빛 조각 모자람(W4)", lambda c: edit(c, ia, lambda d: z0(d).update({"shards": z0(d)["shards"][:3]})), "빛 조각은 4개"))
+    ok.append(case("섬 다리 없음(W4)", lambda c: edit(c, ia, lambda d: z0(d).pop("bridge")), "다리 없음"))
+    ok.append(case("섬 구역 밖 조각(W4)", lambda c: edit(c, ia, lambda d: z0(d)["shards"][0].__setitem__(0, 40)), "구역 밖"))
+    ok.append(case("섬 상자에 기본 블록(W4)", lambda c: edit(c, ia, lambda d: z0(d)["chest"].update({"block": "plank"})), "탐험으로 여는"))
+    ok.append(case("섬 색 순서 빠짐(W4)", lambda c: edit(c, ia, lambda d: d[0]["piece_order"].pop()), "한 번씩"))
+    ok.append(case("섬 보스 문 스테이지(W4)", lambda c: edit(c, ia, lambda d: d[0]["boss_door"].update({"stage": "w1_s1"})), "보스 문은"))
+    i2 = lambda d: [x for x in d if x["id"] == "isl_w2"][0]
+    ok.append(case("섬 도구 발판이 땅과 겹침(W5)", lambda c: edit(c, ia, lambda d: i2(d)["tool_cells"][0]["cells"].append([5, 1, 5])), "지도 상자와 겹침"))
+    ok.append(case("섬 도구 발판 도구 다름(W5)", lambda c: edit(c, ia, lambda d: i2(d)["tool_cells"][0].update({"tool": "tool_vine_gloves"})), "도감 카드 도구"))
+    ok.append(case("섬 보스 블록이 모양 블록 아님(W5)", lambda c: edit(c, ia, lambda d: i2(d).update({"boss_blocks": ["moss", "fence_white", "lattice_white"]})), "boss_blocks"))
+    ok.append(case("섬 블록 묶음 겹침(W5)", lambda c: edit(c, ia, lambda d: i2(d).update({"block_group": "color"})), "block_group"))
+    ok.append(case("모양 블록 생김새 없음(W5)", lambda c: edit(c, bb, lambda d: blk(d, "fence_wood").pop("look")), "모양 블록은 look"))
+    ok.append(case("보스 블록이 모양 묶음 아님(W5)", lambda c: edit(c, bb, lambda d: blk(d, "pillar_white").update({"group": "basic"})), "모양 블록 묶음"))
+    ok.append(case("블록 가게 색 묶음 개수(W4)", lambda c: edit(c, bs, lambda d: sh(d, "shop_colors").update({"count": 0})), "개수는 1~64"))
     print("결과:", "PASS" if all(ok) else "FAIL")
     return 0 if all(ok) else 1
 

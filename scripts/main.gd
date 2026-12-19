@@ -47,6 +47,12 @@ func _ready() -> void:
 	# 모험 모드 A4: 모험 지도와 콘텐츠 스테이지(adventure 팩). Adventure.enabled()일 때 등록한다(2.1.0부터 배포 빌드에도).
 	if Adventure.enabled():
 		regions.register(AdventureMapRegion.ID, func(): return AdventureMapRegion.new(), false)
+		# W4: 3D 탐험 섬(섬이 있는 세계는 모험 지도에서 섬으로 간다. 옆 시점 스테이지 지역은 기록·시험을 위해 그대로 둔다)
+		for isl in Content.adv_islands():
+			var iid := String(isl["id"])
+			regions.register(iid, func(): return IslandRegion.new(Content.adv_island(iid)), false)
+			# W5: 섬마다 3D 보스 마당
+			regions.register(IslandBossRegion.region_for(iid), func(): return IslandBossRegion.new(Content.adv_island(iid)), false)
 		for st in Content.adv_stages():
 			var sid := String(st["id"])
 			if String(st.get("kind", "stage")) == "boss":
@@ -152,6 +158,13 @@ func _smoke_test() -> void:
 			var g := StageGrid.parse(st.get("rows", []))
 			if g.width < 10 or not g.errors.is_empty():
 				problems.append("adventure map %s %s" % [sid, g.errors])
+		for isl in Content.adv_islands():
+			if not regions.has_region(String(isl["id"])):
+				problems.append("island region %s" % isl["id"])
+			if not regions.has_region(IslandBossRegion.region_for(String(isl["id"]))):
+				problems.append("island boss region %s" % isl["id"])
+		if Content.adv_islands().size() != 3:
+			problems.append("adventure islands %d" % Content.adv_islands().size())
 		if adv_stages != 12 or adv_bosses != 3:
 			problems.append("adventure stages %d bosses %d" % [adv_stages, adv_bosses])
 		if world.adv_gate == null or not is_instance_valid(world.adv_gate):
@@ -161,7 +174,7 @@ func _smoke_test() -> void:
 			if regions.has_region(rid):
 				problems.append("adventure test region %s in release build" % rid)
 	print("SMOKE facilities=%d topics=%d questions=%d renderer=%s regions=%s packs=%s debug=%s" % [Content.facilities().size(), Content.all_topics().size(), Content.question_count(), RenderingServer.get_current_rendering_method(), regions.region_ids(true), Content.pack_ids(), OS.is_debug_build()])
-	print("SMOKE adventure version=%s worlds=%d stages=%d bosses=%d" % [Game.app_version(), Content.adv_worlds().size(), adv_stages, adv_bosses])
+	print("SMOKE adventure version=%s worlds=%d stages=%d bosses=%d islands=%d" % [Game.app_version(), Content.adv_worlds().size(), adv_stages, adv_bosses, Content.adv_islands().size()])
 	print("SMOKE " + ("PASS" if problems.is_empty() else "FAIL " + str(problems)))
 	Audio.shutdown()
 	await get_tree().create_timer(0.15).timeout
@@ -203,7 +216,7 @@ func show_title() -> void:
 	world.set_input_enabled(false)
 	world.player.global_position = TownWorld.SPAWN
 	world.rig.zoom = 30.0
-	Audio.play_music("town")
+	Audio.play_scene("title")
 	var t := TitleScreen.new()
 	t.start_pressed.connect(show_slots)
 	t.settings_pressed.connect(func(): open_modal(SettingsPanel.new()))
@@ -245,7 +258,7 @@ func enter_town() -> void:
 	world.set_input_enabled(true)
 	hud.visible = _hud_wanted()
 	hud.refresh()
-	Audio.play_music("town")
+	Audio.play_scene("town")
 	if not Game.tutorial_done():
 		EventBus.toast.emit("안내 로봇 미미가 기다려요! 느낌표(!)가 있는 미미를 클릭해 보세요.", "info")
 	else:
@@ -355,7 +368,8 @@ func close_all_modals() -> void:
 
 ## 모험 스테이지(StageRegion)에서는 마을 HUD를 숨긴다. 스테이지는 자기 화면 버튼을 쓴다.
 func _hud_wanted() -> bool:
-	return not (regions.current is StageRegion or regions.current is AdventureMapRegion)
+	return not (regions.current is StageRegion or regions.current is AdventureMapRegion or regions.current is IslandRegion \
+		or regions.current is IslandBossRegion)
 
 
 func _on_region_changed(_id: String) -> void:
@@ -484,6 +498,17 @@ func _on_request_screen(screen: String) -> void:
 		cp.host = self
 		cp.pick_key = screen.substr(len("creations_pick:")) if screen.begins_with("creations_pick:") else ""
 		open_modal(cp)
+	elif screen == "build_shop" and regions.current is HomeRegion:
+		var bs := BuildShopPanel.new()
+		bs.region = regions.current
+		open_modal(bs)
+	elif screen.begins_with("portals:") and regions.current is HomeRegion:
+		var pp := PortalPanel.new()
+		pp.region = regions.current
+		var xyz := screen.substr(len("portals:")).split(",")
+		if xyz.size() == 3:
+			pp.from_cell = Vector3i(int(xyz[0]), int(xyz[1]), int(xyz[2]))
+		open_modal(pp)
 	elif screen.begins_with("creation:"):
 		var vp := CreationViewPanel.new()
 		vp.creation_id = screen.substr(len("creation:"))

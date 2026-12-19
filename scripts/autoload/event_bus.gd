@@ -20,6 +20,8 @@ signal item_acquired(item_id: String)
 signal avatar_changed
 signal decor_changed
 signal saved(ok: bool)
+## 저장 직전(W3): 세이브 문서 밖에 따로 두는 것(내 땅 블록 파일)을 함께 쓰라는 알림
+signal saving
 signal save_recovered(slot: int)
 signal toast(text: String, kind: String)
 signal settings_changed

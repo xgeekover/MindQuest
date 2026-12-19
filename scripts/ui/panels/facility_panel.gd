@@ -17,13 +17,7 @@ func _ready() -> void:
 	super._ready()
 	# 퀘스트 "배움터에 들어가 보기" 조건(E3). 건물 클릭·대화 버튼 어느 길로 열어도 여기서 한 번 낸다.
 	EventBus.facility_entered.emit(facility_id)
-	Audio.play_music("study")
-
-
-func close() -> void:
-	if not Learning.has_session():
-		Audio.play_music("town")
-	super.close()
+	Audio.push_scene("quiz", self)   # 배움터 안에서는 퀴즈·공부 곡(W1). 창이 닫히면 저절로 앞 곡으로
 
 
 func _build() -> void:

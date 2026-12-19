@@ -1,0 +1,110 @@
+{
+  "dig": {
+    "blocks_placed": 1528,
+    "build_all_ms": 69.0,
+    "chunk_meshes": 32,
+    "chunks_materialized": 16,
+    "edit_ms": {
+      "all": {
+        "avg": 4.1,
+        "max": 10.3,
+        "median": 2.9
+      },
+      "urgent": {
+        "avg": 3.9,
+        "max": 8.8,
+        "median": 2.9
+      }
+    },
+    "edits": 4800,
+    "ground_quads": 372,
+    "store": {
+      "bytes": 1823,
+      "files": 4,
+      "load_ms": 1.0,
+      "same_count": true,
+      "save_ms": 5.0
+    },
+    "surfaces": 39,
+    "zoom_14": {
+      "draw_calls": 17,
+      "primitives": 7356
+    },
+    "zoom_30": {
+      "draw_calls": 34,
+      "primitives": 15186
+    }
+  },
+  "huge": {
+    "blocks_placed": 26582,
+    "build_all_ms": 86.0,
+    "chunk_meshes": 32,
+    "chunks_materialized": 32,
+    "edit_ms": {
+      "all": {
+        "avg": 6.7,
+        "max": 11.7,
+        "median": 6.7
+      },
+      "urgent": {
+        "avg": 6.6,
+        "max": 11.7,
+        "median": 6.7
+      }
+    },
+    "edits": 26812,
+    "ground_quads": 400,
+    "store": {
+      "bytes": 10261,
+      "files": 4,
+      "load_ms": 1.0,
+      "same_count": true,
+      "save_ms": 10.0
+    },
+    "surfaces": 65,
+    "zoom_14": {
+      "draw_calls": 40,
+      "primitives": 35002
+    },
+    "zoom_30": {
+      "draw_calls": 66,
+      "primitives": 57816
+    }
+  },
+  "village": {
+    "blocks_placed": 12526,
+    "build_all_ms": 64.0,
+    "chunk_meshes": 44,
+    "chunks_materialized": 44,
+    "edit_ms": {
+      "all": {
+        "avg": 6.7,
+        "max": 13.7,
+        "median": 5.2
+      },
+      "urgent": {
+        "avg": 6.5,
+        "max": 13.7,
+        "median": 5.2
+      }
+    },
+    "edits": 13292,
+    "ground_quads": 400,
+    "store": {
+      "bytes": 8113,
+      "files": 4,
+      "load_ms": 1.0,
+      "same_count": true,
+      "save_ms": 14.0
+    },
+    "surfaces": 81,
+    "zoom_14": {
+      "draw_calls": 33,
+      "primitives": 18634
+    },
+    "zoom_30": {
+      "draw_calls": 68,
+      "primitives": 33704
+    }
+  }
+}

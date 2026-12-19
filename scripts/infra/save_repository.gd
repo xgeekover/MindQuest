@@ -37,3 +37,8 @@ func delete_slot(_slot: int) -> bool:
 ## 창작물 저장소(E5). 파일을 쓰지 않는 저장소는 null.
 func creation_store() -> CreationStore:
 	return null
+
+
+## 내 땅 사진 저장소(W6). 파일을 쓰지 않는 저장소는 null.
+func photo_store() -> PhotoStore:
+	return null

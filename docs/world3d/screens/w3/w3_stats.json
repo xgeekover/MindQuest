@@ -1,0 +1,52 @@
+{
+  "00_player_close": {
+    "draw": 84,
+    "nodes": 624,
+    "tris": 23580
+  },
+  "01_land_iso": {
+    "draw": 94,
+    "nodes": 624,
+    "tris": 27314
+  },
+  "02_block_mode": {
+    "draw": 151,
+    "nodes": 647,
+    "tris": 30920
+  },
+  "03_cut_upper": {
+    "draw": 144,
+    "nodes": 647,
+    "tris": 26626
+  },
+  "04_block_shop": {
+    "draw": 76,
+    "nodes": 673,
+    "tris": 22710
+  },
+  "05_portals": {
+    "draw": 46,
+    "nodes": 643,
+    "tris": 19128
+  },
+  "06_far_view": {
+    "draw": 100,
+    "nodes": 624,
+    "tris": 27296
+  },
+  "07_view_first": {
+    "draw": 73,
+    "nodes": 624,
+    "tris": 19620
+  },
+  "07_view_third": {
+    "draw": 81,
+    "nodes": 624,
+    "tris": 22360
+  },
+  "08_flying": {
+    "draw": 107,
+    "nodes": 628,
+    "tris": 25988
+  }
+}

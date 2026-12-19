@@ -80,12 +80,19 @@ func _go(region: String, gate: String = "") -> void:
 	await _wait_idle()
 
 
-## 모험 지도에서 버튼과 같은 길(enter_stage)로 들어간다
+## 모험 지도에서 버튼과 같은 길(enter_stage)로 들어간다.
+## W5부터 섬이 있는 세계의 보스 버튼은 3D 보스 마당으로 간다. 이 시험은 옆 시점 보스 방(지역은 그대로 남음)을 계속 보므로
+## 보스는 지도와 같은 잠금 검사(stage_lock_reason)를 거친 뒤 그 지역으로 바로 간다.
 func _from_map(world: String, sid: String) -> Node:
 	if not (main.regions.current is AdventureMapRegion):
 		await _go(AdventureMapRegion.ID)
 	var map := main.regions.current as AdventureMapRegion
-	if map == null or not map.show_world(world) or not map.enter_stage(sid):
+	if map == null or not map.show_world(world):
+		return null
+	if String(Content.adv_stage(sid).get("kind", "stage")) == "boss":
+		if Adventure.stage_lock_reason(sid) != "" or not main.regions.switch_to(sid, "from_map"):
+			return null
+	elif not map.enter_stage(sid):
 		return null
 	await _frames(3)
 	await _wait_idle()

@@ -1,7 +1,8 @@
 class_name HomeUi
 extends CanvasLayer
 ## 내 집 오른쪽 패널(T-E5-01). 모든 꾸미기는 이 화면 버튼으로 한다(단축키 없음).
-## - 평소: '집 꾸미기', '작품 보관함' 버튼.
+## - 평소: '블록 짓기', '집 꾸미기', '작품 보관함', '블록 가게', '멀리 보기', '처음 자리로', '점프', 날기(W3), '사진 찍기'(W6).
+## - 블록 짓기(W3): 놓기·파기·칠하기, 가방 블록 줄(남은 개수), 되돌리기, 위층 가리기, 점프, 다 했어요.
 ## - 꾸미기: 놓을 물건 목록(남은 개수), 돌리기·되돌리기·옮기기·치우기·작품 걸기·다 했어요.
 ## 창(모달)이 열리면 지역이 입력을 끄면서 이 패널도 숨긴다. 층은 HUD(5)보다 아래.
 
@@ -35,14 +36,33 @@ func refresh() -> void:
 	UiTheme.clear(_box)
 	_place_panel()
 	_panel.call_deferred("reset_size")   # 숨겨져 있다 보일 때도 내용 높이에 맞춘다
+	if region.block_mode:
+		_block_panel()
+		return
 	if not region.build_mode:
-		_box.add_child(UiTheme.label("내 집", 2, "ink", "bold"))
-		var hint := UiTheme.label("가구는 상점에서 사고, 여기서 놓아요.", -4, "ink_soft")
-		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		hint.custom_minimum_size = Vector2(278, 0)   # 너비가 없으면 줄바꿈 높이를 크게 잡는다
-		_box.add_child(hint)
-		_box.add_child(UiTheme.button("집 꾸미기", region.enter_build))
-		_box.add_child(UiTheme.ghost_button("작품 보관함", func(): EventBus.request_screen.emit("creations")))
+		_box.add_child(UiTheme.label("내 집과 내 땅", 2, "ink", "bold"))
+		if region.message != "":
+			_box.add_child(_msg_label())   # 알림이 있으면 설명 대신(패널 높이를 줄인다)
+		else:
+			var hint := UiTheme.label("집 밖은 넓은 내 땅이에요. 블록으로 짓고, 가구는 집 안에 놓아요.", -4, "ink_soft")
+			hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			hint.custom_minimum_size = Vector2(278, 0)   # 너비가 없으면 줄바꿈 높이를 크게 잡는다
+			_box.add_child(hint)
+		_box.add_child(UiTheme.button("블록 짓기", region.enter_block_mode))
+		var r0 := UiTheme.hbox(6)
+		r0.add_child(_small("집 꾸미기", region.enter_build, true))
+		r0.add_child(_small("작품 보관함", func(): EventBus.request_screen.emit("creations"), true))
+		_box.add_child(r0)
+		var r1 := UiTheme.hbox(6)
+		r1.add_child(_small("블록 가게", func(): EventBus.request_screen.emit("build_shop"), true))
+		r1.add_child(_small("그만 보기" if region.teleport_pick else "멀리 보기", region.toggle_far_view, true))
+		_box.add_child(r1)
+		var r2 := UiTheme.hbox(6)
+		r2.add_child(_small("점프", region.jump_pressed, true))
+		r2.add_child(_small("처음 자리로", region.go_home_spot, true))
+		_box.add_child(r2)
+		_box.add_child(_small("사진 찍기", region.take_photo, not region.photo_busy))   # W6
+		_fly_rows()
 		return
 	_box.add_child(UiTheme.label("집 꾸미기", 2, "ink", "bold"))
 	if region.message != "":
@@ -83,6 +103,76 @@ func refresh() -> void:
 	_box.add_child(UiTheme.button("다 했어요", region.exit_build))
 
 
+func _msg_label() -> Label:
+	var m := UiTheme.label(region.message, -4, "primary", "bold")
+	m.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	m.custom_minimum_size = Vector2(280, 0)
+	return m
+
+
+## 날기: 날기 시간이 있으면 켜고 끄기, 날 때는 위로·아래로(W3, OD-W03)
+func _fly_rows() -> void:
+	var left: float = region.session.build.fly_left()
+	if left <= 0.0 and not region.player.is_flying():
+		return
+	var r := UiTheme.hbox(6)
+	if region.player.is_flying():
+		# 날 때는 한 줄에: 위로 · 아래로 · 날기 그만
+		r.add_child(_small("위로", region.player.fly_up, true))
+		r.add_child(_small("아래로", region.player.fly_down, true))
+		r.add_child(_small("날기 그만", region.toggle_fly, true))
+	else:
+		r.add_child(_small("날기 (%s)" % BuildShopPanel.time_text(left), region.toggle_fly, true))
+	_box.add_child(r)
+
+
+## 블록 짓기 패널(W3)
+func _block_panel() -> void:
+	_box.add_child(UiTheme.label("블록 짓기", 2, "ink", "bold"))
+	if region.message != "":
+		_box.add_child(_msg_label())
+	var tools := UiTheme.hbox(6)
+	for t in [["place", "놓기"], ["dig", "파기"], ["paint", "칠하기"]]:
+		var b: Button
+		if region.tool == t[0]:
+			b = UiTheme.button(String(t[1]), region.set_tool.bind(String(t[0])), -4)
+		else:
+			b = UiTheme.ghost_button(String(t[1]), region.set_tool.bind(String(t[0])), -4)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tools.add_child(b)
+	_box.add_child(tools)
+	var list := UiTheme.vbox(4)
+	var ids: Array = region.bag_ids()
+	if ids.is_empty():
+		var e := UiTheme.label("가방에 블록이 없어요. 땅을 파거나 블록 가게에서 구해 보세요.", -4, "ink_soft")
+		e.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		e.custom_minimum_size = Vector2(270, 0)
+		list.add_child(e)
+	for id in ids:
+		var text := "%s  (%d개)" % [HomeRegion._block_name(String(id)), region.session.build.count(String(id))]
+		var b: Button
+		if String(id) == region.block_id and region.tool != "dig":
+			b = UiTheme.button(text, region.choose_block.bind(String(id)), -4)
+		else:
+			b = UiTheme.ghost_button(text, region.choose_block.bind(String(id)), -4)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		list.add_child(b)
+	_box.add_child(UiTheme.scroll(list, 170))
+	var row1 := UiTheme.hbox(6)
+	row1.add_child(_small("되돌리기", region.undo_block, region.session.can_undo()))
+	row1.add_child(_small("점프", region.jump_pressed, true))
+	_box.add_child(row1)
+	var row2 := UiTheme.hbox(6)
+	row2.add_child(_small("위층 가리기 ▼", region.cut_down, true))
+	row2.add_child(_small("위층 보기 ▲", region.cut_up, region.cut_level >= 0))
+	_box.add_child(row2)
+	if region.cut_level >= 0:
+		var c := UiTheme.label("%d층부터 위는 숨겼어요." % (region.cut_level + 1), -4, "ink_soft")
+		_box.add_child(c)
+	_fly_rows()
+	_box.add_child(UiTheme.button("다 했어요", region.exit_block_mode))
+
+
 ## 오른쪽 끝에 너비 306으로 붙인다. 평소에는 오른쪽 위 알림(토스트) 두 줄 아래에,
 ## 꾸미기 중에는 버튼이 많아 아래 메뉴 줄에 닿지 않도록 조금 위에서 시작한다.
 func _place_panel() -> void:
@@ -92,7 +182,8 @@ func _place_panel() -> void:
 	_panel.anchor_right = 1.0
 	_panel.offset_left = -318
 	_panel.offset_right = -12
-	_panel.offset_top = 112 if region.build_mode else 236
+	# W3: 내 땅 패널은 버튼이 많아져(날기 줄 포함) 늘 위에서 시작한다. 아래 메뉴 줄과 겹치지 않게.
+	_panel.offset_top = 112
 	_panel.offset_bottom = _panel.offset_top
 
 

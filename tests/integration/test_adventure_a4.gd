@@ -133,7 +133,9 @@ func test_03_map_buttons_lock_and_assist() -> void:
 	if map == null:
 		return
 	eq(Game.state.world.region(), AdventureMapRegion.ID, "들어간 지역 기록(퀘스트 '모험 지도 가기'용)")
-	ok(map.button_text("w1_s1").begins_with("1. 들판 입구"), "스테이지 버튼: %s" % map.button_text("w1_s1"))
+	# W4(OD-W02 B): 셈셈 들판은 옆 시점 스테이지 버튼 대신 섬 버튼 하나(보스 버튼은 W5까지 그대로)
+	ok(map.button_text("isl_w1").begins_with("1. 셈셈 들판 섬"), "섬 버튼: %s" % map.button_text("isl_w1"))
+	eq(map.button_text("w1_s1"), "", "옆 시점 스테이지 버튼은 숨김")
 	ok(map.button_text("w1_boss").contains("(닫힘)"), "보스 버튼 닫힘: %s" % map.button_text("w1_boss"))
 	ok(not map.enter_stage("w1_boss"), "닫힌 보스 방은 안 들어감")
 	ok(map.status_text().contains("들판 입구"), "까닭: %s" % map.status_text())
@@ -198,8 +200,8 @@ func test_04_stage_clear_first_and_repeat() -> void:
 	ok(main.modal_holder.get_child_count() == 0, "결과 창이 남지 않음")
 	var map2 := main.regions.current as AdventureMapRegion
 	if map2:
-		ok(map2.button_text("w1_s1").contains("★"), "별 표시: %s" % map2.button_text("w1_s1"))
-		ok(not map2.button_text("w1_s2").contains("닫힘"), "다음 스테이지 버튼 열림: %s" % map2.button_text("w1_s2"))
+		ok(map2.button_text("isl_w1").contains("등불 1/3") and map2.button_text("isl_w1").contains("별"), "섬 버튼에 켠 등불·별(같은 기록): %s" % map2.button_text("isl_w1"))
+		eq(map2.button_text("w1_s2"), "", "옆 시점 스테이지 버튼은 숨김")
 		ok(map2.button_text("w1_boss").contains("(닫힘)"), "보스 버튼은 아직 닫힘(A5): %s" % map2.button_text("w1_boss"))
 
 
@@ -344,7 +346,7 @@ func test_07_codex_and_achievement_panels() -> void:
 		# A5: 보스와 친구가 되면 다음 세계가 열리고 지도는 새 세계를 먼저 보여 준다
 		eq(map.world_id, "w2", "새로 열린 반짝 회로 동굴을 먼저 보여 줌")
 		ok(map.show_world("w1"), "셈셈 들판 탭")
-		ok(map.button_text("w1_s1").contains("카드"), "지도 버튼에 카드 표시: %s" % map.button_text("w1_s1"))
+		ok(map.button_text("isl_w1").contains("카드"), "섬 버튼에 카드 표시: %s" % map.button_text("isl_w1"))
 		ok(map.button_text("w1_boss").contains("친구가 됐어요"), "보스 버튼: %s" % map.button_text("w1_boss"))
 		ok(map.status_text().contains("구름 장화"), "장화 안내: %s" % map.status_text())
 	var cp := CodexPanel.new()

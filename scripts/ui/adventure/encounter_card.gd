@@ -28,6 +28,7 @@ func _ready() -> void:
 	accent = _color
 	title_text = "큰 흐림이가 길을 막고 있어요" if role == EncounterRules.GATE else "흐림이를 만났어요!"
 	_p = Adventure.next_question(enemy_id)
+	Audio.push_scene("quiz", self)   # 문제 카드가 떠 있는 동안 퀴즈·공부 곡(W1)
 	super._ready()
 
 
