@@ -145,7 +145,7 @@ func _build_scene() -> void:
 	for sx in [-0.9, 0.9]:
 		model.add_child(MeshKit.box(Vector3(0.3, 2.0, 0.3), Color("#8d6e63"), Vector3(-11 + sx, 1.0, 3.0)))
 	model.add_child(MeshKit.box(Vector3(2.4, 0.3, 0.4), Color("#7a6fd6"), Vector3(-11, 2.0, 3.0)))
-	add_child(MeshKit.bake(model))
+	add_child(BlockKit.bake_blocks(model))   # V4: 둥근 블록으로 굽기
 	# 스테이지 자리: 보통 스테이지는 등불 기둥, 보스 방은 구름 언덕
 	for i in stages().size():
 		var st: Dictionary = stages()[i]
@@ -155,13 +155,13 @@ func _build_scene() -> void:
 			hill.add_child(MeshKit.sphere(1.6, lk["hill"], p + Vector3(0, 0.6, 0), 0.0, 14))
 			hill.add_child(MeshKit.sphere(1.1, lk["hill2"], p + Vector3(-1.2, 0.5, 0.4), 0.0, 12))
 			hill.add_child(MeshKit.sphere(1.0, lk["hill2"], p + Vector3(1.2, 0.4, -0.3), 0.0, 12))
-			add_child(MeshKit.bake(hill))
-			var lamp := MeshKit.sphere(0.34, StageProps.LANTERN_OFF, p + Vector3(0, 2.5, 0), 0.0, 10)
+			add_child(BlockKit.bake_blocks(hill))
+			var lamp := _block_lamp(0.6, p + Vector3(0, 2.5, 0))
 			add_child(lamp)
 			_lamps[String(st["id"])] = lamp
 		else:
-			add_child(MeshKit.box(Vector3(0.22, 2.2, 0.22), StageProps.POST, p + Vector3(0, 1.1, 0)))
-			var lamp := MeshKit.sphere(0.36, StageProps.LANTERN_OFF, p + Vector3(0, 2.4, 0), 0.0, 10)
+			add_child(BlockKit.box(Vector3(0.22, 2.2, 0.22), StageProps.POST, p + Vector3(0, 1.1, 0)))
+			var lamp := _block_lamp(0.62, p + Vector3(0, 2.4, 0))
 			add_child(lamp)
 			_lamps[String(st["id"])] = lamp
 		var sign := MeshKit.text3d("%d. %s" % [i + 1, String(st.get("title", st["id"]))], 30, Color("#3b2f5c"), Color("#fffdf5"))
@@ -172,6 +172,15 @@ func _build_scene() -> void:
 	cam.fov = 45.0
 	add_child(cam)
 	cam.look_at(to_global(Vector3(CAM_X, 0, 0.5)))
+
+
+## V4: 스테이지 자리 등(둥근 블록). 켜고 끌 때 재질만 바꾼다.
+func _block_lamp(size: float, pos: Vector3) -> MeshInstance3D:
+	var lamp := MeshInstance3D.new()
+	lamp.mesh = BlockKit.edge_box_mesh(Vector3(size, size, size), size * 0.3)
+	lamp.material_override = MeshKit.mat(StageProps.LANTERN_OFF)
+	lamp.position = pos
+	return lamp
 
 
 func _spot(i: int) -> Vector3:

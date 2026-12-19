@@ -69,7 +69,7 @@ func _ready() -> void:
 	mark.add_child(MeshKit.box(Vector3(0.9, 0.4, 0.08), Color("#fff3e0"), Vector3(1.1, 0.85, 0.2)))
 	var sign := MeshKit.text3d("마을로", 30, Color("#5d4037"), Color("#fff3e0"))
 	sign.position = Vector3(1.1, 0.85, 0.25)
-	var baked := MeshKit.bake(mark)   # 굽기는 글자(Label3D)를 버리므로 뒤에 붙인다
+	var baked := BlockKit.bake_blocks(mark)   # 굽기는 글자(Label3D)를 버리므로 뒤에 붙인다
 	baked.add_child(sign)
 	gate.custom_model = baked
 	gate.position = _local3(GATE_LOCAL)
@@ -163,6 +163,37 @@ func on_exit() -> void:
 
 # ================================================================ 집 짓기(벽·바닥)
 
+func _build_floor_tiles() -> void:
+	var gx: Array = []
+	var gc: Array = []
+	var fx: Array = []
+	var fc: Array = []
+	var k := 0
+	for z in range(-17, 21, 2):
+		for x in range(-17, 17, 2):
+			var c := Vector3(x + 1.0, 0.0, z + 1.0)
+			if absf(c.x) < HALF + 1.0 and absf(c.z) < HALF + 1.0:
+				continue
+			gx.append(Transform3D(Basis.IDENTITY, c))
+			var j := float((x * 7 + z * 13) % 5) / 5.0
+			gc.append(Color("#9ccc65").lerp(Color("#8bc34a"), j))
+	for z in int(HALF * 2):
+		for x in int(HALF * 2):
+			var c := Vector3(-HALF + x + 0.5, 0.0, -HALF + z + 0.5)
+			fx.append(Transform3D(Basis.IDENTITY, c))
+			fc.append(Color("#e8d5b5") if (x + z) % 2 == 0 else Color("#e2cca8"))
+			k += 1
+	var mat := BlockKit.plastic_glow_vc()
+	var g := MeshKit.multimesh(BlockKit.tile_mesh(2.0, 0.3, 0.08), gx, gc)
+	g.material_override = mat
+	g.name = "GrassTiles"
+	add_child(g)
+	var f := MeshKit.multimesh(BlockKit.tile_mesh(1.0, 0.06, 0.03), fx, fc)
+	f.material_override = mat
+	f.name = "FloorTiles"
+	add_child(f)
+
+
 func _build_shell() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-55, 35, 0)
@@ -171,8 +202,8 @@ func _build_shell() -> void:
 	add_child(sun)
 	var shell := Node3D.new()
 	# 바깥 잔디와 집 바닥(기본 나무색). 바닥 물건은 그 위에 얹힌다.
-	shell.add_child(MeshKit.box(Vector3(34, 0.1, 34), Color("#9ccc65"), Vector3(0, -0.06, 2)))
-	shell.add_child(MeshKit.box(Vector3(HALF * 2, 0.04, HALF * 2), Color("#e8d5b5"), Vector3(0, -0.0, 0)))
+	# V4: 바깥 잔디는 2m 블록 타일, 집 바닥은 1m 나무 블록 타일(각각 MultiMesh 하나). 바닥 물건은 그 위에 얹힌다.
+	_build_floor_tiles()
 	shell.add_child(MeshKit.box(Vector3(2.2, 0.04, 2.0), Color("#bcaaa4"), _local3(Vector2(6, 13.0))))
 	var wall_col := Color("#f3e5d0")
 	var trim := Color("#c89a6a")
@@ -200,7 +231,7 @@ func _build_shell() -> void:
 	for x in [-1.0, 1.0]:
 		shell.add_child(MeshKit.box(Vector3(0.2, 2.0, 0.4), trim, Vector3(x, 1.0, HALF + WALL_T * 0.5)))
 	shell.add_child(MeshKit.box(Vector3(2.2, 0.2, 0.4), trim, Vector3(0, 2.0, HALF + WALL_T * 0.5)))
-	add_child(MeshKit.bake(shell))
+	add_child(BlockKit.bake_blocks(shell))
 	var ground := CollisionShape3D.new()
 	var gs := BoxShape3D.new()
 	gs.size = Vector3(34, 0.2, 34)
@@ -242,7 +273,7 @@ func rebuild_furniture() -> void:
 			cs.position = part.position + Vector3(0, 0.7, 0)
 			_body.add_child(cs)
 	if count > 0:
-		_furn.add_child(MeshKit.bake(root))
+		_furn.add_child(BlockKit.bake_blocks(root))
 	else:
 		root.free()
 	grid.set_blocked_big(HomeRules.blocked_cells(cells, items), HomeRules.CELL)

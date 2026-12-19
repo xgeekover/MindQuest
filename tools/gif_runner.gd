@@ -132,8 +132,12 @@ func run() -> void:
 		await _click(_find_button(main, "다음"))
 		await _wait(10)
 		cs = main.current_screen
-		cs.avatar["outfit"] = String(AvatarBuilder.OUTFITS[2])
-		cs.rebuild()
+		# V5(2.2.0): 꾸미기 화면에서 추천 모양 하나 → 머리 칸에서 땋은 머리 → 옷 칸에서 치마
+		for nm in ["Preset_2", "Page_hair", "Hair_braids", "Page_clothes", "Bottom_skirt"]:
+			var b := main.current_screen.find_child(nm, true, false) as Button
+			if b:
+				await _click(b)
+				await _wait(12)
 		await _wait(10)
 		await _click(_find_button(main, "마을로 출발"))
 	else:

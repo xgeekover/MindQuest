@@ -15,6 +15,10 @@
 | v2_200_mid.json | 2.0.0 (`6ce6ed0`) | 2.0.0에서 만든 중간 진행 세이브(모험 키 없음). A4 이음 테스트 기준(2026-12-18) |
 | v2_adventure_partial.json | 2.0.0 + A4 모험 키 | v2_200_mid에 `adventure`(w1 열림, 첫 스테이지 별 2개·2번 깸·도감 카드 안 주움, 보스 미완, assist 기본값 null)를 더한 문서 |
 | v2_adventure_partial_after_200.json | 2.0.0 (`6ce6ed0`) | 위 문서를 2.0.0이 읽고 코인 5를 더해 저장한 결과. 2.0.0이 모르는 `adventure` 키를 지우지 않는지 확인 |
+| v2_look_v1.json | 2.1.0 생성기 | v2_adventure_partial에 블록 캐릭터 새 아바타 키(머리 모양·얼굴·옷 모양·장식 칸, 그래픽 개편 V1)를 더한 문서 |
+| v2_look_v1_after_210.json | 2.1.0 (`a6cd3cc`) | 위 문서를 2.1.0이 읽고 코인 5를 더하고 머리색을 바꿔 저장한 결과. 2.1.0이 모르는 새 아바타 키를 지우지 않는지 확인(VT-02) |
+| v2_look_v2.json | 2.1.0 생성기 | v2_adventure_partial에 V2 옷 무늬·새 장식(아바타 칸 4개와 가방 물건 4개)을 더한 문서(V5, 2.2.0) |
+| v2_look_v2_after_210.json | 2.1.0 (`a6cd3cc`) | 위 문서를 2.1.0이 읽고 코인 5를 더해 저장한 결과. 2.1.0이 모르는 무늬·장식 물건과 칸을 지우지 않는지 확인. 생성기 `tools/golden/gen_look220_fixtures.gd` |
 
 다시 만드는 법(파일이 바뀌면 변환 테스트 기대값도 다시 봐야 한다):
 
@@ -37,3 +41,13 @@ godot --headless --path /tmp/wt200 --import
 godot --headless --path /tmp/wt200 -s res://tools/golden/gen_adv_fixtures.gd -- /tmp/advfx
 ```
 
+
+V1 블록 캐릭터 세이브 2개(2026-12-19)는 2.1.0 코드로 만든다:
+
+```
+mkdir -p /tmp/wt210 && git -C <저장소 사본> archive a6cd3cc | tar -x -C /tmp/wt210
+cp tools/golden/gen_look_fixtures.gd tools/golden/gen_look_impl.gd /tmp/wt210/tools/golden/
+cp tests/fixtures/saves/v2_adventure_partial.json /tmp/lookfx_in.json
+godot --headless --path /tmp/wt210 --import
+godot --headless --path /tmp/wt210 -s res://tools/golden/gen_look_fixtures.gd -- /tmp/lookfx /tmp/lookfx_in.json
+```

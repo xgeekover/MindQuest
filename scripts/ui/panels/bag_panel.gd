@@ -4,10 +4,13 @@ extends ModalPanel
 ## 탐험 도구, 가진 장식 목록. E6에서 액세서리·신발·세트·펫·도구 칸을 더했다.
 ## 색깔과 입기를 한 칸에 모으면 버튼이 많아 드로우콜이 300을 넘어서(R-15) 두 칸으로 나눴다.
 
-const TABS := [["look", "색깔"], ["wear", "입기"], ["sets", "옷장 세트"], ["pet", "펫"], ["tools", "도구"], ["decor", "장식·가구"]]
+## V2: "꾸미기"(머리·얼굴·옷 모양·피부, 무료)와 "입기"(가진 모자·장식 3칸·무늬·신발·펫)
+const TABS := [["look", "꾸미기"], ["wear", "입기"], ["sets", "옷장 세트"], ["pet", "펫"], ["tools", "도구"], ["decor", "장식·가구"]]
 ## 미리보기를 함께 보여 주는 칸
 const PREVIEW_TABS := ["look", "wear", "sets", "pet"]
-const EQUIP_KINDS := [["hat", "모자"], ["accessory", "액세서리"], ["shoes", "신발"], ["pet", "펫"]]
+## 입기 칸(키, 이름, 아이템 종류). 장식은 칸마다 그 칸에 맞는 장식만 보인다(V2, 장식 3칸).
+const EQUIP_KINDS := [["hat", "모자", "hat"], ["acc_head", "머리 장식", "accessory"], ["acc_face", "얼굴 장식", "accessory"],
+	["acc_body", "몸 장식", "accessory"], ["pattern", "옷 무늬", "pattern"], ["shoes", "신발", "shoes"], ["pet", "펫", "pet"]]
 
 var tab := "look"
 ## 지도처럼 다른 창을 여는 곳(main). 없으면(테스트) 지도 버튼은 아무것도 하지 않는다.
@@ -15,6 +18,9 @@ var host: Node
 var _msg := ""
 var _jar_open := false
 var preview: AvatarPreview
+## 꾸미기 칸 안의 작은 칸(추천·머리·얼굴·옷·피부). 다시 그려도 유지한다.
+var look_page := "presets"
+var editor: LookEditor
 
 
 func _ready() -> void:
@@ -67,28 +73,52 @@ func _set_tab(t: String) -> void:
 	rebuild()
 
 
+## V2 꾸미기: 머리 모양·얼굴·옷 모양·피부·색(모두 무료). 고를 때마다 미리보기만 다시 그린다.
 func _build_colors(v: VBoxContainer) -> void:
-	var av := Game.avatar()
-	_color_row(v, "피부", "skin", AvatarBuilder.SKINS, av)
-	_color_row(v, "머리", "hair", Character.color_choices("hair"), av)
-	_color_row(v, "옷", "outfit", Character.color_choices("outfit"), av)
+	editor = LookEditor.new()
+	editor.page = look_page
+	editor.get_look = Game.avatar
+	editor.set_value = _set_look_value
+	editor.on_changed = _look_changed
+	editor.on_page = func(p: String):
+		look_page = p
+		editor.page = p
+		editor.rebuild()
+	v.add_child(editor)
+
+
+func _set_look_value(key: String, value: String) -> void:
+	if Character.can_wear(key, value):
+		Game.set_avatar_value(key, value)
+
+
+func _look_changed() -> void:
+	Audio.play_sfx("pop")
+	Game.mark_dirty()
+	if editor:
+		editor.rebuild()
+	if preview:
+		preview.refresh()
 
 
 ## 칸마다 고르기 상자 하나로 보여 준다. 가진 물건이 늘어도 버튼이 늘지 않아 화면 그리기 부담이
 ## 일정하다(R-15: 물건마다 버튼을 두면 드로우콜이 300을 넘었다).
 func _build_wear(v: VBoxContainer) -> void:
 	var av := Game.avatar()
+	var look := AvatarLook.resolve(av, BlockAvatarBuilder.legacy_slot(av))
 	for kind in EQUIP_KINDS:
 		var k := String(kind[0])
+		var item_kind := String(kind[2])
 		var row := UiTheme.hbox(10)
 		v.add_child(row)
 		var name_l := UiTheme.label(String(kind[1]), 0, "ink", "bold")
-		name_l.custom_minimum_size = Vector2(90, 0)
+		name_l.custom_minimum_size = Vector2(UiTheme.body_size() * 5, 0)   # 가장 긴 칸 이름(머리 장식)에 맞춰 상자 줄을 맞춘다
 		row.add_child(name_l)
 		var ids: Array = ["none"]
 		var names: Array = ["없음"]
 		for it in Content.items():
-			if it["kind"] == k and Game.has_item(String(it["id"])):
+			if it["kind"] == item_kind and Game.has_item(String(it["id"])) \
+					and (item_kind != "accessory" or Character.can_wear(k, String(it["id"]))):
 				ids.append(String(it["id"]))
 				var label := String(it["name"])
 				if k == "pet":
@@ -104,34 +134,20 @@ func _build_wear(v: VBoxContainer) -> void:
 		pick.tooltip_text = "%s 고르기" % String(kind[1])
 		for i in names.size():
 			pick.add_item(String(names[i]), i)
-		var cur := String(av.get(k, "none"))
+		var cur := String(look.get(k, av.get(k, "none")))
 		pick.select(maxi(0, ids.find(cur)))
 		pick.get_popup().add_theme_font_size_override("font_size", UiTheme.body_size())
 		pick.item_selected.connect(func(idx: int): _equip(k, String(ids[idx])))
 		row.add_child(pick)
 
 
-func _color_row(v: VBoxContainer, title: String, key: String, colors: Array, av: Dictionary) -> void:
-	v.add_child(UiTheme.label(title, 0, "ink", "bold"))
-	var row := HFlowContainer.new()
-	row.add_theme_constant_override("h_separation", 8)
-	v.add_child(row)
-	for col_s in colors:
-		var col := Color(String(col_s))
-		var sel := String(av.get(key, "")) == String(col_s)
-		var b := Button.new()
-		b.custom_minimum_size = Vector2(52, 52)
-		b.tooltip_text = title
-		b.text = "선택" if sel else ""
-		b.add_theme_font_size_override("font_size", 12)
-		b.add_theme_color_override("font_color", Color.WHITE if col.get_luminance() < 0.5 else Color.BLACK)
-		b.add_theme_stylebox_override("normal", UiTheme.box(col, UiTheme.c("accent") if sel else UiTheme.c("border"), 26, 5 if sel else 2, 0))
-		b.add_theme_stylebox_override("hover", UiTheme.box(col.lightened(0.1), UiTheme.c("accent"), 26, 4, 0))
-		b.pressed.connect(func(): _equip(key, String(col_s)))
-		row.add_child(b)
-
-
 func _equip(key: String, value: String) -> void:
+	if key in ["acc_head", "acc_face", "acc_body"]:
+		# 옛 장식 한 칸(accessory)에서 새 장식 3칸으로 옮긴다: 지금 보이는 칸 값을 적고 옛 칸은 비운다.
+		var look := AvatarLook.resolve(Game.avatar(), BlockAvatarBuilder.legacy_slot(Game.avatar()))
+		for s in ["acc_head", "acc_face", "acc_body"]:
+			Game.set_avatar_value(s, String(look[s]))
+		Game.set_avatar_value("accessory", "none")
 	Game.set_avatar_value(key, value)
 	Audio.play_sfx("pop")
 	rebuild()
@@ -168,8 +184,14 @@ func _set_summary(s: Dictionary) -> String:
 	if s.is_empty():
 		return "비어 있어요."
 	var parts: Array = []
-	for k in [["hat", "모자"], ["accessory", "액세서리"], ["shoes", "신발"]]:
+	if s.has("hair_style"):
+		parts.append(AvatarLook.name_of(String(s["hair_style"])))
+		var one := String(s.get("onepiece", "none"))
+		parts.append(AvatarLook.name_of(one) if one != "none" else "%s·%s" % [AvatarLook.name_of(String(s.get("top_style", "tee"))), AvatarLook.name_of(String(s.get("bottom_style", "pants")))])
+	for k in [["hat", "모자"], ["accessory", "장식"], ["acc_head", "머리 장식"], ["acc_face", "얼굴 장식"], ["acc_body", "몸 장식"], ["shoes", "신발"]]:
 		var v := String(s.get(String(k[0]), "none"))
+		if v == "none" and String(k[0]) != "hat":
+			continue
 		parts.append("%s: %s" % [k[1], "없음" if v == "none" else String(Content.item(v).get("name", "없음"))])
 	return " · ".join(parts)
 

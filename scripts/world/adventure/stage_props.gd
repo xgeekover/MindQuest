@@ -3,6 +3,7 @@ extends Node3D
 ## 스테이지 소품 그리기 (T-A2-05·06): 빛 조각(MultiMesh 하나), 등불 기둥, 등불 열매, 힌트 깃털, 통통 꽃, 책 발판.
 ## A4: 모험 도감 카드(C, 높은 곳에 숨은 카드).
 ## A5: 무너지는 구름 발판(MultiMesh 하나, 꺼지면 크기 0), 저울 발판(접시 두 개), 바람 구멍 바람 줄(MultiMesh 하나).
+## V4: 열매·깃털·카드·통통 꽃·책·저울 접시는 둥근 블록으로 바꿔 한 메시로 굽는다(BlockKit.bake_blocks). 크기·자리는 그대로.
 ## 주웠는지·켰는지는 AdventureRun이 들고, 이 노드는 그 결과를 보여 주기만 한다. 드로우콜을 아끼려고
 ## 빛 조각은 모두 MultiMesh 하나로 그리고, 주운 것은 크기를 0으로 만든다.
 
@@ -63,36 +64,37 @@ func _ready() -> void:
 		add_child(n)
 		_lantern_nodes[l["id"]] = n
 	for f in fruits:
-		var n := Node3D.new()
+		var parts := Node3D.new()
+		parts.add_child(MeshKit.sphere(0.28, FRUIT, Vector3.ZERO, 0.4, 12))
+		parts.add_child(MeshKit.box(Vector3(0.18, 0.08, 0.1), LEAF, Vector3(0.08, 0.3, 0)))
+		var n := BlockKit.bake_blocks(parts)
 		n.name = "Fruit_" + String(f["id"])
 		n.position = Vector3(f["feet"].x, f["feet"].y + 0.45, 0)
-		n.add_child(MeshKit.sphere(0.28, FRUIT, Vector3.ZERO, 0.4, 12))
-		n.add_child(MeshKit.box(Vector3(0.18, 0.08, 0.1), LEAF, Vector3(0.08, 0.3, 0)))
 		add_child(n)
 		_item_nodes[f["id"]] = n
 	for h in feathers:
-		var n := Node3D.new()
-		n.name = "Feather_" + String(h["id"])
-		n.position = Vector3(h["feet"].x, h["feet"].y + 0.55, 0)
+		var parts := Node3D.new()
 		var blade := MeshKit.sphere(0.32, FEATHER, Vector3.ZERO, 0.3, 10)
 		blade.scale = Vector3(0.35, 1.0, 0.2)
 		blade.rotation_degrees = Vector3(0, 0, -25)
-		n.add_child(blade)
+		parts.add_child(blade)
+		var n := BlockKit.bake_blocks(parts)
+		n.name = "Feather_" + String(h["id"])
+		n.position = Vector3(h["feet"].x, h["feet"].y + 0.55, 0)
 		add_child(n)
 		_item_nodes[h["id"]] = n
 	for c in cards:
-		var n := Node3D.new()
+		var parts := Node3D.new()
+		parts.add_child(MeshKit.box(Vector3(0.62, 0.82, 0.06), CARD_EDGE, Vector3.ZERO))
+		parts.add_child(MeshKit.box(Vector3(0.5, 0.7, 0.08), CARD, Vector3.ZERO))
+		parts.add_child(MeshKit.sphere(0.12, SHARD, Vector3(0, 0.08, 0.05), 0.5, 8))
+		var n := BlockKit.bake_blocks(parts)
 		n.name = "Card_" + String(c["id"])
 		n.position = Vector3(c["feet"].x, c["feet"].y + 0.6, 0)
-		n.add_child(MeshKit.box(Vector3(0.62, 0.82, 0.06), CARD_EDGE, Vector3.ZERO))
-		n.add_child(MeshKit.box(Vector3(0.5, 0.7, 0.08), CARD, Vector3.ZERO))
-		n.add_child(MeshKit.sphere(0.12, SHARD, Vector3(0, 0.08, 0.05), 0.5, 8))
 		add_child(n)
 		_item_nodes[c["id"]] = n
 	for b in flowers:
 		var n := Node3D.new()
-		n.name = "Flower_" + String(b["id"])
-		n.position = Vector3(b["feet"].x, b["feet"].y, 0)
 		# 잎 두 장 위 줄기, 넓은 꽃받침(밟는 곳), 꽃잎 다섯 장, 노란 가운데. 멀리서도 "밟으면 튀는 꽃"으로 보이게 크게.
 		n.add_child(MeshKit.cylinder(0.07, 0.42, LEAF, Vector3(0, 0.21, 0), -1.0, 6))
 		for sx in [-1.0, 1.0]:
@@ -106,6 +108,9 @@ func _ready() -> void:
 			petal.scale = Vector3(1.0, 0.55, 1.0)
 			n.add_child(petal)
 		n.add_child(MeshKit.sphere(0.17, FLOWER_CORE, Vector3(0, 0.64, 0), 0.5, 8))
+		n = BlockKit.bake_blocks(n)
+		n.name = "Flower_" + String(b["id"])
+		n.position = Vector3(b["feet"].x, b["feet"].y, 0)
 		add_child(n)
 		_item_nodes[b["id"]] = n
 	for m in movers:
@@ -150,12 +155,9 @@ func _build_clouds() -> void:
 			var b := Basis().scaled(Vector3(0.42 if k == 0 else 0.32, 0.2, 0.55))
 			_cloud_xf.append(Transform3D(b, Vector3(c.x + 0.36 + 0.3 * k, c.y + 0.86, 0)))
 			cs.append(CLOUD_TILE if k == 0 else CLOUD_SHADE)
-	var mesh := SphereMesh.new()
-	mesh.radius = 1.0
-	mesh.height = 2.0
-	mesh.radial_segments = 12
-	mesh.rings = 6
+	var mesh := BlockKit.edge_box_mesh(Vector3(2.0, 2.0, 2.0), 0.7)   # V4: 둥근 블록 구름
 	_cloud_mm = MeshKit.multimesh(mesh, _cloud_xf, cs)
+	_cloud_mm.material_override = BlockKit.plastic_glow_vc()
 	_cloud_mm.name = "CloudTiles"
 	add_child(_cloud_mm)
 
@@ -209,14 +211,19 @@ func _pan(w: float) -> Node3D:
 		g.add_child(MeshKit.box(Vector3(0.1, 0.3, 1.3), PAN_RIM, Vector3(sx, 0.02, 0)))
 	# 접시를 매단 줄
 	g.add_child(MeshKit.cylinder(0.03, 2.4, PAN_RIM, Vector3(w * 0.5, 1.2, -0.5), -1.0, 6))
-	return g
+	return BlockKit.bake_blocks(g)
 
 
 func _lantern(feet: Vector2) -> Node3D:
 	var g := Node3D.new()
 	g.position = Vector3(feet.x, feet.y, -0.4)
-	g.add_child(MeshKit.cylinder(0.08, 1.6, POST, Vector3(0, 0.8, 0), -1.0, 8))
-	var lamp := MeshKit.sphere(0.26, LANTERN_OFF, Vector3(0, 1.8, 0), 0.0, 10)
+	var post := Node3D.new()
+	post.add_child(MeshKit.cylinder(0.08, 1.6, POST, Vector3(0, 0.8, 0), -1.0, 8))
+	g.add_child(BlockKit.bake_blocks(post))
+	var lamp := MeshInstance3D.new()   # 켜고 끌 때 재질만 바꾼다(V4: 둥근 블록 등)
+	lamp.mesh = BlockKit.edge_box_mesh(Vector3(0.46, 0.46, 0.46), 0.14)
+	lamp.position = Vector3(0, 1.8, 0)
+	lamp.material_override = MeshKit.mat(LANTERN_OFF)
 	lamp.name = "Lamp"
 	g.add_child(lamp)
 	return g
@@ -226,7 +233,7 @@ func _book(w: float) -> Node3D:
 	var g := Node3D.new()
 	g.add_child(MeshKit.box(Vector3(w, 0.28, 1.4), BOOK, Vector3(w * 0.5, -0.14, 0)))
 	g.add_child(MeshKit.box(Vector3(w - 0.12, 0.1, 1.3), PAGE, Vector3(w * 0.5, -0.02, 0.0)))
-	return g
+	return BlockKit.bake_blocks(g)
 
 
 ## 모두 처음 모습으로(판을 다시 시작할 때)

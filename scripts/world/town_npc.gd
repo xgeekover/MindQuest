@@ -37,13 +37,12 @@ func _ready() -> void:
 		_model = AvatarBuilder.robot_npc(color)
 	else:
 		var seed_i := absi(hash(String(npc["id"])))
-		_model = AvatarBuilder.build({
-			"skin": AvatarBuilder.SKINS[seed_i % AvatarBuilder.SKINS.size()],
-			"hair": AvatarBuilder.HAIRS[(seed_i / 7) % AvatarBuilder.HAIRS.size()],
-			"outfit": "#" + color.to_html(false), "hat": "none"})
+		# V1: 머리 모양·옷·피부를 이름에서 고르게 섞는다(docs/visual/02 §9)
+		_model = AvatarBuilder.build(BlockAvatarBuilder.npc_avatar(seed_i, "#" + color.to_html(false)))
 	add_child(_model)
 	var tag := MeshKit.text3d(String(npc.get("name", "")), 40, Color.WHITE, Color("#2b2b3a"))
 	tag.position = Vector3(0, 2.05, 0)
+	tag.add_to_group(TownWorld.NEAR_LABEL)   # V3: 가까이 갔을 때만 이름이 보인다
 	add_child(tag)
 	_mark = MeshKit.text3d("!", 64, Color("#ffd54f"), Color("#2b2b3a"))
 	_mark.position = Vector3(0, 2.55, 0)

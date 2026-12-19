@@ -5,15 +5,17 @@ extends Node3D
 
 const PITCH_DEG := -35.0
 const DIST := 40.0
-const ZOOM_MIN := 12.0
-const ZOOM_MAX := 34.0
+## V1(ADR-019, OD-V02 A): 캐릭터가 FHD에서 또렷하게 보이도록 더 가깝게. 2.1.0은 기본 20·최소 12·최대 34였다.
+const ZOOM_DEFAULT := 14.0
+const ZOOM_MIN := 8.0
+const ZOOM_MAX := 30.0
 
 var target: Node3D
 var camera: Camera3D
 var yaw_deg := 45.0
 var _yaw_current := 45.0
-var zoom := 20.0
-var _zoom_current := 20.0
+var zoom := ZOOM_DEFAULT
+var _zoom_current := ZOOM_DEFAULT
 var input_enabled := true
 
 

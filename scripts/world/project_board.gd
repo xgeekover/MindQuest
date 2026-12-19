@@ -31,9 +31,10 @@ func _ready() -> void:
 	var cols := [Color("#ffd54f"), Color("#4fc3f7"), Color("#ff8a65"), Color("#81c784")]
 	for i in cols.size():
 		n.add_child(MeshKit.box(Vector3(0.55, 0.9, 0.02), cols[i], Vector3(-0.96 + i * 0.64, 1.6, 0.11)))
-	add_child(MeshKit.bake(n))
+	add_child(BlockKit.bake_blocks(n))
 	MeshKit.static_box(self, Vector3(2.9, 2.4, 0.4), Vector3(0, 1.2, 0))
 	var label := MeshKit.text3d("프로젝트 게시판", 40, Color.WHITE, Color("#1b5e20"))
+	label.add_to_group(TownWorld.NEAR_LABEL)
 	label.position = Vector3(0, 3.65, 0)
 	add_child(label)
 	_mark = MeshKit.text3d("!", 64, Color("#ffd54f"), Color("#2b2b3a"))
@@ -49,7 +50,7 @@ func _build_paper() -> void:
 	for i in 4:
 		n.add_child(MeshKit.box(Vector3(0.6, 0.05, 0.01), Color("#90a4ae"), Vector3(0.12, 1.9 - i * 0.14, 0.155)))
 	n.add_child(MeshKit.box(Vector3(0.55, 0.5, 0.01), Color("#ffcc80"), Vector3(0.82, 1.68, 0.155)))
-	_paper = MeshKit.bake(n)
+	_paper = BlockKit.bake_blocks(n)
 	_paper.name = "TownNewspaper"
 	add_child(_paper)
 

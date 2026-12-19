@@ -16,12 +16,18 @@ var no_time_limit := false
 var reduce_motion := false
 var break_reminder := true
 var fullscreen := false
+## 그래픽 품질(V1, ADR-019): 0 낮음(안티에일리어싱 2배·블록 나눔 2) · 1 보통(4배·3) · 2 높음(4배·4)
+var graphics_quality := 1
 var config_path := PATH
+
+const QUALITY_NAMES := ["낮음", "보통", "높음"]
+const QUALITY_MSAA := [Viewport.MSAA_2X, Viewport.MSAA_4X, Viewport.MSAA_4X]
 
 
 func _ready() -> void:
 	load_settings()
 	_ensure_input_map()
+	apply_quality()
 
 
 func body_font_size() -> int:
@@ -44,6 +50,7 @@ func load_settings() -> void:
 	reduce_motion = bool(cfg.get_value("a11y", "reduce_motion", reduce_motion))
 	break_reminder = bool(cfg.get_value("a11y", "break_reminder", break_reminder))
 	fullscreen = bool(cfg.get_value("display", "fullscreen", fullscreen))
+	graphics_quality = clampi(int(cfg.get_value("display", "graphics_quality", graphics_quality)), 0, 2)
 
 
 func save_settings() -> void:
@@ -60,6 +67,7 @@ func save_settings() -> void:
 	cfg.set_value("a11y", "reduce_motion", reduce_motion)
 	cfg.set_value("a11y", "break_reminder", break_reminder)
 	cfg.set_value("display", "fullscreen", fullscreen)
+	cfg.set_value("display", "graphics_quality", graphics_quality)
 	cfg.save(config_path)
 	EventBus.settings_changed.emit()
 
@@ -69,6 +77,15 @@ func apply_display() -> void:
 		return
 	var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
 	DisplayServer.window_set_mode(mode)
+
+
+## 그래픽 품질을 화면(안티에일리어싱)과 블록 나눔 수에 반영한다. 이미 만든 모델은 다시 만들 때 바뀐다.
+func apply_quality() -> void:
+	graphics_quality = clampi(graphics_quality, 0, 2)
+	BlockKit.apply_quality(graphics_quality)
+	var tree := get_tree()
+	if tree and tree.root:
+		tree.root.msaa_3d = QUALITY_MSAA[graphics_quality]
 
 
 ## 1~2학년이고 자동 읽기가 켜져 있으면 읽어주기를 켠 것으로 본다.

@@ -21,10 +21,12 @@ const HIDDEN_GHOST := Color(1.0, 1.0, 1.0, 0.16)
 
 ## 세계별 색(A5, OD-A07 A: 마을과 같은 단순 도형, 색만 세계마다 다르게)
 ##  field: 셈셈 들판(w1) / data: 반짝 반짝 회로 동굴(w2) / forest: 새싹 탐구 숲(w3)
+## V4(docs/visual/03 §4·07 §2): 땅 블록은 블록 하나가 한 색이다. 맨 위 블록은 밝은 "top", 그 아래는 같은 계열의
+## "dirt"·"dirt_dark". 예전처럼 갈색 블록 위에 초록 판을 얹은 모양(옆면에 흙이 보이는 풀 블록 무늬)은 쓰지 않는다.
 const THEMES := {
-	"field": {"dirt": "#a8774f", "dirt_dark": "#8a5f3e", "grass": "#6cc15a", "hill_a": "#9fd39a", "hill_b": "#7fbf8f", "cloud": "#ffffff"},
-	"data": {"dirt": "#6f7fb3", "dirt_dark": "#5a6898", "grass": "#7fd3e0", "hill_a": "#a9b8ec", "hill_b": "#93a4de", "cloud": "#e8f4ff"},
-	"forest": {"dirt": "#8a6a46", "dirt_dark": "#6f5436", "grass": "#4caf50", "hill_a": "#6fae72", "hill_b": "#5a9a60", "cloud": "#fff6e8"},
+	"field": {"top": "#8fd36e", "dirt": "#e9b86a", "dirt_dark": "#d9a057", "grass": "#6cc15a", "hill_a": "#9fd39a", "hill_b": "#7fbf8f", "cloud": "#ffffff"},
+	"data": {"top": "#7fd3e0", "dirt": "#6f7fb3", "dirt_dark": "#5a6898", "grass": "#7fd3e0", "hill_a": "#a9b8ec", "hill_b": "#93a4de", "cloud": "#e8f4ff"},
+	"forest": {"top": "#66bb6a", "dirt": "#4f8f56", "dirt_dark": "#3f7a47", "grass": "#4caf50", "hill_a": "#6fae72", "hill_b": "#5a9a60", "cloud": "#fff6e8"},
 }
 
 
@@ -58,13 +60,11 @@ static func build(grid: StageGrid, theme: String = "field") -> Node3D:
 	var th: Dictionary = THEMES.get(theme, THEMES["field"])
 	var dirt := Color(th["dirt"])
 	var dirt_dark := Color(th["dirt_dark"])
-	var grass := Color(th["grass"])
+	var top_c := Color(th["top"])
 	var root := Node3D.new()
 	root.name = "Terrain"
 	var ground_x: Array = []
 	var ground_c: Array = []
-	var grass_x: Array = []
-	var grass_c: Array = []
 	var plank_x: Array = []
 	var plank_c: Array = []
 	var spike_x: Array = []
@@ -94,11 +94,8 @@ static func build(grid: StageGrid, theme: String = "field") -> Node3D:
 				StageGrid.SOLID, StageGrid.THORN:
 					var top := not grid.is_solid(cx, cy + 1) and grid.tile_at(cx, cy + 1) != StageGrid.THORN
 					ground_x.append(Transform3D(Basis(), center))
-					var base := THORN_BASE if t == StageGrid.THORN else (dirt if top else dirt_dark)
-					ground_c.append(base.lerp(base.darkened(0.12), n))
-					if t == StageGrid.SOLID and top:
-						grass_x.append(Transform3D(Basis(), Vector3(cx + 0.5, cy + 1.0 - 0.1, 0)))
-						grass_c.append(grass.lerp(grass.lightened(0.1), n))
+					var base := THORN_BASE if t == StageGrid.THORN else (top_c if top else (dirt if (cx + cy) % 2 == 0 else dirt_dark))
+					ground_c.append(base.lerp(base.darkened(0.08), n))
 					if t == StageGrid.THORN:
 						for i in 3:
 							for zi in 3:
@@ -134,25 +131,28 @@ static func build(grid: StageGrid, theme: String = "field") -> Node3D:
 						var lp := Vector3(cx + 0.2 + 0.3 * k, cy + 0.25 + 0.25 * float((k + cx + cy) % 3), 0.0)
 						leaf_x.append(Transform3D(Basis().scaled(Vector3(0.16, 0.1, 0.12)), lp + Vector3(0, 0, 1.55)))
 						leaf_c.append(VINE_LEAF)
-	_add(root, "Ground", _box(Vector3(1.0, 1.0, DEPTH)), ground_x, ground_c)
-	_add(root, "Grass", _box(Vector3(1.02, 0.2, DEPTH + 0.06)), grass_x, grass_c)
-	_add(root, "Planks", _box(Vector3(1.0, 0.2, 1.4)), plank_x, plank_c)
-	var spike := MeshKit.cylinder_mesh(0.12, 0.36, 0.0, 6)
-	_add(root, "Thorns", spike, spike_x, spike_c)
-	_add(root, "Belts", _box(Vector3(1.0, 1.0, DEPTH)), belt_x, belt_c)
+	# V4: 둥근 블록(모서리 반지름은 칸 크기 그대로라 충돌·발 디딤 높이는 같다)
+	var cell := BlockKit.edge_box_mesh(Vector3(1.0, 1.0, DEPTH), 0.12)
+	_add(root, "Ground", cell, ground_x, ground_c, false, false, true)
+	_add(root, "Planks", BlockKit.edge_box_mesh(Vector3(1.0, 0.2, 1.4), 0.06), plank_x, plank_c, false, false, true)
+	_add(root, "Thorns", BlockKit.edge_box_mesh(Vector3(0.2, 0.36, 0.2), 0.05, 0.25), spike_x, spike_c, false, false, true)
+	_add(root, "Belts", cell, belt_x, belt_c, false, false, true)
 	_add(root, "BeltMarks", _box(Vector3(0.36, 0.05, 0.08)), mark_x, mark_c, false, true)
-	_add(root, "Vines", _box(Vector3(1.0, 1.0, DEPTH)), vine_x, vine_c)
-	_add(root, "VineLeaves", _ball(), leaf_x, leaf_c)
-	_add(root, "LitPlanks", _box(Vector3(1.0, 0.2, 1.4)), lit_x, lit_c, false, true)
+	_add(root, "Vines", cell, vine_x, vine_c, false, false, true)
+	_add(root, "VineLeaves", BlockKit.edge_box_mesh(Vector3(2.0, 2.0, 2.0), 0.5), leaf_x, leaf_c, false, false, true)
+	_add(root, "LitPlanks", BlockKit.edge_box_mesh(Vector3(1.0, 0.2, 1.4), 0.06), lit_x, lit_c, false, true)
 	_add(root, "GhostPlanks", _box(Vector3(1.0, 0.2, 1.4)), ghost_x, ghost_c, true, true)
 	_background(root, grid, th)
 	return root
 
 
-static func _add(root: Node3D, node_name: String, mesh: Mesh, xs: Array, cs: Array, transparent: bool = false, unshaded: bool = false) -> void:
+static func _add(root: Node3D, node_name: String, mesh: Mesh, xs: Array, cs: Array, transparent: bool = false, unshaded: bool = false, plastic := false) -> void:
 	if xs.is_empty():
 		return
 	var mmi := MeshKit.multimesh(mesh, xs, cs, transparent, unshaded)
+	if plastic:
+		mmi.material_override = BlockKit.plastic_glow_vc()   # V4: 마을과 같은 플라스틱 광택
+	mmi.set_meta("colors", PackedColorArray(cs))   # 시험용(화면 없는 시험은 인스턴스 색을 읽지 못함)
 	mmi.name = node_name
 	root.add_child(mmi)
 
@@ -165,12 +165,12 @@ static func _background(root: Node3D, grid: StageGrid, th: Dictionary = THEMES["
 	var i := 0
 	while x < grid.width + 8:
 		var r := 4.0 + float(i % 3) * 1.6
-		var b := Basis().scaled(Vector3(r * 1.6, r, 1.0))
+		var b := Basis().scaled(Vector3(r * 1.6, r * 2.0, 1.0))   # V4 층층 블록 산(높이 1 메시)
 		hills_x.append(Transform3D(b, Vector3(x, -1.0, -14.0)))
 		hills_c.append(Color(th["hill_a"]).lerp(Color(th["hill_b"]), float(i % 2)))
 		x += 7.0 + float(i % 4)
 		i += 1
-	_add(root, "Hills", _ball(), hills_x, hills_c)
+	_add(root, "Hills", _hill_mesh(), hills_x, hills_c, false, false, true)
 	var cl_x: Array = []
 	var cl_c: Array = []
 	var cx := 4.0
@@ -183,16 +183,35 @@ static func _background(root: Node3D, grid: StageGrid, th: Dictionary = THEMES["
 			cl_c.append(Color(th["cloud"]))
 		cx += 11.0 + float(k % 3) * 3.0
 		k += 1
-	_add(root, "Clouds", _ball(), cl_x, cl_c)
+	_add(root, "Clouds", BlockKit.edge_box_mesh(Vector3(2.0, 1.6, 1.6), 0.45), cl_x, cl_c, false, false, true)
+
+
+static var _hill: ArrayMesh
+
+
+## V4: 먼 언덕은 층층이 쌓은 블록 산(가운데 높이 1, 폭 2, 아래가 넓다). 예전 공 모양 언덕과 같은 크기로 늘려 쓴다.
+static func _hill_mesh() -> ArrayMesh:
+	if _hill == null:
+		var n := Node3D.new()
+		var widths := [2.0, 1.62, 1.24, 0.86, 0.48]
+		for k in widths.size():
+			var w: float = widths[k]
+			var shade := 0.9 + 0.025 * k   # 위로 갈수록 조금 밝게(인스턴스 색과 곱해진다)
+			n.add_child(BlockKit.box(Vector3(w, 0.2, 0.6), Color(shade, shade, shade), Vector3(0, -0.5 + 0.1 + 0.2 * k, 0), 0.0, 0.05))
+		var out := BlockKit.bake_blocks(n)
+		_hill = (out.get_node("Baked") as MeshInstance3D).mesh
+		out.free()
+	return _hill
 
 
 ## 큰 등불(목표). 기둥 + 빛나는 등 + 이름표. feet: 발 좌표(칸)
 static func goal_lantern(feet: Vector2) -> Node3D:
-	var g := Node3D.new()
+	var parts := Node3D.new()
+	parts.add_child(MeshKit.cylinder(0.12, 2.6, Color("#6b4a2f"), Vector3(0, 1.3, 0)))
+	parts.add_child(MeshKit.sphere(0.5, Color("#ffd75e"), Vector3(0, 2.9, 0), 1.6))
+	var g := BlockKit.bake_blocks(parts)   # V4: 블록 기둥·빛 블록, 그리기 1번
 	g.name = "GoalLantern"
 	g.position = Vector3(feet.x, feet.y, -0.6)
-	g.add_child(MeshKit.cylinder(0.12, 2.6, Color("#6b4a2f"), Vector3(0, 1.3, 0)))
-	g.add_child(MeshKit.sphere(0.5, Color("#ffd75e"), Vector3(0, 2.9, 0), 1.6))
 	var label := MeshKit.text3d("큰 등불", 48)
 	label.position = Vector3(0, 3.8, 0)
 	g.add_child(label)

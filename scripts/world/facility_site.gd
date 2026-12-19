@@ -1,6 +1,7 @@
 class_name FacilitySite
 extends Node3D
 ## 학습 시설 건물. 복구 단계(0~3)에 따라 모습이 바뀐다.
+## V3: 단순 도형으로 짠 모형을 BlockKit.bake_blocks로 둥근 블록으로 바꿔 시설 하나를 한 메시로 굽는다.
 ## 0: 불 꺼짐(회색) / 1: 불 켜짐(시설 색) / 2: 꽃과 깃발 / 3: 지붕 장식이 빛나는 완전 복구
 
 var facility: Dictionary = {}
@@ -48,6 +49,7 @@ func _build() -> void:
 	_sign.position = Vector3(0, 7.4, 0)
 	add_child(_sign)
 	_stage_label = MeshKit.text3d("", 44, Color("#fff8ec"), Color("#2b2b3a"))
+	_stage_label.add_to_group(TownWorld.NEAR_LABEL)   # V3: 가까이 갔을 때만 보인다
 	_stage_label.position = Vector3(0, 6.6, 0)
 	add_child(_stage_label)
 	_light = OmniLight3D.new()
@@ -88,13 +90,26 @@ func _rebuild_shell(lit: bool) -> void:
 			_body_workshop(body, base, wall, trim, glass, glow)
 		_:
 			_body_library(body, base, wall, trim, glass, glow)
-	_shell.add_child(MeshKit.bake(body))
-	var orn := MeshKit.bake(_ornament(id, base, lit, stage >= 3))
+	var orn := _ornament(id, base, lit, stage >= 3)
 	orn.position = _orn_pos
 	orn.name = "Ornament"
-	_shell.add_child(orn)
+	body.add_child(orn)
+	# V3: 복구 단계 꾸밈·발전 단계 별관·탑까지 한 덩어리로 굽는다(시설 하나 = 그리기 1번).
+	if stage >= 2:
+		body.add_child(_stage2_parts())
+	if stage >= 3:
+		var props := _stage3_props(id)
+		props.add_child(MeshKit.torus(0.9, 1.05, Color("#ffd54f"), _orn_pos + Vector3(0, 0.6, 0), 1.5))
+		body.add_child(props)
+	if upgrade >= 4:
+		body.add_child(_annex_parts())
+	if upgrade >= 5:
+		body.add_child(_tower_parts())
+	var baked := BlockKit.bake_blocks(body)
+	baked.name = "Model"
+	_shell.add_child(baked)
 	_sign.position = Vector3(_orn_pos.x, _orn_top + 1.9, _orn_pos.z)
-	_stage_label.position = Vector3(_orn_pos.x, _orn_top + 1.15, _orn_pos.z)
+	_stage_label.position = Vector3(_orn_pos.x, _orn_top + 0.95, _orn_pos.z)
 	_light.position = Vector3(0, 4.2, 4.0)   # 지붕에 하얀 얼룩이 생기지 않게 입구 앞 낮은 곳에서 비춘다
 
 
@@ -332,6 +347,45 @@ func _stage3_props(id: String) -> Node3D:
 	return n
 
 
+## 복구 2단계: 입구 양쪽 꽃과 깃대·깃발
+func _stage2_parts() -> Node3D:
+	var deco := Node3D.new()
+	for side in [-1.0, 1.0]:
+		deco.add_child(BlockKit.flowers(Vector3(side * 2.4, 0, 3.6), [Color("#ff6f91"), Color("#ffd54f"), Color("#ffffff")]))
+		deco.add_child(MeshKit.cylinder(0.05, 3.0, Color("#eceff1"), Vector3(side * 4.4, 1.5, 3.0), -1.0, 6))
+		deco.add_child(MeshKit.box(Vector3(0.9, 0.55, 0.04), _color, Vector3(side * 4.4 + 0.47 * side, 2.7, 3.0)))
+	return deco
+
+
+## 발전 4단계 별관(오른쪽)과 본관을 잇는 통로
+func _annex_parts() -> Node3D:
+	var annex := Node3D.new()
+	var x := 6.4
+	annex.add_child(MeshKit.box(Vector3(3.4, 0.3, 4.0), Color("#d7ccc8"), Vector3(x, 0.15, 0)))
+	annex.add_child(MeshKit.box(Vector3(3.0, 2.6, 3.6), _color.lightened(0.55), Vector3(x, 1.6, 0)))
+	annex.add_child(MeshKit.box(Vector3(3.3, 0.25, 3.9), _color, Vector3(x, 3.0, 0)))
+	annex.add_child(MeshKit.box(Vector3(2.4, 0.6, 3.0), Color("#b3e5fc"), Vector3(x, 3.4, 0), 0.4))
+	annex.add_child(MeshKit.box(Vector3(1.0, 1.8, 0.1), _color.darkened(0.35), Vector3(x, 1.2, 1.82)))
+	for wx in [-0.9, 0.9]:
+		annex.add_child(MeshKit.box(Vector3(0.6, 0.6, 0.1), Color("#fff3b0"), Vector3(x + wx, 1.9, 1.82), 0.9))
+	annex.add_child(MeshKit.box(Vector3(1.0, 2.0, 1.6), _color.lightened(0.4), Vector3(4.4, 1.2, 0.6)))
+	return annex
+
+
+## 발전 5단계 탑(왼쪽)
+func _tower_parts() -> Node3D:
+	var tower := Node3D.new()
+	var x := -6.2
+	tower.add_child(MeshKit.box(Vector3(2.6, 0.3, 2.6), Color("#d7ccc8"), Vector3(x, 0.15, -0.4)))
+	tower.add_child(MeshKit.box(Vector3(2.0, 5.2, 2.0), _color.lightened(0.5), Vector3(x, 2.9, -0.4)))
+	tower.add_child(MeshKit.box(Vector3(2.4, 0.3, 2.4), _color, Vector3(x, 5.6, -0.4)))
+	tower.add_child(MeshKit.cone(1.3, 1.6, _color.darkened(0.2), Vector3(x, 6.55, -0.4), 14))
+	tower.add_child(MeshKit.sphere(0.35, Color("#ffd54f"), Vector3(x, 7.6, -0.4), 1.2, 12))
+	for y in [2.0, 3.6]:
+		tower.add_child(MeshKit.box(Vector3(0.5, 0.7, 0.1), Color("#fff3b0"), Vector3(x, y, 0.62), 0.9))
+	return tower
+
+
 func set_stage(new_stage: int, animate: bool = true) -> void:
 	new_stage = clampi(new_stage, 0, 3)
 	if new_stage == stage:
@@ -339,19 +393,6 @@ func set_stage(new_stage: int, animate: bool = true) -> void:
 	var was := stage
 	stage = new_stage
 	_rebuild_shell(stage >= 1)
-	UiTheme.clear(_extras)
-	if stage >= 2:
-		var deco := Node3D.new()
-		for side in [-1.0, 1.0]:
-			deco.add_child(MeshKit.flower_patch(Vector3(side * 2.4, 0, 3.6), [Color("#ff6f91"), Color("#ffd54f"), Color("#ffffff")]))
-			var pole := MeshKit.cylinder(0.05, 3.0, Color("#eceff1"), Vector3(side * 4.4, 1.5, 3.0), -1.0, 6)
-			deco.add_child(pole)
-			deco.add_child(MeshKit.box(Vector3(0.9, 0.55, 0.04), _color, Vector3(side * 4.4 + 0.47 * side, 2.7, 3.0)))
-		_extras.add_child(MeshKit.bake(deco))
-	if stage >= 3:
-		var props := _stage3_props(String(facility["id"]))
-		props.add_child(MeshKit.torus(0.9, 1.05, Color("#ffd54f"), _orn_pos + Vector3(0, 0.6, 0), 1.5))
-		_extras.add_child(MeshKit.bake(props))
 	_light.light_color = _color.lightened(0.4)
 	_light.light_energy = [0.0, 0.6, 1.0, 1.6][stage]
 	_stage_label.text = ["불 꺼짐", "복구 1단계", "복구 2단계", "완전 복구"][stage]
@@ -375,44 +416,27 @@ func set_upgrade(level: int, animate: bool = true) -> void:
 	for u in Content.upgrades_for(String(facility["id"])):
 		names[int(u["stage"])] = String(u.get("name", ""))
 	if level >= 4:
-		var annex := Node3D.new()
 		var x := 6.4
-		annex.add_child(MeshKit.box(Vector3(3.4, 0.3, 4.0), Color("#d7ccc8"), Vector3(x, 0.15, 0)))
-		annex.add_child(MeshKit.box(Vector3(3.0, 2.6, 3.6), _color.lightened(0.55), Vector3(x, 1.6, 0)))
-		annex.add_child(MeshKit.box(Vector3(3.3, 0.25, 3.9), _color, Vector3(x, 3.0, 0)))
-		annex.add_child(MeshKit.box(Vector3(2.4, 0.6, 3.0), Color("#b3e5fc"), Vector3(x, 3.4, 0), 0.4))
-		annex.add_child(MeshKit.box(Vector3(1.0, 1.8, 0.1), _color.darkened(0.35), Vector3(x, 1.2, 1.82)))
-		for wx in [-0.9, 0.9]:
-			annex.add_child(MeshKit.box(Vector3(0.6, 0.6, 0.1), Color("#fff3b0"), Vector3(x + wx, 1.9, 1.82), 0.9))
-		# 본관과 잇는 통로
-		annex.add_child(MeshKit.box(Vector3(1.0, 2.0, 1.6), _color.lightened(0.4), Vector3(4.4, 1.2, 0.6)))
-		_upgrade_node.add_child(MeshKit.bake(annex))
 		MeshKit.static_box(_upgrade_node, Vector3(3.4, 3, 4.0), Vector3(x, 1.5, 0))
 		_add_upgrade_label(String(names.get(4, "")), Vector3(x, 4.6, 0))
 	if level >= 5:
-		var tower := Node3D.new()
 		var x := -6.2
-		tower.add_child(MeshKit.cylinder(1.4, 0.3, Color("#d7ccc8"), Vector3(x, 0.15, -0.4), -1.0, 16))
-		tower.add_child(MeshKit.cylinder(1.1, 5.2, _color.lightened(0.5), Vector3(x, 2.9, -0.4), 0.95, 14))
-		tower.add_child(MeshKit.cylinder(1.3, 0.3, _color, Vector3(x, 5.6, -0.4), -1.0, 14))
-		tower.add_child(MeshKit.cone(1.3, 1.6, _color.darkened(0.2), Vector3(x, 6.55, -0.4), 14))
-		tower.add_child(MeshKit.sphere(0.35, Color("#ffd54f"), Vector3(x, 7.6, -0.4), 1.2, 12))
-		for y in [2.0, 3.6]:
-			tower.add_child(MeshKit.box(Vector3(0.5, 0.7, 0.1), Color("#fff3b0"), Vector3(x, y, 0.62), 0.9))
-		_upgrade_node.add_child(MeshKit.bake(tower))
 		MeshKit.static_box(_upgrade_node, Vector3(2.4, 5, 2.4), Vector3(x, 2.5, -0.4))
 		_add_upgrade_label(String(names.get(5, "")), Vector3(x, 8.4, -0.4))
+	if stage >= 0:
+		_rebuild_shell(stage >= 1)   # 별관·탑은 본관과 한 덩어리로 굽는다
 	_update_stage_label()
 	if animate and level > was and not Settings.reduce_motion:
-		_upgrade_node.scale = Vector3(0.85, 0.85, 0.85)
+		_shell.scale = Vector3(0.94, 0.94, 0.94)
 		var tw := create_tween()
-		tw.tween_property(_upgrade_node, "scale", Vector3.ONE, 0.6).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+		tw.tween_property(_shell, "scale", Vector3.ONE, 0.6).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 
 func _add_upgrade_label(text: String, pos: Vector3) -> void:
 	if text == "":
 		return
 	var l := MeshKit.text3d(text, 36, Color("#fff8ec"), _color.darkened(0.45))
+	l.add_to_group(TownWorld.NEAR_LABEL)
 	l.position = pos
 	_upgrade_node.add_child(l)
 

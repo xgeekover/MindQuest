@@ -1,11 +1,13 @@
 extends "res://tests/test_case.gd"
 ## 상점 그림 모음판(E6, R-15): 그림이 한 페이지에 모여 같은 바탕 그림을 함께 쓰는지 확인한다.
+## V2: 그림 256px·페이지 2048px(8×8=64칸)로 키웠고, 이웃 칸 색이 번지지 않게 칸 안쪽 1px을 뗀 영역을 쓴다.
 
 
 func test_01_pack_into_pages() -> void:
 	var before := ItemThumbStudio.page_count()
 	var per_page := ItemThumbStudio.PER_ROW * ItemThumbStudio.PER_ROW
-	eq(per_page, 36, "한 페이지에 그림 36칸(1024÷160=6줄)")
+	eq(ItemThumbStudio.SIZE, 256, "V2 그림 256px(FHD에서 흐리지 않게)")
+	eq(per_page, 64, "한 페이지에 그림 64칸(2048÷256=8줄)")
 	var made: Array = []
 	for i in per_page + 2:
 		var img := Image.create_empty(ItemThumbStudio.SIZE, ItemThumbStudio.SIZE, false, Image.FORMAT_RGBA8)
@@ -15,7 +17,8 @@ func test_01_pack_into_pages() -> void:
 	var a0: AtlasTexture = made[0]
 	var a1: AtlasTexture = made[1]
 	ok(a0.region != a1.region, "칸이 겹치지 않음")
-	eq(Vector2(a0.region.size), Vector2(ItemThumbStudio.SIZE, ItemThumbStudio.SIZE), "칸 크기")
+	eq(Vector2(a0.region.size), Vector2(ItemThumbStudio.SIZE - 2, ItemThumbStudio.SIZE - 2), "칸 크기(가장자리 1px 뗌)")
+	eq(int(a0.region.position.x) % ItemThumbStudio.SIZE, 1, "칸 안쪽에서 시작")
 	ok(ItemThumbStudio.page_count() >= before + 2, "칸이 차면 새 페이지")
 	var last: AtlasTexture = made[made.size() - 1]
 	ok(last.atlas != a0.atlas or before > 0, "넘친 그림은 다른 페이지")

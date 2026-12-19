@@ -1,0 +1,62 @@
+{
+  "01_town_start_z14": {
+    "draw": 130,
+    "nodes": 537,
+    "tris": 148152
+  },
+  "02_town_start_z30": {
+    "draw": 186,
+    "nodes": 537,
+    "tris": 177648
+  },
+  "03_town_full_z14": {
+    "draw": 165,
+    "nodes": 575,
+    "tris": 235864
+  },
+  "04_town_full_z30": {
+    "draw": 222,
+    "nodes": 575,
+    "tris": 264376
+  },
+  "05_town_full_z8_plaza": {
+    "draw": 95,
+    "nodes": 575,
+    "tris": 175906
+  },
+  "06_facility_math_z10": {
+    "draw": 108,
+    "nodes": 575,
+    "tris": 190358
+  },
+  "07_facility_science_z12": {
+    "draw": 102,
+    "nodes": 575,
+    "tris": 180608
+  },
+  "08_facility_museum_z12": {
+    "draw": 117,
+    "nodes": 575,
+    "tris": 199616
+  },
+  "09_facility_workshop_z12": {
+    "draw": 132,
+    "nodes": 575,
+    "tris": 199766
+  },
+  "10_facility_digital_z12": {
+    "draw": 127,
+    "nodes": 575,
+    "tris": 174886
+  },
+  "11_facility_library_z12": {
+    "draw": 105,
+    "nodes": 575,
+    "tris": 180080
+  },
+  "12_edge_hills_z14": {
+    "draw": 63,
+    "nodes": 575,
+    "tris": 133028
+  }
+}

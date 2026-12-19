@@ -26,9 +26,10 @@ func _ready() -> void:
 	var notes := [Color("#fff59d"), Color("#b3e5fc"), Color("#f8bbd0"), Color("#c8e6c9")]
 	for i in notes.size():
 		n.add_child(MeshKit.box(Vector3(0.45, 0.5, 0.02), notes[i], Vector3(-0.8 + i * 0.53, 1.55 + (0.12 if i % 2 == 0 else -0.12), 0.1)))
-	add_child(MeshKit.bake(n))
+	add_child(BlockKit.bake_blocks(n))
 	MeshKit.static_box(self, Vector3(2.6, 2.2, 0.4), Vector3(0, 1.1, 0))
 	var label := MeshKit.text3d("마을 게시판", 40, Color.WHITE, Color("#4e342e"))
+	label.add_to_group(TownWorld.NEAR_LABEL)
 	label.position = Vector3(0, 3.1, 0)
 	add_child(label)
 	_mark = MeshKit.text3d("!", 64, Color("#ffd54f"), Color("#2b2b3a"))

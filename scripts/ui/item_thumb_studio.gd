@@ -7,10 +7,11 @@ extends Node
 
 signal thumb_ready(key: String, tex: Texture2D)
 
-const SIZE := 160
+## V2(VR-06): 그림을 2배 크기로 굽는다(1.x·2.x는 160). FHD에서 카드 그림이 흐리지 않게.
+const SIZE := 256
 ## 그림들을 큰 그림판(페이지) 한 장에 모아 둔다. 카드마다 다른 그림을 쓰면 그림마다 따로 그려져
 ## 상점 한 칸에 그림 수만큼 드로우콜이 늘었다(E6 R-15). 같은 페이지 그림은 한 번에 그려진다.
-const PAGE := 1024
+const PAGE := 2048
 const PER_ROW := PAGE / SIZE
 
 static var _cache := {}
@@ -35,9 +36,11 @@ static func can_render() -> bool:
 ## 같은 아이템이라도 내 캐릭터 모습이 바뀌면 다시 그린다.
 static func key_for(it: Dictionary) -> String:
 	var k := String(it.get("kind", ""))
-	if k in ["hat", "outfit", "hair", "accessory", "shoes"]:
+	if k == "_look":
+		return String(it["id"])
+	if k in ["hat", "outfit", "hair", "accessory", "shoes", "pattern"]:
 		var av := _base_avatar()
-		return "%s|%s|%s|%s" % [it["id"], av.get("skin", ""), av.get("hair", ""), av.get("outfit", "")]
+		return "%s|%s|%s|%s|%s" % [it["id"], av.get("skin", ""), av.get("hair", ""), av.get("outfit", ""), av.get("hair_style", "")]
 	return String(it["id"])
 
 
@@ -51,7 +54,19 @@ static func _base_avatar() -> Dictionary:
 	av["pet"] = "none"
 	av["accessory"] = "none"
 	av["shoes"] = "none"
+	for k in ["acc_head", "acc_face", "acc_body", "pattern"]:   # V2: 장식 3칸·무늬도 비운다(보여 줄 물건만 입힘)
+		av[k] = "none"
 	return av
+
+
+## V2 꾸미기 화면: 아이템이 아닌 모습(머리 모양·옷 모양·추천 모양) 그림을 같은 방법으로 만든다.
+## frame: "head"(머리만 크게) · "body"(몸 전체) · "lower"(아래옷). 그림 색은 고정이라 캐시가 늘지 않는다.
+func request_look(key: String, avatar: Dictionary, frame: String = "body") -> void:
+	request({"id": key, "kind": "_look", "avatar": avatar, "frame": frame})
+
+
+static func cached_key(key: String) -> Texture2D:
+	return _cache.get(key, null)
 
 
 func request(it: Dictionary) -> void:
@@ -82,7 +97,9 @@ func _pump() -> void:
 func _model(it: Dictionary) -> Node3D:
 	var p: Dictionary = it.get("params", {})
 	match String(it.get("kind", "")):
-		"hat", "accessory", "shoes":
+		"_look":
+			return AvatarBuilder.build(it["avatar"])
+		"hat", "accessory", "shoes", "pattern":
 			var av := _base_avatar()
 			av[String(it["kind"])] = String(it["id"])
 			return AvatarBuilder.build(av)
@@ -136,6 +153,14 @@ func _render(it: Dictionary) -> Texture2D:
 		box = AABB(Vector3(-0.42, box.position.y, -0.42), Vector3(0.84, box.size.y, 0.84))
 	elif kind == "shoes":
 		box = AABB(Vector3(-0.36, -0.02, -0.3), Vector3(0.72, 0.42, 0.6))   # 발 부분만
+	elif kind == "_look" and String(it.get("frame", "")) == "head":
+		box = AABB(Vector3(-0.46, 1.0, -0.46), Vector3(0.92, 0.92, 0.92))
+	elif kind == "_look" and String(it.get("frame", "")) == "upper":
+		box = AABB(Vector3(-0.45, 0.45, -0.45), Vector3(0.9, 1.3, 0.9))
+	elif kind == "_look" and String(it.get("frame", "")) == "lower":
+		box = AABB(Vector3(-0.42, 0.0, -0.42), Vector3(0.84, 0.95, 0.84))
+	elif kind == "pattern":
+		box = AABB(Vector3(-0.42, 0.45, -0.42), Vector3(0.84, 0.75, 0.84))
 	elif kind == "accessory":
 		box = AABB(Vector3(-0.5, 0.55, -0.5), Vector3(1.0, 1.2, 1.0))     # 몸 위쪽(가방은 뒤라 조금 넓게)
 	var center := box.get_center()
@@ -171,7 +196,8 @@ static func _pack(img: Image) -> Texture2D:
 	(pg["tex"] as ImageTexture).update(page_img)
 	var a := AtlasTexture.new()
 	a.atlas = pg["tex"]
-	a.region = Rect2(Vector2(at), Vector2(SIZE, SIZE))
+	# 가장자리 1px을 빼서 옆 칸 그림이 번져 보이지 않게 한다(V2, 2배 그림에서 위쪽에 가는 선이 보였다).
+	a.region = Rect2(Vector2(at) + Vector2.ONE, Vector2(SIZE - 2, SIZE - 2))
 	return a
 
 

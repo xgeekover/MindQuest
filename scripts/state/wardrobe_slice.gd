@@ -4,7 +4,9 @@ extends StateSlice
 ## 세트 이름은 "세트 1·2·3"으로 정해져 있다(자유 입력 없음, CP-02).
 
 const SET_COUNT := 3
-const SET_KEYS := ["skin", "hair", "outfit", "hat", "accessory", "shoes"]
+## V1(ADR-019): 블록 캐릭터 꾸미기 키도 함께 담는다. 옛 세트에는 없으므로 입을 때 건너뛴다.
+const SET_KEYS := ["skin", "hair", "outfit", "hat", "accessory", "shoes", "hair_style", "eyes", "brows", "mouth",
+	"eye_color", "face_marks", "top_style", "bottom_style", "bottom", "onepiece", "acc_head", "acc_face", "acc_body", "pattern"]
 
 
 func _sets() -> Array:

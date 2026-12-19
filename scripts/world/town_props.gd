@@ -29,8 +29,8 @@ static func _flower_cart() -> Node3D:
 		var w2 := MeshKit.cylinder(0.35, 0.12, Color("#5d4037"), Vector3(x, 0.35, -0.56), -1.0, 12)
 		w2.rotation_degrees = Vector3(90, 0, 0)
 		n.add_child(w2)
-	n.add_child(MeshKit.flower_patch(Vector3(-0.4, 1.1, 0), [Color("#ff6f91"), Color("#ffd54f"), Color("#ffffff")]))
-	n.add_child(MeshKit.flower_patch(Vector3(0.4, 1.1, 0), [Color("#ba68c8"), Color("#ff8a65")]))
+	n.add_child(BlockKit.flowers(Vector3(-0.4, 1.1, 0), [Color("#ff6f91"), Color("#ffd54f"), Color("#ffffff")]))
+	n.add_child(BlockKit.flowers(Vector3(0.4, 1.1, 0), [Color("#ba68c8"), Color("#ff8a65")]))
 	n.add_child(MeshKit.cylinder(0.05, 1.5, Color("#eceff1"), Vector3(0.75, 1.75, 0), -1.0, 6))
 	n.add_child(MeshKit.cone(1.0, 0.5, Color("#ec6f9b"), Vector3(0.75, 2.6, 0), 12))
 	return n

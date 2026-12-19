@@ -1,6 +1,6 @@
 class_name HomeKit
 extends RefCounted
-## 내 집 가구·바닥·벽 모델(E5). 단순 도형으로 만들고, 집에서는 MeshKit.bake로 한 메시로 굽는다(드로우콜 절약).
+## 내 집 가구·바닥·벽 모델(E5). 단순 도형으로 만들고, 집에서는 BlockKit.bake_blocks(V4: 둥근 블록)로 한 메시로 굽는다(드로우콜 절약).
 ## 모델은 칸 크기(1m) 기준으로, 가운데가 원점이고 앞(전시면)이 +z다. 크기는 rot 0일 때 [가로 x, 세로 z].
 
 const WALL_H := 1.25
@@ -23,7 +23,7 @@ static func parts(it: Dictionary) -> Node3D:
 
 ## 미리보기 그림·상점용 구운 모델
 static func model(it: Dictionary) -> Node3D:
-	return MeshKit.bake(parts(it))
+	return BlockKit.bake_blocks(parts(it))
 
 
 static func _model(m: String, col: Color, size: Vector2) -> Node3D:

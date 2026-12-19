@@ -1,0 +1,47 @@
+{
+  "kid_segs3": {
+    "mesh_instances": 22,
+    "nodes": 24,
+    "tris": 4610
+  },
+  "kid_segs3_baked": {
+    "mesh_instances": 3,
+    "nodes": 4,
+    "tris": 4610
+  },
+  "kid_segs8": {
+    "mesh_instances": 22,
+    "nodes": 24,
+    "tris": 20210
+  },
+  "kid_segs8_baked": {
+    "mesh_instances": 3,
+    "nodes": 4,
+    "tris": 20210
+  },
+  "rbox_tris_by_segs": {
+    "1": 48,
+    "2": 108,
+    "3": 192,
+    "4": 300,
+    "8": 972
+  },
+  "town_fast": {
+    "draw_calls": 43,
+    "frame_ms_software": 129.5,
+    "mesh_instances": 43,
+    "nodes": 67,
+    "objects": 43,
+    "primitives": 108644,
+    "scene_tris": 108644
+  },
+  "town_naive": {
+    "draw_calls": 691,
+    "frame_ms_software": 354.2,
+    "mesh_instances": 695,
+    "nodes": 725,
+    "objects": 691,
+    "primitives": 656900,
+    "scene_tris": 660788
+  }
+}

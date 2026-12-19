@@ -5,7 +5,7 @@ extends ModalPanel
 const KINDS := [["hat", "모자"], ["outfit", "옷"], ["hair", "머리색"], ["gear", "소품·신발"], ["pet", "펫"], ["decor", "장식"],
 		["furniture", "가구"], ["floor", "바닥"]]
 ## 한 칸에 여러 종류를 함께 보여 주는 칸(E6: 탭 수를 늘리지 않으려고 액세서리·신발을 한 칸에).
-const GROUPS := {"gear": ["accessory", "shoes"]}
+const GROUPS := {"gear": ["accessory", "shoes"], "outfit": ["outfit", "pattern"]}   # V2: 옷 칸에 옷 무늬도
 const TEXT_Z_BODY := 1
 const TEXT_Z_BOLD := 2
 const THUMB_Z := 3

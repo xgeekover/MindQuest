@@ -26,8 +26,14 @@ STREAK_KEYS = re.compile(r"(streak|login_bonus|consecutive|attendance)", re.I)
 OTHER_GAME_NAMES = re.compile(
     r"마리오|루이지|키노피오|커비|디디디|메타나이트|닌텐도|드림랜드|버섯 왕국|스타 ?얼라이즈|와들디|"
     r"(?<![가-힣])(요시|쿠파|굼바)(?![가-힣])|"
-    r"\b(nintendo|mario|luigi|bowser|yoshi|goomba|kirby|dedede|waddle ?dee|meta ?knight|star allies|hal laboratory|dream ?land|mushroom kingdom)\b",
+    r"\b(nintendo|mario|luigi|bowser|yoshi|goomba|kirby|dedede|waddle ?dee|meta ?knight|star allies|hal laboratory|dream ?land|mushroom kingdom)\b|"
+    # 그래픽 개편(docs/visual/07): 참고한 블록 장난감·게임 세 가지와 회사 이름
+    r"로블록스|마인크래프트|미니피겨|로벅스|(?<![가-힣])(모장|레고)|"
+    r"\b(roblox|robux|minecraft|mojang|lego|minifig(ure)?s?)\b",
     re.I)
+# VT-05(docs/visual/02 §6): 꾸미기 아이템 이름·설명에 성별 표시를 쓰지 않는다(부품은 누구나 고른다).
+GENDER_WORDS = re.compile(r"남자용|여자용|남아용|여아용|남자 ?전용|여자 ?전용|소년용|소녀용")
+WEAR_KINDS = {"hat", "outfit", "hair", "accessory", "shoes", "pattern"}
 URL = re.compile(r"https?://|www\.|\.(com|net|kr|org|io)(/|\b)", re.I)
 TYPES = {"choice", "ox", "number", "text", "order", "match"}
 GEN_TOPICS = {"m1_addsub", "m1_multable", "m1_pattern", "m1_clock", "m2_bigops", "m2_muldiv", "m2_fraction",
@@ -816,7 +822,7 @@ def check_projects(data, topics, items):
     return len(projects), "·".join("%d" % band_seen[b] for b in (1, 2, 3)), "/".join(reviews) or "-"
 
 
-ITEM_KINDS = {"hat", "outfit", "hair", "pet", "decor", "furniture", "floor", "accessory", "shoes", "tool"}
+ITEM_KINDS = {"hat", "outfit", "hair", "pet", "decor", "furniture", "floor", "accessory", "shoes", "tool", "pattern"}
 HOME_KINDS = {"furniture", "floor", "decor"}
 DISPLAY_KINDS = {"paint", "music", "flipbook"}
 # scripts/world/home_kit.gd가 그릴 줄 아는 모델(E5). 새 모델을 더하면 여기에도 넣는다.
@@ -877,7 +883,9 @@ def check_studio(data, items):
 
 
 # 캐릭터 생활(E6). scripts/world/avatar_builder.gd가 그릴 줄 아는 모델. 새 모델을 더하면 여기에도 넣는다.
-ACCESSORY_MODELS = {"glasses", "ribbon", "scarf", "backpack", "headphones", "badge"}
+ACCESSORY_MODELS = {"glasses", "ribbon", "scarf", "backpack", "headphones", "badge",
+                    "hairpin", "headband", "headscarf", "star_glasses", "bowtie"}   # 뒤 다섯은 그래픽 개편 V2
+PATTERN_MODELS = {"stripes", "dots", "stars"}   # 옷 무늬(V2), scripts/domain/avatar_look.gd PATTERNS와 같다
 SHOE_MODELS = {"sneaker", "boot", "rain", "star"}
 TOOL_MODELS = {"magnifier", "map", "jar", "boots", "lantern", "gloves"}   # boots: 구름 장화(A4), lantern·gloves: 등불 랜턴·덩굴 장갑(A5)
 PET_STAGE_COUNT = 3
@@ -905,6 +913,9 @@ def check_character(data, items):
             shoes += 1
             if model not in SHOE_MODELS:
                 err("아이템 %s: 모르는 신발 모델 %s" % (it["id"], model))
+        elif kind == "pattern":
+            if model not in PATTERN_MODELS:
+                err("아이템 %s: 모르는 옷 무늬 %s" % (it["id"], model))
         elif kind == "tool":
             tools += 1
             if model not in TOOL_MODELS:
@@ -918,7 +929,7 @@ def check_character(data, items):
         else:
             continue
         if kind != "tool" and it.get("price", 0) <= 0:
-            err("아이템 %s: 액세서리·신발은 정해진 코인 가격이 있어야 함" % it["id"])
+            err("아이템 %s: 액세서리·신발·무늬는 정해진 코인 가격이 있어야 함" % it["id"])
     pets = {}
     for p in data.get("pets", []):
         if p.get("id") in pets:
@@ -1402,6 +1413,12 @@ def main():
         if tid not in ctopics:
             err("%s: 도감 항목 없음" % tid)
     items = {i["id"]: i for i in data["items"]}
+    for i in data["items"]:
+        if i.get("kind") in WEAR_KINDS:
+            for fld in ("name", "desc", "description"):
+                m = GENDER_WORDS.search(str(i.get(fld, "")))
+                if m:
+                    err("아이템 %s %s: 성별 표시 '%s' 금지(VT-05)" % (i["id"], fld, m.group(0)))
     npcs = {n["id"] for n in data["npcs"]}
     for f in facs:
         if f.get("teacher") and f["teacher"] not in npcs:

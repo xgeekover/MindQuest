@@ -376,7 +376,7 @@ func test_07_bag_map_shop_ui() -> void:
 	for it in Content.items():
 		if String(it["kind"]) in ShopPanel.GROUPS["gear"]:
 			gear_cards += 1
-	eq(gear_cards, 11, "소품·신발 칸 상품 11개")
+	eq(gear_cards, 16, "소품·신발 칸 상품 16개(V2 장식 5개 더함)")
 	ok(_find_text(shop, "갈색 부츠"), "신발이 소품·신발 칸에 보임")
 	ok(main._wants_frozen_world(), "상점도 뒤 마을을 멈추는 창")
 	shop.close()

@@ -1,6 +1,6 @@
 class_name AvatarBuilder
 extends RefCounted
-## 아바타(플레이어 캐릭터)와 펫 모델을 단순 도형으로 만든다.
+## 아바타(플레이어 캐릭터)와 펫 모델을 만든다. 아바타는 V1부터 블록 캐릭터(block_avatar_builder.gd).
 ## avatar dict: skin/hair/outfit = 색(#hex), hat/pet/accessory/shoes = 아이템 id 또는 "none"
 ## E6: 액세서리는 몸통·머리와 함께 한 메시로 굽고, 신발은 다리에 함께 굽는다(드로우콜이 늘지 않음).
 
@@ -16,11 +16,23 @@ static func _col(v, fallback: String) -> Color:
 	return Color(fallback)
 
 
-## 몸 전체(높이 약 1.6). 원점은 발바닥.
+## 아바타 모델. 그래픽 개편 V1(ADR-019)부터 블록 캐릭터(BlockAvatarBuilder)를 만든다.
+## 저장값·노드 구조(Body·Trunk·LegL/R·ArmL/R)는 같아서 부르는 곳은 바꾸지 않는다.
+## use_classic을 켜면 2.1.0 모양(build_classic)으로 되돌린다(비교·되돌리기용).
+static var use_classic := false
+
+
+static func build(avatar: Dictionary) -> Node3D:
+	if use_classic:
+		return build_classic(avatar)
+	return BlockAvatarBuilder.build(avatar)
+
+
+## 2.1.0 모양(공·원기둥). 몸 전체(높이 약 1.6). 원점은 발바닥.
 ## 구조: Body(걸을 때 들썩임) 아래에 Trunk(몸통+머리+모자를 한 메시로 구움), LegL/LegR(엉덩이 축),
 ## ArmL/ArmR(어깨 축). 팔다리는 축 노드를 돌려 흔든다(pose_walk). 드로우콜: 몸통 1 + 팔다리 4 + 그림자 1
 ## (+ 빛나는 모자 조각). 품질 점검(2026-12-16) 뒤 다리 축·입·눈 하이라이트·볼을 고쳤다.
-static func build(avatar: Dictionary) -> Node3D:
+static func build_classic(avatar: Dictionary) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Avatar"
 	var skin := _col(avatar.get("skin", ""), SKINS[0])
@@ -264,6 +276,8 @@ static func hat_model(model: String, color: Color) -> Node3D:
 ## 모든 펫에 눈(하이라이트 포함)을 달고 강아지·고양이에는 꼬리를 달았다(품질 점검 2026-12-16). 그림자 빼고 한 메시로 굽는다.
 ## E6: stage(0 아기 · 1 어린이 · 2 어른)마다 크기가 커지고, 어린이는 리본, 어른은 금메달을 단다(함께 구워 드로우콜 같음).
 static func pet_model(pet_id: String, stage: int = 0) -> Node3D:
+	if not use_classic:
+		return BlockAvatarBuilder.pet_model(pet_id, stage)   # V2: 블록 모양 펫
 	var it := Content.item(pet_id)
 	if it.is_empty():
 		return null
@@ -364,6 +378,8 @@ static func _pet_eyes(g: Node3D, dx: float, y: float, z: float, r: float) -> voi
 
 ## 로봇형 NPC 모델(안내 로봇 미미)
 static func robot_npc(color: Color) -> Node3D:
+	if not use_classic:
+		return BlockAvatarBuilder.robot_npc(color)   # V2: 블록 모양
 	var n := Node3D.new()
 	n.add_child(MeshKit.cylinder(0.32, 0.18, color.darkened(0.2), Vector3(0, 0.09, 0), -1.0, 16))
 	n.add_child(MeshKit.cylinder(0.3, 0.7, color, Vector3(0, 0.55, 0), 0.25, 16))

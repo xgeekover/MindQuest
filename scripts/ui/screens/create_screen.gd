@@ -18,6 +18,9 @@ var _name_edit: LineEdit
 var _error: Label
 var _preview_root: Node3D
 var _preview_avatar: Node3D
+## V2 꾸미기 칸(추천·머리·얼굴·옷·피부). 다시 그려도 유지한다.
+var look_page := "presets"
+var editor: LookEditor
 
 
 func _ready() -> void:
@@ -150,40 +153,42 @@ func _build_look(v: VBoxContainer) -> void:
 	var row := UiTheme.hbox(20)
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(row)
-	var left := UiTheme.vbox(12)
+	var left := UiTheme.vbox(8)
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(left)
-	_swatches(left, "피부", "skin", AvatarBuilder.SKINS)
-	_swatches(left, "머리", "hair", AvatarBuilder.HAIRS)
-	_swatches(left, "옷", "outfit", AvatarBuilder.OUTFITS)
-	left.add_child(UiTheme.label("모자·펫·다른 옷은 상점에서 코인으로 바꿀 수 있어요.", -4, "ink_soft"))
+	# V2: 머리 모양·얼굴·옷 모양·피부를 고른다. 모두 무료이고 성별 구분이 없다(docs/visual/02 §8).
+	editor = LookEditor.new()
+	editor.page = look_page
+	editor.include_owned_colors = false
+	editor.get_look = func() -> Dictionary: return avatar
+	editor.set_value = func(k: String, val: String):
+		if AvatarLook.can_choose(k, val) or (k in ["hair", "outfit"] and val in (AvatarLook.HAIRS + AvatarLook.OUTFITS)):
+			avatar[k] = val
+	editor.on_changed = _look_changed
+	editor.on_page = func(p: String):
+		look_page = p
+		editor.page = p
+		editor.rebuild()
+	var sc := UiTheme.scroll(editor, 360)
+	sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.add_child(sc)
+	left.add_child(UiTheme.label("모자·장식·신발·펫은 마을 상점에서 코인으로 바꿀 수 있어요.", -4, "ink_soft"))
 	row.add_child(_preview())
 	_nav(v, "마을로 출발!", _finish)
 
 
-func _swatches(parent: VBoxContainer, title: String, key: String, colors: Array) -> void:
-	parent.add_child(UiTheme.label(title, 0, "ink", "bold"))
-	var h := UiTheme.hbox(10)
-	parent.add_child(h)
-	for i in colors.size():
-		var col := Color(String(colors[i]))
-		var b := Button.new()
-		b.custom_minimum_size = Vector2(56, 56)
-		b.focus_mode = Control.FOCUS_ALL
-		b.tooltip_text = "%s %d번" % [title, i + 1]
-		var selected := String(avatar[key]) == String(colors[i])
-		var sb := UiTheme.box(col, UiTheme.c("accent") if selected else UiTheme.c("border"), 28, 5 if selected else 2, 0)
-		b.add_theme_stylebox_override("normal", sb)
-		b.add_theme_stylebox_override("hover", UiTheme.box(col.lightened(0.1), UiTheme.c("accent"), 28, 4, 0))
-		b.add_theme_stylebox_override("pressed", sb)
-		b.text = "선택" if selected else ""
-		b.add_theme_font_size_override("font_size", 12)
-		b.add_theme_color_override("font_color", Color.WHITE if col.get_luminance() < 0.5 else Color.BLACK)
-		b.pressed.connect(func():
-			avatar[key] = String(colors[i])
-			Audio.play_sfx("click")
-			rebuild())
-		h.add_child(b)
+func _look_changed() -> void:
+	Audio.play_sfx("click")
+	if editor:
+		editor.rebuild()
+	if _preview_root and is_instance_valid(_preview_root):
+		var rot := 20.0
+		if _preview_avatar and is_instance_valid(_preview_avatar):
+			rot = _preview_avatar.rotation_degrees.y
+			_preview_avatar.queue_free()
+		_preview_avatar = AvatarBuilder.build(avatar)
+		_preview_avatar.rotation_degrees = Vector3(0, rot, 0)
+		_preview_root.add_child(_preview_avatar)
 
 
 func _preview() -> Control:

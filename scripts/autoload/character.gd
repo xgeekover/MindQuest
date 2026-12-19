@@ -118,7 +118,7 @@ func look_now() -> Dictionary:
 	var av := Game.avatar()
 	var out := {}
 	for k in WardrobeSlice.SET_KEYS:
-		out[k] = String(av.get(k, SaveSchema.DEFAULT_AVATAR.get(k, "none")))
+		out[k] = String(av.get(k, SaveSchema.DEFAULT_AVATAR.get(k, AvatarLook.DEFAULTS.get(k, "none"))))
 	return out
 
 
@@ -160,8 +160,6 @@ func wear_set(i: int) -> bool:
 ## 그 칸에 그 값을 입을 수 있나(가방에서 고를 수 있는 값과 같은 규칙).
 func can_wear(key: String, value: String) -> bool:
 	match key:
-		"skin":
-			return value in AvatarBuilder.SKINS
 		"hair", "outfit":
 			return value in color_choices(key)
 		"hat", "accessory", "shoes":
@@ -169,12 +167,27 @@ func can_wear(key: String, value: String) -> bool:
 				return true
 			var it := Content.item(value)
 			return not it.is_empty() and String(it.get("kind", "")) == key and Game.has_item(value)
-	return false
+		"pattern":
+			# V2: 옷 무늬는 상점 아이템
+			if value == "none":
+				return true
+			var pt := Content.item(value)
+			return not pt.is_empty() and String(pt.get("kind", "")) == "pattern" and Game.has_item(value)
+		"acc_head", "acc_face", "acc_body":
+			# V1: 장식 3칸. 가진 장식 아이템이고 모양이 그 칸에 맞아야 한다.
+			if value == "none":
+				return true
+			var a := Content.item(value)
+			return not a.is_empty() and String(a.get("kind", "")) == "accessory" and Game.has_item(value) \
+				and AvatarLook.slot_for_model(String(a.get("params", {}).get("model", ""))) == key
+	# 피부·머리 모양·얼굴·옷 모양 등 무료 부품(V1, 성별 구분 없음)
+	return AvatarLook.can_choose(key, value)
 
 
 ## 머리·옷 색 고르기 목록(기본 색 + 가진 머리색·옷 아이템 색).
 func color_choices(key: String) -> Array:
-	var out: Array = (AvatarBuilder.HAIRS if key == "hair" else AvatarBuilder.OUTFITS).duplicate()
+	# V2: 무료 기본 색은 머리 10·옷 16(AvatarLook). 상점 색(가진 것)은 뒤에 붙는다.
+	var out: Array = (AvatarLook.HAIRS if key == "hair" else AvatarLook.OUTFITS).duplicate()
 	for it in Content.items():
 		if String(it.get("kind", "")) == key and Game.has_item(String(it["id"])):
 			var c := String(it.get("params", {}).get("color", ""))

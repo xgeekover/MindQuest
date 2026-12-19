@@ -24,15 +24,22 @@ func test_balloon_bakes_to_one_draw() -> void:
 
 
 func test_glow_parts_stay_glowing() -> void:
+	# V3: 빛나는 전구도 기둥과 한 메시로 굽고, 빛 세기는 꼭짓점 UV.x에 담는다(BlockKit.bake_blocks).
 	var n := MeshKit.decor_model("lamp")
 	var g := _geoms(n)
-	eq(g.size(), 2, "가로등은 기둥(굽기) + 빛나는 전구 2개")
-	var glowing := 0
-	for x in g:
-		var m := (x as MeshInstance3D).material_override as StandardMaterial3D
-		if m.emission_enabled:
-			glowing += 1
-	eq(glowing, 1, "전구는 빛나는 재질을 유지해요")
+	eq(g.size(), 1, "가로등은 기둥과 전구가 한 메시(그리기 1번)")
+	var mi := g[0] as MeshInstance3D
+	ok(mi.material_override == BlockKit.plastic_glow_vc(), "빛 세기를 읽는 블록 재질")
+	var uv: PackedVector2Array = mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
+	var lit := 0
+	var dark := 0
+	for u in uv:
+		if u.x > 1.5:
+			lit += 1
+		elif u.x == 0.0:
+			dark += 1
+	ok(lit > 0, "전구 꼭짓점은 빛남(세기 2)")
+	ok(dark > 0, "기둥 꼭짓점은 빛나지 않음")
 	n.free()
 
 

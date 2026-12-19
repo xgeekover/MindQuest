@@ -57,6 +57,9 @@ func _visible_toasts() -> int:
 	return n
 
 
+var _zoom := -1.0
+
+
 func run() -> void:
 	Game.repository = JsonFileRepository.new("user://perf")
 	for s in [1, 2, 3]:
@@ -67,8 +70,21 @@ func run() -> void:
 	main = load("res://scenes/main.tscn").instantiate()
 	get_tree().root.add_child(main)
 	await _sample("title")
+	# V5: 그래픽 품질 단계를 바꿔 잴 수 있다(-- --quality=0|1|2, 기본은 보통 1). 아바타·시설을 짓기 전에 정한다.
+	for a in OS.get_cmdline_user_args():
+		if String(a).begins_with("--quality="):
+			Settings.graphics_quality = int(String(a).substr(10))
+			Settings.apply_quality()
+	print("QUALITY ", Settings.graphics_quality, " msaa ", get_tree().root.msaa_3d)
 	Game.new_profile(1, "측정", 2, {})
 	main.enter_town()
+	# V1: 카메라 확대를 바꿔 잴 수 있다(-- --zoom=30 은 가장 넓게 본 최악의 경우). 기본은 게임 기본값.
+	for a in OS.get_cmdline_user_args():
+		if String(a).begins_with("--zoom="):
+			_zoom = float(String(a).substr(7))
+	if _zoom > 0.0:
+		main.world.rig.zoom = _zoom
+		main.world.rig.zoom_by(0.0)
 	await _sample("town_start")
 	Progression.grant_coins(5000)
 	for f in Content.town_facilities():

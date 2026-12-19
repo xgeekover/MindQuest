@@ -1,0 +1,52 @@
+{
+  "01_home": {
+    "draw": 60,
+    "nodes": 601,
+    "tris": 27660
+  },
+  "02_forest": {
+    "draw": 91,
+    "nodes": 691,
+    "tris": 96260
+  },
+  "03_seashore": {
+    "draw": 59,
+    "nodes": 615,
+    "tris": 30348
+  },
+  "04_map_w1": {
+    "draw": 40,
+    "nodes": 576,
+    "tris": 7514
+  },
+  "04_map_w2": {
+    "draw": 43,
+    "nodes": 576,
+    "tris": 7542
+  },
+  "04_map_w3": {
+    "draw": 48,
+    "nodes": 587,
+    "tris": 15738
+  },
+  "05_stage_w1_boss": {
+    "draw": 58,
+    "nodes": 620,
+    "tris": 17064
+  },
+  "05_stage_w1_s1": {
+    "draw": 37,
+    "nodes": 651,
+    "tris": 33806
+  },
+  "05_stage_w2_s2": {
+    "draw": 36,
+    "nodes": 654,
+    "tris": 37714
+  },
+  "05_stage_w3_s1": {
+    "draw": 40,
+    "nodes": 679,
+    "tris": 64498
+  }
+}

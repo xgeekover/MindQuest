@@ -240,7 +240,7 @@ func enter_town() -> void:
 	in_town = true
 	world.refresh_all()
 	world.player.global_position = TownWorld.SPAWN
-	world.rig.zoom = 20.0
+	world.rig.zoom = CameraRig.ZOOM_DEFAULT
 	world.rig.yaw_deg = 45.0
 	world.set_input_enabled(true)
 	hud.visible = _hud_wanted()

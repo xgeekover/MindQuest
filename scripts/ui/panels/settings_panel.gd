@@ -46,6 +46,13 @@ func _build() -> void:
 	content.add_child(_toggle("움직임 줄이기 (화면 효과를 줄여요)", "reduce_motion"))
 	content.add_child(_toggle("오래 하면 쉬는 시간 알려 주기", "break_reminder"))
 	content.add_child(_toggle("전체 화면", "fullscreen"))
+	var gq := UiTheme.hbox(8)
+	gq.add_child(_row_label("그래픽 품질"))
+	for i in 3:
+		var t := String(Settings.QUALITY_NAMES[i])
+		gq.add_child(UiTheme.button(t, _set_quality.bind(i), -2) if Settings.graphics_quality == i else UiTheme.ghost_button(t, _set_quality.bind(i), -2))
+	content.add_child(gq)
+	content.add_child(UiTheme.label("느린 컴퓨터에서는 낮음이 더 부드러워요. 캐릭터 모양은 다음에 만들 때 바뀌어요.", -4, "ink_soft"))
 	if in_game and Game.has_profile():
 		content.add_child(UiTheme.label("학습", 2, "ink", "bold"))
 		var br := UiTheme.hbox(8)
@@ -109,6 +116,13 @@ func _on_toggle(on: bool, prop: String) -> void:
 	_skip_rebuild = not (prop in ["high_contrast"])
 	Settings.save_settings()
 	_skip_rebuild = false
+
+
+func _set_quality(i: int) -> void:
+	Settings.graphics_quality = i
+	Settings.apply_quality()
+	Audio.play_sfx("click")
+	Settings.save_settings()
 
 
 func _set_font(i: int) -> void:

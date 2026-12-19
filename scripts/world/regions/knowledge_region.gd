@@ -4,7 +4,7 @@ extends RegionBase
 ## - 가운데 학습소 오두막: 누르면 그 지역 학습소(core가 아닌 시설)의 FacilityPanel이 열린다.
 ## - 숨은 표식 10~20개: 돋보기(tool_magnifier)가 있어야 보이고, 누르면 탐험 카드가 열린다.
 ## - 마을처럼 상주하지 않는다. 들어갈 때 짓고 나올 때 없앤다(RegionHost, ADR-011).
-## - 경치는 MeshKit.bake로 한 덩어리로 굽고, 반짝이는 표시는 MultiMesh로 묶는다(드로우콜 예산 300).
+## - 경치는 BlockKit.bake_blocks(V4: 둥근 블록)로 한 덩어리로 굽고, 반짝이는 표시는 MultiMesh로 묶는다(드로우콜 예산 300).
 ## 지역 안 좌표: 가운데가 (0, 0), 마을로 가는 문이 +z 쪽 끝.
 
 const HALF := 20.0
@@ -162,7 +162,7 @@ func _build_scenery() -> void:
 		_seashore_scenery(n)
 	for m in def.get("markers", []):
 		_marker_prop(n, String(m["id"]), _local(m["pos"]))
-	add_child(MeshKit.bake(n))
+	add_child(BlockKit.bake_blocks(n))
 
 
 static func _local(pos) -> Vector3:
@@ -210,7 +210,7 @@ func _forest_scenery(n: Node3D) -> void:
 		if p.length() > 17.5 or not _clear_spot(p, 0.3):
 			continue
 		if i % 3 == 0:
-			n.add_child(MeshKit.flower_patch(p, [Color("#fff176"), Color("#f8bbd0"), Color("#ffffff")]))
+			n.add_child(BlockKit.flowers(p, [Color("#fff176"), Color("#f8bbd0"), Color("#ffffff")]))
 		else:
 			n.add_child(MeshKit.bush(p, c))
 	# 쓰러진 통나무 두 개(앉을 자리처럼)
@@ -335,7 +335,7 @@ func _build_hut() -> void:
 	for sx in [-1.7, 1.7]:
 		n.add_child(MeshKit.box(Vector3(0.9, 0.8, 0.1), Color("#fff3b0"), HUT + Vector3(sx, 1.9, 2.12), 0.4))
 	n.add_child(MeshKit.box(Vector3(2.6, 0.7, 0.1), col.lightened(0.6), HUT + Vector3(0, 3.35, 2.4)))
-	add_child(MeshKit.bake(n))
+	add_child(BlockKit.bake_blocks(n))
 	MeshKit.static_box(self, Vector3(5.2, 2.8, 4.2), HUT + Vector3(0, 1.4, 0))
 	var label := MeshKit.text3d(String(f.get("name", "학습소")), 60, Color.WHITE, col.darkened(0.35))
 	label.position = HUT + Vector3(0, 5.3, 0)
@@ -357,7 +357,7 @@ func _build_gate() -> void:
 	mark.add_child(MeshKit.box(Vector3(2.4, 0.06, 1.6), Color("#a1887f"), Vector3(0, 0.03, 0)))
 	mark.add_child(MeshKit.box(Vector3(0.14, 1.4, 0.14), Color("#8d6e63"), Vector3(1.4, 0.7, 0)))
 	mark.add_child(MeshKit.box(Vector3(1.2, 0.45, 0.08), Color("#fff3e0"), Vector3(1.4, 1.25, 0.05)))
-	var baked := MeshKit.bake(mark)   # 굽기는 글자(Label3D)를 버리므로 뒤에 붙인다
+	var baked := BlockKit.bake_blocks(mark)   # 굽기는 글자(Label3D)를 버리므로 뒤에 붙인다
 	var sign := MeshKit.text3d("마을로", 44, Color("#5d4037"), Color("#fff3e0"))
 	sign.position = Vector3(1.4, 1.25, 0.12)
 	baked.add_child(sign)

@@ -55,7 +55,8 @@ func _ready() -> void:
 	position = Vector3(feet.x, feet.y, 0.0)
 	_mat = StandardMaterial3D.new()
 	_mat.albedo_color = GREY
-	_mat.roughness = 0.9
+	_mat.roughness = BlockKit.PLASTIC_ROUGH + 0.12   # V4(OD-V09 A): 모양은 그대로, 재질만 마을과 같은 플라스틱(안개라 조금 더 무르게)
+	_mat.metallic_specular = BlockKit.PLASTIC_SPEC
 	_body = Node3D.new()
 	_body.name = "Body"
 	_body.scale = Vector3.ONE * size_scale()

@@ -37,6 +37,13 @@ var _adv_closed: Node3D
 ## A5: 보스와 친구가 되면 모험 문 옆에 작은 친구 모형이 선다(세계마다 하나, docs/adventure/01 §7.4 "마을 장식")
 var _adv_friends: Node3D
 var _adv_friend_key := "-"
+## V3: 가까이 갔을 때만 보이는 이름표 그룹(주민 이름·시설 단계·소품·닫힌 길 안내 등, docs/visual/03 VR-36).
+## 시설 이름·길 입구 이름·느낌표처럼 길을 찾는 데 쓰는 표시는 늘 보인다.
+const NEAR_LABEL := "town_near_label"
+const LABEL_NEAR := 13.0
+var _label_t := 0.0
+## V3 바닥: 길이 지나가는 선분(광장 가장자리 → 목적지) [시작 거리, 끝 점]
+var _roads: Array = []
 var _lamp_core: MeshInstance3D
 var _lamp_light: OmniLight3D
 var _sun: DirectionalLight3D
@@ -46,7 +53,6 @@ var _env: WorldEnvironment
 func _ready() -> void:
 	name = "TownWorld"
 	_build_environment()
-	_build_ground()
 	_build_plaza()
 	# 지역 학습소(E7, region이 town이 아닌 시설)는 마을이 아니라 그 지역 안에 선다.
 	for f in Content.town_facilities():
@@ -55,6 +61,12 @@ func _ready() -> void:
 		add_child(site)
 		sites[f["id"]] = site
 		_build_road(site.position)
+	_roads.append(HOME_GATE_POS - Vector3(1.0, 0, 0))
+	for r in Content.regions():
+		_roads.append(region_gate_pos(String(r["id"])))
+	if Adventure.enabled():
+		_roads.append(ADV_GATE_POS)
+	_build_ground()
 	for i in PLOT_COUNT:
 		var a := TAU * (float(i) + 0.5) / float(PLOT_COUNT) + deg_to_rad(8)
 		var plot := DecorPlot.new()
@@ -104,6 +116,28 @@ func _ready() -> void:
 	EventBus.adventure_world_opened.connect(func(_w): refresh_region_gates())
 	EventBus.adventure_boss_cleared.connect(func(_w): refresh_region_gates())
 	refresh_all()
+
+
+## 이름표는 플레이어 가까이(LABEL_NEAR)만 보인다. 0.2초마다 확인한다(이름표 하나가 그리기 2번이라
+## 가장 넓게 본 마을에서 이름표만 96번 그렸다, PHASE_V3 §3).
+func _process(delta: float) -> void:
+	_label_t -= delta
+	if _label_t > 0.0:
+		return
+	_label_t = 0.2
+	update_near_labels()
+
+
+func update_near_labels() -> void:
+	if player == null:
+		return
+	var pp := player.global_position
+	for l in get_tree().get_nodes_in_group(NEAR_LABEL):
+		var n := l as Node3D
+		if n == null or not n.is_inside_tree():
+			continue
+		var d := Vector2(n.global_position.x - pp.x, n.global_position.z - pp.z).length()
+		n.visible = d < LABEL_NEAR
 
 
 func refresh_all() -> void:
@@ -201,7 +235,7 @@ func _build_project_outputs() -> void:
 	# 색 팻말(빨강+노랑 = 주황)
 	g.add_child(MeshKit.cylinder(0.05, 0.9, Color("#6d4c41"), Vector3(2.0, 0.45, 1.9), -1.0, 5))
 	g.add_child(MeshKit.box(Vector3(0.7, 0.4, 0.05), Color("#ff9800"), Vector3(2.0, 0.95, 1.9)))
-	var garden := MeshKit.bake(g)
+	var garden := BlockKit.bake_blocks(g)
 	garden.name = "ProjectGarden"
 	garden.position = GARDEN_POS
 	garden.rotation.y = atan2(GARDEN_POS.x, GARDEN_POS.z)   # 긴 쪽이 광장 둘레를 따라 놓인다
@@ -215,7 +249,7 @@ func _build_project_outputs() -> void:
 		f.add_child(MeshKit.cylinder(0.06, 2.6, Color("#5d4037"), p + Vector3(0, 1.3, 0), -1.0, 6))
 		f.add_child(MeshKit.sphere(0.32, cols[i], p + Vector3(0, 2.85, 0), 1.4, 10))
 		f.add_child(MeshKit.torus(0.38, 0.46, Color("#ffd54f"), p + Vector3(0, 2.85, 0), 0.8))
-	var fest := MeshKit.bake(f)
+	var fest := BlockKit.bake_blocks(f)
 	fest.name = "ProjectFestival"
 	add_child(fest)
 	project_outputs["b_festival"] = fest
@@ -261,7 +295,7 @@ func _build_town_props() -> void:
 			root.add_child(part)
 			if String(p.get("label", "")) != "":
 				labels.append([String(p["label"]), part.position])
-		var baked := MeshKit.bake(root)
+		var baked := BlockKit.bake_blocks(root)
 		baked.name = "TownProps_%d" % int(lv)
 		add_child(baked)
 		var shapes: Array = []
@@ -277,6 +311,7 @@ func _build_town_props() -> void:
 						shapes.append(ch)
 		for lab in labels:
 			var t := MeshKit.text3d(lab[0], 44, Color.WHITE, Color("#4e342e"))
+			t.add_to_group(NEAR_LABEL)
 			t.position = (lab[1] as Vector3) + Vector3(0, 4.4, 0)
 			baked.add_child(t)
 		prop_levels[int(lv)] = baked
@@ -318,9 +353,54 @@ func _build_environment() -> void:
 	add_child(_sun)
 
 
+## V3 바닥(VR-31): 2m 블록 타일, 광장·길·경계는 1m 타일. 타일 크기마다 MultiMesh 하나(색은 타일마다 조금씩 다름).
+## 부딪힘은 예전과 같은 평평한 상자 하나다.
 func _build_ground() -> void:
-	var ground := MeshKit.cylinder(42.0, 0.4, Color("#9ccc65"), Vector3(0, -0.2, 0), -1.0, 48)
-	add_child(ground)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261219
+	var big_x: Array = []
+	var big_c: Array = []
+	var small_x: Array = []
+	var small_c: Array = []
+	var cells := 21   # 반지름 42 → 2m 칸 -21..20
+	for gz in range(-cells, cells):
+		for gx in range(-cells, cells):
+			var cx := gx * 2.0 + 1.0
+			var cz := gz * 2.0 + 1.0
+			if Vector2(cx, cz).length() > 42.5:   # 그 밖은 언덕 칸(같은 2m 격자라 틈이 없다)
+				continue
+			var kinds: Array = []
+			for sub in [Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(-0.5, 0.5), Vector2(0.5, 0.5)]:
+				kinds.append(_ground_kind(Vector2(cx, cz) + sub))
+			var same := true
+			for k in kinds:
+				if k != kinds[0]:
+					same = false
+			if same and kinds[0] != "":
+				big_x.append(Transform3D(Basis.IDENTITY, Vector3(cx, 0, cz)))
+				big_c.append(_ground_color(String(kinds[0]), rng))
+			else:
+				var subs := [Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(-0.5, 0.5), Vector2(0.5, 0.5)]
+				for i in 4:
+					if kinds[i] == "":
+						continue
+					var sp: Vector2 = Vector2(cx, cz) + subs[i]
+					small_x.append(Transform3D(Basis.IDENTITY, Vector3(sp.x, 0, sp.y)))
+					small_c.append(_ground_color(String(kinds[i]), rng))
+	var mat := BlockKit.plastic_glow_vc()
+	var big := MeshKit.multimesh(BlockKit.tile_mesh(2.0, 0.5, 0.1), big_x, big_c)
+	big.material_override = mat
+	big.name = "GroundTiles2"
+	add_child(big)
+	var small := MeshKit.multimesh(BlockKit.tile_mesh(1.0, 0.5, 0.07), small_x, small_c)
+	small.material_override = mat
+	small.name = "GroundTiles1"
+	add_child(small)
+	# 타일 사이 홈 아래 깔판(홈 사이로 하늘색이 비치지 않게)
+	var under := MeshKit.cylinder(52.0, 0.1, Color("#6f8c48"), Vector3(0, -0.16, 0), -1.0, 48)
+	under.name = "GroundUnder"
+	add_child(under)
+	_build_hills(rng)
 	var body := StaticBody3D.new()
 	var cs := CollisionShape3D.new()
 	var sh := BoxShape3D.new()
@@ -331,32 +411,119 @@ func _build_ground() -> void:
 	add_child(body)
 
 
+## 땅 종류: 광장 · 광장 테두리 · 길 · 풀 · ""(섬 밖)
+func _ground_kind(p: Vector2) -> String:
+	var r := p.length()
+	if r > 44.5:
+		return ""
+	if r <= 7.0:
+		return "plaza"
+	if r <= 7.9:
+		return "rim"
+	for to in _roads:
+		var t := Vector2((to as Vector3).x, (to as Vector3).z)
+		var dir := t.normalized()
+		var along := p.dot(dir)
+		if along < 7.0 or along > t.length() - 1.0:
+			continue
+		if absf(p.dot(Vector2(-dir.y, dir.x))) <= 1.6:
+			return "path"
+	return "grass"
+
+
+func _ground_color(kind: String, rng: RandomNumberGenerator) -> Color:
+	var base: Color
+	match kind:
+		"plaza":
+			base = Color("#e8dcc4")
+		"rim":
+			base = Color("#cbb994")
+		"path":
+			base = Color("#d7c7a5")
+		_:
+			base = Color("#9ccc65")
+	var j := rng.randf_range(-0.035, 0.035)
+	return base.lightened(j) if j > 0.0 else base.darkened(-j)
+
+
+## V3 언덕(VR-32): 울타리 밖을 두르는 블록 계단 언덕(1~3층)과 멀리 큰 블록 덩어리.
+## 풀색 한 가지로 칠한다(옆면에 흙이 보이는 풀 블록 무늬는 쓰지 않음, docs/visual/07 §2).
+func _build_hills(rng: RandomNumberGenerator) -> void:
+	var heights := {}
+	for gz in range(-26, 26):
+		for gx in range(-26, 26):
+			var c := Vector2(gx * 2.0 + 1.0, gz * 2.0 + 1.0)
+			var r := c.length()
+			if r <= 42.5 or r > 50.0:
+				continue
+			var a := atan2(c.y, c.x)
+			var wave := 0.5 + 0.5 * sin(a * 5.0 + 0.7) * cos(a * 3.0 - 1.1)
+			heights[Vector2i(gx, gz)] = clampi(int(1.0 + wave * 2.6 + (r - 42.5) / 4.0), 1, 4)
+	var hx: Array = []
+	var hc: Array = []
+	for cell in heights.keys():
+		var h: int = heights[cell]
+		var c := Vector2(cell.x * 2.0 + 1.0, cell.y * 2.0 + 1.0)
+		for k in h:
+			# 네 이웃이 모두 이 층보다 높으면 옆면이 안 보이고, 맨 위가 아니면 윗면도 안 보여서 뺀다(삼각형 절약)
+			if k < h - 1:
+				var hidden := true
+				for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					if int(heights.get(cell + d, 0)) <= k:
+						hidden = false
+				if hidden:
+					continue
+			hx.append(Transform3D(Basis.IDENTITY, Vector3(c.x, float(k + 1) * 0.9, c.y)))
+			var col := Color("#8bc34a").darkened(0.18 - 0.05 * k).lerp(Color("#7cb342"), rng.randf() * 0.4)
+			hc.append(col)
+	var hills := MeshKit.multimesh(BlockKit.tile_mesh(2.0, 0.9, 0.14), hx, hc)
+	hills.material_override = BlockKit.plastic_glow_vc()
+	hills.name = "Hills"
+	hills.set_meta("colors", PackedColorArray(hc))   # 시험용(화면 없는 시험은 인스턴스 색을 읽을 수 없다)
+	add_child(hills)
+	var fx: Array = []
+	var fc: Array = []
+	for i in 14:
+		var a := TAU * float(i) / 14.0 + rng.randf_range(-0.15, 0.15)
+		var r := rng.randf_range(58.0, 70.0)
+		var w := rng.randf_range(8.0, 14.0)
+		var hgt := rng.randf_range(3.0, 8.0)
+		fx.append(Transform3D(Basis.from_scale(Vector3(w, hgt, w * 0.8)).rotated(Vector3.UP, a), Vector3(cos(a) * r, hgt, sin(a) * r)))
+		fc.append(Color("#a9d39a").lerp(Color("#9cc7c9"), rng.randf()))
+	var far := MeshKit.multimesh(BlockKit.tile_mesh(1.0, 1.0, 0.08), fx, fc)
+	far.material_override = BlockKit.plastic_glow_vc()
+	far.name = "FarHills"
+	add_child(far)
+
+
 func _build_plaza() -> void:
-	add_child(MeshKit.cylinder(7.5, 0.1, Color("#e8dcc4"), Vector3(0, 0.03, 0), -1.0, 40))
-	add_child(MeshKit.torus(7.2, 7.6, Color("#cbb994"), Vector3(0, 0.06, 0)))
-	# 지식의 등불
-	add_child(MeshKit.cylinder(1.3, 0.6, Color("#b0bec5"), Vector3(0, 0.3, 0), 1.0, 16))
-	add_child(MeshKit.cylinder(0.25, 3.4, Color("#78909c"), Vector3(0, 2.0, 0), 0.18, 12))
+	var n := Node3D.new()
+	# 지식의 등불: 층층 받침 + 네모 기둥 + 빛나는 블록
+	n.add_child(BlockKit.box(Vector3(2.8, 0.35, 2.8), Color("#b0bec5"), Vector3(0, 0.17, 0)))
+	n.add_child(BlockKit.box(Vector3(2.1, 0.35, 2.1), Color("#c5d0d6"), Vector3(0, 0.52, 0)))
+	n.add_child(BlockKit.box(Vector3(0.5, 3.2, 0.5), Color("#78909c"), Vector3(0, 2.3, 0)))
+	n.add_child(MeshKit.torus(0.8, 0.95, Color("#ffd54f"), Vector3(0, 4.3, 0), 0.5))
+	add_child(BlockKit.bake_blocks(n))
 	MeshKit.static_box(self, Vector3(2.2, 2, 2.2), Vector3(0, 1, 0))
-	_lamp_core = MeshKit.sphere(0.75, Color("#b0bec5"), Vector3(0, 4.3, 0), 0.4, 20)
+	_lamp_core = MeshInstance3D.new()
+	_lamp_core.mesh = BlockKit.edge_box_mesh(Vector3(1.1, 1.1, 1.1), 0.28)
+	_lamp_core.position = Vector3(0, 4.3, 0)
+	_lamp_core.rotation_degrees = Vector3(35, 45, 0)
+	_lamp_core.material_override = MeshKit.mat(Color("#b0bec5"), 0.4)
 	add_child(_lamp_core)
-	add_child(MeshKit.torus(0.8, 0.95, Color("#ffd54f"), Vector3(0, 4.3, 0), 0.5))
 	_lamp_light = OmniLight3D.new()
 	_lamp_light.position = Vector3(0, 4.3, 0)
 	_lamp_light.light_color = Color("#ffe082")
 	add_child(_lamp_light)
 	var label := MeshKit.text3d("지식의 등불", 48, Color("#fff8e1"), Color("#5d4037"))
 	label.position = Vector3(0, 5.6, 0)
+	label.add_to_group(NEAR_LABEL)
 	add_child(label)
 
 
+## 길은 바닥 타일로 그린다(V3). 여기서는 길 선분만 기억한다.
 func _build_road(to: Vector3) -> void:
-	var flat := Vector3(to.x, 0, to.z)
-	var length := flat.length() - 7.0
-	var dir := flat.normalized()
-	var road := MeshKit.box(Vector3(3.2, 0.06, length), Color("#d7c7a5"), dir * (7.0 + length * 0.5) + Vector3(0, 0.02, 0))
-	road.rotation.y = atan2(dir.x, dir.z)
-	add_child(road)
+	_roads.append(Vector3(to.x, 0, to.z) * ((Vector3(to.x, 0, to.z).length() - 3.0) / maxf(0.1, Vector3(to.x, 0, to.z).length())))
 
 
 ## '내 집'으로 가는 문(E5). 작은 오두막 모양이고, 문 앞에서 누르면 내 집 지역으로 간다.
@@ -375,7 +542,7 @@ func _build_home_gate() -> void:
 	n.add_child(MeshKit.cylinder(0.25, 1.0, Color("#a1887f"), d + Vector3(0.9, 3.9, -0.9), -1.0, 8))
 	home_gate = RegionGate.new()
 	home_gate.setup("to_home", "home", "from_town", "내 집에 들어가기")
-	home_gate.custom_model = MeshKit.bake(n)
+	home_gate.custom_model = BlockKit.bake_blocks(n)
 	home_gate.position = HOME_GATE_POS
 	add_child(home_gate)
 	MeshKit.static_box(home_gate, Vector3(3.6, 2.4, 3.4), d + Vector3(0, 1.2, 0))
@@ -423,7 +590,7 @@ func _build_region_gates() -> void:
 		gate.setup("to_" + rid, rid, "from_town", "%s 가기" % Josa.ro(String(r.get("name", rid))))
 		gate.locked_label = "%s 길 (닫힘)" % r.get("name", rid)
 		gate.lock_check = Explore.lock_reason.bind(rid)
-		gate.custom_model = MeshKit.bake(n)
+		gate.custom_model = BlockKit.bake_blocks(n)
 		gate.position = pos
 		gate.rotation.y = atan2(pos.x, pos.z)   # 아치 앞면(+z)이 마을 바깥을, 길은 마을 안쪽을 본다
 		add_child(gate)
@@ -436,8 +603,9 @@ func _build_region_gates() -> void:
 		var rope := Node3D.new()
 		rope.add_child(MeshKit.box(Vector3(3.0, 0.08, 0.08), Color("#a1887f"), Vector3(0, 0.9, 0)))
 		rope.add_child(MeshKit.box(Vector3(3.0, 0.08, 0.08), Color("#a1887f"), Vector3(0, 0.5, 0)))
-		closed.add_child(MeshKit.bake(rope))
+		closed.add_child(BlockKit.bake_blocks(rope))
 		var lock_sign := MeshKit.text3d("발전 %d단계에 열려요" % int(r.get("unlock", {}).get("n", 1)), 28, Color.WHITE, Color("#6d4c41"))
+		lock_sign.add_to_group(NEAR_LABEL)
 		lock_sign.position = Vector3(0, 1.35, 0.1)
 		closed.add_child(lock_sign)
 		gate.add_child(closed)
@@ -463,7 +631,7 @@ func _build_adventure_gate() -> void:
 	adv_gate.setup("to_adv_map", AdventureMapRegion.ID, "from_town", "모험 문 들어가기")
 	adv_gate.locked_label = "모험 문 (닫힘)"
 	adv_gate.lock_check = Adventure.door_lock_reason
-	adv_gate.custom_model = MeshKit.bake(n)
+	adv_gate.custom_model = BlockKit.bake_blocks(n)
 	adv_gate.position = pos
 	adv_gate.rotation.y = atan2(pos.x, pos.z)
 	add_child(adv_gate)
@@ -476,8 +644,9 @@ func _build_adventure_gate() -> void:
 	var rope := Node3D.new()
 	rope.add_child(MeshKit.box(Vector3(3.0, 0.08, 0.08), Color("#a1887f"), Vector3(0, 0.9, 0)))
 	rope.add_child(MeshKit.box(Vector3(3.0, 0.08, 0.08), Color("#a1887f"), Vector3(0, 0.5, 0)))
-	_adv_closed.add_child(MeshKit.bake(rope))
+	_adv_closed.add_child(BlockKit.bake_blocks(rope))
 	var lock_sign := MeshKit.text3d("배움터 1단계에 열려요", 28, Color.WHITE, Color("#5e548e"))
+	lock_sign.add_to_group(NEAR_LABEL)
 	lock_sign.position = Vector3(0, 1.35, 0.1)
 	_adv_closed.add_child(lock_sign)
 	adv_gate.add_child(_adv_closed)
@@ -504,7 +673,7 @@ func _refresh_adv_friends() -> void:
 	var n := Node3D.new()
 	for i in looks.size():
 		n.add_child(AdvBoss.friend_figure(String(looks[i]), Vector3(2.6, 0, -0.4 - 1.3 * i)))
-	_adv_friends = MeshKit.bake(n)
+	_adv_friends = BlockKit.bake(n)   # V4(OD-V09 A): 모양 그대로, 플라스틱 재질
 	_adv_friends.name = "AdvFriends"
 	adv_gate.add_child(_adv_friends)
 
@@ -525,17 +694,15 @@ func refresh_region_gates() -> void:
 
 
 func _build_nature() -> void:
-	# 나무·덤불·울타리는 수가 많아 MultiMesh로 묶는다(드로우콜 약 300 → 7, NFR-02).
+	# 나무·덤불·울타리는 수가 많아 MultiMesh로 묶는다(NFR-02). V3: 둥근 블록 나무 두 모양(둥근 잎·층층 잎), 블록 덤불, 블록 울타리.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 20261216
 	var shadow_x: Array = []
 	var shadow_c: Array = []
 	var trunk_x: Array = []
 	var trunk_c: Array = []
-	var low_x: Array = []
-	var low_c: Array = []
-	var top_x: Array = []
-	var top_c: Array = []
+	var leaf_x := [[], []]
+	var leaf_c := [[], []]
 	var placed := 0
 	var guard := 0
 	while placed < 46 and guard < 600:
@@ -557,22 +724,27 @@ func _build_nature() -> void:
 			continue
 		if _near_region_gate(p, 4.5):   # E7 탐험 지역 입구(같은 방식으로 건너뛴다)
 			continue
-		var b := Basis.from_scale(Vector3.ONE * sc)
+		var turn := Basis(Vector3.UP, a * 2.0)
+		var b := turn.scaled(Vector3.ONE * sc)
 		shadow_x.append(Transform3D(Basis.from_scale(Vector3(sc, 1, sc)), p + Vector3(0, 0.035, 0)))
 		shadow_c.append(Color(0.1, 0.12, 0.1, 0.28))
-		trunk_x.append(Transform3D(b, p + Vector3(0, 0.6 * sc, 0)))
+		trunk_x.append(Transform3D(b, p))
 		trunk_c.append(Color("#8d6e4f"))
-		low_x.append(Transform3D(b, p + Vector3(0, 1.7 * sc, 0)))
-		low_c.append(leaf)
-		top_x.append(Transform3D(b, p + Vector3(0, 2.4 * sc, 0)))
-		top_c.append(leaf.lightened(0.08))
+		var kind := placed % 3 == 2   # 셋 중 하나는 층층 잎
+		leaf_x[1 if kind else 0].append(Transform3D(b, p))
+		leaf_c[1 if kind else 0].append(leaf)
 		placed += 1
 	var blob := MeshKit.cylinder_mesh(1.0, 0.01, -1.0, 20)
 	blob.rings = 1
 	add_child(MeshKit.multimesh(blob, shadow_x, shadow_c, true, true))
-	add_child(MeshKit.multimesh(MeshKit.cylinder_mesh(0.18, 1.2, -1.0, 8), trunk_x, trunk_c))
-	add_child(MeshKit.multimesh(MeshKit.cylinder_mesh(1.0, 1.6, 0.0, 12), low_x, low_c))
-	add_child(MeshKit.multimesh(MeshKit.cylinder_mesh(0.75, 1.3, 0.0, 12), top_x, top_c))
+	var gmat := BlockKit.plastic_glow_vc()
+	var mm := MeshKit.multimesh(_tree_trunk_mesh(), trunk_x, trunk_c)
+	mm.material_override = gmat
+	add_child(mm)
+	for k in 2:
+		var lm := MeshKit.multimesh(_tree_leaf_mesh(k), leaf_x[k], leaf_c[k])
+		lm.material_override = gmat
+		add_child(lm)
 	var bush_x: Array = []
 	var bush_c: Array = []
 	for i in 20:
@@ -591,23 +763,78 @@ func _build_nature() -> void:
 			var bc := Color("#7cc36f").lerp(Color("#5aa65a"), rng.randf())
 			if _near_region_gate(p, 3.5):   # E7: 난수는 그대로 쓰고 자리만 비운다(다른 덤불 자리 유지)
 				continue
-			bush_x.append(Transform3D(Basis.IDENTITY, p + Vector3(0, 0.35, 0)))
+			if _ground_kind(Vector2(p.x, p.z)) == "path":   # V3: 길 타일 위에는 두지 않는다
+				continue
+			bush_x.append(Transform3D(Basis(Vector3.UP, a), p))
 			bush_c.append(bc)
-	var bush_mesh := SphereMesh.new()
-	bush_mesh.radius = 0.55
-	bush_mesh.height = 1.1
-	bush_mesh.radial_segments = 10
-	bush_mesh.rings = 5
-	add_child(MeshKit.multimesh(bush_mesh, bush_x, bush_c))
-	# 울타리
+	var bm := MeshKit.multimesh(_bush_mesh(), bush_x, bush_c)
+	bm.material_override = gmat
+	add_child(bm)
+	# 울타리: 블록 기둥 72개 + 기둥 사이 가로대 72개
 	var post_x: Array = []
 	var post_c: Array = []
+	var rail_x: Array = []
+	var rail_c: Array = []
 	for i in 72:
 		var a := TAU * float(i) / 72.0
-		post_x.append(Transform3D(Basis.IDENTITY, Vector3(cos(a) * 40.5, 0.45, sin(a) * 40.5)))
+		post_x.append(Transform3D(Basis(Vector3.UP, -a), Vector3(cos(a) * 40.5, 0.5, sin(a) * 40.5)))
 		post_c.append(Color("#a1887f"))
-	var post_mesh := BoxMesh.new()
-	post_mesh.size = Vector3(0.18, 0.9, 0.18)
-	add_child(MeshKit.multimesh(post_mesh, post_x, post_c))
-	var rail := MeshKit.torus(40.4, 40.6, Color("#bcaaa4"), Vector3(0, 0.7, 0))
-	add_child(rail)
+		var am := a + TAU / 144.0
+		rail_x.append(Transform3D(Basis(Vector3.UP, -am), Vector3(cos(am) * 40.5, 0.72, sin(am) * 40.5)))
+		rail_c.append(Color("#bcaaa4"))
+	var pm := MeshKit.multimesh(BlockKit.rbox_mesh(Vector3(0.26, 1.0, 0.26), 0.06, 1.0, 1), post_x, post_c)
+	pm.material_override = gmat
+	add_child(pm)
+	var rm := MeshKit.multimesh(BlockKit.rbox_mesh(Vector3(0.14, 0.16, 3.6), 0.05, 1.0, 1), rail_x, rail_c)
+	rm.material_override = gmat
+	add_child(rm)
+
+
+static var _tree_meshes := {}
+
+
+## 나무 줄기(색은 MultiMesh 인스턴스 색).
+static func _tree_trunk_mesh() -> ArrayMesh:
+	if not _tree_meshes.has("trunk"):
+		var n := Node3D.new()
+		n.add_child(BlockKit.box(Vector3(0.42, 1.5, 0.42), Color.WHITE, Vector3(0, 0.75, 0), 0.0, 0.08))
+		_tree_meshes["trunk"] = _baked_mesh(n)
+	return _tree_meshes["trunk"]
+
+
+## 잎 덩어리 두 모양: 0 둥근 잎(큰 블록 + 옆 혹 + 꼭대기), 1 층층 잎(아래가 넓은 세 층).
+## 위쪽 블록은 조금 밝게 칠해 둔다(인스턴스 색과 곱해진다).
+static func _tree_leaf_mesh(kind: int) -> ArrayMesh:
+	var key := "leaf%d" % kind
+	if not _tree_meshes.has(key):
+		var n := Node3D.new()
+		if kind == 0:
+			n.add_child(BlockKit.box(Vector3(1.9, 1.3, 1.9), Color(0.92, 0.92, 0.92), Vector3(0, 2.1, 0), 0.0, 0.3))
+			n.add_child(BlockKit.box(Vector3(1.0, 0.9, 1.0), Color(0.86, 0.86, 0.86), Vector3(0.85, 1.75, 0.3), 0.0, 0.22))
+			n.add_child(BlockKit.box(Vector3(0.9, 0.8, 0.9), Color(0.86, 0.86, 0.86), Vector3(-0.7, 1.8, -0.55), 0.0, 0.2))
+			n.add_child(BlockKit.box(Vector3(1.2, 0.8, 1.2), Color.WHITE, Vector3(-0.1, 2.95, 0.05), 0.0, 0.25))
+		else:
+			n.add_child(BlockKit.box(Vector3(2.1, 0.75, 2.1), Color(0.88, 0.88, 0.88), Vector3(0, 1.65, 0), 0.0, 0.2))
+			n.add_child(BlockKit.box(Vector3(1.5, 0.7, 1.5), Color(0.94, 0.94, 0.94), Vector3(0, 2.35, 0), 0.0, 0.18))
+			n.add_child(BlockKit.box(Vector3(0.9, 0.65, 0.9), Color.WHITE, Vector3(0, 3.0, 0), 0.0, 0.16))
+			n.add_child(BlockKit.box(Vector3(0.36, 0.36, 0.36), Color.WHITE, Vector3(0, 3.45, 0), 0.0, 0.08))
+		_tree_meshes[key] = _baked_mesh(n)
+	return _tree_meshes[key]
+
+
+static func _bush_mesh() -> ArrayMesh:
+	if not _tree_meshes.has("bush"):
+		var n := Node3D.new()
+		n.add_child(BlockKit.box(Vector3(0.9, 0.7, 0.9), Color(0.92, 0.92, 0.92), Vector3(0, 0.35, 0), 0.0, 0.2))
+		n.add_child(BlockKit.box(Vector3(0.6, 0.55, 0.6), Color.WHITE, Vector3(0.45, 0.3, 0.25), 0.0, 0.16))
+		n.add_child(BlockKit.box(Vector3(0.55, 0.5, 0.55), Color(0.86, 0.86, 0.86), Vector3(-0.4, 0.27, -0.2), 0.0, 0.15))
+		_tree_meshes["bush"] = _baked_mesh(n)
+	return _tree_meshes["bush"]
+
+
+static func _baked_mesh(n: Node3D) -> ArrayMesh:
+	var out := BlockKit.bake_blocks(n)
+	var mi := out.get_node("Baked") as MeshInstance3D
+	var m := mi.mesh as ArrayMesh
+	out.free()
+	return m

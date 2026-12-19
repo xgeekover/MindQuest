@@ -17,8 +17,6 @@ func setup(i: int, pos: Vector3) -> void:
 
 
 func _ready() -> void:
-	_base = MeshKit.cylinder(1.3, 0.12, Color("#e0d3bd"), Vector3(0, 0.06, 0), -1.0, 24)
-	add_child(_base)
 	_holder = Node3D.new()
 	add_child(_holder)
 	refresh()
@@ -33,10 +31,14 @@ func refresh() -> void:
 	_built = true
 	_item_id = id
 	UiTheme.clear(_holder)
+	# V3: 받침과 장식을 한 덩어리로 굽는다(자리 하나 = 그리기 1번)
+	var n := Node3D.new()
+	n.add_child(MeshKit.cylinder(1.3, 0.12, Color("#e0d3bd"), Vector3(0, 0.06, 0), -1.0, 24))
 	if id != "":
 		var it := Content.item(id)
 		if not it.is_empty():
-			_holder.add_child(MeshKit.decor_model(String(it["params"].get("model", ""))))
+			n.add_child(MeshKit._decor_parts(String(it["params"].get("model", ""))))
+	_holder.add_child(BlockKit.bake_blocks(n))
 
 
 func interact_point() -> Vector3:
