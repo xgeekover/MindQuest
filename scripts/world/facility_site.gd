@@ -45,7 +45,7 @@ func _build() -> void:
 	_upgrade_node = Node3D.new()
 	_upgrade_node.name = "Upgrades"
 	add_child(_upgrade_node)
-	_sign = MeshKit.text3d(String(facility.get("name", "")), 72, Color.WHITE, _color.darkened(0.45))
+	_sign = MeshKit.name_tag(String(facility.get("name", "")), 72, Color.WHITE, _color.darkened(0.45))   # Q4: 알약 바탕
 	_sign.position = Vector3(0, 7.4, 0)
 	add_child(_sign)
 	_stage_label = MeshKit.text3d("", 44, Color("#fff8ec"), Color("#2b2b3a"))

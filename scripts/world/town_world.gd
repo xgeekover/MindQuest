@@ -152,6 +152,53 @@ func update_near_labels() -> void:
 			continue
 		var d := Vector2(n.global_position.x - pp.x, n.global_position.z - pp.z).length()
 		n.visible = d < LABEL_NEAR
+	spread_labels()
+
+
+## Q4: 화면에서 서로 겹친 이름표(알약 바탕이 있는 것)를 위로 비켜 세운다. 아래에 있는 것부터 자리를 잡는다.
+## 이름표 자리는 처음 자리(meta "base_y")에서 한 칸씩(글자 높이) 최대 3칸까지 올린다.
+func spread_labels() -> void:
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam == null:
+		return
+	var tags: Array = []
+	for n in get_tree().get_nodes_in_group(MeshKit.SCALED_LABEL):
+		var l := n as Label3D
+		if l == null or not l.is_inside_tree() or l.get_node_or_null("Pill") == null or not is_ancestor_of(l):
+			continue
+		if not l.has_meta("base_y"):
+			l.set_meta("base_y", l.position.y)
+		l.position.y = float(l.get_meta("base_y"))
+		if l.is_visible_in_tree() and not cam.is_position_behind(l.global_position):
+			tags.append(l)
+	tags.sort_custom(func(a, b): return cam.unproject_position(a.global_position).y > cam.unproject_position(b.global_position).y)
+	var placed: Array = []
+	for t in tags:
+		var l := t as Label3D
+		var step: float = float(l.font_size) * l.pixel_size * 1.5
+		for k in 4:
+			var r := label_rect(cam, l)
+			var hit := false
+			for pr in placed:
+				if r.intersects(pr):
+					hit = true
+					break
+			if not hit or k == 3:
+				placed.append(r)
+				break
+			l.position.y += step / maxf(0.001, l.global_transform.basis.get_scale().y)
+
+
+## 이름표가 화면에서 차지하는 사각형(대략)
+static func label_rect(cam: Camera3D, l: Label3D) -> Rect2:
+	var w := UiTheme.font("bold").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.font_size).x * l.pixel_size + l.font_size * l.pixel_size
+	var h := float(l.font_size) * l.pixel_size * 1.35
+	var c := l.global_position
+	var right := cam.global_transform.basis.x.normalized()
+	var up := cam.global_transform.basis.y.normalized()
+	var p0 := cam.unproject_position(c - right * w / 2.0 - up * h / 2.0)
+	var p1 := cam.unproject_position(c + right * w / 2.0 + up * h / 2.0)
+	return Rect2(Vector2(minf(p0.x, p1.x), minf(p0.y, p1.y)), (p1 - p0).abs())
 
 
 func refresh_all() -> void:

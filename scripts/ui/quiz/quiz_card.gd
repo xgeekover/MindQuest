@@ -36,6 +36,8 @@ var _done := false
 ## Q1: 보기 카드 아래 턱은 모두 같은 중립색이다. 초록·주황은 정답·오답 표시에만 쓴다(3.3.0 검토 "색의 뜻이 겹침").
 ## 고른 카드는 채움색 + 노란 안쪽 테두리 + 글 앞 ✓. 키보드 포커스는 카드 바깥 고리(UiTheme)라 모양이 다르다.
 const PROMPT_SIZE := 12
+## Q4: 문제 글자 크기(글자 크기 보통·크게·아주 크게). 아주 크게는 크게(기본)의 1.4배 넘게.
+const PROMPT_SIZES := [32, 36, 52]
 const PICK_MARK := "✓ "
 
 
@@ -78,6 +80,7 @@ func _build() -> void:
 	prompt_row.add_theme_stylebox_override("panel", psb)
 	add_child(prompt_row)
 	var prompt := UiTheme.label(String(q.get("prompt", "")), PROMPT_SIZE, "ink", "bold")
+	prompt.add_theme_font_size_override("font_size", prompt_font_size())
 	prompt.name = "QuestionText"
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -223,6 +226,10 @@ func _build_choice(area: VBoxContainer) -> void:
 			b.disabled = true
 		grid.add_child(b)
 		choice_buttons.append(b)
+
+
+static func prompt_font_size() -> int:
+	return int(PROMPT_SIZES[clampi(Settings.font_scale_index, 0, 2)])
 
 
 ## Q4: i번 보기 그림 이름(없으면 "")

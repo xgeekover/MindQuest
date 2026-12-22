@@ -108,9 +108,11 @@ static func focus_ring(p: Dictionary) -> StyleBoxFlat:
 	var f := StyleBoxFlat.new()
 	f.draw_center = false
 	f.border_color = p["accent"] if keyboard_focus else Color(0, 0, 0, 0)
-	f.set_border_width_all(5 if _contrast() else 4)
-	f.set_corner_radius_all(20)
-	f.set_expand_margin_all(7.0)
+	# Q4: 고대비에서는 굵은 고리를 버튼 테두리와 틈을 두고 바깥에 그려 겹 테두리로 보이게 한다
+	# (고른 보기 = 안쪽 굵은 테두리 + ✓, 정답 = ✓ 채움, 오답 = ✗ 테두리와 모양이 다르다).
+	f.set_border_width_all(6 if _contrast() else 4)
+	f.set_corner_radius_all(22 if _contrast() else 20)
+	f.set_expand_margin_all(11.0 if _contrast() else 7.0)
 	# 테마가 여러 개 살아 있다(마을·지역마다). 약한 참조로 들고, 테마가 사라지면 같이 빠진다.
 	_focus_boxes.append(weakref(f))
 	return f

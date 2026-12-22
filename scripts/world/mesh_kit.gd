@@ -83,11 +83,34 @@ static func static_box(parent: Node3D, size: Vector3, pos: Vector3) -> StaticBod
 	return body
 
 
+## Q4: 큰 글자 설정을 월드 글자(이름표·간판)에도 준다. 보통·크게·아주 크게 = 0.9·1.0·1.3배.
+const LABEL_SCALES := [0.9, 1.0, 1.3]
+const SCALED_LABEL := "mq_scaled_label3d"
+static var _pill_tex: ImageTexture
+
+
+static func label_scale() -> float:
+	return float(LABEL_SCALES[clampi(Settings.font_scale_index, 0, 2)])
+
+
+## 글자 크기 설정이 바뀌면 살아 있는 월드 글자를 모두 다시 맞춘다(main이 부른다).
+static func rescale_labels(tree: SceneTree) -> void:
+	if tree == null:
+		return
+	for n in tree.get_nodes_in_group(SCALED_LABEL):
+		var l := n as Label3D
+		if l != null:
+			l.font_size = int(round(float(l.get_meta("base_font", l.font_size)) * label_scale()))
+			fit_pill(l)
+
+
 static func text3d(text: String, size: int = 64, color: Color = Color.WHITE, outline: Color = Color("#2B2B3A")) -> Label3D:
 	var l := Label3D.new()
 	l.text = text
 	l.font = UiTheme.font("bold")
-	l.font_size = size
+	l.set_meta("base_font", size)
+	l.add_to_group(SCALED_LABEL)
+	l.font_size = int(round(size * label_scale()))
 	l.pixel_size = 0.01
 	l.modulate = color
 	l.outline_modulate = outline
@@ -97,6 +120,49 @@ static func text3d(text: String, size: int = 64, color: Color = Color.WHITE, out
 	l.render_priority = 10
 	l.double_sided = true
 	return l
+
+
+## Q4: 알약 바탕을 깐 이름표(밝은 땅·하늘 위에서도 글자가 읽히게). 바탕은 글자 폭에 맞춰 늘어난다.
+static func name_tag(text: String, size: int = 40, color: Color = Color.WHITE, outline: Color = Color("#2b2b3a")) -> Label3D:
+	var l := text3d(text, size, color, outline)
+	var s := Sprite3D.new()
+	s.name = "Pill"
+	s.texture = _pill_texture()
+	s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	s.no_depth_test = true
+	s.render_priority = 9
+	s.shaded = false
+	s.double_sided = true
+	s.modulate = Color(0.10, 0.10, 0.16, 0.62)
+	l.add_child(s)
+	fit_pill(l)
+	return l
+
+
+## 이름표 바탕 크기를 글자 폭에 맞춘다(글자가 바뀌거나 크기 설정이 바뀌면 다시 부른다)
+static func fit_pill(l: Label3D) -> void:
+	var s := l.get_node_or_null("Pill") as Sprite3D
+	if s == null:
+		return
+	s.visible = l.text != ""
+	var w := UiTheme.font("bold").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.font_size).x
+	var h := float(l.font_size) * 1.35
+	s.pixel_size = l.pixel_size
+	s.scale = Vector3((w + l.font_size * 0.9) / 64.0, h / 32.0, 1.0)
+
+
+static func _pill_texture() -> ImageTexture:
+	if _pill_tex != null:
+		return _pill_tex
+	var img := Image.create(64, 32, false, Image.FORMAT_RGBA8)
+	for y in 32:
+		for x in 64:
+			# 반지름 16인 둥근 끝
+			var cx := clampf(float(x) + 0.5, 16.0, 48.0)
+			var d := Vector2(float(x) + 0.5 - cx, float(y) + 0.5 - 16.0).length()
+			img.set_pixel(x, y, Color(1, 1, 1, clampf(16.0 - d, 0.0, 1.0)))
+	_pill_tex = ImageTexture.create_from_image(img)
+	return _pill_tex
 
 
 static var _blob_mats := {}
