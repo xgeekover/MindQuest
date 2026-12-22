@@ -26,6 +26,10 @@ const SUBJECT_NAMES := ["수학", "디지털", "과학", "섞기"]
 
 ## 내 섬 개수(ADR-012의 종류별 12개와 같음). 가득 차면 아이가 지울 섬을 고른다(자동 삭제 없음).
 const MAX_MAPS := 12
+## M5 나누기: 받은 섬 한도, 친구 섬 처음 깨기 보상(코인)·하루 횟수(§7, OD-M08 A)
+const MAX_RECEIVED := 30
+const FRIEND_COINS := 10
+const FRIEND_DAILY := 3
 ## 채우기 상자 한 번에 바꿀 수 있는 칸
 const MAX_FILL := 4096
 ## 되돌리기 횟수(내 집 배치와 같음)

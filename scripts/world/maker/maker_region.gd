@@ -36,6 +36,7 @@ var _pieces_node: Node3D
 var play: MakerPlay
 var play_mode := ""
 var play_result: Dictionary = {}
+var friend: Dictionary = {}     # 놀고 있는 친구 섬(같은 컴퓨터·받은 섬, M5). 비어 있으면 내 섬.
 var _play_from := "edit"
 var _warn_node: Node3D
 var block_id := "grass"
@@ -131,9 +132,15 @@ func on_enter(gate: String = "") -> void:
 	super.on_enter(gate)
 	if ui:
 		ui.visible = true
+	var w := get_window()
+	if w and not w.files_dropped.is_connected(_on_files_dropped):
+		w.files_dropped.connect(_on_files_dropped)
 
 
 func on_exit() -> void:
+	var w := get_window()
+	if w and w.files_dropped.is_connected(_on_files_dropped):
+		w.files_dropped.disconnect(_on_files_dropped)
 	if play:
 		stop_play()
 	if screen == "edit":
@@ -224,6 +231,7 @@ func _close_map() -> void:
 	land = null
 	map = null
 	map_id = ""
+	friend = {}
 	_ghost.visible = false
 	_corner.visible = false
 	_clear_warn()
@@ -685,7 +693,17 @@ func _on_play_finished(res: Dictionary) -> void:
 			var err := save()
 			play.say("완성! 이제 이 섬은 놀 수 있는 섬이에요. %s" % stars if err == "" else err, 8.0)
 		_:
-			play.say("섬을 끝까지 갔어요! %s" % stars, 8.0)
+			if friend.is_empty():
+				play.say("섬을 끝까지 갔어요! %s" % stars, 8.0)
+			else:
+				var coins: int = Maker.reward_friend(String(friend.get("hash", "")))
+				play_result["coins"] = coins
+				if coins > 0:
+					play.say("친구 섬을 처음 끝까지 갔어요! 코인 %d개를 받았어요. %s" % [coins, stars], 8.0)
+				elif coins < 0:
+					play.say("친구 섬을 끝까지 갔어요! 오늘 받을 수 있는 친구 섬 코인은 다 받았어요. 다른 날 다시 깨면 받아요. %s" % stars, 8.0)
+				else:
+					play.say("친구 섬을 끝까지 갔어요! %s" % stars, 8.0)
 
 
 ## 완성하기: 도달 검사 → 처음부터 깨기
@@ -704,6 +722,65 @@ func play_map(id: String) -> String:
 	_play_from = "list"
 	screen = "list"
 	return start_play("play")
+
+
+# ================================================================ 나누기(M5)
+
+## 친구 섬 놀기(같은 컴퓨터·받은 섬). 읽기만: 고치거나 저장하지 않는다.
+func play_friend(key: String) -> String:
+	var e := {}
+	for f in Maker.friend_islands() + Maker.received_islands():
+		if String(f["key"]) == key:
+			e = f
+	if e.is_empty():
+		return "이 섬은 열 수 없어요."
+	var fresh: Dictionary = Maker.recheck(String(e["path"]))   # 놀기 직전 그 파일만 다시 검사
+	if not fresh["ok"] or String(fresh["hash"]) != String(e["hash"]):
+		return "이 섬은 열 수 없어요."
+	if map != null:
+		save_if_dirty()
+	_open("", fresh["map"])
+	friend = {"key": key, "hash": String(e["hash"]), "slot": int(e.get("slot", 0))}
+	_play_from = "list"
+	screen = "list"
+	return start_play("play")
+
+
+## 섬 파일 여러 개 가져오기. 아이에게 보일 글(한 줄씩).
+func import_paths(paths: Array) -> String:
+	return "\n".join(PackedStringArray(Maker.import_files(paths)))
+
+
+func _on_files_dropped(files: PackedStringArray) -> void:
+	if not is_current() or screen != "list":
+		return
+	var msg := import_paths(Array(files))
+	ui.list_tab = "friends"
+	ui.show_list()
+	ui.set_list_note(msg)
+
+
+func is_current() -> bool:
+	var host := get_parent()
+	return host != null and host.get("current") == self
+
+
+## 완성한 내 섬을 섬 파일로(아이가 고른 곳). 성공하면 "".
+func export_map(id: String, path: String) -> String:
+	return Maker.export_to(id, path)
+
+
+func open_import_dialog() -> void:
+	MakerShare.open_import(ui, func(paths: PackedStringArray):
+		ui.list_tab = "friends"
+		ui.show_list()
+		ui.set_list_note(import_paths(Array(paths))))
+
+
+func open_export_dialog(id: String) -> void:
+	MakerShare.open_export(ui, "%s.mqisle" % Maker.title_of(Maker.entry(id)), func(path: String):
+		var err := export_map(id, path)
+		ui.set_list_note("섬 파일을 저장했어요. 친구에게 이 파일을 주면 '섬 파일 가져오기'로 놀 수 있어요." if err == "" else err))
 
 
 func _show_warn(cells: Array) -> void:
@@ -734,7 +811,7 @@ func warn_count() -> int:
 
 ## 지금 섬을 저장한다. 성공하면 "".
 func save() -> String:
-	if map == null:
+	if map == null or not friend.is_empty():
 		return ""
 	var err: String = Maker.save_map(map_id, map)
 	if err == "":

@@ -10,6 +10,9 @@ extends RefCounted
 
 const MAX_UP := 2
 const MIN_Y := 1
+## 한 번 검사에서 찾는 설 자리 수 한도(큰 흐림이·순간이동 문마다 다시 찾으므로 합친 수). 넘으면 "너무 복잡한 섬"으로
+## 거절한다(받은 섬 파일을 조작해 검사를 오래 끌지 못하게, M5 보안 리뷰). 64×64 섬을 여러 층으로 꽉 채워도 한 번 찾기는 약 5만 칸.
+const NODE_BUDGET := 400000
 
 
 ## 놀이 판과 같은 보이지 않는 벽(섬 둘레 바로 밖 줄, 1층부터 꼭대기까지)
@@ -36,8 +39,9 @@ static func box(size: int) -> Array:
 
 
 ## 시작에서 닿는 설 자리. 순간이동 문 한쪽에 닿으면 다른 쪽에서도 찾는다(되풀이).
-static func reach_all(land: LandData, start: Vector3i, portals: Array, size: int) -> Dictionary:
+static func reach_all(land: LandData, start: Vector3i, portals: Array, size: int, spent: Dictionary = {}) -> Dictionary:
 	var seen := IslandReach.reach(land, start, MAX_UP, MIN_Y, box(size))
+	spent["n"] = int(spent.get("n", 0)) + seen.size()
 	var tried := {}
 	var more := true
 	while more:
@@ -48,7 +52,9 @@ static func reach_all(land: LandData, start: Vector3i, portals: Array, size: int
 				var to: Vector3i = pr[1 - i]
 				if seen.has(from) and not seen.has(to) and not tried.has(to):
 					tried[to] = true
-					seen.merge(IslandReach.reach(land, to, MAX_UP, MIN_Y, box(size)))
+					var more_seen := IslandReach.reach(land, to, MAX_UP, MIN_Y, box(size))
+					spent["n"] = int(spent.get("n", 0)) + more_seen.size()
+					seen.merge(more_seen)
 					seen[to] = true
 					more = true
 	return seen
@@ -96,7 +102,8 @@ static func analyze(m: MakerMap, types: BlockTypes) -> Dictionary:
 		closed[i] = true
 		for c in gate_cells(gates[i]):
 			land.blockers[c] = true
-	var seen := reach_all(land, start, portals, m.size)
+	var spent := {"n": 0}
+	var seen := reach_all(land, start, portals, m.size, spent)
 	var changed := true
 	while changed:
 		changed = false
@@ -114,7 +121,10 @@ static func analyze(m: MakerMap, types: BlockTypes) -> Dictionary:
 					land.blockers.erase(c)
 				changed = true
 		if changed:
-			seen = reach_all(land, start, portals, m.size)
+			if int(spent["n"]) > NODE_BUDGET:
+				problems.append("섬이 너무 복잡해서 끝까지 살펴보지 못했어요. 큰 흐림이나 순간이동 문을 줄여 보세요.")
+				return {"ok": false, "problems": problems, "unreach": []}
+			seen = reach_all(land, start, portals, m.size, spent)
 	var unreach: Array = []
 	if not seen.has(goal):
 		unreach.append(goal)

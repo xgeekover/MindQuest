@@ -14,6 +14,7 @@ var new_ground := MakerCatalog.GROUND_FLAT
 var new_subject := 3
 var new_title: Array = [0, 0, 0]
 var _confirm_delete := ""
+var list_tab := "mine"       # 목록 판: mine(내 섬) · friends(친구 섬: 같은 컴퓨터·받은 섬, M5)
 var _msg: Label
 var _title_label: Label
 var _tool_btns := {}
@@ -73,38 +74,119 @@ func _center_panel(w: float) -> VBoxContainer:
 
 func show_list() -> void:
 	_reset()
-	var v := _center_panel(760)
+	var v := _center_panel(820)
 	v.name = "MakerList"
 	var head := UiTheme.hbox(12)
 	head.add_child(UiTheme.title("모험 섬 공방", 34))
 	head.add_child(UiTheme.spacer())
-	head.add_child(UiTheme.pill("내 섬 %d/%d" % [Maker.count(), MakerCatalog.MAX_MAPS], "primary"))
+	for t in [["mine", "내 섬 %d/%d" % [Maker.count(), MakerCatalog.MAX_MAPS]], ["friends", "친구 섬"]]:
+		var tab_id := String(t[0])
+		var go := func():
+			list_tab = tab_id
+			_confirm_delete = ""
+			show_list()
+		var tb: Button = UiTheme.button(String(t[1]), go, -2) if list_tab == tab_id else UiTheme.ghost_button(String(t[1]), go, -2)
+		tb.name = "ListTab_" + tab_id
+		head.add_child(tb)
 	v.add_child(head)
-	v.add_child(UiTheme.label("탐험에서 얻은 블록으로 나만의 탐험 섬을 만들어요.", 0, "ink_soft"))
 	var rows := UiTheme.vbox(8)
 	rows.name = "MakerRows"
-	var list: Array = Maker.list()
-	if list.is_empty():
-		rows.add_child(UiTheme.label("아직 만든 섬이 없어요. 새 섬을 만들어 보세요!", 2))
-	for e in list:
-		rows.add_child(_row(e))
+	if list_tab == "friends":
+		_friend_rows(v, rows)
+	else:
+		v.add_child(UiTheme.label("탐험에서 얻은 블록으로 나만의 탐험 섬을 만들어요.", 0, "ink_soft"))
+		var list: Array = Maker.list()
+		if list.is_empty():
+			rows.add_child(UiTheme.label("아직 만든 섬이 없어요. 새 섬을 만들어 보세요!", 2))
+		for e in list:
+			rows.add_child(_row(e))
 	v.add_child(UiTheme.scroll(rows, 330))
 	_list_note = UiTheme.label("", 0, "ink_soft")
 	_list_note.name = "MakerListNote"
 	_list_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(_list_note)
 	var foot := UiTheme.hbox(12)
-	var mk := UiTheme.button("새 섬 만들기", func(): region.show_new(), 2)
-	mk.name = "NewIsland"
-	mk.disabled = not Maker.can_create()
-	foot.add_child(mk)
+	if list_tab == "friends":
+		var imp := UiTheme.button("섬 파일 가져오기", func(): region.open_import_dialog(), 2)
+		imp.name = "ImportIsland"
+		foot.add_child(imp)
+	else:
+		var mk := UiTheme.button("새 섬 만들기", func(): region.show_new(), 2)
+		mk.name = "NewIsland"
+		mk.disabled = not Maker.can_create()
+		foot.add_child(mk)
 	foot.add_child(UiTheme.spacer())
 	var back := UiTheme.ghost_button("마을로", func(): region.go_town())
 	back.name = "GoTown"
 	foot.add_child(back)
 	v.add_child(foot)
-	if not Maker.can_create() and Maker.count() >= MakerCatalog.MAX_MAPS:
+	if list_tab == "mine" and not Maker.can_create() and Maker.count() >= MakerCatalog.MAX_MAPS:
 		_list_note.text = "섬은 %d개까지 만들 수 있어요. 하나를 지우면 새로 만들 수 있어요." % MakerCatalog.MAX_MAPS
+
+
+func set_list_note(text: String) -> void:
+	if _list_note:
+		_list_note.text = text
+
+
+## 친구 섬 판: 같은 컴퓨터의 다른 저장 칸 완성 섬(읽기만) + 받은 섬(파일로 가져온 섬)
+func _friend_rows(v: VBoxContainer, rows: VBoxContainer) -> void:
+	v.add_child(UiTheme.label("친구가 만든 섬을 놀아요. 처음 끝까지 가면 코인 %d개(하루 %d번까지). 섬 파일을 창에 끌어 놓아도 돼요." % [MakerCatalog.FRIEND_COINS, MakerCatalog.FRIEND_DAILY], -2, "ink_soft"))
+	var same: Array = Maker.friend_islands()
+	rows.add_child(UiTheme.label("같은 컴퓨터 친구 섬", 0, "ink", "bold"))
+	if same.is_empty():
+		rows.add_child(UiTheme.label("다른 저장 칸에 완성한 섬이 아직 없어요.", -2, "ink_soft"))
+	for e in same:
+		rows.add_child(_friend_row(e, "%d번 칸 친구의 섬" % int(e["slot"]), false))
+	var recv: Array = Maker.received_islands()
+	rows.add_child(UiTheme.label("받은 섬 %d/%d" % [Maker.received_count(), MakerCatalog.MAX_RECEIVED], 0, "ink", "bold"))
+	if recv.is_empty():
+		rows.add_child(UiTheme.label("친구가 준 섬 파일을 '섬 파일 가져오기'로 가져와요.", -2, "ink_soft"))
+	for e in recv:
+		rows.add_child(_friend_row(e, "친구가 만든 섬", true))
+
+
+func _friend_row(e: Dictionary, who: String, can_delete: bool) -> Control:
+	var key := String(e["key"])
+	var card := UiTheme.card("bg2", 10)
+	card.name = "Friend_" + key.replace(":", "_")
+	var h := UiTheme.hbox(10)
+	card.add_child(h)
+	var info := UiTheme.vbox(2)
+	info.add_child(UiTheme.label(String(e["title"]), 2, "ink", "bold"))
+	var m: MakerMap = e["map"]
+	var size_i := MakerCatalog.size_index(m.size)
+	var sub := "%s · %s · %s" % [who, MakerCatalog.SIZE_NAMES[maxi(size_i, 0)], MakerCatalog.SUBJECT_NAMES[clampi(m.subject, 0, 3)]]
+	if Game.state.maker.played(String(e["hash"])):
+		sub += " · 깼어요"
+	info.add_child(UiTheme.label(sub, -2, "ink_soft"))
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(info)
+	if _confirm_delete == key:
+		h.add_child(UiTheme.label("정말 지울까요?", 0, "danger"))
+		var yes := UiTheme.color_button("지우기", UiTheme.c("danger"), func():
+			_confirm_delete = ""
+			Maker.delete_received(String(e["hash"]))
+			show_list())
+		yes.name = "ConfirmDelete"
+		h.add_child(yes)
+		h.add_child(UiTheme.ghost_button("그만두기", func():
+			_confirm_delete = ""
+			show_list()))
+		return card
+	var pl := UiTheme.color_button("놀기", UiTheme.c("success"), func():
+		var why := region.play_friend(key)
+		if why != "" and _list_note:
+			_list_note.text = why)
+	pl.name = "PlayFriend"
+	h.add_child(pl)
+	if can_delete:
+		var del := UiTheme.ghost_button("지우기", func():
+			_confirm_delete = key
+			show_list())
+		del.name = "DeleteFriend"
+		h.add_child(del)
+	return card
 
 
 func _row(e: Dictionary) -> Control:
@@ -142,6 +224,9 @@ func _row(e: Dictionary) -> Control:
 				_list_note.text = why)
 		pl.name = "Play_" + id
 		h.add_child(pl)
+		var ex := UiTheme.ghost_button("파일로", func(): region.open_export_dialog(id))
+		ex.name = "Export_" + id
+		h.add_child(ex)
 	if not broken:
 		var open := UiTheme.button("열기", func():
 			var why := region.open_map(id)

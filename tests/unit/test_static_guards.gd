@@ -69,6 +69,9 @@ func test_no_creation_export() -> void:
 		for pair in _code_lines(f):
 			if f == "res://scripts/infra/photo_store.gd" and (pair[1] as String).contains("save_jpg_to_buffer("):
 				continue
+			# 예외 둘(공방 M5, OD-M03 A): 완성한 공방 섬(.mqisle, 번호만 있는 형식)을 파일로 주고받는 고르기 창은 이 스크립트에만.
+			if f == "res://scripts/world/maker/maker_share.gd" and (pair[1] as String).contains("FileDialog"):
+				continue
 			for api in ["FileDialog", "save_png", "save_jpg", "save_webp", "save_to_wav", "OS.shell_open"]:
 				if (pair[1] as String).contains(api):
 					hits.append("%s:%d %s" % [f, pair[0], api])
