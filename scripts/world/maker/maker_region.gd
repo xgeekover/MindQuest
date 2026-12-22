@@ -698,8 +698,12 @@ func _on_play_finished(res: Dictionary) -> void:
 			else:
 				var coins: int = Maker.reward_friend(String(friend.get("hash", "")))
 				play_result["coins"] = coins
-				play.say(("친구 섬을 처음 끝까지 갔어요! 코인 %d개를 받았어요. %s" % [coins, stars]) if coins > 0
-					else "친구 섬을 끝까지 갔어요! %s" % stars, 8.0)
+				if coins > 0:
+					play.say("친구 섬을 처음 끝까지 갔어요! 코인 %d개를 받았어요. %s" % [coins, stars], 8.0)
+				elif coins < 0:
+					play.say("친구 섬을 끝까지 갔어요! 오늘 받을 수 있는 친구 섬 코인은 다 받았어요. 다른 날 다시 깨면 받아요. %s" % stars, 8.0)
+				else:
+					play.say("친구 섬을 끝까지 갔어요! %s" % stars, 8.0)
 
 
 ## 완성하기: 도달 검사 → 처음부터 깨기
@@ -730,9 +734,12 @@ func play_friend(key: String) -> String:
 			e = f
 	if e.is_empty():
 		return "이 섬은 열 수 없어요."
+	var fresh: Dictionary = Maker.recheck(String(e["path"]))   # 놀기 직전 그 파일만 다시 검사
+	if not fresh["ok"] or String(fresh["hash"]) != String(e["hash"]):
+		return "이 섬은 열 수 없어요."
 	if map != null:
 		save_if_dirty()
-	_open("", e["map"])
+	_open("", fresh["map"])
 	friend = {"key": key, "hash": String(e["hash"]), "slot": int(e.get("slot", 0))}
 	_play_from = "list"
 	screen = "list"
@@ -741,11 +748,7 @@ func play_friend(key: String) -> String:
 
 ## 섬 파일 여러 개 가져오기. 아이에게 보일 글(한 줄씩).
 func import_paths(paths: Array) -> String:
-	var lines: Array = []
-	for p in paths:
-		var r: Dictionary = Maker.import_file(String(p))
-		lines.append(String(r["message"]))
-	return "\n".join(PackedStringArray(lines))
+	return "\n".join(PackedStringArray(Maker.import_files(paths)))
 
 
 func _on_files_dropped(files: PackedStringArray) -> void:

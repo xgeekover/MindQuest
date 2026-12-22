@@ -2,7 +2,8 @@ class_name MakerSlice
 extends StateSlice
 ## maker: 공방 섬 목록(M1, docs/maker/PLAN_MAKER.md §5.2, ADR-018 같은 버전 안 새 키).
 ## {"maps": [{"id", "size", "ground", "subject", "title": [a, b, c], "cleared", "created", "updated"}], "counter": int,
-##  "played": {친구 섬 내용 해시: true}(M5 처음 깬 친구 섬), "reward": {"day": "YYYY-MM-DD", "n": 그날 받은 횟수}}
+##  "played": {친구 섬 내용 해시: true}(M5 끝까지 간 친구 섬), "paid": {해시: true}(코인을 받은 섬),
+##  "reward": {"day": "YYYY-MM-DD", "n": 그날 받은 횟수}}
 ## 섬 블록과 거리는 세이브가 아니라 슬롯 폴더 maker/ 의 파일에 있다(MakerStore).
 ## 읽기는 빈 키를 만들지 않는다(3.2.0 세이브를 그대로 둔다). 쓸 때만 만든다. 모르는 하위 키는 지우지 않는다.
 
@@ -88,11 +89,29 @@ func played(h: String) -> bool:
 	return typeof(p) == TYPE_DICTIONARY and bool(p.get(h, false))
 
 
-func mark_played(h: String) -> void:
+func mark_played(h: String, keep: int = 500) -> void:
+	_mark("played", h, keep)
+
+
+## 코인을 받은 친구 섬(처음 깨기 보상은 섬마다 한 번)
+func paid(h: String) -> bool:
+	var p = _doc().get("paid")
+	return typeof(p) == TYPE_DICTIONARY and bool(p.get(h, false))
+
+
+func mark_paid(h: String, keep: int = 500) -> void:
+	_mark("paid", h, keep)
+
+
+## 해시 표에 적는다. keep개를 넘으면 먼저 적은 것부터 지운다.
+func _mark(key: String, h: String, keep: int) -> void:
 	var m := _w()
-	if typeof(m.get("played")) != TYPE_DICTIONARY:
-		m["played"] = {}
-	m["played"][h] = true
+	if typeof(m.get(key)) != TYPE_DICTIONARY:
+		m[key] = {}
+	var d: Dictionary = m[key]
+	d[h] = true
+	while d.size() > maxi(1, keep):
+		d.erase(d.keys()[0])
 
 
 ## 오늘 받은 친구 섬 보상 횟수

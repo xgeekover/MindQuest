@@ -163,14 +163,19 @@ func test_01_same_pc_friend() -> void:
 
 func test_02_daily_limit() -> void:
 	var c0 := Game.coins()
-	var got := 0
+	var res: Array = []
 	for i in 4:
-		got += Maker.reward_friend(("%064x" % (i + 1)))
-	# 오늘 이미 하나(10) 받았으므로 둘 더 받고 넷째·다섯째는 없음
-	eq(got, MakerCatalog.FRIEND_COINS * 2, "하루 3번까지")
-	eq(Game.coins(), c0 + got)
-	eq(Maker.reward_friend("%064x" % 1), 0, "같은 섬 다시는 없음")
+		res.append(Maker.reward_friend("%064x" % (i + 1)))
+	# 오늘 이미 하나(10) 받았으므로 둘 더 받고, 넷째·다섯째는 한도(-1)
+	eq(res, [MakerCatalog.FRIEND_COINS, MakerCatalog.FRIEND_COINS, -1, -1], "하루 3번까지")
+	eq(Game.coins(), c0 + MakerCatalog.FRIEND_COINS * 2)
+	eq(Maker.reward_friend("%064x" % 1), 0, "받은 섬은 다시 없음")
+	ok(Game.state.maker.played("%064x" % 3) and not Game.state.maker.paid("%064x" % 3), "한도 날 깬 섬은 아직 안 받음(다른 날 받음)")
 	eq(Maker.reward_friend("not-a-hash"), 0)
+	# 기록은 500개까지만
+	for i in 520:
+		Game.state.maker.mark_played("%064x" % (5000 + i), Maker.PLAYED_KEEP)
+	ok(not Game.state.maker.played("%064x" % 5000) and Game.state.maker.played("%064x" % 5519), "오래된 기록부터 지움")
 
 
 func test_03_export_import() -> void:
@@ -186,6 +191,10 @@ func test_03_export_import() -> void:
 	ok(r.export_map(draft, out_dir.path_join("draft.mqisle")) != "", "미완성은 못 내보냄")
 	eq(r.export_map(mine, out_dir.path_join("mine")), "", "확장자는 붙여 줌")
 	ok(FileAccess.file_exists(out_dir.path_join("mine.mqisle")))
+	ok(not FileAccess.file_exists(out_dir.path_join("mine.mqisle.tmp")), "임시 파일 없음")
+	ok(r.export_map(mine, out_dir.path_join("mine")).contains("벌써 있어요"), "붙여 준 이름은 덮어쓰지 않음")
+	ok(r.export_map(mine, Game.repository.maker_store().path_for(2, "isle_009")).contains("저장 폴더"), "게임 저장 폴더 안은 안 됨")
+	ok(not Maker.import_file("\\\\server\\share\\a.mqisle")["ok"], "네트워크 공유 경로")
 	# 내 섬 파일은 받은 섬으로 안 들어옴
 	ok(Maker.import_file(out_dir.path_join("mine.mqisle"))["message"].contains("내가 만든 섬"))
 	# 친구 섬 파일 가져오기
@@ -204,6 +213,7 @@ func test_03_export_import() -> void:
 	_write(out_dir.path_join("broken.mqisle"), broken)
 	ok(Maker.import_file(out_dir.path_join("broken.mqisle"))["message"].contains("망가졌어요"), "확인값 틀림")
 	var unfinished: Dictionary = Maker.load_map(draft)
+	(unfinished["map"] as MakerMap).title = [6, 6, 6]   # 내 섬과 다른 내용(내 섬 검사가 먼저라)
 	_write(out_dir.path_join("draft2.mqisle"), MakerCodec.encode(unfinished["map"]))
 	ok(Maker.import_file(out_dir.path_join("draft2.mqisle"))["message"].contains("완성하지 않은 섬"), "미완성 섬")
 	var big := PackedByteArray()
@@ -212,6 +222,12 @@ func test_03_export_import() -> void:
 	ok(Maker.import_file(out_dir.path_join("big.mqisle"))["message"].contains("너무 크거나"), "너무 큼")
 	ok(not Maker.import_file(out_dir.path_join("none.mqisle"))["ok"], "없는 파일")
 	eq(Maker.received_count(), 1, "거절한 것은 안 들어옴")
+	var many: Array = []
+	for i in 12:
+		many.append(out_dir.path_join("x.txt"))
+	var lines: Array = Maker.import_files(many)
+	eq(lines.size(), Maker.IMPORT_BATCH + 1)
+	ok(String(lines[-1]).contains("한 번에 10개"), "한 번에 10개까지")
 
 
 func test_04_received_play_and_delete() -> void:
