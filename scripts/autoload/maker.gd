@@ -175,3 +175,150 @@ func delete_map(id: String) -> bool:
 	Game.mark_dirty()
 	Game.save_now()
 	return true
+
+
+# ================================================================ 나누기(M5, §6, OD-M02·M03 A)
+
+## 섬 파일(바이트)을 엄격히 검사한다. {"ok", "map", "message"}
+## 받는 것: 512KB 이하, 형식·확인값 맞음(MakerCodec), 거리 규칙(MakerRules.check_all), 도달 검사(MakerReach), 완성 표시.
+## 실행되는 것이 없는 번호 형식이라 글자·스크립트가 들어갈 자리가 없다.
+func check_island(bytes: PackedByteArray) -> Dictionary:
+	var no := func(msg: String) -> Dictionary: return {"ok": false, "map": null, "message": msg}
+	if bytes.is_empty() or bytes.size() > MakerCodec.MAX_FILE:
+		return no.call("섬 파일이 아니거나 너무 커요.")
+	var d := MakerCodec.decode(bytes, types())
+	if not d["ok"]:
+		return no.call("섬 파일이 아니거나 망가졌어요.")
+	var m: MakerMap = d["map"]
+	if not m.cleared:
+		return no.call("완성하지 않은 섬이에요. 만든 친구가 '완성하기'로 깬 섬만 놀 수 있어요.")
+	if not MakerRules.check_all(m, types()).is_empty():
+		return no.call("규칙에 맞지 않는 거리가 있는 섬이에요.")
+	if not MakerReach.analyze(m, types())["ok"]:
+		return no.call("끝까지 갈 수 없는 섬이에요.")
+	return {"ok": true, "map": m, "message": ""}
+
+
+## 내 섬 파일들의 내용 해시(내가 만든 섬을 받은 섬으로 들이지 않게)
+func _own_hashes() -> Dictionary:
+	var out := {}
+	if not Game.has_profile() or _store() == null:
+		return out
+	for e in list():
+		var r := _store().read(Game.slot, String(e["id"]))
+		if r["ok"]:
+			out[MakerCodec.content_hash(r["bytes"])] = true
+	return out
+
+
+## 같은 컴퓨터의 다른 저장 칸에 있는 완성 섬(읽기만). [{"key", "slot", "hash", "title", "map"}]
+## 다른 칸의 세이브는 열지 않고 그 칸 공방 폴더의 섬 파일만 읽는다. 만든 아이 별명은 보이지 않는다(OD-M07 A).
+func friend_islands() -> Array:
+	var out: Array = []
+	if not Game.has_profile() or _store() == null:
+		return out
+	for s in range(1, SaveRepository.SLOT_COUNT + 1):
+		if s == Game.slot:
+			continue
+		for id in _store().list_ids(s):
+			var r := _store().read(s, id)
+			if not r["ok"]:
+				continue
+			var c := check_island(r["bytes"])
+			if c["ok"]:
+				var m: MakerMap = c["map"]
+				out.append({"key": "slot%d:%s" % [s, id], "slot": s, "hash": MakerCodec.content_hash(r["bytes"]),
+					"title": MakerCatalog.title_text(m.title), "map": m})
+	return out
+
+
+## 받은 섬(검사를 다시 통과한 것만). [{"key", "hash", "title", "map"}]
+func received_islands() -> Array:
+	var out: Array = []
+	if not Game.has_profile() or _store() == null:
+		return out
+	for h in _store().list_received(Game.slot):
+		var r := _store().read_received(Game.slot, h)
+		if not r["ok"]:
+			continue
+		var c := check_island(r["bytes"])
+		if c["ok"]:
+			var m: MakerMap = c["map"]
+			out.append({"key": "recv:" + String(h), "hash": String(h), "title": MakerCatalog.title_text(m.title), "map": m})
+	return out
+
+
+func received_count() -> int:
+	return _store().list_received(Game.slot).size() if Game.has_profile() and _store() != null else 0
+
+
+## 섬 파일 바이트를 받은 섬으로 들인다. {"ok", "message", "hash"}
+func import_bytes(bytes: PackedByteArray) -> Dictionary:
+	if not _ready_to_write():
+		return {"ok": false, "message": "지금은 가져올 수 없어요.", "hash": ""}
+	var c := check_island(bytes)
+	if not c["ok"]:
+		return {"ok": false, "message": String(c["message"]), "hash": ""}
+	var h := MakerCodec.content_hash(bytes)
+	if _own_hashes().has(h):
+		return {"ok": false, "message": "내가 만든 섬이에요. 내 섬 목록에서 놀 수 있어요.", "hash": h}
+	if _store().list_received(Game.slot).has(h):
+		return {"ok": false, "message": "벌써 받은 섬이에요.", "hash": h}
+	if received_count() >= MakerCatalog.MAX_RECEIVED:
+		return {"ok": false, "message": "받은 섬은 %d개까지예요. 하나를 지우고 가져와 보세요." % MakerCatalog.MAX_RECEIVED, "hash": h}
+	if _store().write_received(Game.slot, h, bytes) != "":
+		return {"ok": false, "message": "섬을 저장하지 못했어요.", "hash": h}
+	var m: MakerMap = c["map"]
+	return {"ok": true, "message": "'%s' 섬을 받았어요!" % MakerCatalog.title_text(m.title), "hash": h}
+
+
+## 고른 파일을 가져온다(.mqisle만, 크기 먼저 본다).
+func import_file(path: String) -> Dictionary:
+	if not path.to_lower().ends_with(MakerStore.EXT):
+		return {"ok": false, "message": "섬 파일(.mqisle)만 가져올 수 있어요.", "hash": ""}
+	var r := MakerStore.read_path(path)
+	if not r["ok"]:
+		return {"ok": false, "message": "섬 파일이 너무 크거나 읽을 수 없어요." if r["error"] == "too big" else "파일을 읽을 수 없어요.", "hash": ""}
+	return import_bytes(r["bytes"])
+
+
+## 완성한 내 섬을 섬 파일로 내보낸다(아이가 고른 곳). 성공하면 "", 아니면 아이에게 보일 글.
+func export_to(id: String, path: String) -> String:
+	if not Game.has_profile() or _store() == null:
+		return "지금은 내보낼 수 없어요."
+	if not bool(entry(id).get("cleared", false)):
+		return "완성한 섬만 파일로 만들 수 있어요."
+	var r := _store().read(Game.slot, id)
+	if not r["ok"] or not check_island(r["bytes"])["ok"]:
+		return "이 섬은 파일로 만들 수 없어요."
+	var p := path if path.to_lower().ends_with(MakerStore.EXT) else path + MakerStore.EXT
+	var f := FileAccess.open(p, FileAccess.WRITE)
+	if f == null:
+		return "그곳에는 저장할 수 없어요. 다른 곳을 골라 보세요."
+	f.store_buffer(r["bytes"])
+	f.close()
+	if FileAccess.get_file_as_bytes(p) != r["bytes"]:
+		return "파일을 다 쓰지 못했어요."
+	return ""
+
+
+func delete_received(h: String) -> bool:
+	if not _ready_to_write():
+		return false
+	return _store().remove_received(Game.slot, h)
+
+
+## 친구 섬을 끝까지 갔다: 처음 깬 섬이면 10코인(하루 3번까지). 준 코인 수(0이면 보상 없음).
+func reward_friend(h: String) -> int:
+	if not _ready_to_write() or not MakerStore.valid_hash(h) or Game.state.maker.played(h):
+		return 0
+	Game.state.maker.mark_played(h)
+	var day := Time.get_date_string_from_system()
+	var coins := 0
+	if Game.state.maker.rewards_on(day) < MakerCatalog.FRIEND_DAILY:
+		Game.state.maker.add_reward(day)
+		Progression.grant_coins(MakerCatalog.FRIEND_COINS)
+		coins = MakerCatalog.FRIEND_COINS
+	Game.mark_dirty()
+	Game.save_now()
+	return coins

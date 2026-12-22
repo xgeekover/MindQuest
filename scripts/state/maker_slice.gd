@@ -1,7 +1,8 @@
 class_name MakerSlice
 extends StateSlice
 ## maker: 공방 섬 목록(M1, docs/maker/PLAN_MAKER.md §5.2, ADR-018 같은 버전 안 새 키).
-## {"maps": [{"id", "size", "ground", "subject", "title": [a, b, c], "cleared", "created", "updated"}], "counter": int}
+## {"maps": [{"id", "size", "ground", "subject", "title": [a, b, c], "cleared", "created", "updated"}], "counter": int,
+##  "played": {친구 섬 내용 해시: true}(M5 처음 깬 친구 섬), "reward": {"day": "YYYY-MM-DD", "n": 그날 받은 횟수}}
 ## 섬 블록과 거리는 세이브가 아니라 슬롯 폴더 maker/ 의 파일에 있다(MakerStore).
 ## 읽기는 빈 키를 만들지 않는다(3.2.0 세이브를 그대로 둔다). 쓸 때만 만든다. 모르는 하위 키는 지우지 않는다.
 
@@ -78,3 +79,31 @@ func remove_map(id: String) -> bool:
 			list.remove_at(i)
 			return true
 	return false
+
+
+# ================================================================ 친구 섬 보상(M5, §7·OD-M08)
+
+func played(h: String) -> bool:
+	var p = _doc().get("played")
+	return typeof(p) == TYPE_DICTIONARY and bool(p.get(h, false))
+
+
+func mark_played(h: String) -> void:
+	var m := _w()
+	if typeof(m.get("played")) != TYPE_DICTIONARY:
+		m["played"] = {}
+	m["played"][h] = true
+
+
+## 오늘 받은 친구 섬 보상 횟수
+func rewards_on(day: String) -> int:
+	var r = _doc().get("reward")
+	if typeof(r) != TYPE_DICTIONARY or String(r.get("day", "")) != day:
+		return 0
+	var n = r.get("n", 0)
+	return maxi(0, int(n)) if typeof(n) in [TYPE_INT, TYPE_FLOAT] else 0
+
+
+func add_reward(day: String) -> void:
+	var m := _w()
+	m["reward"] = {"day": day, "n": rewards_on(day) + 1}
