@@ -15,21 +15,21 @@ func test_level_curve() -> void:
 func test_adaptive_promote() -> void:
 	var s := AdaptiveRules.new_state()
 	var promoted := false
-	for i in 5:
+	for i in 6:
 		var r := AdaptiveRules.update(s, true)
 		s = r["state"]
 		promoted = promoted or r["promoted"]
-	ok(promoted, "5연속 정답이면 승급")
+	ok(promoted, "6연속 정답이면 승급(ADR-025 §4: 힌트 없이 6개 중 5개)")
 	eq(s["level"], 2)
 
 
 func test_adaptive_demote_and_floor() -> void:
 	var s := {"level": 2, "recent": [], "wrong_streak": 0}
 	var r: Dictionary
-	for i in 4:
+	for i in 5:
 		r = AdaptiveRules.update(s, false)
 		s = r["state"]
-	eq(s["level"], 1, "4연속 오답이면 강등")
+	eq(s["level"], 1, "5연속 오답이면 강등(ADR-025 §4: 최근 5개 중 1개 이하)")
 	ok(r["suggest_hint"], "연속 오답이면 힌트 제안")
 	for i in 6:
 		s = AdaptiveRules.update(s, false)["state"]

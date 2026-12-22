@@ -47,6 +47,14 @@ func _build() -> void:
 		bar.custom_minimum_size = Vector2(300, 14)
 		v.add_child(bar)
 		var rate := "아직 안 풀었어요" if att == 0 else "정답률 %d%% (%d문제)" % [roundi(100.0 * cor / att), att]
+		# Q2: 다시 배우기 — 튼튼해요(간격 두고 3번 맞혀 숙달) · 연습 중(복습 상자에 있음)
+		var strong := 0
+		var practice := 0
+		for t2 in Content.topics_for(fid, band):
+			strong += Game.state.review.mastered(String(t2["id"]))
+			practice += Game.state.review.practicing(String(t2["id"]))
+		if strong + practice > 0:
+			v.add_child(UiTheme.label("튼튼해요 %d · 연습 중 %d" % [strong, practice], -4, "success", "bold"))
 		# Q1: "복구 0단계" 대신 아이 말(불 밝힌 단계)
 		v.add_child(UiTheme.label("별 %d / %d · %s · 불빛 %d/3단계" % [stars, mx, rate, Progression.facility_stage(fid)], -4, "ink_soft"))
 		grid.add_child(card)

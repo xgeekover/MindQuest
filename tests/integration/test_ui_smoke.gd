@@ -604,6 +604,8 @@ func _play_quiz(panel: QuizPanel, wrong_first := false) -> Dictionary:
 		var nb := _find_button(panel, "다음 문제")
 		if nb == null:
 			nb = _find_button(panel, "결과 보기")
+		if nb == null:
+			nb = _find_button(panel, "한 번 더 연습")   # Q2: 틀린 문제가 있으면 결과 전에 한 문제 더
 		ok(nb != null, "다음 버튼")
 		if nb == null:
 			break

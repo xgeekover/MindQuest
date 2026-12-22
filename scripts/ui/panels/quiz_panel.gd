@@ -74,8 +74,14 @@ func _build() -> void:
 func _progress_row() -> HBoxContainer:
 	var row := UiTheme.hbox(10)
 	var s: Dictionary = Learning.session
-	var total: int = s.get("questions", []).size()
+	var total: int = int(s.get("base_count", s.get("questions", []).size()))
 	var idx := int(s.get("index", 0))
+	# Q2: "한 번 더" 문제는 점에 넣지 않고 따로 표시한다
+	if bool(_q.get("extra", false)):
+		row.add_child(UiTheme.pill("한 번 더 연습", "success"))
+		row.add_child(UiTheme.spacer())
+		row.add_child(UiTheme.label("판 성적에는 들어가지 않아요", -4, "ink_soft"))
+		return row
 	var dots := ""
 	for i in total:
 		dots += "●" if i < idx else ("◉" if i == idx else "○")
@@ -83,6 +89,10 @@ func _progress_row() -> HBoxContainer:
 	dl.add_theme_color_override("font_color", _color if not Settings.high_contrast else UiTheme.c("accent"))
 	row.add_child(dl)
 	row.add_child(UiTheme.label("%d / %d번" % [mini(idx + 1, total), total], -2, "ink_soft"))
+	if bool(_q.get("review", false)):
+		var rp := UiTheme.pill("복습", "warn")
+		rp.name = "ReviewPill"
+		row.add_child(rp)
 	row.add_child(UiTheme.spacer())
 	var diff := int(_q.get("difficulty", 1)) if not _q.is_empty() else 1
 	row.add_child(UiTheme.label("난이도 " + UiTheme.stars_text(diff), -2, "ink_soft", "bold"))
@@ -164,15 +174,20 @@ func _build_feedback() -> void:
 	body.add_child(row)
 	row.add_child(UiTheme.spacer())
 	var last := Learning.is_finished()
-	var nb := UiTheme.color_button("결과 보기" if last else "다음 문제", _color, _next, 2)
+	var label := "다음 문제"
+	if last:
+		label = "한 번 더 연습" if Learning.extra_pending() else "결과 보기"
+	var nb := UiTheme.color_button(label, _color, _next, 2)
 	nb.custom_minimum_size = Vector2(220, 64)
 	row.add_child(nb)
 
 
 func _next() -> void:
 	if Learning.is_finished():
-		_finish()
-		return
+		# Q2: 판에서 틀린 문제가 있으면 결과 전에 같은 주제의 다른 문제 하나
+		if not Learning.add_extra_if_needed():
+			_finish()
+			return
 	_phase = "question"
 	rebuild()
 
@@ -211,6 +226,8 @@ func _build_result() -> void:
 		chips.add_child(GameCard.chip("만점! 보너스 코인", "trophy", "warn", art_c))
 	if s.get("new_star", false):
 		chips.add_child(GameCard.chip("새 별! 시설 복구에 한 걸음", "exp", "good", art_c))
+	if int(s.get("review_ok", 0)) > 0:
+		chips.add_child(GameCard.chip("복습 성공 %d개" % int(s["review_ok"]), "exp", "good", art_c))
 	if s.get("new_codex", false):
 		chips.add_child(GameCard.chip("지식 도감 새 카드", "quest_story", "info", art_c))
 	v.add_child(chips)

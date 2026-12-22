@@ -268,6 +268,10 @@ func refresh() -> void:
 	_grade_label.text = "마을 등급: %s" % g["name"]
 	var m := Missions.current_main()
 	_goal_label.text = "목표: %s" % m.get("title", "모든 미션 완료! 자유롭게 탐험해요") if not m.is_empty() else "목표: 모든 미션 완료! 자유롭게 탐험해요"
+	# Q2: 오늘 복습할 문제가 있으면 목표 띠에 함께(시설에서 퀴즈를 열면 앞에 나온다)
+	var due := Learning.due_today_count()
+	if due > 0:
+		_goal_label.text += "  ·  오늘 복습 %d개" % due
 	_refresh_quest()
 
 
