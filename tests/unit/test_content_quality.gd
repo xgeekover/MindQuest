@@ -13,6 +13,7 @@ const GATES := {
 	"longest_library": ["<=", 0.40, true],
 	"longest_museum": ["<=", 0.40, true],
 	"longest_workshop": ["<=", 0.40, true],
+	"longest_english": ["<=", 0.40, true],
 	"ox_absolute_x": ["<=", 0.65, true],
 	"blank_circle_questions": ["<=", 0, true],
 	"b1_prompt_median": ["<=", 20, true],

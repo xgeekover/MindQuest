@@ -1,0 +1,24 @@
+{
+ "version": 1,
+ "review": "ai_reviewed",
+ "_doc": "영어 회관(3.5.0, PLAN_R). 마을에 서는 core가 아닌 시설이라 마을 등급·'모든 시설' 미션에 세지 않는다(ADR-008). 1~2학년 주제는 교육과정 밖 맛보기(영어는 3학년부터). 읽어 주기가 없어 듣기 문항은 없다. review: ai_reviewed = AI 작성·AI 독립 검토(실제 교사 검수 아님).",
+ "requires": [
+  "core",
+  "town_life",
+  "character"
+ ],
+ "files": {
+  "facilities": [
+   "facilities.json"
+  ],
+  "questions": [
+   "questions/english.json"
+  ],
+  "codex": [
+   "codex.json"
+  ],
+  "npcs": [
+   "npcs.json"
+  ]
+ }
+}

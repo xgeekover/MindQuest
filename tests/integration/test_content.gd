@@ -3,11 +3,12 @@ extends "res://tests/test_case.gd"
 
 func test_content_loaded() -> void:
 	eq(Content.load_errors.size(), 0, "로드 오류: " + str(Content.load_errors))
-	eq(Content.facilities().size(), 8, "core 6곳 + 지역 학습소 2곳(E7)")
+	eq(Content.facilities().size(), 9, "core 6곳 + 지역 학습소 2곳(E7) + 영어 회관(R1)")
 	eq(Content.core_facilities().size(), 6)
-	eq(Content.town_facilities().size(), 6, "마을에 서는 건물은 그대로 6곳")
-	ok(Content.question_count() >= 1460, "문항 1300개 이상")
-	ok(Content.codex_entries().size() >= 78)
+	eq(Content.town_facilities().size(), 7, "마을에 서는 건물은 core 6곳 + 영어 회관(core 아님)")
+	ok(not bool(Content.facility("english").get("core", true)), "영어 회관은 마을 등급에 세지 않음(ADR-008)")
+	ok(Content.question_count() >= 1840, "문항 1840개 이상")
+	ok(Content.codex_entries().size() >= 97)
 
 
 func test_bank_size_per_topic() -> void:

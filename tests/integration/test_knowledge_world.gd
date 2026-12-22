@@ -109,7 +109,7 @@ func test_01_content() -> void:
 
 
 func test_02_town_keeps_six_buildings_and_gates_are_locked() -> void:
-	eq(main.world.sites.size(), 6, "마을 건물은 그대로 6곳(지역 학습소는 마을에 서지 않음)")
+	eq(main.world.sites.size(), 7, "마을 건물은 core 6곳 + 영어 회관(지역 학습소는 마을에 서지 않음)")
 	ok(not main.world.sites.has("forest_lab"))
 	eq(main.world.region_gates.size(), 2, "탐험 지역 입구 2곳")
 	ok(TownLife.td_level() < 3, "새 기록은 발전 3단계 전")

@@ -43,7 +43,7 @@ func _build() -> void:
 
 class MapView extends Control:
 	const SIZE := Vector2(940, 440)
-	const WORLD_MIN := Vector2(-27, -27)
+	const WORLD_MIN := Vector2(-30, -30)   # R1: 영어 회관(-23, -23)까지 들어오게
 	const WORLD_MAX := Vector2(33, 27)
 	const HOME := Vector2(28.0, 1.5)
 	var pet_places := {}
@@ -52,16 +52,19 @@ class MapView extends Control:
 	func _ready() -> void:
 		custom_minimum_size = SIZE
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		for f in Content.core_facilities():
+		var fac_tags: Array = []   # [이름표, 동그라미 위치]
+		for f in Content.town_facilities():
 			var p: Array = f.get("pos", [0, 0])
 			var at := _to_map(Vector2(float(p[0]), float(p[1])))
 			var name_l := _tag(String(f["name"]), at + Vector2(0, 26))
 			if pet_places.has(String(f["id"])):
 				name_l.text += "\n펫과 와 본 곳"
+			fac_tags.append([name_l, at])
 		_tag("광장", _to_map(Vector2.ZERO) + Vector2(0, 30))
 		_tag("내 집", _to_map(HOME) + Vector2(0, 26))
 		if pet_places.has("region:home"):
 			_tag("펫과 와 본 곳", _to_map(HOME) + Vector2(0, 50))
+		var gate_tags: Array = []
 		for r in Content.regions():
 			var rid := String(r["id"])
 			var g := _gate(rid)
@@ -69,12 +72,24 @@ class MapView extends Control:
 			if not Explore.is_open(rid):
 				txt += "\n발전 %d단계에 열려요" % int(r.get("unlock", {}).get("n", 1))
 			# 위쪽 입구는 아래에, 아래쪽 입구는 다른 이름과 겹치지 않게 오른쪽 아래에 적는다.
-			_tag(txt, _to_map(g) + (Vector2(0, 18) if g.y < 0 else Vector2(112, 4)))
+			gate_tags.append(_tag(txt, _to_map(g) + (Vector2(0, 18) if g.y < 0 else Vector2(112, 4))))
+		# R1: 시설 이름이 입구 이름과 겹치면 시설 이름을 동그라미 위로 올린다(영어 회관과 초록 숲 길).
+		for ft in fac_tags:
+			var l: Label = ft[0]
+			for gl in gate_tags:
+				if text_rect(l).intersects(text_rect(gl)):
+					l.position = (ft[1] as Vector2) + Vector2(0, -58) - Vector2(100, 0)
+					break
 		_tag("나", _to_map(me) + Vector2(0, -30))
 
 	static func _gate(rid: String) -> Vector2:
 		var g: Array = Content.region(rid).get("town_gate", [0, 0])
 		return Vector2(float(g[0]), float(g[1]))
+
+	## 이름표 글자가 실제로 차지하는 칸(가운데 맞춤이라 200 폭 상자보다 좁다).
+	static func text_rect(l: Label) -> Rect2:
+		var sz := l.get_minimum_size()
+		return Rect2(l.position + Vector2((l.size.x - sz.x) / 2.0, 0), sz)
 
 	func _tag(text: String, center: Vector2) -> Label:
 		var l := UiTheme.label(text, -4, "ink", "bold")
@@ -93,7 +108,7 @@ class MapView extends Control:
 		draw_rect(Rect2(Vector2.ZERO, SIZE), Color("#bfa77a"), false, 3.0)
 		var road := Color("#d8c39a")
 		var o := _to_map(Vector2.ZERO)
-		for f in Content.core_facilities():
+		for f in Content.town_facilities():
 			var p: Array = f.get("pos", [0, 0])
 			draw_line(o, _to_map(Vector2(float(p[0]), float(p[1]))), road, 14.0)
 		draw_line(o, _to_map(HOME), road, 14.0)
@@ -101,7 +116,7 @@ class MapView extends Control:
 			draw_line(o, _to_map(_gate(String(r["id"]))), road, 10.0)
 		draw_circle(o, 30, Color("#e9dcc0"))
 		draw_circle(o, 12, Color("#64b5f6"))
-		for f in Content.core_facilities():
+		for f in Content.town_facilities():
 			var p: Array = f.get("pos", [0, 0])
 			var at := _to_map(Vector2(float(p[0]), float(p[1])))
 			draw_circle(at, 22, Color(String(f.get("color", "#888888"))))
