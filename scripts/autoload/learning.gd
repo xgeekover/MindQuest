@@ -336,10 +336,42 @@ func submit(answer, hints_used: int = 0, ms: int = 0, assisted: int = -1) -> Dic
 			session["correct"] = int(session["correct"]) + 1
 			if bool(q.get("review", false)):
 				session["review_ok"] = int(session.get("review_ok", 0)) + 1
+	# Q7(재검토): 틀리면 바로 다음에 비슷한 문제(생성 문항은 같은 꼴, 은행은 같은 주제 다른 문항)를 한 번 낸다.
+	# "한 번 더"는 판에 한 번, 성적·별에는 안 든다(_grade_extra).
+	if not bool(result.get("correct", false)) and not bool(q.get("extra", false)) and not bool(session.get("extra_added", false)):
+		var nx := _retry_for(q)
+		if not nx.is_empty():
+			session["extra_added"] = true
+			session.erase("extra_q")
+			(session["questions"] as Array).insert(int(session["index"]) + 1, nx)
+			result["retry_next"] = true
 	session["results"].append(result)
 	session["index"] = int(session["index"]) + 1
 	EventBus.answer_checked.emit(result)
 	return result
+
+
+## 틀린 문제 바로 뒤에 낼 비슷한 문제. 생성 문항은 같은 꼴(숫자만 다름), 은행 문항은 같은 주제의 안 낸 문제.
+func _retry_for(q: Dictionary) -> Dictionary:
+	var topic := String(q.get("topic", session.get("topic", "")))
+	var out := {}
+	var used := {}
+	for x in session["questions"]:
+		used[String(x.get("id", ""))] = true
+	if MathGenerator.supports(topic) and String(q.get("id", "")).begins_with("gen:"):
+		var want := ReviewRules.form_of(q)
+		for i in 40:
+			var g := MathGenerator.generate(topic, int(q.get("difficulty", 1)), rng)
+			if not g.is_empty() and ReviewRules.form_of(g) == want and String(g.get("prompt", "")) != String(q.get("prompt", "")) and not used.has(String(g.get("id", ""))):
+				out = prepare_question(g)
+				break
+	if out.is_empty():
+		var lv := int(Game.topic_progress(topic).get("level", 1)) if Game.has_profile() else 1
+		var qs := _build(topic, lv, 1, used, true)
+		out = {} if qs.is_empty() else qs[0]
+	if not out.is_empty():
+		out["extra"] = true
+	return out
 
 
 ## 세션 밖에서 문제 하나를 채점한다(모험 모드). 기록·적응형 갱신·보상은 세션 문제와 똑같다.

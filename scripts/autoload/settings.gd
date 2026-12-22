@@ -2,7 +2,7 @@ extends Node
 ## 사용자 설정(슬롯과 분리, user://settings.cfg). 접근성 옵션 포함.
 
 const PATH := "user://settings.cfg"
-const FONT_SIZES := [20, 24, 28]
+const FONT_SIZES := [20, 24, 30]   # Q7(재검토): 아주 크게를 28 → 30
 
 var master_volume := 0.8
 var music_volume := 0.6

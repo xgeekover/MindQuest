@@ -23,7 +23,13 @@ func test_add_and_intervals_and_mastery() -> void:
 	eq(int(it["bank_01"]["box"]), 2)
 	eq(String(it["bank_01"]["due"]), "2027-01-02", "상자 2는 7일 뒤(해 넘김)")
 	r = ReviewRules.on_answer(it, QB, true, false, "2027-01-02")
-	eq(String(r["event"]), "mastered", "간격 두고 3번 맞히면 숙달")
+	eq(int(it["bank_01"]["box"]), 3)
+	eq(String(it["bank_01"]["due"]), "2027-01-16", "상자 3은 14일 뒤")
+	r = ReviewRules.on_answer(it, QB, true, false, "2027-01-16")
+	eq(int(it["bank_01"]["box"]), 4)
+	eq(String(it["bank_01"]["due"]), "2027-02-15", "상자 4는 30일 뒤")
+	r = ReviewRules.on_answer(it, QB, true, false, "2027-02-15")
+	eq(String(r["event"]), "mastered", "간격 두고 5번 맞히면 숙달")
 	ok(not it.has("bank_01"), "숙달하면 빠짐")
 
 
@@ -33,11 +39,34 @@ func test_wrong_resets_and_assisted_holds() -> void:
 	ReviewRules.on_answer(it, QB, true, false, "2026-12-23")
 	eq(int(it["bank_01"]["box"]), 1)
 	ReviewRules.on_answer(it, QB, false, false, "2026-12-26")
-	eq(int(it["bank_01"]["box"]), 0, "틀리면 상자 0")
+	eq(int(it["bank_01"]["box"]), 0, "상자 1에서 틀리면 상자 0(한 칸 내림)")
 	eq(int(it["bank_01"]["miss"]), 2)
 	eq(String(ReviewRules.on_answer(it, QB, true, true, "2026-12-27")["event"]), "held", "도움 받아 맞히면 그대로")
 	eq(int(it["bank_01"]["box"]), 0)
 	eq(String(it["bank_01"]["due"]), "2026-12-28")
+	# Q7(재검토): 높은 상자에서 틀리면 한 칸만 내린다
+	var it2 := {"bank_01": {"t": "s1_living", "d": 1, "box": 3, "due": "2027-01-10", "miss": 1, "seen": "2026-12-27", "form": ""}}
+	ReviewRules.on_answer(it2, QB, false, false, "2027-01-10")
+	eq(int(it2["bank_01"]["box"]), 2, "상자 3에서 틀리면 상자 2")
+	eq(String(it2["bank_01"]["due"]), "2027-01-11", "다시 내일")
+	# 힌트로 맞힌 새 문제도 상자에
+	var it3 := {}
+	eq(String(ReviewRules.on_answer(it3, QB, true, true, "2026-12-22")["event"]), "added", "도움 받아 맞힌 문제도 상자에")
+	eq(int(it3["bank_01"]["box"]), 0)
+	eq(int(it3["bank_01"]["miss"]), 0, "틀린 횟수는 0")
+	eq(String(ReviewRules.on_answer({}, QB, true, false, "2026-12-22")["event"]), "none", "혼자 맞힌 새 문제는 안 넣음")
+	# 상자 0에서 틀리면 0에 머문다
+	var it4 := {}
+	ReviewRules.on_answer(it4, QB, false, false, "2026-12-22")
+	ReviewRules.on_answer(it4, QB, false, false, "2026-12-23")
+	eq(int(it4["bank_01"]["box"]), 0, "상자 0 아래로는 안 감")
+	# 상자 4에서 틀린 뒤 다시 맞히면 다시 올라간다
+	var it5 := {"bank_01": {"t": "s1_living", "d": 1, "box": 4, "due": "2027-02-01", "miss": 1, "seen": "2027-01-02", "form": ""}}
+	ReviewRules.on_answer(it5, QB, false, false, "2027-02-01")
+	eq(int(it5["bank_01"]["box"]), 3)
+	ReviewRules.on_answer(it5, QB, true, false, "2027-02-02")
+	eq(int(it5["bank_01"]["box"]), 4, "다시 맞히면 상자 4")
+	eq(String(it5["bank_01"]["due"]), "2027-03-04", "30일 뒤")
 
 
 func test_clock_back() -> void:
@@ -86,6 +115,18 @@ func test_due_keys_and_trim() -> void:
 	eq(due.size(), 3)
 	ok(String(it[due[0]]["due"]) <= String(it[due[2]]["due"]), "이른 순")
 	eq(ReviewRules.due_keys(it, "2026-12-30", ["s9_none"]).size(), 0, "주제 거르기")
+	# Q7(재검토): 한도를 넘으면 힌트로만 넣은 항목(틀린 적 없음)을 먼저 뺀다
+	var it2 := {}
+	for i in ReviewRules.MAX_ITEMS:
+		var q := QB.duplicate()
+		q["id"] = "m_%02d" % i
+		ReviewRules.on_answer(it2, q, false, false, "2026-12-01")
+		it2["m_%02d" % i]["box"] = 3
+	var qa := QB.duplicate()
+	qa["id"] = "hint_only"
+	ReviewRules.on_answer(it2, qa, true, true, "2026-12-02")
+	eq(it2.size(), ReviewRules.MAX_ITEMS)
+	ok(not it2.has("hint_only"), "힌트로만 넣은 항목이 먼저 빠짐")
 
 
 func test_sanitize() -> void:

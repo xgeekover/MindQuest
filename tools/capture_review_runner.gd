@@ -160,12 +160,12 @@ func run() -> void:
 		Game.state.adventure.open_world(w)
 	await _go(AdventureMapRegion.ID, "from_town")
 	await _shot("c01_adventure_map")
-	# Q5: 복습 숲(오늘 복습 + 지난 주제)
-	await _go(MakerRegion.ID, ReviewForest.RUN_ID)
-	await _shot("c05_review_forest", 40)
 	await _go("isl_w1", "from_map")
 	await _shot("c02_island_w1")
 	await _encounter("b1")
+	# Q5: 복습 숲(오늘 복습 + 지난 주제). 섬 다음에 찍는다(복습 숲을 끝내면 모험 지도로 돌아가므로).
+	await _go(MakerRegion.ID, ReviewForest.RUN_ID)
+	await _shot("c05_review_forest", 40)
 	# ---------------------------------------- 고학년(5~6학년 묶음)
 	main.close_all_modals()
 	main.enter_town()
@@ -189,12 +189,13 @@ func run() -> void:
 	if main.regions.has_region("maker"):
 		await _go("maker", "from_town")
 		await _shot("d02_maker")
-		main.open_modal(DesignTasksPanel.new())   # Q5
-		await _shot("d03_design_tasks")
-		main.close_all_modals()
 	main.close_all_modals()
 	main.enter_town()
 	await _wait(10)
+	# Q5: 설계 과제 창(마을에서 연다. 공방 화면 위에서 열면 공방 판이 위에 겹친다)
+	main.open_modal(DesignTasksPanel.new())
+	await _shot("d03_design_tasks")
+	main.close_all_modals()
 	# ---------------------------------------- 접근성
 	Settings.high_contrast = true
 	Settings.font_scale_index = 2

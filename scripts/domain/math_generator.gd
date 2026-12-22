@@ -65,6 +65,27 @@ static func _choice(prompt: String, correct: String, distractors: Array, n: int,
 	return {"type": "choice", "prompt": prompt, "choices": opts, "answer": opts.find(correct)}
 
 
+## Q7(재검토): 생성 문항의 오답 보기마다 "왜 아닌지". reasons는 [보기 글, 이유] 목록이고,
+## 같은 글이 두 번 나오면 앞의 것(흔한 오개념을 앞에 둔다)이 이긴다. 보기에 없는 글은 건너뛴다.
+## 열쇠는 이 문항 보기의 번호다. 생성 문항은 prepare_question에서 다시 섞지 않으므로(perm 없음) 원래 번호와 같다.
+static func _why(q: Dictionary, reasons: Array) -> void:
+	var first := {}
+	for pair in reasons:
+		var t := String(pair[0])
+		if not first.has(t) and String(pair[1]) != "":
+			first[t] = String(pair[1])
+	var ww := {}
+	var ch: Array = q.get("choices", [])
+	for i in ch.size():
+		if i == int(q.get("answer", -1)):
+			continue
+		var t := String(ch[i])
+		if first.has(t):
+			ww[str(i)] = first[t]
+	if not ww.is_empty():
+		q["why_wrong"] = ww
+
+
 static func _num(prompt: String, answer: float, unit: String = "") -> Dictionary:
 	return {"type": "number", "prompt": prompt, "answer": answer, "unit": unit}
 
@@ -123,7 +144,28 @@ static func _addsub(d: int, rng: RandomNumberGenerator) -> Dictionary:
 				var t := a; a = b; b = t
 	var r := a + b if plus else a - b
 	var op := "+" if plus else "-"
-	var q := _choice("%d %s %d = ?" % [a, op, b], str(r), [str(r + 1), str(max(r - 1, 0)), str(r + 10), str(absi(r - 10))], 3, rng)
+	var dis: Array = [str(r + 1), str(max(r - 1, 0)), str(r + 10), str(absi(r - 10))]
+	# Q7(재검토): 받아올림·받아내림 단계에서는 십의 자리 실수(가장 흔한 오개념)를 보기에 꼭 넣는다.
+	if d == 2:
+		dis.push_front(str(r - 10) if plus else str(r + 10))
+	var q := _choice("%d %s %d = ?" % [a, op, b], str(r), dis, 3, rng)
+	var reasons: Array = [
+		[str(r + 1), "하나를 더 셌어요. %d만큼만 이어 세어요." % b if plus else "하나를 덜 뺐어요. %d만큼 다 거꾸로 셌는지 확인해요." % b],
+		[str(max(r - 1, 0)), ("%d부터 세기 시작하면 하나가 모자라요. %d 다음 수부터 세어요." % [a, a]) if plus else "하나를 더 뺐어요. %d만큼만 거꾸로 세어요." % b],
+	]
+	# 받아올림·받아내림이 있는 단계(어려움 2)에서만 십의 자리 실수를 말한다.
+	if d == 2:
+		if plus:
+			reasons.append([str(r - 10), "받아올림을 잊었어요. 일의 자리에서 10이 넘으면 십의 자리에 1을 더해요."])
+			reasons.append([str(r + 10), "받아올림을 두 번 했어요. 십의 자리에는 1만 더해요."])
+		else:
+			reasons.append([str(r + 10), "받아내림하고 십의 자리에서 1을 빼지 않았어요."])
+			reasons.append([str(r - 10), "십의 자리에서 1을 두 번 뺐어요."])
+	else:
+		reasons.append([str(r + 10), "10만큼 더 커요. 십의 자리를 다시 봐요."])
+		if r >= 10:
+			reasons.append([str(r - 10), "10만큼 작아요. 십의 자리를 다시 봐요."])
+	_why(q, reasons)
 	q["hints"] = [
 		"%d에서 %d만큼 %s 세어 봐요." % [a, b, "이어" if plus else "거꾸로"],
 		"일의 자리끼리 먼저 계산해요." if d > 1 else "손가락이나 구슬을 써도 좋아요.",
@@ -482,15 +524,27 @@ static func _fracops(d: int, rng: RandomNumberGenerator) -> Dictionary:
 	var q: Dictionary
 	match d:
 		1:
-			var n := rng.randi_range(5, 12)
-			var a := rng.randi_range(1, n - 2)
-			var b := rng.randi_range(1, n - 1 - a)
-			var correct := frac_str(a + b, n)
-			q = _choice("%d/%d + %d/%d = ? (기약분수로)" % [a, n, b, n], correct,
-				["%d/%d" % [a + b, n + n], frac_str(a * b, n), "%d/%d" % [a + b, n] if correct != "%d/%d" % [a + b, n] else frac_str(a + b + 1, n), frac_str(absi(a - b), n)], 4, rng)
-			q["visual"] = {"kind": "frac", "terms": [[a, n], "+", [b, n], "="]}
-			q["hints"] = ["분모가 같으면 분자끼리 더해요.", "결과를 약분할 수 있는지 확인해요."]
-			q["explanation"] = "분모가 같으니 분자끼리 더해요. %d + %d = %d 이므로 %d/%d%s" % [a, b, a + b, a + b, n, _reduce_tail(a + b, n, correct)]
+			# Q7(재검토): 5~6학년 첫 단계는 분모가 배수 관계인 덧셈(통분 한 번). 분모가 같은 덧셈은 3~4학년 내용이라 뺐다.
+			var n := rng.randi_range(2, 5)
+			var k := rng.randi_range(2, 3)
+			var den := n * k
+			var a := rng.randi_range(1, n - 1)
+			var b := rng.randi_range(1, den - a * k - 1)
+			var num := a * k + b
+			var correct := frac_str(num, den)
+			var wrong_den := "%d/%d" % [a + b, n + den]
+			var no_common := frac_str(a + b, den)
+			q = _choice("%d/%d + %d/%d = ? (기약분수로)" % [a, n, b, den], correct,
+				[wrong_den, no_common, frac_str(num + 1, den), frac_str(maxi(num - 1, 1), den)], 4, rng)
+			q["visual"] = {"kind": "frac", "terms": [[a, n], "+", [b, den], "="]}
+			q["hints"] = ["%s 분모가 %d인 분수로 바꿔요." % [Josa.eul("%d/%d" % [a, n]), den], "통분한 다음 분자끼리 더하고, 약분할 수 있는지 봐요."]
+			q["explanation"] = "%d/%d = %d/%d 이에요. 그래서 %d/%d + %d/%d = %d/%d%s" % [a, n, a * k, den, a * k, den, b, den, num, den, _reduce_tail(num, den, correct)]
+			_why(q, [
+				[no_common, "%s %s 바꾸지 않고 분자를 더했어요." % [Josa.eul("%d/%d" % [a, n]), Josa.ro("%d/%d" % [a * k, den])]],
+				[wrong_den, "분모끼리 더하면 안 돼요. 분모를 %s 같게 만든 다음 분자만 더해요." % Josa.ro(str(den))],
+				[frac_str(num + 1, den), "분자를 더할 때 하나가 많아졌어요. %d + %d를 다시 계산해요." % [a * k, b]],
+				[frac_str(maxi(num - 1, 1), den), "분자를 더할 때 하나가 모자라요. %d + %d를 다시 계산해요." % [a * k, b]],
+			])
 		2:
 			var x := rng.randi_range(2, 6)
 			var y := rng.randi_range(2, 6)
@@ -508,10 +562,10 @@ static func _fracops(d: int, rng: RandomNumberGenerator) -> Dictionary:
 			var vis := {"kind": "frac", "terms": [[1, x], "+", [1, y], "="] if plus else [[1, big], "-", [1, small], "="]}
 			q = _choice(prompt, correct, ["%d/%d" % [nx + ny, x + y] if plus else "0", frac_str(num + 1, den), frac_str(max(num - 1, 1), den * 2)], 4, rng)
 			q["visual"] = vis
-			q["hints"] = ["분모를 %s %d의 공배수 %d로 통분해요." % [Josa.wa(str(x)), y, den], "통분한 다음 분자끼리 계산해요."]
+			q["hints"] = ["분모를 %s %d의 공배수 %s 통분해요." % [Josa.wa(str(x)), y, Josa.ro(str(den))], "통분한 다음 분자끼리 계산해요."]
 			var fa := den / (x if plus else big)
 			var fb := den / (y if plus else small)
-			q["explanation"] = "분모를 %d로 통분하면 %d/%d %s %d/%d 이므로 분자끼리 계산해 %d/%d%s" % [den, fa, den, "+" if plus else "-", fb, den, num, den, _reduce_tail(num, den, correct)]
+			q["explanation"] = "분모를 %s 통분하면 %d/%d %s %d/%d 이므로 분자끼리 계산해 %d/%d%s" % [Josa.ro(str(den)), fa, den, "+" if plus else "-", fb, den, num, den, _reduce_tail(num, den, correct)]
 		_:
 			var a2 := rng.randi_range(1, 4)
 			var b2 := rng.randi_range(a2 + 1, 7)

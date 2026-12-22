@@ -71,11 +71,23 @@ func _build() -> void:
 
 # ------------------------------------------------------------ question
 
+## 지금 문제가 판에서 몇 번째인지(0부터). Q7: 틀린 문제 바로 뒤에 "한 번 더"가 끼어들 수 있어,
+## 앞에 지나간 한 번 더 문제는 번호에서 뺀다.
+static func progress_pos(s: Dictionary) -> int:
+	var idx := int(s.get("index", 0))
+	var qs: Array = s.get("questions", [])
+	var pos := idx
+	for i in mini(idx, qs.size()):
+		if bool((qs[i] as Dictionary).get("extra", false)):
+			pos -= 1
+	return pos
+
+
 func _progress_row() -> HBoxContainer:
 	var row := UiTheme.hbox(10)
 	var s: Dictionary = Learning.session
 	var total: int = int(s.get("base_count", s.get("questions", []).size()))
-	var idx := int(s.get("index", 0))
+	var idx := progress_pos(s)
 	# Q2: "한 번 더" 문제는 점에 넣지 않고 따로 표시한다
 	if bool(_q.get("extra", false)):
 		row.add_child(UiTheme.pill("한 번 더 연습", "success"))
@@ -148,8 +160,15 @@ func _build_feedback() -> void:
 	card.add_theme_stylebox_override("panel", UiTheme.box(UiTheme.c("bg"), col, 18, 6, 20))
 	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(card)
+	# Q7(재검토): 글자 아주 크게·긴 해설에서도 "다음 문제" 단추가 창 안에 남게, 카드 안은 스크롤
+	var sc := ScrollContainer.new()
+	sc.name = "FeedbackScroll"
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	card.add_child(sc)
 	var v := UiTheme.vbox(12)
-	card.add_child(v)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(v)
 	# Q1: 제목은 한 줄(예전에는 "정답!" 뒤에 "정답이에요!"처럼 같은 말이 두 번 나왔다)
 	var head := UiTheme.title(String(r.get("message", "정답!" if ok else "아깝다!")), 40)
 	head.name = "FeedbackHead"
@@ -169,7 +188,7 @@ func _build_feedback() -> void:
 		ex.name = "Explanation"
 		ex.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		v.add_child(ex)
-	var gain := "EXP +%d · 코인 +%d" % [int(r.get("exp", 0)), int(r.get("coins", 0))] if ok else "해설을 읽고 다음 문제에 써 봐요."
+	var gain := "EXP +%d · 코인 +%d" % [int(r.get("exp", 0)), int(r.get("coins", 0))] if ok else ("비슷한 문제가 바로 한 번 더 나와요. 해설을 읽고 풀어 봐요." if bool(r.get("retry_next", false)) else "해설을 읽어 봐요.")
 	v.add_child(UiTheme.label(gain, -2, "ink_soft"))
 	if r.get("promoted", false):
 		v.add_child(UiTheme.label("잘하고 있어요! 다음 문제부터 조금 더 어려워져요.", -2, "success", "bold"))
@@ -222,7 +241,15 @@ func _build_result() -> void:
 	var head := UiTheme.title("%d문제 중 %d개 맞혔어요!" % [total, correct], 44)
 	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(head)
-	v.add_child(result_stars(int(s.get("stars", 0))))
+	# Q7(재검토): 별 그림은 "이번 판" 성적(3/4면 별 2개). 주제에 모은 별은 그 아래 작은 줄로 따로.
+	var rc := UiTheme.label("이번 판", -2, "ink_soft", "bold")
+	rc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(rc)
+	v.add_child(result_stars(round_stars(correct, total)))
+	var ts := UiTheme.label("이 주제에서 모은 별 %d/3" % clampi(int(s.get("stars", 0)), 0, 3), -2, "ink_soft")
+	ts.name = "TopicStars"
+	ts.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(ts)
 	# X4: 보상·소식을 칩으로(경험치·코인 그림, 만점·새 별·새 도감 카드)
 	var chips := GameCard.rewards(int(s.get("bonus_exp", 0)), int(s.get("bonus_coins", 0)))
 	chips.alignment = FlowContainer.ALIGNMENT_CENTER
@@ -249,6 +276,14 @@ func _build_result() -> void:
 	row.add_child(UiTheme.color_button("한 번 더", _color, _again, 2))
 	row.add_child(UiTheme.ghost_button("시설로 돌아가기", close, 2))
 	Audio.play_sfx("levelup" if s.get("perfect", false) else "coin")
+
+
+## Q7(재검토): 이번 판 별. 다 맞히면 3, 3/4 이상 2, 절반 이상 1.
+static func round_stars(correct: int, total: int) -> int:
+	if total <= 0:
+		return 0
+	var r := float(correct) / float(total)
+	return 3 if r >= 1.0 else (2 if r >= 0.75 else (1 if r >= 0.5 else 0))
 
 
 ## Q1: 이 주제의 다음 별까지 남은 조건. 별 3개면 "별을 다 모았어요".
@@ -281,6 +316,7 @@ static func next_star_box(topic_id: String) -> VBoxContainer:
 		bar.custom_minimum_size = Vector2(260, 16)
 		row.add_child(bar)
 		var l := UiTheme.label("%s %d/%d" % [what, mini(have, need), need] + ("" if left == 0 else " · %d개 더" % left), -2, "ink")
+		l.autowrap_mode = TextServer.AUTOWRAP_OFF   # Q7(재검토): 가로 상자 안 긴 글이 한 글자 폭으로 무너지지 않게
 		row.add_child(l)
 		box.add_child(row)
 	return box

@@ -89,3 +89,7 @@ func test_empty_art_and_lock() -> void:
 	ok(t != null and t.get_width() == 28, "자물쇠 그림 28px")
 	ok(EmptyArt.lock_icon() == t, "한 번 만들어 둠")
 
+	# Q7: 책 그림은 한 장으로 만들어 둔다(도감 화면 그리기 부담)
+	var bk := EmptyArt.book_texture()
+	ok(bk != null and bk.get_width() == 200 and bk.get_height() == 120, "책 그림 200×120")
+	ok(EmptyArt.book_texture() == bk, "책 그림도 한 번 만들어 둠")

@@ -92,11 +92,14 @@ func test_seven_day_flow() -> void:
 	Learning.submit(Oracle.right(f2), 0, 100)
 	Learning.abort_session()
 	eq(int(Game.state.review.items()["s1_living_01"]["box"]), 2, "다른 문항으로 맞혀도 원래 항목이 올라감")
-	Learning.today_override = "2027-01-02"
-	Learning.start_session("science", "s1_living")
-	var f3: Dictionary = Learning.session["questions"][0]
-	Learning.submit(Oracle.right(f3), 0, 100)
-	Learning.abort_session()
+	# Q7(재검토): 7일 → 14일 → 30일 뒤까지 맞혀야 숙달
+	for day in ["2027-01-02", "2027-01-16", "2027-02-15"]:
+		Learning.today_override = day
+		Learning.start_session("science", "s1_living")
+		var f3: Dictionary = Learning.session["questions"][0]
+		ok(bool(f3.get("review", false)), day + " 복습")
+		Learning.submit(Oracle.right(f3), 0, 100)
+		Learning.abort_session()
 	ok(not Game.state.review.items().has("s1_living_01"), "숙달하면 빠짐")
 	eq(Game.state.review.mastered("s1_living"), 1, "숙달 수")
 
@@ -120,25 +123,68 @@ func test_extra_question_does_not_change_score() -> void:
 	Learning.today_override = "2026-12-22"
 	Learning.start_session("science", "s1_living")
 	var base: int = Learning.session["questions"].size()
-	var first := true
-	while not Learning.is_finished():
-		var q := Learning.current_question()
-		Learning.submit(Oracle.wrong(q) if first else Oracle.right(q), 0, 100)
-		first = false
+	# Q7(재검토): 틀리면 바로 다음에 비슷한 문제가 한 번 끼어든다
+	var q0 := Learning.current_question()
+	var r0 := Learning.submit(Oracle.wrong(q0), 0, 100)
+	ok(bool(r0.get("retry_next", false)), "틀리면 바로 한 번 더 예고")
+	eq(Learning.session["questions"].size(), base + 1, "한 번 더가 끼어듦")
+	var x := Learning.current_question()
+	ok(bool(x.get("extra", false)), "바로 다음이 한 번 더")
+	ok(String(x.get("id", "")) != String(q0.get("id", "")), "같은 문제가 아님")
 	var before: Dictionary = Game.topic_progress("s1_living").duplicate(true)
 	var coins := Game.coins()
-	ok(Learning.extra_pending(), "틀린 문제가 있으면 한 번 더 예정")
-	ok(Learning.add_extra_if_needed(), "한 번 더 붙음")
-	ok(not Learning.add_extra_if_needed(), "판에 한 번만")
-	var x := Learning.current_question()
-	ok(bool(x.get("extra", false)), "한 번 더 표시")
 	var rx := Learning.submit(Oracle.right(x), 0, 100)
 	ok(bool(rx.get("extra", false)))
 	eq(int(Game.topic_progress("s1_living")["correct"]), int(before["correct"]), "주제 정답 수 그대로(별 영향 없음)")
 	eq(Game.coins(), coins, "코인 그대로")
+	while not Learning.is_finished():
+		var q := Learning.current_question()
+		var rr := Learning.submit(Oracle.wrong(q), 0, 100)
+		ok(not bool(rr.get("retry_next", false)), "한 번 더는 판에 한 번만")
+	ok(not Learning.extra_pending(), "끝에 또 붙지 않음")
+	ok(not Learning.add_extra_if_needed(), "판에 한 번만")
 	var sum := Learning.finish_session()
 	eq(int(sum["total"]), base, "판 문제 수는 원래 수")
-	eq(int(sum["correct"]), base - 1, "판 정답 수에 안 들어감")
+	eq(int(sum["correct"]), 0, "한 번 더는 판 정답 수에 안 들어감")
+
+
+## 리뷰 지적: 끼어든 한 번 더 문제 때문에 진행 번호가 앞서가지 않는다
+func test_progress_pos_skips_extra() -> void:
+	_fresh()
+	Learning.start_session("science", "s1_living")
+	var base: int = Learning.session["questions"].size()
+	eq(QuizPanel.progress_pos(Learning.session), 0)
+	Learning.submit(Oracle.wrong(Learning.current_question()), 0, 100)
+	eq(QuizPanel.progress_pos(Learning.session), 1, "한 번 더 문제는 2번째 자리")
+	Learning.submit(Oracle.right(Learning.current_question()), 0, 100)
+	eq(QuizPanel.progress_pos(Learning.session), 1, "한 번 더를 푼 뒤 실제 두 번째 문제는 여전히 2번")
+	Learning.submit(Oracle.right(Learning.current_question()), 0, 100)
+	eq(QuizPanel.progress_pos(Learning.session), 2)
+	while not Learning.is_finished():
+		ok(QuizPanel.progress_pos(Learning.session) < base, "번호가 판 문제 수를 넘지 않음")
+		Learning.submit(Oracle.right(Learning.current_question()), 0, 100)
+	Learning.abort_session()
+
+
+## 생성 문항을 틀리면 같은 꼴·다른 숫자 문제가 바로 끼어든다
+func test_generated_retry_same_form() -> void:
+	_fresh()
+	Learning.start_session("math", "m1_addsub")
+	var q0 := Learning.current_question()
+	if not String(q0.get("id", "")).begins_with("gen:"):
+		ok(true, "첫 문제가 은행 문항(건너뜀)")
+		Learning.abort_session()
+		return
+	Learning.submit(Oracle.wrong(q0), 0, 100)
+	var x := Learning.current_question()
+	ok(bool(x.get("extra", false)), "한 번 더")
+	eq(ReviewRules.form_of(x), ReviewRules.form_of(q0), "같은 꼴")
+	ok(String(x["prompt"]) != String(q0["prompt"]), "다른 숫자")
+	var ids := {}
+	for q in Learning.session["questions"]:
+		ok(not ids.has(String(q["id"])), "판 안에 같은 id 없음")
+		ids[String(q["id"])] = true
+	Learning.abort_session()
 
 
 func test_perm_and_pick() -> void:

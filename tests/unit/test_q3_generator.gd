@@ -69,3 +69,54 @@ func test_clock_on_the_hour_asks_hour_only() -> void:
 		var v: Dictionary = q.get("visual", {})
 		if int(v.get("m", -1)) == 0:
 			ok(String(q["prompt"]).contains("몇 시일까요"), "정각은 몇 시만 물어요")
+
+
+## Q7 리뷰 지적: 분모가 배수인 분수 덧셈(5~6학년 첫 단계)에서 "통분 안 함" 보기의 이유가 덮어써지지 않는다
+func test_fracops_d1_why_wrong_keys() -> void:
+	var rng := _rng(77)
+	var seen_nc := 0
+	for i in 300:
+		var q: Dictionary = MathGenerator.generate("m3_fracops", 1, rng)
+		var m := RegEx.create_from_string("^(\\d+)/(\\d+) \\+ (\\d+)/(\\d+)").search(String(q["prompt"]))
+		ok(m != null, "식 꼴")
+		if m == null:
+			continue
+		var a := int(m.get_string(1))
+		var b := int(m.get_string(3))
+		var den := int(m.get_string(4))
+		var nc := MathGenerator.frac_str(a + b, den)
+		var ww: Dictionary = q.get("why_wrong", {})
+		for k in ww.keys():
+			ok(int(k) != int(q["answer"]), "정답에는 이유 없음")
+			if String(q["choices"][int(k)]) == nc:
+				seen_nc += 1
+				ok(String(ww[k]).contains("바꾸지 않고"), "통분 안 한 보기의 이유: %s" % ww[k])
+			for fm in RegEx.create_from_string("(\\d+)(/\\d+)?(으로|로) ").search_all(String(ww[k])):
+				var last := fm.get_string(1).right(1)
+				eq(fm.get_string(3), "으로" if last in ["0", "3", "6"] else "로", "조사(분수는 분자로 읽음): %s" % ww[k])
+	ok(seen_nc > 20, "통분 안 한 보기가 충분히 나옴(%d)" % seen_nc)
+
+
+## 뺄셈 받아내림 실수의 이유가 바른 쪽에 붙는다
+func test_addsub_d2_borrow_reasons() -> void:
+	var rng := _rng(5)
+	var checked := 0
+	for i in 400:
+		var q: Dictionary = MathGenerator.generate("m1_addsub", 2, rng)
+		var m := RegEx.create_from_string("^(\\d+) ([+-]) (\\d+)").search(String(q["prompt"]))
+		if m == null:
+			continue
+		var a := int(m.get_string(1))
+		var b := int(m.get_string(3))
+		var plus := m.get_string(2) == "+"
+		var r := a + b if plus else a - b
+		var ww: Dictionary = q.get("why_wrong", {})
+		for k in ww.keys():
+			var c := int(q["choices"][int(k)])
+			if c == r + 10:
+				checked += 1
+				ok(String(ww[k]).contains("두 번" if plus else "빼지 않았어요"), "r+10 이유: %s" % ww[k])
+			elif c == r - 10:
+				checked += 1
+				ok(String(ww[k]).contains("잊었어요" if plus else "두 번"), "r-10 이유: %s" % ww[k])
+	ok(checked > 50, "십의 자리 실수 보기 %d개 확인" % checked)
