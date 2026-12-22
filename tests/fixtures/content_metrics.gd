@@ -100,7 +100,8 @@ static func measure() -> Dictionary:
 			b1_total += 1
 			if not topic in READING_TOPICS:
 				b1_len.append(prompt.length())
-			if q.has("visual") or q.has("choice_art"):
+			# 글 말고도 풀 실마리가 있는 문항: 그림(visual·choice_art) 또는 듣기 소리(audio, Q3c)
+			if q.has("visual") or q.has("choice_art") or q.has("audio"):
 				b1_visual += 1
 	b1_len.sort()
 	var out := {}
