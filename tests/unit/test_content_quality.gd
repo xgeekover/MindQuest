@@ -20,7 +20,7 @@ const GATES := {
 	"b1_visual": [">=", 0.30, false],
 	"why_wrong_all": [">=", 0.70, true],
 	"why_wrong_b1": [">=", 0.90, true],
-	"topics_without_std": ["<=", 0, false],
+	"topics_without_std": ["<=", 0, true],
 	"gen_restate": ["<=", 0.0, true],
 }
 
