@@ -312,7 +312,7 @@ func _animate(delta: float, speed: float) -> void:
 		_step_t += delta
 		if _step_t > 0.38:
 			_step_t = 0.0
-			Audio.play_sfx("step")
+			Audio.play_step()   # Q6: 두 가지 걷기 소리
 	_walk_amp = move_toward(_walk_amp, 1.0 if moving else 0.0, delta * 6.0)
 	if Settings.reduce_motion:
 		AvatarBuilder.pose_walk(body, 0.0, 0.0)

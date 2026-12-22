@@ -136,6 +136,7 @@ func on_enter(gate: String = "") -> void:
 	if ui:
 		ui.visible = true
 	if gate == ReviewForest.RUN_ID:
+		Audio.play_sfx("forest")   # Q6: 복습 숲 들어가는 소리
 		play_review_forest.call_deferred()
 	var w := get_window()
 	if w and not w.files_dropped.is_connected(_on_files_dropped):
@@ -461,6 +462,7 @@ func place_at(p: Vector3i) -> Dictionary:
 	if not _set_cell(p, num, rec, _guard()):
 		return _say(false, "여기에는 거리가 서 있어요.")
 	_record(rec)
+	Audio.play_sfx("place")   # Q6
 	return _say(true, "")
 
 
@@ -473,6 +475,7 @@ func dig_at(p: Vector3i) -> Dictionary:
 	if not _set_cell(p, 0, rec, _guard()):
 		return _say(false, "위에 거리가 서 있어요. 거리를 먼저 빼요.")
 	_record(rec)
+	Audio.play_sfx("break")   # Q6
 	return _say(true, "")
 
 

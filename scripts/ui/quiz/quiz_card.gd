@@ -325,19 +325,16 @@ func _build_ox(area: VBoxContainer) -> void:
 	var row := UiTheme.hbox(24)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	area.add_child(row)
+	# Q6: O·X 단추도 고르기 보기와 같은 카드 모양(흰 카드 + 아래 턱, 고르면 연한 파랑 + 노란 테두리)
 	for v in ["O", "X"]:
 		var b := UiTheme.ghost_button("O  맞아요" if v == "O" else "X  아니에요", Callable(), 8)
 		b.set_meta("base_text", b.text)
 		b.custom_minimum_size = Vector2(300, 110)
+		var idx := choice_buttons.size()
+		_style_choice(b, idx, false)
 		b.pressed.connect(func():
-			for c in choice_buttons:
-				c.remove_theme_stylebox_override("normal")
-				c.set_meta("choice_selected", false)
-				_mark(c, false)
-			var sb := UiTheme.box(UiTheme.c("bg2"), _accent(), 14, 5)
-			b.add_theme_stylebox_override("normal", sb)
-			b.set_meta("choice_selected", true)
-			_mark(b, true)
+			for k in choice_buttons.size():
+				_style_choice(choice_buttons[k], k, choice_buttons[k] == b)
 			set_answer(v))
 		row.add_child(b)
 		choice_buttons.append(b)

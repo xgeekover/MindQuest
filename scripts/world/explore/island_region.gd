@@ -288,6 +288,7 @@ func set_input_enabled(on: bool) -> void:
 
 func on_enter(gate: String = "") -> void:
 	super.on_enter(gate)
+	Audio.play_sfx("arrive")   # Q6: 섬 도착 소리
 	_toast_inset(250.0)   # 오른쪽 위 버튼 판(너비 234 + 여백)을 피해 알림을 띄운다(W6)
 	player.teleport_local(_arrive_point(gate))
 	player.motor.jump_v = BOOTS_JUMP_V if Adventure.has_boots() else VoxelMotor.JUMP_V
@@ -825,10 +826,13 @@ func _build_ui() -> void:
 	root.add_child(cam)
 	var cv := UiTheme.vbox(6)
 	cam.add_child(cv)
-	cv.add_child(_btn("왼쪽 회전", func(): rig.rotate_by(-45.0)))
-	cv.add_child(_btn("오른쪽 회전", func(): rig.rotate_by(45.0)))
-	cv.add_child(_btn("크게", func(): rig.zoom_by(-4.0)))
-	cv.add_child(_btn("작게", func(): rig.zoom_by(4.0)))
+	# Q6: 마을 HUD와 같은 카메라 그림을 단추에
+	for c in [["rotate_left", "왼쪽 회전", func(): rig.rotate_by(-45.0)], ["rotate_right", "오른쪽 회전", func(): rig.rotate_by(45.0)],
+			["zoom_in", "크게", func(): rig.zoom_by(-4.0)], ["zoom_out", "작게", func(): rig.zoom_by(4.0)]]:
+		var cb := _btn(String(c[1]), c[2])
+		cb.name = "Cam_" + String(c[0])
+		UiTheme.set_icon(cb, String(c[0]))
+		cv.add_child(cb)
 
 
 var _ui_root: Control

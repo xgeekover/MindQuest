@@ -542,7 +542,7 @@ func fill_blocks(a: Vector3i, b: Vector3i) -> Dictionary:
 
 func _after_act(r: Dictionary) -> void:
 	if r.get("ok", false):
-		Audio.play_sfx("pop" if tool != "dig" else "click")
+		Audio.play_sfx("place" if tool != "dig" else "break")   # Q6: 블록 소리
 		if tool == "dig":
 			var got: Dictionary = r.get("got", {})
 			var parts: Array = []
