@@ -29,6 +29,10 @@ const CONTRAST := {
 }
 
 static var _fonts := {}
+## Q1: 키보드 포커스 고리. 마우스로 쓸 때는 숨기고(첫 보기가 "골라진 것"처럼 보이던 문제), 방향·Tab·Enter 같은
+## 키를 누르면 보인다(main._input). 고리는 버튼 바깥에 띄워 그려서 고른 표시(안쪽 테두리·✓)와 모양이 다르다.
+static var keyboard_focus := false
+static var _focus_boxes: Array = []
 
 
 static func palette() -> Dictionary:
@@ -99,6 +103,35 @@ static func _contrast() -> bool:
 	return Settings.high_contrast
 
 
+## 버튼 바깥 고리. 고대비에서는 두 겹(바깥 노랑 + 안쪽 검정 틈)처럼 보이도록 테두리를 두껍게.
+static func focus_ring(p: Dictionary) -> StyleBoxFlat:
+	var f := StyleBoxFlat.new()
+	f.draw_center = false
+	f.border_color = p["accent"] if keyboard_focus else Color(0, 0, 0, 0)
+	f.set_border_width_all(5 if _contrast() else 4)
+	f.set_corner_radius_all(20)
+	f.set_expand_margin_all(7.0)
+	# 테마가 여러 개 살아 있다(마을·지역마다). 약한 참조로 들고, 테마가 사라지면 같이 빠진다.
+	_focus_boxes.append(weakref(f))
+	return f
+
+
+## 키보드로 움직이기 시작하면 고리를 보이고, 마우스를 누르면 숨긴다. 바뀌었으면 true.
+static func set_keyboard_focus(on: bool) -> bool:
+	if on == keyboard_focus:
+		return false
+	keyboard_focus = on
+	var p := palette()
+	var alive: Array = []
+	for w in _focus_boxes:
+		var f = (w as WeakRef).get_ref()
+		if f != null:
+			(f as StyleBoxFlat).border_color = p["accent"] if on else Color(0, 0, 0, 0)
+			alive.append(w)
+	_focus_boxes = alive
+	return true
+
+
 static func build() -> Theme:
 	var t := Theme.new()
 	var p := palette()
@@ -133,6 +166,7 @@ static func build() -> Theme:
 	t.set_stylebox("pressed", "Button", btn_p)
 	t.set_stylebox("hover_pressed", "Button", btn_p)
 	t.set_stylebox("disabled", "Button", btn_d)
+	btn_f = focus_ring(p)
 	t.set_stylebox("focus", "Button", btn_f)
 	t.set_color("font_color", "Button", p["primary_ink"])
 	t.set_color("font_hover_color", "Button", p["primary_ink"])

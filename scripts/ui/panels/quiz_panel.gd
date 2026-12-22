@@ -135,25 +135,31 @@ func _build_feedback() -> void:
 	card.add_theme_stylebox_override("panel", UiTheme.box(UiTheme.c("bg"), col, 18, 6, 20))
 	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(card)
-	var v := UiTheme.vbox(10)
+	var v := UiTheme.vbox(12)
 	card.add_child(v)
-	var head := UiTheme.title("정답!" if ok else "괜찮아요, 같이 알아봐요", 40)
+	# Q1: 제목은 한 줄(예전에는 "정답!" 뒤에 "정답이에요!"처럼 같은 말이 두 번 나왔다)
+	var head := UiTheme.title(String(r.get("message", "정답!" if ok else "아깝다!")), 40)
+	head.name = "FeedbackHead"
 	head.add_theme_color_override("font_color", col)
 	v.add_child(head)
-	v.add_child(UiTheme.label(String(r.get("message", "")), 2, "ink", "bold"))
 	var q: Dictionary = r.get("question", {})
-	v.add_child(UiTheme.label("문제: %s" % q.get("prompt", ""), -2, "ink_soft"))
-	v.add_child(UiTheme.label("정답: %s" % r.get("answer_text", ""), 4, "ink", "bold"))
+	var p := UiTheme.label(String(q.get("prompt", "")), 0, "ink_soft")
+	p.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(p)
+	# Q1: 내 답과 정답을 나란히(보기 카드를 다시 그림)
+	v.add_child(AnswerCompare.make(q, r.get("given"), ok, String(r.get("answer_text", ""))))
 	if String(r.get("explanation", "")) != "":
-		v.add_child(UiTheme.label("해설: %s" % r["explanation"], 0, "ink"))
-	var gain := "EXP +%d · 코인 +%d" % [int(r.get("exp", 0)), int(r.get("coins", 0))] if ok else "틀려도 코인은 줄지 않아요. 해설을 읽으면 다음엔 맞힐 수 있어요!"
+		var ex := UiTheme.label("해설: %s" % r["explanation"], 2, "ink")
+		ex.name = "Explanation"
+		ex.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(ex)
+	var gain := "EXP +%d · 코인 +%d" % [int(r.get("exp", 0)), int(r.get("coins", 0))] if ok else "해설을 읽고 다음 문제에 써 봐요."
 	v.add_child(UiTheme.label(gain, -2, "ink_soft"))
 	if r.get("promoted", false):
 		v.add_child(UiTheme.label("잘하고 있어요! 다음 문제부터 조금 더 어려워져요.", -2, "success", "bold"))
 	elif r.get("demoted", false):
 		v.add_child(UiTheme.label("조금 쉬운 문제로 연습해 볼게요.", -2, "primary", "bold"))
-	if String(q.get("basis", "")) != "":
-		v.add_child(UiTheme.label("교육과정: %s" % q["basis"], -8, "ink_soft"))
+	# Q1: 교육과정 표시는 아이 화면에서 뺐다(보호자용 학습 기록에 있음)
 	var row := UiTheme.hbox(12)
 	body.add_child(row)
 	row.add_child(UiTheme.spacer())
@@ -161,8 +167,6 @@ func _build_feedback() -> void:
 	var nb := UiTheme.color_button("결과 보기" if last else "다음 문제", _color, _next, 2)
 	nb.custom_minimum_size = Vector2(220, 64)
 	row.add_child(nb)
-	if Tts.active():
-		Tts.speak("%s 정답은 %s. %s" % [r.get("message", ""), r.get("answer_text", ""), r.get("explanation", "")])
 
 
 func _next() -> void:
@@ -210,7 +214,10 @@ func _build_result() -> void:
 	if s.get("new_codex", false):
 		chips.add_child(GameCard.chip("지식 도감 새 카드", "quest_story", "info", art_c))
 	v.add_child(chips)
-	var lv := UiTheme.label("다음 난이도: %d" % int(s.get("level", 1)), -2, "ink_soft")
+	# Q1: 다음 별까지 남은 조건(조건마다 막대). 별은 이 주제에서 맞힌 문제를 모아 받는다.
+	v.add_child(next_star_box(String(s.get("topic", ""))))
+	var lvl := int(s.get("level", 1))
+	var lv := UiTheme.label("다음엔 %s 문제도 나와요" % "★".repeat(clampi(lvl, 1, 3)), -2, "ink_soft")
 	lv.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(lv)
 	var row := UiTheme.hbox(16)
@@ -219,6 +226,41 @@ func _build_result() -> void:
 	row.add_child(UiTheme.color_button("한 번 더", _color, _again, 2))
 	row.add_child(UiTheme.ghost_button("시설로 돌아가기", close, 2))
 	Audio.play_sfx("levelup" if s.get("perfect", false) else "coin")
+
+
+## Q1: 이 주제의 다음 별까지 남은 조건. 별 3개면 "별을 다 모았어요".
+static func next_star_box(topic_id: String) -> VBoxContainer:
+	var box := UiTheme.vbox(6)
+	box.name = "NextStar"
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	var prog: Dictionary = Game.topic_progress(topic_id) if Game.has_profile() and topic_id != "" else {}
+	var needs := StarRules.next_star_needs(prog)
+	if needs.is_empty():
+		var done := UiTheme.label("이 주제의 별을 다 모았어요!", 0, "success", "bold")
+		done.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		box.add_child(done)
+		return box
+	var t := UiTheme.label("다음 별까지", 0, "ink", "bold")
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(t)
+	for n in needs:
+		var have := int(n["have"])
+		var need := int(n["need"])
+		var left := maxi(0, need - have)
+		var what := "맞힌 문제"
+		if String(n["kind"]) == "d2":
+			what = "★★ 이상 문제 맞히기"
+		elif String(n["kind"]) == "d3":
+			what = "★★★ 문제 맞히기"
+		var row := UiTheme.hbox(10)
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		var bar := UiTheme.progress(mini(have, need), need)
+		bar.custom_minimum_size = Vector2(260, 16)
+		row.add_child(bar)
+		var l := UiTheme.label("%s %d/%d" % [what, mini(have, need), need] + ("" if left == 0 else " · %d개 더" % left), -2, "ink")
+		row.add_child(l)
+		box.add_child(row)
+	return box
 
 
 ## Y4: 결과 별 세 개(얻은 별은 채운 노란 별, 못 얻은 별은 빈 별). 글 "★★☆"는 말풍선 도움말에.

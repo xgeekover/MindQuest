@@ -178,6 +178,7 @@ func _grade_and_record(topic_id: String, q: Dictionary, answer, hints_used: int,
 	Progression.grant_coins(coin_gain)
 	return {
 		"correct": correct, "question": q, "answer_text": AnswerChecker.answer_text(q),
+		"given": answer, "given_text": AnswerChecker.given_text(q, answer),
 		"explanation": String(q.get("explanation", "")), "exp": exp_gain, "coins": coin_gain,
 		"promoted": upd["promoted"], "demoted": upd["demoted"], "suggest_hint": upd["suggest_hint"],
 		"message": PRAISE[rng.randi_range(0, PRAISE.size() - 1)] if correct else ENCOURAGE[rng.randi_range(0, ENCOURAGE.size() - 1)],

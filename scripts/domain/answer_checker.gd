@@ -87,6 +87,44 @@ static func _check_match(q: Dictionary, given) -> bool:
 
 
 ## 화면에 보여 줄 정답 문자열
+## Q1: 아이가 낸 답을 글로(피드백 "내 답"). 고르기는 보기 글, 순서·짝은 정답 글과 같은 모양.
+static func given_text(q: Dictionary, given) -> String:
+	if given == null:
+		return ""
+	match String(q.get("type", "")):
+		"choice":
+			var ch: Array = q.get("choices", [])
+			var i := int(given)
+			return String(ch[i]) if i >= 0 and i < ch.size() else ""
+		"ox":
+			return String(given)
+		"number":
+			var v := float(given) if (typeof(given) == TYPE_INT or typeof(given) == TYPE_FLOAT or String(given).is_valid_float()) else NAN
+			if is_nan(v):
+				return String(given)
+			if is_equal_approx(v, roundf(v)):
+				return str(int(roundf(v))) + String(q.get("unit", ""))
+			return str(v) + String(q.get("unit", ""))
+		"text":
+			return String(given)
+		"order":
+			if typeof(given) == TYPE_ARRAY:
+				return " → ".join(PackedStringArray(given))
+		"match":
+			if typeof(given) == TYPE_DICTIONARY:
+				var parts := PackedStringArray()
+				for k in given.keys():
+					parts.append("%s - %s" % [k, given[k]])
+				return ", ".join(parts)
+			if typeof(given) == TYPE_ARRAY:
+				var parts2 := PackedStringArray()
+				for pr in given:
+					if typeof(pr) == TYPE_ARRAY and pr.size() >= 2:
+						parts2.append("%s - %s" % [pr[0], pr[1]])
+				return ", ".join(parts2)
+	return str(given)
+
+
 static func answer_text(q: Dictionary) -> String:
 	match String(q.get("type", "")):
 		"choice":

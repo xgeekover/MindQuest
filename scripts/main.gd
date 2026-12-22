@@ -182,6 +182,23 @@ func _smoke_test() -> void:
 	get_tree().quit(0 if problems.is_empty() else 1)
 
 
+## Q1: 키보드로 고르기 시작하면 포커스 고리를 보이고, 마우스를 누르면 숨긴다(UiTheme.keyboard_focus).
+## 방향 키와 Space는 걷기·점프에도 쓰므로 창이 열려 있을 때만 센다.
+const FOCUS_KEYS := [KEY_TAB, KEY_ENTER, KEY_KP_ENTER]
+const FOCUS_KEYS_IN_PANEL := [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_SPACE]
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		var k := (event as InputEventKey).keycode
+		if k in FOCUS_KEYS or (k in FOCUS_KEYS_IN_PANEL and top_modal() != null):
+			UiTheme.set_keyboard_focus(true)
+	elif event is InputEventMouseButton and event.pressed:
+		UiTheme.set_keyboard_focus(false)
+	elif event is InputEventJoypadButton and event.pressed:
+		UiTheme.set_keyboard_focus(true)
+
+
 func _layer(n: String) -> Control:
 	var c := Control.new()
 	c.name = n

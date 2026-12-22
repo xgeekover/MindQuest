@@ -47,7 +47,8 @@ func _build() -> void:
 		bar.custom_minimum_size = Vector2(300, 14)
 		v.add_child(bar)
 		var rate := "아직 안 풀었어요" if att == 0 else "정답률 %d%% (%d문제)" % [roundi(100.0 * cor / att), att]
-		v.add_child(UiTheme.label("별 %d / %d · %s · 복구 %d단계" % [stars, mx, rate, Progression.facility_stage(fid)], -4, "ink_soft"))
+		# Q1: "복구 0단계" 대신 아이 말(불 밝힌 단계)
+		v.add_child(UiTheme.label("별 %d / %d · %s · 불빛 %d/3단계" % [stars, mx, rate, Progression.facility_stage(fid)], -4, "ink_soft"))
 		grid.add_child(card)
 	content.add_child(UiTheme.label("조금 더 연습하면 좋은 주제", 2, "ink", "bold"))
 	if weak.is_empty():
@@ -64,6 +65,7 @@ func _build() -> void:
 		"총 플레이 시간: %d시간 %d분" % [secs / 3600, (secs / 60) % 60],
 		"푼 문제: %d개 (정답 %d개%s)" % [total, correct, "" if total == 0 else ", %d%%" % roundi(100.0 * correct / total)],
 		"학습 세션 %d번 · 미니게임 %d번 · 힌트 사용 %d번 · 만든 작품 %d개" % [Game.stat("sessions"), Game.stat("minigames"), Game.stat("hints"), Game.stat("creations")],
+		"문제는 2022 개정 교육과정의 교과·영역·학년군을 따라요(문제 화면에서는 이 표시를 빼고 여기에만 적어요).",
 		"기록은 이 컴퓨터에만 저장되고, 밖으로 보내지 않아요.",
 	]
 	var card2 := UiTheme.card("bg2", 12)
