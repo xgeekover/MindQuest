@@ -128,8 +128,24 @@ static func _addsub(d: int, rng: RandomNumberGenerator) -> Dictionary:
 		"%d에서 %d만큼 %s 세어 봐요." % [a, b, "이어" if plus else "거꾸로"],
 		"일의 자리끼리 먼저 계산해요." if d > 1 else "손가락이나 구슬을 써도 좋아요.",
 	]
-	q["explanation"] = "%d %s %d = %d 이에요." % [a, op, b, r]
+	q["explanation"] = addsub_steps(a, b, plus, r)
 	return q
+
+
+## Q3: 덧셈·뺄셈 풀이 과정(받아올림·받아내림을 말로)
+static func addsub_steps(a: int, b: int, plus: bool, r: int) -> String:
+	var op := "+" if plus else "-"
+	if a < 10 and b < 10:
+		return "%d에서 %d만큼 %s 세면 %s. 그래서 %d %s %d = %d 이에요." % [a, b, "이어" if plus else "거꾸로", Josa.ieyo(str(r)), a, op, b, r]
+	var ua := a % 10
+	var ub := b % 10
+	if plus:
+		if ua + ub >= 10:
+			return "일의 자리 %d + %d = %d 이므로 1을 십의 자리로 받아올려요. 그래서 %d + %d = %d 이에요." % [ua, ub, ua + ub, a, b, r]
+		return "일의 자리끼리 %d + %d = %d, 다음 십의 자리끼리 더하면 %d + %d = %d 이에요." % [ua, ub, ua + ub, a, b, r]
+	if ua < ub:
+		return "일의 자리 %d에서 %s 뺄 수 없어 십의 자리에서 10을 받아내려요. %d - %d = %d, 그래서 %d - %d = %d 이에요." % [ua, Josa.eul(str(ub)), ua + 10, ub, ua + 10 - ub, a, b, r]
+	return "일의 자리끼리 %d - %d = %d, 다음 십의 자리끼리 빼면 %d - %d = %d 이에요." % [ua, ub, ua - ub, a, b, r]
 
 
 static func _multable(d: int, rng: RandomNumberGenerator) -> Dictionary:
@@ -139,7 +155,10 @@ static func _multable(d: int, rng: RandomNumberGenerator) -> Dictionary:
 	var r := dan * k
 	var q := _choice("%d × %d = ?" % [dan, k], str(r), [str(r + dan), str(max(r - dan, 1)), str(r + 1)], 3, rng)
 	q["hints"] = ["%d단은 %d씩 커져요." % [dan, dan], "%s %d번 더해 봐요." % [Josa.eul(str(dan)), k]]
-	q["explanation"] = "%d × %d는 %s %d번 더한 것과 같아서 %s." % [dan, k, Josa.eul(str(dan)), k, Josa.ieyo(str(r))]
+	var skips := PackedStringArray()
+	for i in range(1, k + 1):
+		skips.append(str(dan * i))
+	q["explanation"] = "%d × %s %s %d번 더한 거예요. %d씩 뛰어 세면 %s → %s." % [dan, Josa.eun(str(k)), Josa.eul(str(dan)), k, dan, ", ".join(skips), Josa.ieyo(str(r))]
 	return q
 
 
@@ -188,7 +207,7 @@ static func _pattern(d: int, rng: RandomNumberGenerator) -> Dictionary:
 	var q := _choice("규칙을 찾아 ?에 알맞은 수를 골라요.\n%s" % ", ".join(shown), str(answer),
 		[str(answer + 1), str(max(answer - 1, 0)), str(answer + 2)], 3, rng)
 	q["hints"] = ["옆에 있는 두 수의 차이를 살펴봐요.", "이 수들은 %s 규칙이에요." % rule]
-	q["explanation"] = "%s 규칙이라서 ?에는 %s 들어가요." % [rule, Josa.i(str(answer))]
+	q["explanation"] = "%s 규칙이에요. ? 바로 앞의 수 %d 다음을 규칙대로 이으면 ?에는 %s 들어가요." % [rule, seq[blank - 1], Josa.i(str(answer))]
 	return q
 
 
@@ -212,7 +231,8 @@ static func _clock(d: int, rng: RandomNumberGenerator) -> Dictionary:
 	else:
 		distract.append(clock_text(h, m / 5 if m / 5 > 0 and m / 5 != m else (m + 5) % 60))
 		distract.append(clock_text(h, (m + 30) % 60 if (m + 30) % 60 != 0 else 15))
-	var q := _choice("시계가 가리키는 시각은 몇 시 몇 분일까요?", correct, distract, 3, rng)
+	# Q3: 정각은 "몇 시"로 묻는다(정답이 "11시"인데 "몇 시 몇 분"을 묻던 문제)
+	var q := _choice("시계가 가리키는 시각은 몇 시일까요?" if m == 0 else "시계가 가리키는 시각은 몇 시 몇 분일까요?", correct, distract, 3, rng)
 	q["visual"] = {"kind": "clock", "h": h, "m": m}
 	q["hints"] = ["짧은바늘은 '시', 긴바늘은 '분'을 알려 줘요.",
 		"긴바늘이 숫자 1을 가리키면 5분, 2면 10분이에요." if d == 3 else "긴바늘이 12를 가리키면 '정각', 6을 가리키면 '30분'이에요."]
@@ -243,7 +263,10 @@ static func _bigops(d: int, rng: RandomNumberGenerator) -> Dictionary:
 	var q := _num("%d %s %d = ?" % [a, op, b], r)
 	q["hints"] = ["일의 자리, 십의 자리, 백의 자리 순서로 계산해요.",
 		"받아올림이 있으면 윗자리에 1을 더해요." if plus else "빼는 수가 더 크면 윗자리에서 10을 받아내려요."]
-	q["explanation"] = "자리를 맞춰 세로로 계산하면 %d %s %d = %d 이에요." % [a, op, b, r]
+	var carries := _count_carries(a, b, plus)
+	var how := "받아올림" if plus else "받아내림"
+	q["explanation"] = "자리를 맞춰 세로로 쓰고 일의 자리부터 계산해요. %s%s. 그래서 %d %s %d = %d 이에요." % [
+		how, "이 없어요" if carries == 0 else "을 %d번 해요" % carries, a, op, b, r]
 	return q
 
 
@@ -281,7 +304,7 @@ static func _muldiv(d: int, rng: RandomNumberGenerator) -> Dictionary:
 				var b := rng.randi_range(2, 9)
 				q = _num("%d × %d = ?" % [a, b], a * b)
 				q["hints"] = ["%s 십의 자리와 일의 자리로 나누어 곱해요." % Josa.eul(str(a)), "%d × %s %d × %s 더해요." % [a / 10 * 10, Josa.wa(str(b)), a % 10, Josa.eul(str(b))]]
-				q["explanation"] = "%d × %d = %d × %d + %d × %d = %d" % [a, b, a / 10 * 10, b, a % 10, b, a * b]
+				q["explanation"] = "%s 십의 자리와 일의 자리로 나누어 곱한 다음 더해요. %d × %d = %d × %d + %d × %d = %d 이에요." % [Josa.eul(str(a)), a, b, a / 10 * 10, b, a % 10, b, a * b]
 			else:
 				var b2 := rng.randi_range(2, 9)
 				var k := rng.randi_range(2, 9)
@@ -303,7 +326,10 @@ static func _muldiv(d: int, rng: RandomNumberGenerator) -> Dictionary:
 			var b3 := rng.randi_range(12, 29)
 			q = _num("%d × %d = ?" % [a3, b3], a3 * b3)
 			q["hints"] = ["%d × %d 와 %d × %d 를 각각 구해요." % [a3, b3 % 10, a3, b3 / 10 * 10], "두 결과를 더해요."]
-			q["explanation"] = "%d × %d = %d, %d × %d = %d, 합하면 %d 이에요." % [a3, b3 % 10, a3 * (b3 % 10), a3, b3 / 10 * 10, a3 * (b3 / 10 * 10), a3 * b3]
+			if b3 % 10 == 0:
+				q["explanation"] = "먼저 %d × %d = %s 구해요. %s %d의 10배이니까 %d × 10 = %d 이에요." % [a3, b3 / 10, Josa.eul(str(a3 * (b3 / 10))), Josa.eun(str(b3)), b3 / 10, a3 * (b3 / 10), a3 * b3]
+			else:
+				q["explanation"] = "%s %s %s 나누어 곱해요. %d × %d = %d, %d × %d = %d, 두 결과를 합하면 %d 이에요." % [Josa.eul(str(b3)), Josa.wa(str(b3 / 10 * 10)), Josa.ro(str(b3 % 10)), a3, b3 / 10 * 10, a3 * (b3 / 10 * 10), a3, b3 % 10, a3 * (b3 % 10), a3 * b3]
 	return q
 
 
@@ -318,8 +344,9 @@ static func _fraction(d: int, rng: RandomNumberGenerator) -> Dictionary:
 				b = rng.randi_range(1, n - 1)
 			var big: int = max(a, b)
 			q = _choice("%d/%d 와 %d/%d 중 더 큰 분수는?" % [a, n, b, n], "%d/%d" % [big, n], ["%d/%d" % [min(a, b), n], "크기가 같아요"], 3, rng)
+			q["visual"] = {"kind": "frac", "terms": [[a, n], "와", [b, n]]}
 			q["hints"] = ["분모가 같으면 분자를 비교해요.", "분자가 클수록 더 큰 분수예요."]
-			q["explanation"] = "분모가 %s 같으니 분자가 더 큰 %s 더 커요." % [Josa.ro(str(n)), Josa.i("%d/%d" % [big, n])]
+			q["explanation"] = "분모가 %s 같으니까 한 조각의 크기가 같아요. 그래서 조각이 더 많은, 분자가 큰 %s 더 커요." % [Josa.ro(str(n)), Josa.i("%d/%d" % [big, n])]
 		2:
 			var x := rng.randi_range(2, 9)
 			var y := rng.randi_range(2, 9)
@@ -327,6 +354,7 @@ static func _fraction(d: int, rng: RandomNumberGenerator) -> Dictionary:
 				y = rng.randi_range(2, 9)
 			var small_den: int = min(x, y)
 			q = _choice("1/%d 과 1/%d 중 더 큰 분수는?" % [x, y], "1/%d" % small_den, ["1/%d" % max(x, y), "크기가 같아요"], 3, rng)
+			q["visual"] = {"kind": "frac", "terms": [[1, x], "와", [1, y]]}
 			q["hints"] = ["피자를 %d조각과 %d조각으로 나눈다고 생각해 봐요." % [x, y], "적게 나눌수록 한 조각이 커요."]
 			q["explanation"] = "단위분수는 분모가 작을수록 커요. 그래서 %s 더 커요." % Josa.i("1/%d" % small_den)
 		_:
@@ -346,14 +374,14 @@ static func _angles(d: int, rng: RandomNumberGenerator) -> Dictionary:
 			var names := ["예각", "직각", "둔각"]
 			q = _choice("%d°인 각의 이름은?" % deg, names[kind], [names[(kind + 1) % 3], names[(kind + 2) % 3]], 3, rng)
 			q["hints"] = ["직각은 90°예요.", "90°보다 작으면 예각, 크면(180° 미만) 둔각이에요."]
-			q["explanation"] = "%d°는 %s. (예각 < 90° = 직각 < 둔각 < 180°)" % [deg, Josa.ieyo(String(names[kind]))]
+			q["explanation"] = "90°보다 작으면 예각, 90°면 직각, 90°보다 크고 180°보다 작으면 둔각이므로 %d°는 %s." % [deg, Josa.ieyo(String(names[kind]))]
 		2:
 			var a := rng.randi_range(4, 12) * 5
 			var b := rng.randi_range(4, 12) * 5
 			var c := 180 - a - b
 			q = _num("삼각형의 두 각이 %d°, %d°일 때 나머지 한 각은 몇 도일까요?" % [a, b], c, "°")
 			q["hints"] = ["삼각형 세 각의 합은 180°예요.", "180 - %d - %d 를 계산해요." % [a, b]]
-			q["explanation"] = "180° - %d° - %d° = %d° 이에요." % [a, b, c]
+			q["explanation"] = "삼각형 세 각의 합은 180°이므로 두 각을 빼면 돼요. 180° - %d° - %d° = %d° 이에요." % [a, b, c]
 		_:
 			var a2 := rng.randi_range(12, 22) * 5
 			var b2 := rng.randi_range(12, 22) * 5
@@ -361,7 +389,7 @@ static func _angles(d: int, rng: RandomNumberGenerator) -> Dictionary:
 			var d2 := 360 - a2 - b2 - c2
 			q = _num("사각형의 세 각이 %d°, %d°, %d°일 때 나머지 한 각은?" % [a2, b2, c2], d2, "°")
 			q["hints"] = ["사각형 네 각의 합은 360°예요.", "사각형은 삼각형 2개로 나눌 수 있어요."]
-			q["explanation"] = "360° - %d° - %d° - %d° = %d° 이에요." % [a2, b2, c2, d2]
+			q["explanation"] = "사각형 네 각의 합은 360°이므로 세 각을 빼면 돼요. 360° - %d° - %d° - %d° = %d° 이에요." % [a2, b2, c2, d2]
 	return q
 
 
@@ -396,7 +424,7 @@ static func _logic(d: int, rng: RandomNumberGenerator) -> Dictionary:
 			var n := rng.randi_range(6, 15)
 			q = _num(String(t[0]) % n, n * int(t[1]) + int(t[2]), "개")
 			q["hints"] = ["하나에 %d개씩이에요." % int(t[1]), "%d × %d 를 계산해요." % [n, int(t[1])]]
-			q["explanation"] = "개수 = %d × %d = %d 이에요." % [n, int(t[1]), n * int(t[1])]
+			q["explanation"] = "하나에 %d개씩이므로 %s 곱해요. %d × %d = %d 이에요." % [int(t[1]), Josa.eul(str(int(t[1]))), n, int(t[1]), n * int(t[1])]
 	return q
 
 
@@ -418,25 +446,33 @@ static func _factor(d: int, rng: RandomNumberGenerator) -> Dictionary:
 			var ds := QuestionPicker.shuffled(divs, rng)
 			q = _choice("%d의 약수가 아닌 것은?" % n, non, ds.slice(0, 3), 4, rng)
 			q["hints"] = ["약수는 %s 나누어떨어지게 하는 수예요." % Josa.eul(str(n)), "%s 각 수로 나누어 나머지를 확인해요." % Josa.eul(str(n))]
-			q["explanation"] = "%d ÷ %s는 나누어떨어지지 않으므로 %s 약수가 아니에요." % [n, non, Josa.eun(str(non))]
+			q["explanation"] = "%d ÷ %s 나누어떨어지지 않으므로 %s 약수가 아니에요." % [n, Josa.eun(str(non)), Josa.eun(str(non))]
 		2:
 			var g := rng.randi_range(2, 9)
 			var a := rng.randi_range(2, 7)
 			var b := rng.randi_range(2, 7)
 			while _gcd(a, b) != 1 or a == b:
 				b = rng.randi_range(2, 7)
-			q = _num("%d과(와) %d의 최대공약수는?" % [g * a, g * b], g)
+			q = _num("%s %d의 최대공약수는?" % [Josa.wa(str(g * a)), g * b], g)
 			q["hints"] = ["두 수의 공통인 약수를 모두 찾아요.", "그중 가장 큰 수가 최대공약수예요."]
 			q["explanation"] = "%d = %d × %d, %d = %d × %d 이므로 최대공약수는 %s." % [g * a, g, a, g * b, g, b, Josa.ieyo(str(g))]
 		_:
 			var x := rng.randi_range(2, 12)
 			var y := rng.randi_range(2, 12)
-			while y == x:
+			# Q3: 난이도 3에서 한 수가 다른 수의 배수인 쌍(9와 3)은 너무 쉬워서 뺀다
+			while y == x or x % y == 0 or y % x == 0:
 				y = rng.randi_range(2, 12)
-			q = _num("%d과(와) %d의 최소공배수는?" % [x, y], _lcm(x, y))
+			q = _num("%s %d의 최소공배수는?" % [Josa.wa(str(x)), y], _lcm(x, y))
 			q["hints"] = ["%d의 배수와 %d의 배수를 차례로 써 봐요." % [x, y], "공통으로 나오는 가장 작은 수를 찾아요."]
 			q["explanation"] = "두 수의 공배수 중 가장 작은 수는 %s. (%d × %d ÷ 최대공약수 %d)" % [Josa.ieyo(str(_lcm(x, y))), x, y, _gcd(x, y)]
 	return q
+
+
+## 분수 계산 해설 끝맺음: 약분이 되면 결과를, 안 되면 그대로라고 말한다.
+static func _reduce_tail(num: int, den: int, correct: String) -> String:
+	if correct == "%d/%d" % [num, den]:
+		return " 이에요. 더 약분되지 않아요."
+	return ", 약분하면 %s 이에요." % correct
 
 
 static func _fracops(d: int, rng: RandomNumberGenerator) -> Dictionary:
@@ -449,8 +485,9 @@ static func _fracops(d: int, rng: RandomNumberGenerator) -> Dictionary:
 			var correct := frac_str(a + b, n)
 			q = _choice("%d/%d + %d/%d = ? (기약분수로)" % [a, n, b, n], correct,
 				["%d/%d" % [a + b, n + n], frac_str(a * b, n), "%d/%d" % [a + b, n] if correct != "%d/%d" % [a + b, n] else frac_str(a + b + 1, n), frac_str(absi(a - b), n)], 4, rng)
+			q["visual"] = {"kind": "frac", "terms": [[a, n], "+", [b, n], "="]}
 			q["hints"] = ["분모가 같으면 분자끼리 더해요.", "결과를 약분할 수 있는지 확인해요."]
-			q["explanation"] = "%d/%d + %d/%d = %d/%d = %s 이에요." % [a, n, b, n, a + b, n, correct]
+			q["explanation"] = "분모가 같으니 분자끼리 더해요. %d + %d = %d 이므로 %d/%d%s" % [a, b, a + b, a + b, n, _reduce_tail(a + b, n, correct)]
 		2:
 			var x := rng.randi_range(2, 6)
 			var y := rng.randi_range(2, 6)
@@ -465,9 +502,13 @@ static func _fracops(d: int, rng: RandomNumberGenerator) -> Dictionary:
 			var small: int = max(x, y)
 			var prompt := ("1/%d + 1/%d = ? (기약분수로)" % [x, y]) if plus else ("1/%d - 1/%d = ? (기약분수로)" % [big, small])
 			var correct := frac_str(num, den)
+			var vis := {"kind": "frac", "terms": [[1, x], "+", [1, y], "="] if plus else [[1, big], "-", [1, small], "="]}
 			q = _choice(prompt, correct, ["%d/%d" % [nx + ny, x + y] if plus else "0", frac_str(num + 1, den), frac_str(max(num - 1, 1), den * 2)], 4, rng)
-			q["hints"] = ["분모를 %d과(와) %d의 공배수 %d로 통분해요." % [x, y, den], "통분한 다음 분자끼리 계산해요."]
-			q["explanation"] = "%d로 통분하면 계산 결과는 %d/%d = %s 이에요." % [den, num, den, correct]
+			q["visual"] = vis
+			q["hints"] = ["분모를 %s %d의 공배수 %d로 통분해요." % [Josa.wa(str(x)), y, den], "통분한 다음 분자끼리 계산해요."]
+			var fa := den / (x if plus else big)
+			var fb := den / (y if plus else small)
+			q["explanation"] = "분모를 %d로 통분하면 %d/%d %s %d/%d 이므로 분자끼리 계산해 %d/%d%s" % [den, fa, den, "+" if plus else "-", fb, den, num, den, _reduce_tail(num, den, correct)]
 		_:
 			var a2 := rng.randi_range(1, 4)
 			var b2 := rng.randi_range(a2 + 1, 7)
@@ -476,8 +517,9 @@ static func _fracops(d: int, rng: RandomNumberGenerator) -> Dictionary:
 			var correct2 := frac_str(a2 * c2, b2 * d2)
 			q = _choice("%d/%d × %d/%d = ? (기약분수로)" % [a2, b2, c2, d2], correct2,
 				[frac_str(a2 + c2, b2 + d2), frac_str(a2 * d2, b2 * c2), frac_str(a2 * c2 + 1, b2 * d2)], 4, rng)
+			q["visual"] = {"kind": "frac", "terms": [[a2, b2], "×", [c2, d2], "="]}
 			q["hints"] = ["분자는 분자끼리, 분모는 분모끼리 곱해요.", "마지막에 약분해요."]
-			q["explanation"] = "(%d × %d)/(%d × %d) = %d/%d = %s 이에요." % [a2, c2, b2, d2, a2 * c2, b2 * d2, correct2]
+			q["explanation"] = "분자끼리 곱하면 %d × %d = %d, 분모끼리 곱하면 %d × %d = %d 이므로 %d/%d%s" % [a2, c2, a2 * c2, b2, d2, b2 * d2, a2 * c2, b2 * d2, _reduce_tail(a2 * c2, b2 * d2, correct2)]
 	return q
 
 
@@ -491,7 +533,7 @@ static func _ratio(d: int, rng: RandomNumberGenerator) -> Dictionary:
 				b = rng.randi_range(2, 9)
 			q = _num("비 %d : %d 에서 기준량은 얼마일까요?" % [a, b], b)
 			q["hints"] = ["비 ■ : ▲ 는 '▲에 대한 ■의 비'라고 읽어요.", "기호 : 의 오른쪽 수가 기준량이에요."]
-			q["explanation"] = "%d : %d 에서 비교하는 양은 %d, 기준량은 %s." % [a, b, a, Josa.ieyo(str(b))]
+			q["explanation"] = "비 ■ : ▲에서 기호 : 의 오른쪽 ▲가 기준량이므로 %d : %d 에서 기준량은 %s." % [a, b, Josa.ieyo(str(b))]
 		2:
 			var total: int = [20, 25, 40, 50, 200][rng.randi_range(0, 4)]
 			var pct := rng.randi_range(1, 19) * 5
@@ -521,14 +563,14 @@ static func _area(d: int, rng: RandomNumberGenerator) -> Dictionary:
 			q = _num("가로 %dcm, 세로 %dcm인 직사각형의 넓이는 몇 cm²일까요?" % [w, h], w * h, "cm²")
 			q["visual"] = {"kind": "shape", "shape": "rect", "a": w, "h": h}
 			q["hints"] = ["직사각형의 넓이 = 가로 × 세로", "%d × %d 를 계산해요." % [w, h]]
-			q["explanation"] = "%d × %d = %d (cm²) 이에요." % [w, h, w * h]
+			q["explanation"] = "직사각형 넓이는 가로 × 세로이므로 %d × %d = %d (cm²) 이에요." % [w, h, w * h]
 		2:
 			var base := rng.randi_range(2, 12) * 2
 			var h2 := rng.randi_range(3, 12)
 			q = _num("밑변 %dcm, 높이 %dcm인 삼각형의 넓이는 몇 cm²일까요?" % [base, h2], base * h2 / 2, "cm²")
 			q["visual"] = {"kind": "shape", "shape": "triangle", "a": base, "h": h2}
 			q["hints"] = ["삼각형 넓이 = 밑변 × 높이 ÷ 2", "평행사변형의 절반이라고 생각해요."]
-			q["explanation"] = "%d × %d ÷ 2 = %d (cm²) 이에요." % [base, h2, base * h2 / 2]
+			q["explanation"] = "삼각형은 같은 평행사변형의 절반이므로 밑변 × 높이 ÷ 2 = %d × %d ÷ 2 = %d (cm²) 이에요." % [base, h2, base * h2 / 2]
 		_:
 			if rng.randf() < 0.5:
 				var b3 := rng.randi_range(4, 15)
@@ -536,7 +578,7 @@ static func _area(d: int, rng: RandomNumberGenerator) -> Dictionary:
 				q = _num("밑변 %dcm, 높이 %dcm인 평행사변형의 넓이는 몇 cm²일까요?" % [b3, h3], b3 * h3, "cm²")
 				q["visual"] = {"kind": "shape", "shape": "parallelogram", "a": b3, "h": h3}
 				q["hints"] = ["평행사변형 넓이 = 밑변 × 높이", "기울어진 변이 아니라 높이를 곱해요."]
-				q["explanation"] = "%d × %d = %d (cm²) 이에요." % [b3, h3, b3 * h3]
+				q["explanation"] = "평행사변형 넓이는 밑변 × 높이이므로 %d × %d = %d (cm²) 이에요." % [b3, h3, b3 * h3]
 			else:
 				var top := rng.randi_range(2, 8)
 				var bottom := top + rng.randi_range(2, 8)
@@ -544,7 +586,7 @@ static func _area(d: int, rng: RandomNumberGenerator) -> Dictionary:
 				q = _num("윗변 %dcm, 아랫변 %dcm, 높이 %dcm인 사다리꼴의 넓이는 몇 cm²일까요?" % [top, bottom, h4], (top + bottom) * h4 / 2, "cm²")
 				q["visual"] = {"kind": "shape", "shape": "trapezoid", "a": bottom, "b": top, "h": h4}
 				q["hints"] = ["사다리꼴 넓이 = (윗변 + 아랫변) × 높이 ÷ 2", "(%d + %d) × %d ÷ 2" % [top, bottom, h4]]
-				q["explanation"] = "(%d + %d) × %d ÷ 2 = %d (cm²) 이에요." % [top, bottom, h4, (top + bottom) * h4 / 2]
+				q["explanation"] = "사다리꼴 두 개를 붙이면 평행사변형이 되므로 (윗변 + 아랫변) × 높이 ÷ 2 = (%d + %d) × %d ÷ 2 = %d (cm²) 이에요." % [top, bottom, h4, (top + bottom) * h4 / 2]
 	return q
 
 
@@ -557,7 +599,7 @@ static func _mixed(d: int, rng: RandomNumberGenerator) -> Dictionary:
 			var c := rng.randi_range(2, 9)
 			q = _num("%d + %d × %d = ?" % [a, b, c], a + b * c)
 			q["hints"] = ["곱셈을 덧셈보다 먼저 계산해요.", "%d × %d 부터 구해요." % [b, c]]
-			q["explanation"] = "%d × %d = %d 를 먼저 하고, %d + %d = %d 이에요." % [b, c, b * c, a, b * c, a + b * c]
+			q["explanation"] = "곱셈을 먼저 해요. %d × %d = %d, 그다음 %d + %d = %d 이에요." % [b, c, b * c, a, b * c, a + b * c]
 		2:
 			var a2 := rng.randi_range(2, 12)
 			var b2 := rng.randi_range(2, 12)
@@ -566,7 +608,7 @@ static func _mixed(d: int, rng: RandomNumberGenerator) -> Dictionary:
 			var r2 := (a2 + b2) * c2 - d2
 			q = _num("(%d + %d) × %d - %d = ?" % [a2, b2, c2, d2], r2)
 			q["hints"] = ["괄호 안을 가장 먼저 계산해요.", "그다음 곱셈, 마지막에 뺄셈이에요."]
-			q["explanation"] = "(%d + %d) = %d, × %d = %d, - %d = %d 이에요." % [a2, b2, a2 + b2, c2, (a2 + b2) * c2, d2, r2]
+			q["explanation"] = "괄호 먼저 %d + %d = %d, 다음 곱셈 %d × %d = %d, 마지막 뺄셈 %d - %d = %d 이에요." % [a2, b2, a2 + b2, a2 + b2, c2, (a2 + b2) * c2, (a2 + b2) * c2, d2, r2]
 		_:
 			var dd := rng.randi_range(2, 6)
 			var a3 := dd * rng.randi_range(1, 5)
@@ -575,5 +617,5 @@ static func _mixed(d: int, rng: RandomNumberGenerator) -> Dictionary:
 			var r3 := a3 * (b3 - c3) / dd
 			q = _num("%d × (%d - %d) ÷ %d = ?" % [a3, b3, c3, dd], r3)
 			q["hints"] = ["괄호 → 곱셈·나눗셈(앞에서부터) 순서예요.", "%d - %d 부터 계산해요." % [b3, c3]]
-			q["explanation"] = "%d - %d = %d, %d × %d = %d, ÷ %d = %d 이에요." % [b3, c3, b3 - c3, a3, b3 - c3, a3 * (b3 - c3), dd, r3]
+			q["explanation"] = "괄호 먼저 %d - %d = %d, 다음 앞에서부터 %d × %d = %d, %d ÷ %d = %d 이에요." % [b3, c3, b3 - c3, a3, b3 - c3, a3 * (b3 - c3), a3 * (b3 - c3), dd, r3]
 	return q

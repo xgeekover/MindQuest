@@ -1,6 +1,7 @@
 class_name QuizVisual
 extends Control
-## 문항 그림: 아날로그 시계, 넓이 도형(직사각형·삼각형·평행사변형·사다리꼴). 길이 값은 글자로도 함께 보여 준다.
+## 문항 그림: 아날로그 시계, 넓이 도형(직사각형·삼각형·평행사변형·사다리꼴), 세로 분수식(Q3).
+## 길이 값은 글자로도 함께 보여 준다. 분수식은 문제 글(빗금)과 같은 내용을 교과서처럼 세로로 쓴다.
 
 var vis: Dictionary = {}
 
@@ -8,7 +9,13 @@ var vis: Dictionary = {}
 static func make(v: Dictionary) -> QuizVisual:
 	var q := QuizVisual.new()
 	q.vis = v
-	q.custom_minimum_size = Vector2(220, 200) if String(v.get("kind", "")) == "clock" else Vector2(360, 200)
+	match String(v.get("kind", "")):
+		"clock":
+			q.custom_minimum_size = Vector2(220, 200)
+		"frac":
+			q.custom_minimum_size = Vector2(maxf(160.0, 110.0 * Array(v.get("terms", [])).size()), 130)
+		_:
+			q.custom_minimum_size = Vector2(360, 200)
 	return q
 
 
@@ -18,6 +25,8 @@ func _draw() -> void:
 			_draw_clock()
 		"shape":
 			_draw_shape()
+		"frac":
+			_draw_frac()
 
 
 func _ink() -> Color:
@@ -97,3 +106,40 @@ func _draw_shape() -> void:
 
 func _n(v: float) -> String:
 	return str(int(v)) if is_equal_approx(v, roundf(v)) else str(v)
+
+
+## Q3: 세로 분수식. terms 예: [[6, 9], "+", [1, 9]] 또는 [[3, 7], "와", [5, 7]]. 분수는 [분자, 분모].
+func _draw_frac() -> void:
+	var terms: Array = vis.get("terms", [])
+	if terms.is_empty():
+		return
+	var f := UiTheme.font("bold")
+	var fs := 40 + 4 * Settings.font_scale_index
+	var gap := 26.0
+	var widths: Array = []
+	var total := 0.0
+	for t in terms:
+		var w := 0.0
+		if typeof(t) == TYPE_ARRAY and t.size() == 2:
+			w = maxf(f.get_string_size(str(t[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x, f.get_string_size(str(t[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x) + 16.0
+		else:
+			w = f.get_string_size(str(t), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		widths.append(w)
+		total += w + gap
+	total -= gap
+	var x := (size.x - total) / 2.0
+	var mid := size.y / 2.0
+	for i in terms.size():
+		var t = terms[i]
+		var w: float = widths[i]
+		if typeof(t) == TYPE_ARRAY and t.size() == 2:
+			var nu := str(t[0])
+			var de := str(t[1])
+			var nw := f.get_string_size(nu, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+			var dw := f.get_string_size(de, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+			draw_string(f, Vector2(x + (w - nw) / 2.0, mid - 10), nu, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, _ink())
+			draw_line(Vector2(x, mid), Vector2(x + w, mid), _ink(), 4.0)
+			draw_string(f, Vector2(x + (w - dw) / 2.0, mid + fs * 0.85 + 4), de, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, _ink())
+		else:
+			draw_string(f, Vector2(x, mid + fs * 0.35), str(t), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, _ink())
+		x += w + gap
