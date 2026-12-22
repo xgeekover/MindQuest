@@ -12,6 +12,7 @@ var root: Control
 var new_size := 0
 var new_ground := MakerCatalog.GROUND_FLAT
 var new_subject := 3
+var new_topic := ""   # Q5: 연습할 주제("" = 과목 전체)
 var new_title: Array = [0, 0, 0]
 var _confirm_delete := ""
 var list_tab := "mine"       # 목록 판: mine(내 섬) · friends(친구 섬: 같은 컴퓨터·받은 섬, M5)
@@ -203,6 +204,9 @@ func _row(e: Dictionary) -> Control:
 	info.add_child(UiTheme.label("열 수 없는 섬" if broken else Maker.title_of(e), 2, "ink", "bold"))
 	var size_i := MakerCatalog.size_index(int(e.get("size", 32)))
 	var sub := "%s · %s" % [MakerCatalog.SIZE_NAMES[maxi(size_i, 0)], MakerCatalog.SUBJECT_NAMES[clampi(int(e.get("subject", 3)), 0, 3)]]
+	var tp: String = Maker.topic_of(id)
+	if tp != "":
+		sub += " · " + String(Content.topic(tp).get("name", tp))
 	if bool(e.get("cleared", false)):
 		sub += " · 완성"
 	info.add_child(UiTheme.label(sub, -2, "ink_soft"))
@@ -262,7 +266,27 @@ func show_new() -> void:
 		show_new(), [] if Maker.land_available() else [MakerCatalog.GROUND_LAND]))
 	v.add_child(_choice("과목", MakerCatalog.SUBJECT_NAMES, new_subject, func(i):
 		new_subject = i
+		new_topic = ""
 		show_new()))
+	# Q5: 이 섬에서 연습할 주제(지금 학년군에서 고를 수 있는 것만). 칸을 덜 차지하게 펼침 목록으로.
+	var tps: Array = Maker.topic_choices(new_subject)
+	if not tps.has(new_topic):
+		new_topic = ""
+	var trow := UiTheme.hbox(10)
+	var tcap := UiTheme.label("연습할 주제", 0, "ink", "bold")
+	tcap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	trow.add_child(tcap)
+	var tob := OptionButton.new()
+	tob.name = "TopicPick"
+	tob.custom_minimum_size = Vector2(320, UiTheme.min_button_height())
+	tob.add_item("과목 전체 (섞어서)")
+	for t in tps:
+		tob.add_item(String(Content.topic(String(t)).get("name", t)))
+	tob.select(tps.find(new_topic) + 1)
+	tob.item_selected.connect(func(i):
+		new_topic = "" if i <= 0 else String(tps[i - 1]))
+	trow.add_child(tob)
+	v.add_child(trow)
 	v.add_child(UiTheme.label("섬 이름: 낱말 세 개를 골라요", 0, "ink", "bold"))
 	var names := HFlowContainer.new()
 	names.add_theme_constant_override("h_separation", 10)
@@ -291,7 +315,7 @@ func show_new() -> void:
 	v.add_child(_list_note)
 	var foot := UiTheme.hbox(12)
 	var mk := UiTheme.button("만들기", func():
-		var why := region.create_and_open(new_size, new_ground, new_subject, new_title)
+		var why := region.create_and_open(new_size, new_ground, new_subject, new_title, new_topic)
 		if why != "" and _list_note:
 			_list_note.text = why, 2)
 	mk.name = "CreateIsland"

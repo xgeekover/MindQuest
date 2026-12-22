@@ -96,7 +96,25 @@ func map_from_land(sz: int) -> MakerMap:
 # ================================================================ 만들기·열기·저장·지우기
 
 ## 새 섬을 만들고 파일로 저장한다. {"ok", "id", "map", "message"}
-func create(size_i: int, ground: int, subject: int, title: Array) -> Dictionary:
+## Q5: 이 과목 섬에서 고를 수 있는 연습 주제(지금 학년군)
+func topic_choices(subject: int) -> Array:
+	var band := Game.band() if Game.has_profile() else 1
+	return MakerPlay.topics_for(subject, band)
+
+
+## Q5: 섬의 연습 주제. 섬 파일이 아니라 만든 아이의 세이브 목록 항목에만 있다(옛·새 섬 파일 형식 그대로).
+## 값이 없거나, 글자가 아니거나, 지금 학년군·과목에서 고를 수 없으면 ""(과목 전체로 논다).
+func topic_of(id: String) -> String:
+	var e := entry(id)
+	var t = e.get("topic", "")
+	if typeof(t) != TYPE_STRING or String(t) == "":
+		return ""
+	var sub = e.get("subject", 3)
+	var subject := clampi(int(sub), 0, MakerCatalog.SUBJECTS.size() - 1) if typeof(sub) in [TYPE_INT, TYPE_FLOAT] else 3
+	return String(t) if topic_choices(subject).has(String(t)) else ""
+
+
+func create(size_i: int, ground: int, subject: int, title: Array, topic: String = "") -> Dictionary:
 	var no := {"ok": false, "id": "", "map": null, "message": ""}
 	if not _ready_to_write():
 		no["message"] = "지금은 만들 수 없어요."
@@ -107,6 +125,9 @@ func create(size_i: int, ground: int, subject: int, title: Array) -> Dictionary:
 	if size_i < 0 or size_i >= MakerCatalog.SIZES.size() or ground < 0 or ground >= MakerCatalog.GROUND_NAMES.size() \
 			or subject < 0 or subject >= MakerCatalog.SUBJECTS.size() or not MakerCatalog.valid_title(title):
 		no["message"] = "섬 모양을 다시 골라 주세요."
+		return no
+	if topic != "" and not topic_choices(subject).has(topic):
+		no["message"] = "연습할 주제를 다시 골라 주세요."
 		return no
 	var m: MakerMap
 	if ground == MakerCatalog.GROUND_LAND:
@@ -126,8 +147,11 @@ func create(size_i: int, ground: int, subject: int, title: Array) -> Dictionary:
 		no["message"] = "섬을 저장하지 못했어요."
 		return no
 	var now := Time.get_datetime_string_from_system()
-	Game.state.maker.add_map({"id": id, "size": m.size, "ground": ground, "subject": subject, "title": m.title.duplicate(),
-		"cleared": false, "created": now, "updated": now})
+	var e := {"id": id, "size": m.size, "ground": ground, "subject": subject, "title": m.title.duplicate(),
+		"cleared": false, "created": now, "updated": now}
+	if topic != "":
+		e["topic"] = topic   # Q5
+	Game.state.maker.add_map(e)
 	Game.mark_dirty()
 	Game.save_now()
 	return {"ok": true, "id": id, "map": m, "message": "새 섬을 만들었어요."}
