@@ -271,6 +271,7 @@ func start_stage(stage: Dictionary, assist: bool = false) -> AdventureRun:
 	var topics := topics_for(stage.get("topics", []), band)
 	if topics.is_empty():
 		topics = BAND_TOPICS.get(band, BAND_TOPICS[1])
+	topics = Content.filter_for_grade(topics, Game.grade() if Game.has_profile() else 0)
 	run = AdventureRun.new(String(stage.get("id", "")), band, topics, stage.get("spawn", Vector2.ZERO), assist)
 	run.shards_placed = int(stage.get("shards_placed", 0))
 	for e in stage.get("enemies", []):

@@ -39,9 +39,9 @@ func app_version() -> String:
 	return String(ProjectSettings.get_setting("application/config/version", "0"))
 
 
-func new_profile(target_slot: int, nickname: String, band: int, avatar: Dictionary) -> bool:
+func new_profile(target_slot: int, nickname: String, band: int, avatar: Dictionary, grade: int = 0) -> bool:
 	slot = target_slot
-	state = GameState.new(SaveSchema.default_save(NicknamePolicy.sanitize(nickname), band, avatar))
+	state = GameState.new(SaveSchema.default_save(NicknamePolicy.sanitize(nickname), band, avatar, "", grade))
 	read_only = false
 	pending_notices = []
 	_session_seconds = 0.0
@@ -177,6 +177,17 @@ func band() -> int:
 
 func set_band(b: int) -> void:
 	state.profile.set_band(b)
+	mark_dirty()
+	EventBus.profile_changed.emit()
+
+
+## Q4(OD-Q02): 학년 1~6. 학년군은 학년에서 계산한다.
+func grade() -> int:
+	return state.profile.grade()
+
+
+func set_grade(g: int) -> void:
+	state.profile.set_grade(g)
 	mark_dirty()
 	EventBus.profile_changed.emit()
 

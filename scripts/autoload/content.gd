@@ -184,6 +184,23 @@ func topics_for(facility_id: String, band: int) -> Array:
 	return out
 
 
+## Q4(OD-Q02): 주제의 grade_min(학년)보다 어린 학년이면 false. 학년을 모르면(0) 거르지 않는다.
+func grade_ok(topic_id: String, grade: int) -> bool:
+	if grade <= 0:
+		return true
+	var gm = topic(topic_id).get("grade_min", 0)
+	return typeof(gm) not in [TYPE_INT, TYPE_FLOAT] or grade >= int(gm)
+
+
+## 자동으로 고르는 목록(탐험 주제·복습 숲 등)에서 학년에 이른 주제를 뺀다. 다 빠지면 원래 목록을 그대로 둔다.
+func filter_for_grade(topic_ids: Array, grade: int) -> Array:
+	var out: Array = []
+	for t in topic_ids:
+		if grade_ok(String(t), grade):
+			out.append(t)
+	return out if not out.is_empty() else topic_ids
+
+
 func questions_for(topic_id: String) -> Array:
 	return _questions_by_topic.get(topic_id, [])
 

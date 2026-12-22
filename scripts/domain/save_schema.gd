@@ -12,7 +12,8 @@ const DEFAULT_AVATAR := {
 
 
 ## 새 캐릭터 문서(v2). app.written_by는 저장할 때 SaveMigrations.stamp가 채운다.
-static func default_save(nickname: String, band: int, avatar: Dictionary, now: String = "") -> Dictionary:
+## grade(Q4, OD-Q02): 1~6학년. 0이면 학년군의 낮은 학년으로 본다(ProfileSlice.grade).
+static func default_save(nickname: String, band: int, avatar: Dictionary, now: String = "", grade: int = 0) -> Dictionary:
 	if now == "":
 		now = Time.get_datetime_string_from_system()
 	var av: Dictionary = DEFAULT_AVATAR.duplicate()
@@ -44,6 +45,9 @@ static func default_save(nickname: String, band: int, avatar: Dictionary, now: S
 	var fresh := SaveMigrations.v2_new_keys()
 	for k in fresh.keys():
 		d[k] = fresh[k]
+	if grade >= 1 and grade <= 6:
+		d["profile"]["grade"] = grade
+		d["profile"]["band"] = ProfileSlice.band_of_grade(grade)
 	return d
 
 

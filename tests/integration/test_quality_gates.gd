@@ -4,7 +4,7 @@ extends "res://tests/test_case.gd"
 
 const GATES := {
 	"town_hud_buttons": ["<=", 7, false],
-	"tutorial_pages": ["<=", 3, false],
+	"tutorial_pages": ["<=", 3, true],
 }
 
 var tree: SceneTree

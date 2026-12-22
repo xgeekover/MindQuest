@@ -3,7 +3,15 @@ extends ModalPanel
 ## 주민과 대화. 안내 로봇 미미는 첫 만남에 튜토리얼(조작법·시설·메뉴)을 차례로 알려 준다.
 ## 선생님은 맡은 시설로 바로 들어가는 버튼을 준다.
 
+## Q4: 첫 만남은 3쪽(인사·움직이기·첫 시설). 나머지는 화살표·목표 띠로 해 보며 배운다.
 const TUTORIAL := [
+	"안녕! 나는 안내 로봇 미미야. 마을 배움터 여섯 곳의 불이 꺼져 있어. 공부해서 별을 모으면 다시 켜져!",
+	"W·A·S·D나 방향키로 걸어. 가고 싶은 곳을 마우스로 눌러도 돼. 건물이나 친구를 누르면 들어가거나 이야기할 수 있어.",
+	"이제 머리 위에 느낌표(!)가 있는 셈 선생님을 찾아가 봐. 노란 화살표가 길을 알려 줘. 틀려도 괜찮아, 해설을 보며 배우면 돼!",
+]
+
+## "조작법 다시 듣기"(미미)·설정 "안내 다시 보기"에서 보는 전체 안내
+const TUTORIAL_FULL := [
 	"안녕! 나는 안내 로봇 미미야. 마인드 타운에 온 걸 환영해!",
 	"마을의 배움터 여섯 곳이 불이 꺼져 있어. 공부해서 별을 모으면 다시 불이 켜져!",
 	"움직일 때는 W·A·S·D나 방향키를 써. 가고 싶은 곳을 마우스로 눌러도 걸어가!",
@@ -18,6 +26,8 @@ var npc_id := ""
 var _npc: Dictionary = {}
 var _page := 0
 var _tutorial := false
+## true면 전체 안내(TUTORIAL_FULL)를 다시 본다. 첫 만남이 아니므로 끝내도 기록을 바꾸지 않는다.
+var replay := false
 var _line := ""
 var _prepared_id := ""
 ## Y4: 화면 아래 띠 + 큰 얼굴 + 한 글자씩 나오는 말(움직임 줄이기면 바로 전체)
@@ -36,7 +46,7 @@ func _ready() -> void:
 	accent = Color(String(_npc.get("color", "#888888")))
 	panel_size = Vector2(1120, 300)
 	dock_bottom = true
-	_tutorial = npc_id == "npc_mimi" and not Game.tutorial_done()
+	_tutorial = npc_id == "npc_mimi" and (replay or not Game.tutorial_done())
 	# 친밀도 하트에 맞는 대사(E2). 하트가 없거나 대사 묶음이 없으면 기본 대사.
 	var lines: Array = TownLife.dialogue_lines(npc_id, Game.band())
 	_line = String(lines[randi() % lines.size()]) if not lines.is_empty() else "안녕!"
@@ -44,7 +54,7 @@ func _ready() -> void:
 
 
 func _build() -> void:
-	var text: String = TUTORIAL[_page] if _tutorial else _line
+	var text: String = pages()[_page] if _tutorial else _line
 	# X4: 주민 얼굴 + 이름표 + 말풍선(최신 캐주얼 게임처럼 읽기 쉽게, 화면은 베끼지 않음)
 	var sp := GameCard.speech(_npc, text, accent if accent.a > 0.0 else UiTheme.c("primary"), FACE_PX)
 	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -59,10 +69,10 @@ func _build() -> void:
 	var row := UiTheme.hbox(12)
 	body.add_child(row)
 	if _tutorial:
-		row.add_child(GameCard.page_dots(_page, TUTORIAL.size(), accent if accent.a > 0.0 else UiTheme.c("primary")))
+		row.add_child(GameCard.page_dots(_page, pages().size(), accent if accent.a > 0.0 else UiTheme.c("primary")))
 	row.add_child(UiTheme.spacer())
 	if _tutorial:
-		if _page < TUTORIAL.size() - 1:
+		if _page < pages().size() - 1:
 			row.add_child(UiTheme.button("다음", _next_page, 2))
 		else:
 			row.add_child(UiTheme.button("알겠어!", _finish_tutorial, 2))
@@ -75,6 +85,7 @@ func _build() -> void:
 	if npc_id == "npc_mimi":
 		row.add_child(UiTheme.ghost_button("조작법 다시 듣기", func():
 			_tutorial = true
+			replay = true
 			_page = 0
 			rebuild()))
 	row.add_child(UiTheme.ghost_button("고마워!", close))
@@ -210,9 +221,14 @@ func _next_page() -> void:
 	rebuild()
 
 
+func pages() -> Array:
+	return TUTORIAL_FULL if replay else TUTORIAL
+
+
 func _finish_tutorial() -> void:
 	_tutorial = false
-	Game.complete_tutorial()
+	if not replay:
+		Game.complete_tutorial()
 	close()
 
 

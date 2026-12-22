@@ -220,11 +220,17 @@ func _build_learn(content: VBoxContainer) -> void:
 	content.add_child(_toggle("시간 제한 없애기", "no_time_limit", "미니게임을 천천히 해요."))
 	content.add_child(_toggle("쉬는 시간 알려 주기", "break_reminder", "오래 하면 잠깐 쉬자고 알려 줘요."))
 	if in_game and Game.has_profile():
-		content.add_child(UiTheme.section("학년 단계", "chart"))
+		content.add_child(UiTheme.section("학년", "chart"))
 		var names: Array = []
-		for b in [1, 2, 3]:
-			names.append("%d~%d학년" % [b * 2 - 1, b * 2])
-		content.add_child(_choice_row("학년 단계", names, Game.band() - 1, func(i: int): _set_band(i + 1)))
+		for g in range(1, 7):
+			names.append("%d학년" % g)
+		content.add_child(_choice_row("학년", names, Game.grade() - 1, func(i: int): _set_grade(i + 1)))
+		content.add_child(UiTheme.label("학년에 맞는 문제가 나와요(%d~%d학년 과정)." % [Game.band() * 2 - 1, Game.band() * 2], -4, "ink_soft"))
+		var gb := UiTheme.ghost_button("미미의 안내 다시 보기", func():
+			close()
+			EventBus.request_screen.emit.call_deferred("guide_replay"), -2)
+		gb.name = "GuideReplay"
+		content.add_child(gb)
 
 
 ## X2: 내 땅 짓기(멀리 짓기). Y3부터 짓기 탭.
@@ -415,6 +421,14 @@ func _set_band(b: int) -> void:
 	Game.set_band(b)
 	Game.save_now()
 	_msg = "%d~%d학년 과정으로 바꿨어요." % [b * 2 - 1, b * 2]
+	rebuild()
+
+
+## Q4(OD-Q02): 학년(1~6). 학년군도 함께 바뀐다.
+func _set_grade(g: int) -> void:
+	Game.set_grade(g)
+	Game.save_now()
+	_msg = "%d학년으로 바꿨어요." % g
 	rebuild()
 
 

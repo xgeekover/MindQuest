@@ -63,6 +63,7 @@ var _msg_left := 0.0
 
 
 ## 섬 과목의 주제(학년군별). 수학·디지털·과학은 그 섬 세 스테이지 주제, 섞기는 셋 모두.
+## 학년 거르기(Q4 grade_min)는 Adventure.start_stage에서 한 번에 한다.
 static func topics_for(subject: int, band: int) -> Array:
 	var worlds: Array = {0: ["w1"], 1: ["w2"], 2: ["w3"]}.get(subject, ["w1", "w2", "w3"])
 	var out: Array = []

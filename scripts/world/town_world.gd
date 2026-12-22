@@ -9,6 +9,11 @@ var player: PlayerController
 var rig: CameraRig
 var sites := {}            # facility id -> FacilitySite
 var npcs := {}             # npc id -> TownNpc
+## Q4: 처음 10분 길 안내. 처음 몇 문제를 풀기 전까지 "!"가 뜬 주민 쪽을 가끔 가리킨다(설정 "길 안내 화살표").
+const GUIDE_UNTIL_ANSWERS := 10
+var guide_arrow: GuideArrow
+var _guide_npc := ""
+var _guide_t := 0.0
 var plots: Array[DecorPlot] = []
 var board: RequestBoard
 ## E4 통합 프로젝트: 게시판과 프로젝트가 마을에 남기는 결과물(건물 id -> 노드).
@@ -106,6 +111,8 @@ func _ready() -> void:
 	add_child(rig)
 	player.rig = rig
 	rig.global_position = player.global_position
+	guide_arrow = GuideArrow.new()
+	add_child(guide_arrow)
 	EventBus.facility_stage_changed.connect(_on_stage_changed)
 	EventBus.town_grade_changed.connect(func(_g): _refresh_lamp())
 	EventBus.decor_changed.connect(_refresh_plots)
@@ -127,6 +134,7 @@ func _ready() -> void:
 ## 이름표는 플레이어 가까이(LABEL_NEAR)만 보인다. 0.2초마다 확인한다(이름표 하나가 그리기 2번이라
 ## 가장 넓게 본 마을에서 이름표만 96번 그렸다, PHASE_V3 §3).
 func _process(delta: float) -> void:
+	_tick_guide(delta)
 	_label_t -= delta
 	if _label_t > 0.0:
 		return
@@ -205,6 +213,7 @@ func refresh_highlights() -> void:
 		board.refresh()
 	if project_board:
 		project_board.refresh()
+	_guide_npc = guide_target()
 
 
 ## 끝낸 프로젝트의 결과물을 보인다(E4). 한 번 생긴 것은 사라지지 않는다.
@@ -934,3 +943,30 @@ static func _baked_mesh(n: Node3D) -> ArrayMesh:
 	var m := mi.mesh as ArrayMesh
 	out.free()
 	return m
+
+
+## Q4: 안내 화살표가 가리킬 주민(지금 주 미션 대상, 시설이면 그 선생님). 처음 몇 문제를 푼 뒤에는 "".
+func guide_target() -> String:
+	if not Game.has_profile() or Game.stat("answers") >= GUIDE_UNTIL_ANSWERS:
+		return ""
+	var target := String(Missions.current_main().get("target", ""))
+	if sites.has(target):
+		target = String(Content.facility(target).get("teacher", ""))
+	if not Game.tutorial_done():
+		target = "npc_mimi"
+	return target if npcs.has(target) else ""
+
+
+func _tick_guide(delta: float) -> void:
+	if guide_arrow == null or player == null:
+		return
+	_guide_t -= delta
+	if _guide_t <= 0.0:
+		_guide_t = 0.5
+		_guide_npc = guide_target()
+	if _guide_npc == "" or not npcs.has(_guide_npc) or not player.input_enabled:
+		guide_arrow.set_goal({})
+	else:
+		guide_arrow.set_goal({"pos": (npcs[_guide_npc] as Node3D).position, "kind": "npc"})
+	guide_arrow.tick(delta, player.position)
+

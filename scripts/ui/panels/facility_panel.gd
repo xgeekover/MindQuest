@@ -97,6 +97,11 @@ func _topic_row(t: Dictionary, recommended: bool) -> Control:
 	name_row.add_child(UiTheme.label(String(t["name"]), 2, "ink", "bold"))
 	if recommended:
 		name_row.add_child(UiTheme.label("추천", -4, "success", "bold"))
+	# Q4(OD-Q02): 내 학년보다 높은 학년 내용이면 알려 준다(골라서 풀 수는 있고, 탐험이 저절로 고르지는 않는다).
+	if Game.has_profile() and not Content.grade_ok(String(t["id"]), Game.grade()):
+		var gl := UiTheme.label("%d학년 내용" % int(t.get("grade_min", 2)), -4, "primary", "bold")
+		gl.name = "GradeNote"
+		name_row.add_child(gl)
 	if String(t.get("goal", "")) != "":
 		info.add_child(UiTheme.label(String(t["goal"]), -4, "ink_soft"))
 	var detail := "아직 시작 전"
@@ -131,7 +136,7 @@ func _recommended(topics: Array) -> String:
 	for t in topics:
 		var prog: Dictionary = Game.topic_progress_or_empty(String(t["id"]))
 		var stars := int(prog.get("stars", 0))
-		if stars >= 3:
+		if stars >= 3 or (Game.has_profile() and not Content.grade_ok(String(t["id"]), Game.grade())):
 			continue
 		var key := Vector2(stars, int(prog.get("attempts", 0)))
 		if key.x < best_key.x or (key.x == best_key.x and key.y < best_key.y):

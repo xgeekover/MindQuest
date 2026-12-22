@@ -243,6 +243,10 @@ func show_title() -> void:
 
 
 func show_slots() -> void:
+	# Q4: 저장 칸이 모두 비었으면(처음 실행) 칸 고르기를 건너뛰고 1번 칸 만들기로 간다.
+	if all_slots_empty():
+		_show_create(1, show_title)
+		return
 	var s := SlotScreen.new()
 	s.slot_chosen.connect(_on_slot_chosen)
 	s.back_pressed.connect(show_title)
@@ -258,11 +262,22 @@ func _on_slot_chosen(slot: int, exists: bool) -> void:
 		else:
 			EventBus.toast.emit("저장 파일을 열 수 없어요. 다른 칸을 골라 주세요.", "warn")
 	else:
-		var c := CreateScreen.new()
-		c.slot = slot
-		c.created.connect(func(): enter_town())
-		c.back_pressed.connect(show_slots)
-		_set_screen(c)
+		_show_create(slot, show_slots)
+
+
+func all_slots_empty() -> bool:
+	for s in Game.repository.list_slots():
+		if bool(s.get("exists", false)):
+			return false
+	return true
+
+
+func _show_create(slot: int, back: Callable) -> void:
+	var c := CreateScreen.new()
+	c.slot = slot
+	c.created.connect(func(): enter_town())
+	c.back_pressed.connect(back)
+	_set_screen(c)
 
 
 func enter_town() -> void:
@@ -527,6 +542,12 @@ func _on_request_screen(screen: String) -> void:
 		if xyz.size() == 3:
 			pp.from_cell = Vector3i(int(xyz[0]), int(xyz[1]), int(xyz[2]))
 		open_modal(pp)
+	elif screen == "guide_replay":
+		# Q4: 설정 "안내 다시 보기" — 미미의 전체 안내를 다시 본다(기록은 바꾸지 않음)
+		var dp := DialoguePanel.new()
+		dp.npc_id = "npc_mimi"
+		dp.replay = true
+		open_modal(dp)
 	elif screen.begins_with("creation:"):
 		var vp := CreationViewPanel.new()
 		vp.creation_id = screen.substr(len("creation:"))

@@ -1,6 +1,6 @@
 class_name CreateScreen
 extends Control
-## 캐릭터 만들기: 별명 → 학년군 → 모습. 개인정보는 받지 않는다(실명·생일·학교·연락처 없음, ADR-005).
+## 캐릭터 만들기: 별명 → 학년(1~6, Q4 OD-Q02) → 모습. 개인정보는 받지 않는다(실명·생일·학교·연락처 없음, ADR-005).
 
 signal created
 signal back_pressed
@@ -12,6 +12,8 @@ var slot := 1
 var step := 0
 var nickname := ""
 var band := 1
+## Q4: 학년 1~6. 0이면 아직 안 고름. 학년군(band)은 학년에서 계산한다.
+var grade := 0
 var avatar := {"skin": AvatarBuilder.SKINS[0], "hair": AvatarBuilder.HAIRS[0], "outfit": AvatarBuilder.OUTFITS[0], "hat": "none", "pet": "none"}
 var _rng := RandomNumberGenerator.new()
 var _name_edit: LineEdit
@@ -85,9 +87,14 @@ func _build_name(v: VBoxContainer) -> void:
 	var row := UiTheme.hbox(12)
 	v.add_child(row)
 	_name_edit = LineEdit.new()
-	_name_edit.placeholder_text = "예: 반짝별"
+	# Q4: 회색 "예:" 글자를 별명으로 알고 그냥 넘기다 오류가 나던 것을 없앤다. 추천 별명을 미리 채우고 전체 선택해 두어
+	# 그대로 "다음"을 눌러도 되고, 바로 치면 바뀐다.
+	_name_edit.placeholder_text = ""
 	_name_edit.max_length = NicknamePolicy.MAX_LEN
+	if nickname == "":
+		nickname = suggestion()
 	_name_edit.text = nickname
+	_name_edit.select_all_on_focus = true
 	_name_edit.custom_minimum_size = Vector2(420, 60)
 	_name_edit.add_theme_font_size_override("font_size", UiTheme.body_size() + 6)
 	_name_edit.text_submitted.connect(func(_t): _next_from_name())
@@ -100,9 +107,13 @@ func _build_name(v: VBoxContainer) -> void:
 	UiTheme.focus_later(_name_edit)
 
 
-func _suggest() -> void:
+func suggestion() -> String:
 	var s := String(SUGGEST_A[_rng.randi_range(0, SUGGEST_A.size() - 1)]) + String(SUGGEST_B[_rng.randi_range(0, SUGGEST_B.size() - 1)])
-	_name_edit.text = s.substr(0, NicknamePolicy.MAX_LEN)
+	return s.substr(0, NicknamePolicy.MAX_LEN)
+
+
+func _suggest() -> void:
+	_name_edit.text = suggestion()
 
 
 func _next_from_name() -> void:
@@ -116,25 +127,28 @@ func _next_from_name() -> void:
 	rebuild()
 
 
+## Q4(OD-Q02): 1~6학년 카드. 누르면 바로 다음 단계로 간다(클릭 하나 줄임).
 func _build_band(v: VBoxContainer) -> void:
-	v.add_child(UiTheme.label("몇 학년인지 골라 주세요. 학년에 맞는 문제가 나와요. 나중에 설정에서 바꿀 수 있어요.", 0))
-	var row := UiTheme.hbox(16)
-	v.add_child(row)
+	v.add_child(UiTheme.label("몇 학년이에요? 누르면 바로 다음으로 가요. 나중에 설정에서 바꿀 수 있어요.", 0))
+	var grid := GridContainer.new()
+	grid.name = "GradeCards"
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 16)
+	grid.add_theme_constant_override("v_separation", 16)
+	v.add_child(grid)
 	var first: Button = null
-	for b in [1, 2, 3]:
-		var label: String = ["1~2학년", "3~4학년", "5~6학년"][b - 1]
+	for g in range(1, 7):
 		var btn: Button
-		if b == band:
-			btn = UiTheme.button(label, _pick_band.bind(b), 8)
+		if g == grade:
+			btn = UiTheme.button("%d학년" % g, _pick_grade.bind(g), 10)
 		else:
-			btn = UiTheme.ghost_button(label, _pick_band.bind(b), 8)
-		btn.custom_minimum_size = Vector2(0, 110)
-		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(btn)
-		if b == band:
+			btn = UiTheme.ghost_button("%d학년" % g, _pick_grade.bind(g), 10)
+		btn.name = "Grade%d" % g
+		btn.custom_minimum_size = Vector2(270, 96)
+		grid.add_child(btn)
+		if g == maxi(grade, 1):
 			first = btn
-	v.add_child(UiTheme.label("선택: %s" % ["1~2학년", "3~4학년", "5~6학년"][band - 1], 0, "primary", "bold"))
-	_nav(v, "다음", _to_look)
+	_nav(v, "다음", _to_look).disabled = grade == 0
 	if first:
 		UiTheme.focus_later(first)
 
@@ -144,9 +158,10 @@ func _to_look() -> void:
 	rebuild()
 
 
-func _pick_band(b: int) -> void:
-	band = b
-	rebuild()
+func _pick_grade(g: int) -> void:
+	grade = clampi(g, 1, 6)
+	band = ProfileSlice.band_of_grade(grade)
+	_to_look()
 
 
 func _build_look(v: VBoxContainer) -> void:
@@ -172,6 +187,7 @@ func _build_look(v: VBoxContainer) -> void:
 	var sc := UiTheme.scroll(editor, 360)
 	sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	left.add_child(sc)
+	left.add_child(UiTheme.label("모습은 나중에 언제든 바꿀 수 있어요. 지금은 그냥 출발해도 돼요.", -2, "primary", "bold"))
 	left.add_child(UiTheme.label("모자·장식·신발·펫은 마을 상점에서 코인으로 바꿀 수 있어요.", -4, "ink_soft"))
 	row.add_child(_preview())
 	_nav(v, "마을로 출발!", _finish)
@@ -229,7 +245,7 @@ func _process(delta: float) -> void:
 
 
 func _finish() -> void:
-	if Game.new_profile(slot, nickname, band, avatar):
+	if Game.new_profile(slot, nickname, band, avatar, grade):
 		created.emit()
 	else:
 		EventBus.toast.emit("저장하지 못했어요. 다시 눌러 주세요.", "warn")
