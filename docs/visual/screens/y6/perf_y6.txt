@@ -1,0 +1,15 @@
+town q0  543.7 ms/frame  draw 156  prims 151598
+island q0  241.1 ms/frame  draw 59  prims 12892
+boss q0  230.0 ms/frame  draw 73  prims 13586
+home q0  207.4 ms/frame  draw 116  prims 21302
+adv_map q0  159.2 ms/frame  draw 34  prims 6640
+town q1  557.0 ms/frame  draw 156  prims 151598
+island q1  256.5 ms/frame  draw 59  prims 15268
+boss q1  236.4 ms/frame  draw 73  prims 15962
+home q1  197.7 ms/frame  draw 116  prims 25406
+adv_map q1  146.6 ms/frame  draw 34  prims 20140
+town q2  658.1 ms/frame  draw 145  prims 150732
+island q2  324.1 ms/frame  draw 59  prims 18772
+boss q2  309.9 ms/frame  draw 73  prims 19466
+home q2  270.7 ms/frame  draw 116  prims 31226
+adv_map q2  254.7 ms/frame  draw 34  prims 26836

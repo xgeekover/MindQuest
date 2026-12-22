@@ -141,6 +141,7 @@ func _build_scene() -> void:
 					model.add_child(MeshKit.tree(p, rng.randf_range(0.7, 1.1), (lk["bush"] as Color).lerp(lk["bush2"], rng.randf())))
 				_:
 					model.add_child(MeshKit.sphere(rng.randf_range(0.5, 0.9), (lk["bush"] as Color).lerp(lk["bush2"], rng.randf()), p + Vector3(0, 0.3, 0), 0.0, 10))
+	_decor(model, lk, pts)   # Y6: 바닥 무늬·꽃·돌(그래픽 품질에 따라 수)
 	# 마을 쪽 문(돌아가는 길)
 	for sx in [-0.9, 0.9]:
 		model.add_child(MeshKit.box(Vector3(0.3, 2.0, 0.3), Color("#8d6e63"), Vector3(-11 + sx, 1.0, 3.0)))
@@ -172,6 +173,66 @@ func _build_scene() -> void:
 	cam.fov = 45.0
 	add_child(cam)
 	cam.look_at(to_global(Vector3(CAM_X, 0, 0.5)))
+
+
+## Y6: 들판이 비어 보이지 않게(P3-5) 바닥 무늬 판·꽃 무더기·작은 돌을 더한다. 그래픽 품질 "낮음"이면 넣지 않는다.
+## 길과 스테이지 자리에서 2칸 안에는 두지 않는다. 모두 한 메시로 굽는다(그리기 호출이 늘지 않음).
+const DECOR_BY_QUALITY := [0, 22, 34]
+const PATCH_BY_QUALITY := [0, 10, 16]
+var decor_points: Array = []   # 시험용: 놓은 꾸밈 자리
+
+
+func _decor(model: Node3D, lk: Dictionary, pts: Array) -> void:
+	decor_points.clear()
+	var q := clampi(Settings.graphics_quality, 0, 2)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261222 + world_id.hash() % 1000
+	var theme := StageBuilder.theme_of(world_id)
+	var ground: Color = lk["ground"]
+	# 바닥 무늬: 조금 밝거나 어두운 얇은 판
+	for i in int(PATCH_BY_QUALITY[q]):
+		var p := Vector3(rng.randf_range(-12, 20), 0, rng.randf_range(-7, 7))
+		var sz := rng.randf_range(1.6, 3.2)
+		var c := ground.lightened(0.07) if rng.randf() < 0.5 else ground.darkened(0.06)
+		model.add_child(MeshKit.box(Vector3(sz, 0.04, sz * rng.randf_range(0.6, 1.0)), c, p + Vector3(0, 0.02, 0)))
+	var petals: Array = [Color("#ffd54f"), Color("#f48fb1"), Color("#fff59d"), Color("#ce93d8")]
+	if theme == "data":
+		petals = [Color("#8fe3ff"), Color("#b39ddb"), Color("#80deea")]
+	elif theme == "forest":
+		petals = [Color("#fff8e1"), Color("#ffcc80"), Color("#f8bbd0")]
+	var tries := 0
+	while decor_points.size() < int(DECOR_BY_QUALITY[q]) and tries < 400:
+		tries += 1
+		var p := Vector3(rng.randf_range(-12, 20), 0, rng.randf_range(-7, 7))
+		if _near_path(p, pts, 2.0):
+			continue
+		decor_points.append(p)
+		if rng.randf() < 0.7:
+			# 꽃 무더기(줄기 + 꽃잎 블록 3~4개)
+			var n := rng.randi_range(3, 4)
+			for k in n:
+				var o := Vector3(rng.randf_range(-0.45, 0.45), 0, rng.randf_range(-0.45, 0.45))
+				model.add_child(MeshKit.box(Vector3(0.06, 0.3, 0.06), (lk["bush"] as Color).darkened(0.1), p + o + Vector3(0, 0.15, 0)))
+				var glow := 0.5 if theme == "data" else 0.0
+				model.add_child(MeshKit.box(Vector3(0.2, 0.16, 0.2), petals[rng.randi() % petals.size()], p + o + Vector3(0, 0.36, 0), glow))
+		else:
+			# 작은 돌
+			var g := Color("#b8b2a6") if theme != "data" else Color("#7d89ad")
+			model.add_child(MeshKit.box(Vector3(rng.randf_range(0.4, 0.7), rng.randf_range(0.2, 0.35), rng.randf_range(0.35, 0.6)), g.lerp(ground, 0.15), p + Vector3(0, 0.12, 0)))
+
+
+## 길(점들을 잇는 선분)이나 스테이지 자리에서 d 안이면 true
+static func _near_path(p: Vector3, pts: Array, d: float) -> bool:
+	var q := Vector2(p.x, p.z)
+	for i in pts.size():
+		var a := Vector2((pts[i] as Vector3).x, (pts[i] as Vector3).z)
+		if q.distance_to(a) < d:
+			return true
+		if i + 1 < pts.size():
+			var b := Vector2((pts[i + 1] as Vector3).x, (pts[i + 1] as Vector3).z)
+			if q.distance_to(Geometry2D.get_closest_point_to_segment(q, a, b)) < d * 0.75:
+				return true
+	return false
 
 
 ## V4: 스테이지 자리 등(둥근 블록). 켜고 끌 때 재질만 바꾼다.
