@@ -12,7 +12,8 @@ func nickname() -> String:
 
 
 func band() -> int:
-	return int(raw().get("band", 1))
+	var v = raw().get("band", 1)
+	return clampi(int(v), 1, 3) if typeof(v) in [TYPE_INT, TYPE_FLOAT] else 1
 
 
 func set_band(b: int) -> void:

@@ -76,7 +76,7 @@ func quest_context() -> Dictionary:
 	var st: Dictionary = doc.get("facility_stage", {}) if typeof(doc.get("facility_stage")) == TYPE_DICTIONARY else {}
 	var prof: Dictionary = doc.get("profile", {}) if typeof(doc.get("profile")) == TYPE_DICTIONARY else {}
 	return {
-		"band": int(prof.get("band", 0)),
+		"band": int(prof.get("band", 0)) if typeof(prof.get("band", 0)) in [TYPE_INT, TYPE_FLOAT] else 0,
 		"stars": stars,
 		"flags": flags.duplicate(true),
 		"facility_stage": st.duplicate(true),

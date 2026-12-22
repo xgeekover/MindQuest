@@ -1,0 +1,302 @@
+{
+	"achievements": {
+		"first_answer": "2026-12-22T16:49:42"
+	},
+	"adventure": {
+		"assist": null,
+		"bosses": [],
+		"stages": {
+			"w1_s1": {
+				"best_shards": 0,
+				"clear": true,
+				"clears": 1,
+				"codex": false,
+				"stars": [
+					true,
+					false,
+					false
+				]
+			}
+		},
+		"worlds": [
+			"w1"
+		]
+	},
+	"answer_log": [
+		{
+			"at": "2026-12-22T16:49:42",
+			"d": 1,
+			"hints": 0,
+			"ms": 0,
+			"ok": true,
+			"q": "s2_states_01",
+			"topic": "s2_states"
+		},
+		{
+			"at": "2026-12-22T16:49:42",
+			"d": 1,
+			"hints": 0,
+			"ms": 0,
+			"ok": true,
+			"q": "s2_states_02",
+			"topic": "s2_states"
+		},
+		{
+			"at": "2026-12-22T16:49:42",
+			"d": 1,
+			"hints": 0,
+			"ms": 0,
+			"ok": false,
+			"q": "s2_states_03",
+			"topic": "s2_states"
+		},
+		{
+			"at": "2026-12-22T16:49:42",
+			"d": 2,
+			"hints": 0,
+			"ms": 0,
+			"ok": true,
+			"q": "s2_states_04",
+			"topic": "s2_states"
+		},
+		{
+			"at": "2026-12-22T16:50:02",
+			"d": 1,
+			"hints": 0,
+			"ms": 0,
+			"ok": false,
+			"pick": 2,
+			"q": "s2_states_01",
+			"topic": "s2_states"
+		},
+		{
+			"at": "2026-12-22T16:50:02",
+			"d": 1,
+			"hints": 0,
+			"ms": 0,
+			"ok": false,
+			"pick": 1,
+			"q": "s2_states_02",
+			"topic": "s2_states"
+		},
+		{
+			"at": "2026-12-22T16:50:02",
+			"d": 1,
+			"hints": 0,
+			"ms": 0,
+			"ok": false,
+			"q": "s2_states_03",
+			"topic": "s2_states"
+		}
+	],
+	"app": {
+		"min_reader": 2,
+		"written_by": "3.3.0"
+	},
+	"avatar": {
+		"accessory": "none",
+		"hair": "#4a3020",
+		"hat": "none",
+		"outfit": "#4f8ef7",
+		"pet": "none",
+		"shoes": "none",
+		"skin": "#f2c8a0"
+	},
+	"build": {
+		"bag": {},
+		"design": {
+			"done": [
+				"area12"
+			],
+			"now": "fence16"
+		},
+		"land_id": "",
+		"saplings": [],
+		"unlocked": []
+	},
+	"codex": {},
+	"decor": {},
+	"facility_stage": {},
+	"flags": {
+		"mission_done:main_tutorial": true
+	},
+	"inventory": {},
+	"maker": {
+		"counter": 1,
+		"maps": [
+			{
+				"cleared": false,
+				"created": "2026-12-22T16:49:42",
+				"ground": 1,
+				"id": "isle_001",
+				"size": 32,
+				"subject": 0,
+				"title": [
+					1,
+					2,
+					3
+				],
+				"topic": "m2_muldiv",
+				"updated": "2026-12-22T16:49:42"
+			}
+		]
+	},
+	"minigames": {},
+	"missions": {
+		"daily": {
+			"d_answer10": {
+				"base": 0,
+				"claimed": false
+			},
+			"d_creation1": {
+				"base": 0,
+				"claimed": false
+			},
+			"d_perfect1": {
+				"base": 0,
+				"claimed": false
+			}
+		},
+		"daily_day": "2026-12-22",
+		"main_done": [
+			"main_tutorial"
+		]
+	},
+	"pets": {},
+	"profile": {
+		"band": 2,
+		"coins": 105,
+		"created_at": "2026-12-22T16:49:42",
+		"exp": 70,
+		"grade": 4,
+		"level": 1,
+		"nickname": "삼삼공",
+		"play_seconds": 0,
+		"tutorial_done": true,
+		"updated_at": "2026-12-22T16:50:02"
+	},
+	"projects": {
+		"active": {},
+		"done": {}
+	},
+	"quests": {
+		"active": {},
+		"done": {},
+		"tracked": ""
+	},
+	"review": {
+		"forest_day": "2026-12-21",
+		"items": {
+			"s2_states_01": {
+				"box": 0,
+				"d": 1,
+				"due": "2026-12-22",
+				"form": "",
+				"miss": 1,
+				"seen": "2026-12-21",
+				"t": "s2_states"
+			},
+			"s2_states_02": {
+				"box": 0,
+				"d": 1,
+				"due": "2026-12-22",
+				"form": "",
+				"miss": 1,
+				"seen": "2026-12-21",
+				"t": "s2_states"
+			},
+			"s2_states_03": {
+				"box": 0,
+				"d": 1,
+				"due": "2026-12-22",
+				"form": "",
+				"miss": 1,
+				"seen": "2026-12-21",
+				"t": "s2_states"
+			}
+		}
+	},
+	"schema_version": 2,
+	"stats": {
+		"answers": 7,
+		"correct": 3,
+		"creations": 0,
+		"creations_saved": 0,
+		"hints": 0,
+		"minigames": 0,
+		"perfect_sessions": 0,
+		"projects": 0,
+		"purchases": 0,
+		"quests": 0,
+		"requests": 0,
+		"sessions": 0,
+		"spots": 0
+	},
+	"studio": {
+		"creations": [],
+		"home": {
+			"cells": {}
+		}
+	},
+	"topics": {
+		"s2_states": {
+			"attempts": 7,
+			"correct": 3,
+			"correct_d2": 1,
+			"correct_d3": 0,
+			"last_played": "2026-12-22T16:50:02",
+			"level": 1,
+			"recent": [
+				1,
+				0,
+				1,
+				0,
+				0,
+				0
+			],
+			"recent_nh": [
+				0,
+				0,
+				0
+			],
+			"stars": 0,
+			"wrong_streak": 3
+		}
+	},
+	"town": {
+		"facility_upgrades": {},
+		"hearts": {},
+		"requests": {
+			"day": "2026-12-22",
+			"list": {
+				"req_bori_to_daon": {
+					"claimed": false,
+					"counters": {},
+					"done": false
+				},
+				"req_daon_files": {
+					"claimed": false,
+					"counters": {},
+					"done": false
+				},
+				"req_haram_safe": {
+					"claimed": false,
+					"counters": {},
+					"done": false
+				}
+			}
+		},
+		"td_points": 0,
+		"td_seeded": true
+	},
+	"wardrobe": {
+		"sets": []
+	},
+	"world": {
+		"region": "town",
+		"unlocked": [
+			"town"
+		],
+		"visited_spots": {}
+	}
+}
