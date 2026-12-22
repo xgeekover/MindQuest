@@ -125,7 +125,13 @@ func test_02_place_pieces() -> void:
 	ok(en >= 0, "흐림이 놓임: " + r.message)
 	if en >= 0:
 		eq(MakerRules.path_cells(r.map.pieces[en]).size(), 5, "다섯 칸 길")
-	ok(_find(r, "MakerPieces").get_child_count() == r.map.pieces.size(), "거리 모형 수")
+	var mp := _find(r, "MakerPieces")
+	ok(mp.get_node_or_null("Baked") != null and mp.get_node_or_null("PathDots") != null, "거리 모형(한 덩어리로 구움, M4)")
+	var dots := 0
+	for p in r.map.pieces:
+		if int(p["k"]) in MakerCatalog.PATHS:
+			dots += MakerRules.path_cells(p).size()
+	eq((mp.get_node("PathDots") as MultiMeshInstance3D).multimesh.instance_count, dots, "길 점 수")
 
 
 func test_03_guards_undo() -> void:

@@ -116,14 +116,25 @@ static func block_ok(types: BlockTypes, num: int) -> bool:
 ## 거리 이름(화면용, 번호 = 종류)
 const PIECE_NAMES := ["", "시작 자리", "도착 깃발", "등불", "흐림이", "큰 흐림이", "상자", "표지판",
 	"가시 덤불", "안개 공 길", "사라지는 구름 발판", "보스 문", "순간이동 문"]
-## 종류별 한 섬 최대(§4). 함정(가시·안개 공·구름)은 셋을 합쳐 TRAP_MAX.
-const PIECE_MAX := {1: 1, 2: 1, 3: 4, 4: 24, 5: 4, 6: 6, 7: 8, 8: 40, 9: 40, 10: 40, 11: 1, 12: 6}
+## 거리 판 단추에 쓰는 짧은 이름(긴 이름만)
+const PIECE_SHORT := {10: "구름 발판", 12: "순간이동문"}
+## 종류별 한 섬 최대(§4). 함정(가시·안개 공·구름)은 셋을 합쳐 TRAP_MAX. 순간이동 문은 거리 하나가 한 쌍(a·b)이라 3.
+const PIECE_MAX := {1: 1, 2: 1, 3: 4, 4: 24, 5: 4, 6: 6, 7: 8, 8: 40, 9: 40, 10: 40, 11: 1, 12: 3}
 const TRAP_MAX := 40
 const TRAPS := [8, 9, 10]
 ## 흐림이 모습(번호 = n의 아래 두 비트): 섬 1·2·3. 큰 흐림이는 같은 모습의 문지기.
 const ENEMY_KINDS := ["hurimi", "hurimi_dots", "hurimi_leaf"]
 const GATE_KINDS := ["hurimi_big", "hurimi_dots_big", "hurimi_leaf_big"]
 const ENEMY_LOOK_NAMES := ["숫자 흐림이", "깜빡 흐림이", "잎새 흐림이"]
+## 보스 문(n = 섬 번호 0·1·2): 그 섬 보스 모습(AdvBoss look)과 이름
+const BOSS_LOOKS := ["mungesem", "eolkimi", "owl"]
+const BOSS_NAMES := ["뭉게셈", "얽힘이", "졸음 안개 부엉이"]
+## 보스 문에서 풀 특별 문제 수(M4: 보스 친구가 내는 문제, 모험 기록은 남지 않음)
+const BOSS_QUESTIONS := 3
+## 두 점을 눌러 놓는 거리(흐림이 길·안개 공 길·순간이동 문 한 쌍)
+const TWO_POINT := [4, 9, 12]
+## 길을 따라 움직이는 거리(흐림이·안개 공): a에서 b까지 한 줄
+const PATHS := [4, 9]
 ## 흐림이 길 최대 길이(칸)
 const PATH_MAX := 11
 ## 시작 자리 둘레 이 칸 안에는 흐림이·함정을 놓지 않는다(들어오자마자 맞지 않게)

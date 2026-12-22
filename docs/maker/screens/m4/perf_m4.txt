@@ -1,0 +1,4 @@
+max island 64: pieces 91 { 1: 1, 11: 1, 5: 4, 4: 24, 8: 14, 9: 13, 10: 13, 3: 4, 6: 6, 7: 8, 12: 3 } traps 40
+maker_edit_max q1  138.2 ms/frame  draw 125  prims 230210
+maker_edit_max_whole q1  120.0 ms/frame  draw 131  prims 230302
+maker_play_max q1  123.5 ms/frame  draw 104  prims 271742
