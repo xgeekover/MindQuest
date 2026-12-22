@@ -8,9 +8,12 @@ extends Control
 signal menu_requested(id: String)
 signal camera_requested(action: String)
 
+## Q4(OD-Q06 A): 자주 쓰는 다섯 개는 늘 보이고, 나머지는 "더 보기"를 누르면 위에 펼쳐진다.
 const MENUS := [
-	["bag", "가방"], ["shop", "상점"], ["missions", "미션"], ["quests", "퀘스트"], ["codex", "도감"],
-	["achievements", "업적"], ["progress", "학습 기록"], ["settings", "설정"],
+	["bag", "가방"], ["shop", "상점"], ["missions", "미션"], ["progress", "학습 기록"], ["settings", "설정"],
+]
+const MORE_MENUS := [
+	["quests", "퀘스트"], ["codex", "도감"], ["achievements", "업적"],
 ]
 ## Y2: 메뉴 버튼 위 그림(UiIcons 이름)
 const MENU_ICONS := {
@@ -38,7 +41,12 @@ var _menu_buttons: Array[Button] = []
 var _camera_buttons: Array[Button] = []
 var _target := {}
 ## Y2: 카메라 버튼 판을 접었다 펼친다. 이번 실행 동안만 기억한다(세이브·설정 파일은 바꾸지 않음).
-static var camera_open := true
+## Q4: 처음에는 접힌 채 시작한다(마우스 휠·끌기로도 돌리고 당길 수 있다).
+static var camera_open := false
+## Q4: "더 보기" 메뉴 줄을 펼쳤는지
+static var more_open := false
+var _more_row: HBoxContainer
+var _more_btn: Button
 var _cam_col: VBoxContainer
 var _cam_toggle: Button
 
@@ -166,23 +174,33 @@ func _build() -> void:
 	_hint_btn = UiTheme.button("들어가기", _on_hint_pressed)
 	UiTheme.set_icon(_hint_btn, "door")
 	hint_row.add_child(_hint_btn)
+	# Q4: "더 보기"로 펼치는 둘째 줄(메뉴 줄 바로 위)
+	var more_center := CenterContainer.new()
+	more_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bottom.add_child(more_center)
+	_more_row = UiTheme.hbox(8)
+	_more_row.name = "MoreMenus"
+	_more_row.visible = more_open
+	more_center.add_child(_more_row)
+	for m in MORE_MENUS:
+		_more_row.add_child(_menu_button(String(m[0]), String(m[1])))
 	var menu_center := CenterContainer.new()
 	menu_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bottom.add_child(menu_center)
 	var menu_row := UiTheme.hbox(8)
 	menu_center.add_child(menu_row)
 	for m in MENUS:
-		var b := UiTheme.ghost_button(String(m[1]), func(): menu_requested.emit(String(m[0])), -2)
-		# Y2: 그림을 글자 위에 둔다(글만 있던 버튼보다 1~2학년이 찾기 쉽게)
-		UiTheme.set_icon(b, String(MENU_ICONS.get(String(m[0]), "")))
-		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-		b.add_theme_constant_override("h_separation", 4)
-		b.custom_minimum_size = Vector2(MENU_W, 0)
-		b.tooltip_text = String(m[1])
-		b.focus_mode = Control.FOCUS_NONE   # X2: 눌렀던 버튼에 초점이 남으면 점프 키(스페이스 바)가 그 버튼도 누른다
-		menu_row.add_child(b)
-		_menu_buttons.append(b)
+		menu_row.add_child(_menu_button(String(m[0]), String(m[1])))
+	_more_btn = UiTheme.ghost_button("더 보기", toggle_more, -2)
+	_more_btn.name = "MoreButton"
+	UiTheme.set_icon(_more_btn, "up" if more_open else "down")
+	_more_btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_more_btn.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	_more_btn.custom_minimum_size = Vector2(MENU_W, 0)
+	_more_btn.tooltip_text = "퀘스트·도감·업적"
+	_more_btn.focus_mode = Control.FOCUS_NONE
+	menu_row.add_child(_more_btn)
+	_menu_buttons.append(_more_btn)
 
 	# 왼쪽 가운데: 카메라 버튼(회전·확대). 오른쪽은 알림(토스트)이 쌓이는 자리라 가려지지 않게 왼쪽에 둔다.
 	# Y2: 머리줄의 작은 버튼으로 접었다 펼친다. 접으면 머리줄만 남는다.
@@ -216,6 +234,29 @@ func _build() -> void:
 		_cam_col.add_child(cb)
 		_camera_buttons.append(cb)
 	_apply_camera_open()
+
+
+func _menu_button(id: String, text: String) -> Button:
+	var b := UiTheme.ghost_button(text, func(): menu_requested.emit(id), -2)
+	# Y2: 그림을 글자 위에 둔다(글만 있던 버튼보다 1~2학년이 찾기 쉽게)
+	UiTheme.set_icon(b, String(MENU_ICONS.get(id, "")))
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	b.add_theme_constant_override("h_separation", 4)
+	b.custom_minimum_size = Vector2(MENU_W, 0)
+	b.tooltip_text = text
+	b.focus_mode = Control.FOCUS_NONE   # X2: 눌렀던 버튼에 초점이 남으면 점프 키(스페이스 바)가 그 버튼도 누른다
+	_menu_buttons.append(b)
+	return b
+
+
+## Q4: "더 보기" 펼치기·접기
+func toggle_more() -> void:
+	more_open = not more_open
+	if _more_row:
+		_more_row.visible = more_open
+	if _more_btn:
+		UiTheme.set_icon(_more_btn, "up" if more_open else "down")
 
 
 ## Y2: 카메라 판 접기·펼치기

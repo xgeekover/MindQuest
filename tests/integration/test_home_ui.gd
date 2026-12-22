@@ -11,6 +11,7 @@ var _old_reduce := false
 
 
 func before_all() -> void:
+	HomeUi.more_open = true   # Q4: 2차 메뉴(작품 보관함·가게·멀리 보기·사진 등)는 "더 보기" 안
 	tree = Engine.get_main_loop()
 	_old_repo = Game.repository
 	Game.repository = JsonFileRepository.new("user://test_home_ui")
@@ -29,6 +30,7 @@ func before_all() -> void:
 
 
 func after_all() -> void:
+	HomeUi.more_open = false
 	Settings.reduce_motion = _old_reduce
 	main.queue_free()
 	await _frames(2)
@@ -110,6 +112,16 @@ func test_02_enter_home() -> void:
 	ok(room.x > 0 and room.x < 12 and room.y > 0 and room.y < 12, "문 안쪽에서 시작: %s" % room)
 	ok(_find_button(_home().ui, "집 꾸미기") != null, "집 꾸미기 버튼")
 	ok(_find_button(_home().ui, "작품 보관함") != null, "작품 보관함 버튼")
+	# Q4: 1차(짓기·꾸미기·마을로)만 늘 보이고 나머지는 더 보기 안
+	HomeUi.more_open = false
+	_home().ui.refresh()
+	await _frames(1)
+	ok(_find_button(_home().ui, "마을로 나가기") != null, "1차: 마을로 나가기")
+	ok(_find_button(_home().ui, "작품 보관함") == null, "2차는 접혀서 안 보임")
+	ok(_find_button(_home().ui, "더 보기", false) != null, "더 보기 버튼")
+	_home().ui.toggle_more()
+	await _frames(1)
+	ok(_find_button(_home().ui, "작품 보관함") != null, "펼치면 보임")
 
 
 func test_03_build_mode_place_rotate_undo_remove() -> void:

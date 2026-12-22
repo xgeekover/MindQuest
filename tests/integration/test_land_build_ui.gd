@@ -12,6 +12,7 @@ var _old_reduce := false
 
 
 func before_all() -> void:
+	HomeUi.more_open = true   # Q4: 2차 메뉴(작품 보관함·가게·멀리 보기·사진 등)는 "더 보기" 안
 	tree = Engine.get_main_loop()
 	_old_repo = Game.repository
 	Game.repository = JsonFileRepository.new("user://test_land_build")
@@ -30,6 +31,7 @@ func before_all() -> void:
 
 
 func after_all() -> void:
+	HomeUi.more_open = false
 	Settings.reduce_motion = _old_reduce
 	main.queue_free()
 	await _frames(2)

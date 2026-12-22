@@ -220,7 +220,9 @@ func test_05b_no_shortcuts_and_camera_buttons() -> void:
 		ok(not InputMap.has_action(a), "단축키 없음: " + a)
 	for a in ["move_up", "move_down", "move_left", "move_right"]:
 		ok(InputMap.has_action(a), "이동 키 유지: " + a)
-	# 화면 카메라 버튼이 실제로 카메라를 움직인다.
+	# 화면 카메라 버튼이 실제로 카메라를 움직인다. Q4: 카메라 판은 접힌 채 시작하므로 펼친다.
+	ok(not main.hud.is_camera_open(), "카메라 판은 처음에 접힘(Q4)")
+	main.hud.toggle_camera_panel()
 	var rig: CameraRig = main.world.rig
 	var yaw0 := rig.yaw_deg
 	_press(main.hud, "오른쪽 회전")
@@ -835,4 +837,4 @@ func test_13_toasts_avoid_modals() -> void:
 	main.close_all_modals()
 	await _frames(3)
 	ok(not tl.is_modal_mode(), "창을 닫으면 원래 자리(오른쪽 위)로")
-	ok(box.get_child_count() >= 2, "기다리던 알림도 이어서 보여요(%d개)" % box.get_child_count())
+	ok(box.get_child_count() == 1 and tl.pending_count() >= 1, "Q4: 한 번에 하나, 기다리던 알림은 차례대로(보임 %d, 기다림 %d)" % [box.get_child_count(), tl.pending_count()])

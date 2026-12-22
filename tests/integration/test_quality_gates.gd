@@ -3,7 +3,7 @@ extends "res://tests/test_case.gd"
 ## 문턱은 Q4가 merge될 때 켠다(그 전에는 값만 남긴다).
 
 const GATES := {
-	"town_hud_buttons": ["<=", 7, false],
+	"town_hud_buttons": ["<=", 7, true],
 	"tutorial_pages": ["<=", 3, true],
 }
 

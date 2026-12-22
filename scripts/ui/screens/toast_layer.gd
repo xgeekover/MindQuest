@@ -1,11 +1,14 @@
 class_name ToastLayer
 extends Control
-## 짧은 알림(레벨 업·업적·저장 복구 등). 평소에는 오른쪽 위에서 쌓였다가 사라진다(최대 4개).
+## 짧은 알림(레벨 업·업적·저장 복구 등). Q4: 오른쪽 위에 한 번에 하나씩, 겹치면 줄을 세워 차례로 보여 준다.
 ## 창(퀴즈·시설·상점 등)이 열려 있으면 창 아래 빈 띠(가운데)에 한 줄로 하나씩 차례로 보여 준다.
 ## 예전에는 창이 열려 있어도 오른쪽 위에 떠서 창 내용(문제·버튼)을 가렸다(품질 점검 2026-12-16).
 
 const MAX := 4
-const LIFE := 4.0
+## Q4: 한 번에 보이는 알림 수(마을). 기다리는 알림이 PENDING_MAX보다 많으면 오래된 것부터 버린다(경고는 남김).
+const SHOW_AT_ONCE := 1
+const PENDING_MAX := 6
+const LIFE := 3.2
 const MODAL_LIFE := 2.6
 const MODAL_WIDTH := 760.0
 
@@ -88,14 +91,36 @@ func _on_modal_changed(open: bool) -> void:
 
 
 func show_toast(text: String, kind: String = "info") -> void:
-	if _modal and _box.get_child_count() >= 1:
-		_pending.append([text, kind])
+	# 바로 앞 알림과 같은 글이면 또 세우지 않는다
+	if not _pending.is_empty() and String(_pending.back()[0]) == text:
+		return
+	if _box.get_child_count() >= SHOW_AT_ONCE:
+		if kind == "warn":
+			_pending.push_front([text, kind])   # 경고는 줄 맨 앞
+		else:
+			_pending.append([text, kind])
+		_trim_pending()
 		return
 	_spawn(text, kind)
 
 
+func _trim_pending() -> void:
+	while _pending.size() > PENDING_MAX:
+		var drop := 0
+		for i in _pending.size():
+			if String(_pending[i][1]) != "warn":
+				drop = i
+				break
+		_pending.remove_at(drop)
+
+
+## 기다리는 알림 수(시험용)
+func pending_count() -> int:
+	return _pending.size()
+
+
 func _flush() -> void:
-	var limit := 1 if _modal else MAX
+	var limit := SHOW_AT_ONCE
 	while not _pending.is_empty() and _box.get_child_count() < limit:
 		var p: Array = _pending.pop_front()
 		_spawn(String(p[0]), String(p[1]), false)

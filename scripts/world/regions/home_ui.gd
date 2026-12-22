@@ -93,6 +93,15 @@ func _process(delta: float) -> void:
 		_notice.modulate.a = _notice_left / 0.3
 
 
+## Q4: 내 땅 메뉴 2차 줄을 펼쳤는지(이번 실행 동안만 기억)
+static var more_open := false
+
+
+func toggle_more() -> void:
+	more_open = not more_open
+	refresh()
+
+
 func refresh() -> void:
 	if _box == null:
 		return
@@ -127,15 +136,25 @@ func _fill() -> void:
 			hint.custom_minimum_size = Vector2(278, 0)   # 너비가 없으면 줄바꿈 높이를 크게 잡는다
 			_box.add_child(hint)
 		_box.add_child(UiTheme.button("블록 짓기" + _k("key_block_mode"), region.enter_block_mode))
-		# X9: 보기 바꾸기(위에서 → 뒤에서 → 내 눈으로). 뒤에서·내 눈으로는 마우스로 바로 둘러본다.
+		# Q4: 1차 메뉴(짓기·꾸미기·마을로)만 늘 보이고, 나머지는 "더 보기"를 펼쳐야 보인다.
 		var r0 := UiTheme.hbox(6)
 		r0.add_child(_small("집 꾸미기", region.enter_build, true))
-		r0.add_child(_small("작품 보관함", func(): EventBus.request_screen.emit("creations"), true))
+		r0.add_child(_small("마을로 나가기", region.go_town, true))   # X1
 		_box.add_child(r0)
+		var mb := _small("더 보기  ▲" if more_open else "더 보기  ▼", toggle_more, true)
+		mb.name = "HomeMore"
+		_box.add_child(mb)
+		var more := UiTheme.vbox(5 if region.block_mode else 6)
+		more.name = "HomeMoreRows"
+		more.visible = more_open
+		_box.add_child(more)
+		var r1b := UiTheme.hbox(6)
+		r1b.add_child(_small("작품 보관함", func(): EventBus.request_screen.emit("creations"), true))
+		more.add_child(r1b)
 		var r1 := UiTheme.hbox(6)
 		r1.add_child(_small("블록 가게", func(): EventBus.request_screen.emit("build_shop"), true))
 		r1.add_child(_small("그만 보기" if region.teleport_pick else "멀리 보기", region.toggle_far_view, true))
-		_box.add_child(r1)
+		more.add_child(r1)
 		# X9: 보기 바꾸기(위에서 → 뒤에서 → 내 눈으로). 뒤에서·내 눈으로는 마우스로 바로 둘러본다.
 		var mi := maxi(0, Settings.CAMERA_MODES.find(Settings.camera_mode))
 		var r2 := UiTheme.hbox(6)
@@ -144,12 +163,11 @@ func _fill() -> void:
 		vb.size_flags_stretch_ratio = 1.6
 		r2.add_child(vb)
 		r2.add_child(_small("점프", region.jump_pressed, true))
-		_box.add_child(r2)
+		more.add_child(r2)
 		var r3 := UiTheme.hbox(6)
 		r3.add_child(_small("처음 자리로", region.go_home_spot, true))
 		r3.add_child(_small("사진 찍기", region.take_photo, not region.photo_busy))   # W6
-		_box.add_child(r3)
-		_box.add_child(_small("마을로 나가기", region.go_town, true))   # X1
+		more.add_child(r3)
 		_fly_rows()
 		return
 	_box.add_child(UiTheme.label("집 꾸미기", 2, "ink", "bold"))

@@ -59,7 +59,7 @@ func test_01_menu_icons_and_text() -> void:
 	Hud.camera_open = true
 	var h := _make_hud()
 	await _frames(2)
-	eq(h._menu_buttons.size(), 8, "아래 메뉴 8개")
+	eq(h._menu_buttons.size(), 9, "아래 메뉴 5개 + 더 보기 + 펼친 줄 3개(Q4)")
 	var labels: Array = []
 	for b in h._menu_buttons:
 		var btn := b as Button
@@ -68,7 +68,11 @@ func test_01_menu_icons_and_text() -> void:
 		eq(btn.vertical_icon_alignment, VERTICAL_ALIGNMENT_TOP, "그림은 글자 위: " + btn.text)
 		eq(btn.focus_mode, Control.FOCUS_NONE, "키보드 초점 없음(X2): " + btn.text)
 		ok(btn.size.y >= UiTheme.min_button_height(), "메뉴 버튼 높이 %d 이상: %s" % [UiTheme.min_button_height(), btn.text])
-	eq(labels, ["가방", "상점", "미션", "퀘스트", "도감", "업적", "학습 기록", "설정"], "메뉴 글자는 그대로")
+	eq(labels, ["퀘스트", "도감", "업적", "가방", "상점", "미션", "학습 기록", "설정", "더 보기"], "메뉴 글자(Q4: 늘 보이는 다섯 + 더 보기)")
+	ok(not h.find_child("MoreMenus", true, false).visible, "더 보기 줄은 처음에 접힘")
+	h.toggle_more()
+	ok(h.find_child("MoreMenus", true, false).visible, "더 보기를 누르면 펼쳐짐")
+	h.toggle_more()
 	for id in Hud.MENU_ICONS:
 		ok(UiIcons.has(String(Hud.MENU_ICONS[id])), "메뉴 그림 이름 있음: " + String(id))
 	_free(h)
