@@ -14,6 +14,10 @@ const AO_LEVELS := [0.55, 0.7, 0.85, 1.0]
 const WATER_TOP := 0.875
 const CLEAR_ALPHA := {"glass": 0.38, "water": 0.62, "ice": 0.6}
 const BELOW_WORLD := 4   # 땅 아래는 단단한 바닥으로 본다(바닥 면을 만들지 않음)
+## Y5: 윗면 모서리 이어 붙이기. 같은 블록이 같은 높이로 붙은 쪽 모서리는 셰이더가 어둡게 하지 않는다(홈 없앰).
+## 불투명 겉면의 꼭짓점 색 알파 = 1 - 비트/15. 비트 1 = UV.x 0쪽(x-), 2 = UV.x 1쪽(x+), 4 = UV.y 0쪽(z+), 8 = UV.y 1쪽(z-).
+## 알파 1(비트 0)이면 예전처럼 네 모서리 모두 둥글게 보인다.
+const SEAM_ALL := 15
 
 # 방향: 법선, 네 꼭짓점(0/1), 면 안 두 축(u, v)
 const DIRS := [
@@ -207,6 +211,8 @@ static func build_parts(land: LandData, c: Vector3i, cut_y: int = 99999) -> Arra
 					var vi := V.size()
 					var nv: Vector3 = nvs[k]
 					var col: Color = ctop if k == 2 else cside
+					# 알파는 이음 비트 자리라 블록 색의 알파는 쓰지 않는다(독립 리뷰 Y5: #rrggbbaa 색이 들어와도 모서리 그대로)
+					col.a = 1.0 - _seams(pad, i, b, opaque) / float(SEAM_ALL) if k == 2 else 1.0
 					var q := k * 12
 					var sa: int = opaque[pad[i + aoo[q]]]
 					var sb: int = opaque[pad[i + aoo[q + 1]]]
@@ -343,6 +349,7 @@ const _LOG := Color(0.45, 0.28, 0.15)
 
 
 static func _cross(s: _Surf, pos: Vector3, col: Color, glow: float, look: int = BlockTypes.LOOK_PLANT) -> void:
+	col.a = 1.0   # 불투명 겉면 알파 = 이음 비트 자리(모서리 그대로)
 	match look:
 		BlockTypes.LOOK_FLOWER:
 			_mini_box(s, pos, Vector3(0.46, 0.0, 0.46), Vector3(0.54, 0.5, 0.54), Color(0.36, 0.62, 0.3), 0.0)
@@ -427,6 +434,7 @@ static func ground_mesh(types: BlockTypes, chunks_xz: Array) -> ArrayMesh:
 		return null
 	var s := _Surf.new()
 	var col: Color = types.top_color[LandTerrain.GRASS]
+	col.a = 0.0   # Y5: 처음 땅은 모두 같은 높이 잔디라 칸 사이 홈이 없다
 	var flip := _up_flip()
 	for xz in chunks_xz:
 		var o := Vector3(xz.x * CH, 0, xz.y * CH)
@@ -443,6 +451,25 @@ static func ground_mesh(types: BlockTypes, chunks_xz: Array) -> ArrayMesh:
 	var m := ArrayMesh.new()
 	s.commit(m)
 	return m
+
+
+## Y5: 윗면 네 쪽 중 같은 블록이 같은 높이로 이어지는 쪽의 비트(위 칸이 비어 그 블록 윗면도 드러남).
+static func _seams(pad: PackedByteArray, i: int, b: int, opaque: PackedByteArray) -> int:
+	var fl := 0
+	if pad[i - 1] == b and opaque[pad[i - 1 + P2]] == 0:
+		fl |= 1
+	if pad[i + 1] == b and opaque[pad[i + 1 + P2]] == 0:
+		fl |= 2
+	if pad[i + P] == b and opaque[pad[i + P + P2]] == 0:
+		fl |= 4
+	if pad[i - P] == b and opaque[pad[i - P + P2]] == 0:
+		fl |= 8
+	return fl
+
+
+## Y5: 꼭짓점 색 알파에서 이음 비트를 읽는다(시험·셰이더와 같은 규칙).
+static func seams_of(alpha: float) -> int:
+	return clampi(int(round((1.0 - alpha) * SEAM_ALL)), 0, SEAM_ALL)
 
 
 static func _up_flip() -> bool:
