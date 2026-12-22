@@ -252,3 +252,25 @@ func test_06_result_stars() -> void:
 	ok(rs != null and int(rs.get_meta("stars")) == 2, "퀴즈 결과 별 그림 2개")
 	qp._phase = "question"
 	await _free(qp)
+
+
+func test_07_choice_text_has_no_number() -> void:
+	# Joon 2026-12-22: 숫자 보기(3, 4…)에 번호(1. 2.)를 붙이면 헷갈린다 → 보기 글만
+	var q := {"type": "choice", "prompt": "1 + 2 = ?", "choices": ["3", "4", "2", "1"], "answer": 0, "hints": ["세어 봐요."]}
+	var c := await _card(q)
+	var texts: Array = []
+	for b in c.choice_buttons:
+		texts.append(b.text)
+	eq(texts, ["3", "4", "2", "1"], "보기 글 그대로, 번호 없음")
+	ok(c.remove_choice(1, "친구가 지웠어요"), "보기 지우기")
+	eq(c.choice_buttons[1].text, "(친구가 지웠어요)", "지운 보기에도 번호 없음")
+	await _free(c)
+	var q2 := q.duplicate(true)
+	var c2 := QuizCard.new()
+	c2.removed_choice = 2
+	c2.setup(q2, Color("#3B6FE0"))
+	var h := _holder()
+	h.add_child(c2)
+	await _frames(1)
+	eq(c2.choice_buttons[2].text, "(힌트 깃털이 지웠어요)", "깃털로 지운 보기에도 번호 없음")
+	await _free(c2)
