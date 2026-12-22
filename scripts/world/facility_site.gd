@@ -70,13 +70,14 @@ var _orn_top := 7.6
 func _rebuild_shell(lit: bool) -> void:
 	UiTheme.clear(_shell)
 	var id := String(facility["id"])
-	var base := _color if lit else Color("#8a8a8a")
-	var wall := base.lightened(0.55) if lit else Color("#9e9e9e")
-	var trim := Color("#fff8ec") if lit else Color("#a8a8a8")
-	var glass := Color("#fff3b0") if lit else Color("#455a64")
+	# Y5: 꺼진 시설은 회색 덩어리 대신 "잠든" 색(시설 색을 거의 뺀 저녁 푸른 회색)이라 어떤 시설인지 조금 보인다.
+	var base := _color if lit else sleep_color(_color)
+	var wall := base.lightened(0.55) if lit else SLEEP_WALL.lerp(_color, 0.1)
+	var trim := Color("#fff8ec") if lit else SLEEP_TRIM
+	var glass := Color("#fff3b0") if lit else SLEEP_GLASS
 	var glow := 0.9 if lit else 0.0
 	var body := Node3D.new()
-	body.add_child(MeshKit.box(Vector3(8, 0.4, 6), Color("#d7ccc8") if lit else Color("#8d8d8d"), Vector3(0, 0.2, 0)))
+	body.add_child(MeshKit.box(Vector3(8, 0.4, 6), Color("#d7ccc8") if lit else SLEEP_BASE, Vector3(0, 0.2, 0)))
 	match id:
 		"math":
 			_body_math(body, base, wall, trim, glass, glow)
@@ -189,7 +190,7 @@ func _body_library(body: Node3D, base: Color, wall: Color, trim: Color, glass: C
 
 ## 역사 박물관: 계단 기단 + 앞 기둥 + 삼각 박공(신전 모양)
 func _body_museum(body: Node3D, base: Color, wall: Color, trim: Color, lit: bool) -> void:
-	var stone := Color("#f2efe9") if lit else Color("#a5a5a5")
+	var stone := Color("#f2efe9") if lit else SLEEP_WALL
 	body.add_child(MeshKit.box(Vector3(7.4, 0.3, 5.4), stone.darkened(0.08), Vector3(0, 0.55, -0.1)))
 	body.add_child(MeshKit.box(Vector3(6.6, 3.3, 3.8), wall, Vector3(0, 2.35, -1.0)))
 	for x in [-2.85, -0.95, 0.95, 2.85]:
@@ -205,7 +206,7 @@ func _body_museum(body: Node3D, base: Color, wall: Color, trim: Color, lit: bool
 
 ## 디지털 센터: 유리 띠를 두른 낮은 건물 + 옆 탑 + 접시 안테나
 func _body_digital(body: Node3D, base: Color, wall: Color, trim: Color, lit: bool) -> void:
-	var screen := Color("#9ff3ff") if lit else Color("#455a64")
+	var screen := Color("#9ff3ff") if lit else SLEEP_GLASS
 	var g := 0.9 if lit else 0.0
 	body.add_child(MeshKit.box(Vector3(7.6, 2.8, 5.6), wall, Vector3(0, 1.8, -0.2)))
 	body.add_child(MeshKit.box(Vector3(7.64, 0.9, 5.64), screen, Vector3(0, 2.3, -0.2), g))
@@ -246,11 +247,23 @@ func _body_workshop(body: Node3D, base: Color, wall: Color, trim: Color, glass: 
 	_orn_top = 6.9
 
 
+## Y5: 꺼진 시설 색. 회색(#8a8a8a 등) 대신 푸른 회색 + 시설 색 조금.
+const SLEEP_GRAY := Color("#8e96a8")
+const SLEEP_WALL := Color("#b7bdca")
+const SLEEP_TRIM := Color("#c8cdd8")
+const SLEEP_GLASS := Color("#4e5a72")
+const SLEEP_BASE := Color("#9aa1b0")
+
+
+static func sleep_color(c: Color) -> Color:
+	return SLEEP_GRAY.lerp(c, 0.22)
+
+
 func _ornament(id: String, color: Color, lit: bool, shine: bool) -> Node3D:
 	var n := Node3D.new()
 	var glow := 1.2 if shine else 0.0   # 완전 복구 때는 대표 색 조각만 빛난다
 	var accent := color.lightened(0.3)
-	var grey := Color("#9e9e9e")
+	var grey := SLEEP_WALL
 	match id:
 		"math":
 			n.add_child(MeshKit.box(Vector3(1.4, 0.35, 0.35), accent, Vector3(0, 0.5, 0), glow))
@@ -272,7 +285,7 @@ func _ornament(id: String, color: Color, lit: bool, shine: bool) -> Node3D:
 			n.add_child(MeshKit.cylinder(0.34, 0.08, Color("#eeeeee") if lit else grey, Vector3(0, 1.38, 0), -1.0, 12))
 		"digital":
 			n.add_child(MeshKit.box(Vector3(1.6, 1.0, 0.15), Color("#263238"), Vector3(0, 0.6, 0)))
-			n.add_child(MeshKit.box(Vector3(1.4, 0.8, 0.05), accent if lit else Color("#37474f"), Vector3(0, 0.6, 0.09), glow))
+			n.add_child(MeshKit.box(Vector3(1.4, 0.8, 0.05), accent if lit else SLEEP_GLASS, Vector3(0, 0.6, 0.09), glow))
 			n.add_child(MeshKit.cylinder(0.04, 0.2, Color("#90a4ae"), Vector3(0, 0.0, 0), -1.0, 6))
 		"workshop":
 			var pal := MeshKit.cylinder(0.8, 0.12, Color("#ffe0b2") if lit else grey, Vector3(0, 0.6, 0), -1.0, 20, glow)

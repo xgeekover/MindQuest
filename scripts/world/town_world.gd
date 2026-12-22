@@ -331,13 +331,41 @@ func _refresh_lamp() -> void:
 	if _env:
 		_env.environment.ambient_light_energy = 0.5 + g * 0.04
 		_env.environment.background_color = Color("#9fd1f2").lerp(Color("#7ec8ff"), g / 4.0)
+		# Y5: 마을 등급이 오를수록 하늘 위쪽이 더 맑은 파랑
+		var sm: ProceduralSkyMaterial = null
+		if _env.environment.sky:
+			sm = _env.environment.sky.sky_material as ProceduralSkyMaterial
+		if sm:
+			sm.sky_top_color = SKY_TOP.lerp(SKY_TOP_BRIGHT, g / 4.0)
+
+
+## Y5: 하늘 그라데이션(위는 파랑, 지평선은 섬 안개 바다와 비슷한 옅은 색이라 뒤에서 보기에서 띠가 덜 끊긴다).
+## 빛·주변광은 예전 그대로(색 주변광, Linear). 빛 번짐(glow)은 그래픽 품질 "높음"에서만.
+const SKY_TOP := Color("#78bdf0")
+const SKY_TOP_BRIGHT := Color("#5aaef0")
+const SKY_HORIZON := Color("#dcecf8")
+const SKY_BELOW := Color("#cfe2f2")
 
 
 func _build_environment() -> void:
 	_env = WorldEnvironment.new()
 	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
+	env.background_mode = Environment.BG_SKY
 	env.background_color = Color("#9fd1f2")
+	var sm := ProceduralSkyMaterial.new()
+	sm.sky_top_color = SKY_TOP
+	sm.sky_horizon_color = SKY_HORIZON
+	sm.sky_curve = 0.12
+	sm.ground_horizon_color = SKY_HORIZON
+	sm.ground_bottom_color = SKY_BELOW
+	sm.ground_curve = 0.05
+	sm.sun_angle_max = 0.0
+	sm.sun_curve = 0.0
+	sm.use_debanding = true
+	env.sky = Sky.new()
+	env.sky.sky_material = sm
+	env.sky.radiance_size = Sky.RADIANCE_SIZE_32
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED   # 하늘 반사는 쓰지 않음(예전 색 배경과 같은 광택)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("#ffffff")
 	env.ambient_light_energy = 0.5
@@ -350,7 +378,24 @@ func _build_environment() -> void:
 	# 그림자는 끈다(ADR-006): Compatibility 렌더러에서 그림자를 켜면 환경광이 한 번 더 더해져 화면이 하얗게 뜨는
 	# 현상을 확인했다. 대신 인물·나무 아래에 동그란 그림자(blob)를 깐다. 저사양 PC에도 유리하다.
 	_sun.shadow_enabled = false
+	_sun.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY   # 하늘에 해 원반을 그리지 않음
 	add_child(_sun)
+	apply_env_quality()
+	if not EventBus.settings_changed.is_connected(apply_env_quality):
+		EventBus.settings_changed.connect(apply_env_quality)
+
+
+## Y5: 빛 번짐은 "높음"에서만(낮은 PC 부담·하얗게 뜨는 것 방지). 빛나는 재질(EMISSION)만 번지도록 문턱을 높게.
+func apply_env_quality() -> void:
+	if _env == null or _env.environment == null:
+		return
+	var e := _env.environment
+	e.glow_enabled = Settings.graphics_quality >= 2
+	e.glow_intensity = 0.55
+	e.glow_strength = 0.9
+	e.glow_bloom = 0.0
+	e.glow_hdr_threshold = 0.95
+	e.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
 
 
 ## V3 바닥(VR-31): 2m 블록 타일, 광장·길·경계는 1m 타일. 타일 크기마다 MultiMesh 하나(색은 타일마다 조금씩 다름).

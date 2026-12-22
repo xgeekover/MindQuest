@@ -20,6 +20,11 @@ uniform float seethru_feet = -10000.0;
 
 varying float ao;
 varying float glow;
+// Y5: 윗면 이음 비트(꼭짓점 색 알파 = 1 - 비트/15, LandMesher), 칸마다 색 조금 다르게(월드 좌표)
+varying float seams;
+varying vec3 wpos;
+varying float up;
+uniform float cell_vary = 0.05;
 
 void vertex() {
 	if (!OUTPUT_IS_SRGB) {
@@ -27,6 +32,13 @@ void vertex() {
 	}
 	ao = UV2.x;
 	glow = UV2.y;
+	seams = floor((1.0 - COLOR.a) * 15.0 + 0.5);
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	up = (MODEL_MATRIX * vec4(NORMAL, 0.0)).y;
+}
+
+float cell_hash(vec2 c) {
+	return fract(sin(dot(c, vec2(12.9898, 78.233))) * 43758.5453);
 }
 
 // 0~1 점무늬 문턱(interleaved gradient noise)
@@ -54,10 +66,18 @@ void fragment() {
 		}
 	}
 	vec2 f = fract(UV);
-	vec2 d = min(f, vec2(1.0) - f);
-	float e = min(d.x, d.y);
+	int sm = int(seams + 0.5);
+	float ex0 = (sm & 1) != 0 ? 1.0 : f.x;
+	float ex1 = (sm & 2) != 0 ? 1.0 : 1.0 - f.x;
+	float ey0 = (sm & 4) != 0 ? 1.0 : f.y;
+	float ey1 = (sm & 8) != 0 ? 1.0 : 1.0 - f.y;
+	float e = min(min(ex0, ex1), min(ey0, ey1));
 	float rim = smoothstep(0.0, edge_w, e);
 	float shade = mix(0.78, 1.0, rim) + 0.06 * (1.0 - smoothstep(edge_w, edge_w * 2.2, e)) * rim;
+	if (up > 0.5) {
+		// 윗면은 칸마다 밝기를 조금 다르게(이어 붙인 넓은 면이 한 색 판처럼 보이지 않게)
+		shade *= 1.0 - cell_vary * 0.5 + cell_vary * cell_hash(floor(wpos.xz + vec2(0.001)));
+	}
 	ALBEDO = COLOR.rgb * shade * ao;
 	ROUGHNESS = roughness_v;
 	SPECULAR = specular_v;
