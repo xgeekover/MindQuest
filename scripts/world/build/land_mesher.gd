@@ -211,8 +211,8 @@ static func build_parts(land: LandData, c: Vector3i, cut_y: int = 99999) -> Arra
 					var vi := V.size()
 					var nv: Vector3 = nvs[k]
 					var col: Color = ctop if k == 2 else cside
-					if k == 2:
-						col.a = 1.0 - _seams(pad, i, b, opaque) / float(SEAM_ALL)
+					# 알파는 이음 비트 자리라 블록 색의 알파는 쓰지 않는다(독립 리뷰 Y5: #rrggbbaa 색이 들어와도 모서리 그대로)
+					col.a = 1.0 - _seams(pad, i, b, opaque) / float(SEAM_ALL) if k == 2 else 1.0
 					var q := k * 12
 					var sa: int = opaque[pad[i + aoo[q]]]
 					var sb: int = opaque[pad[i + aoo[q + 1]]]
@@ -349,6 +349,7 @@ const _LOG := Color(0.45, 0.28, 0.15)
 
 
 static func _cross(s: _Surf, pos: Vector3, col: Color, glow: float, look: int = BlockTypes.LOOK_PLANT) -> void:
+	col.a = 1.0   # 불투명 겉면 알파 = 이음 비트 자리(모서리 그대로)
 	match look:
 		BlockTypes.LOOK_FLOWER:
 			_mini_box(s, pos, Vector3(0.46, 0.0, 0.46), Vector3(0.54, 0.5, 0.54), Color(0.36, 0.62, 0.3), 0.0)
