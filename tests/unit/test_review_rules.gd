@@ -1,0 +1,136 @@
+extends "res://tests/test_case.gd"
+## Q2(ADR-025): 복습 상자 규칙, 적응형 개정(확률 시험).
+
+const QB := {"id": "bank_01", "topic": "s1_living", "difficulty": 1, "type": "choice"}
+
+
+func _gen(a: int, b: int) -> Dictionary:
+	return {"id": "gen:m1_addsub:%d%d" % [a, b], "topic": "m1_addsub", "difficulty": 2, "type": "choice",
+		"generated": true, "prompt": "%d - %d = ?" % [a, b]}
+
+
+func test_add_and_intervals_and_mastery() -> void:
+	var it := {}
+	var r := ReviewRules.on_answer(it, QB, false, false, "2026-12-22")
+	eq(String(r["event"]), "added")
+	eq(String(it["bank_01"]["due"]), "2026-12-23", "틀리면 내일")
+	eq(String(ReviewRules.on_answer(it, QB, true, false, "2026-12-22")["event"]), "none", "복습 날 전에 맞혀도 그대로(벼락치기 방지)")
+	r = ReviewRules.on_answer(it, QB, true, false, "2026-12-23")
+	eq(String(r["event"]), "up")
+	eq(int(it["bank_01"]["box"]), 1)
+	eq(String(it["bank_01"]["due"]), "2026-12-26", "상자 1은 3일 뒤")
+	r = ReviewRules.on_answer(it, QB, true, false, "2026-12-26")
+	eq(int(it["bank_01"]["box"]), 2)
+	eq(String(it["bank_01"]["due"]), "2027-01-02", "상자 2는 7일 뒤(해 넘김)")
+	r = ReviewRules.on_answer(it, QB, true, false, "2027-01-02")
+	eq(String(r["event"]), "mastered", "간격 두고 3번 맞히면 숙달")
+	ok(not it.has("bank_01"), "숙달하면 빠짐")
+
+
+func test_wrong_resets_and_assisted_holds() -> void:
+	var it := {}
+	ReviewRules.on_answer(it, QB, false, false, "2026-12-22")
+	ReviewRules.on_answer(it, QB, true, false, "2026-12-23")
+	eq(int(it["bank_01"]["box"]), 1)
+	ReviewRules.on_answer(it, QB, false, false, "2026-12-26")
+	eq(int(it["bank_01"]["box"]), 0, "틀리면 상자 0")
+	eq(int(it["bank_01"]["miss"]), 2)
+	eq(String(ReviewRules.on_answer(it, QB, true, true, "2026-12-27")["event"]), "held", "도움 받아 맞히면 그대로")
+	eq(int(it["bank_01"]["box"]), 0)
+	eq(String(it["bank_01"]["due"]), "2026-12-28")
+
+
+func test_clock_back() -> void:
+	var it := {}
+	ReviewRules.on_answer(it, QB, false, false, "2026-12-22")
+	eq(String(ReviewRules.on_answer(it, QB, true, false, "2026-12-01")["event"]), "none", "시계가 거꾸로면 앞당기지 않음")
+	eq(String(it["bank_01"]["seen"]), "2026-12-01")
+	eq(int(it["bank_01"]["box"]), 0)
+
+
+func test_generated_one_key_per_form() -> void:
+	var it := {}
+	ReviewRules.on_answer(it, _gen(9, 5), false, false, "2026-12-22")
+	ReviewRules.on_answer(it, _gen(7, 3), false, false, "2026-12-22")
+	eq(it.size(), 1, "같은 꼴은 항목 하나")
+	var only: Dictionary = it.values()[0]
+	eq(int(only["miss"]), 2)
+	eq(String(only["form"]), ReviewRules.form_of(_gen(1, 1)))
+	var plus := _gen(4, 4)
+	plus["prompt"] = "4 + 4 = ?"
+	ReviewRules.on_answer(it, plus, false, false, "2026-12-22")
+	eq(it.size(), 2, "다른 꼴(덧셈)은 다른 항목")
+
+
+func test_due_keys_and_trim() -> void:
+	var it := {}
+	for i in 90:
+		var q := QB.duplicate()
+		q["id"] = "b_%02d" % i
+		ReviewRules.on_answer(it, q, false, false, "2026-12-%02d" % (1 + i % 20))
+	eq(it.size(), ReviewRules.MAX_ITEMS, "80개 한도")
+	var due := ReviewRules.due_keys(it, "2026-12-05", ["s1_living"], 3)
+	eq(due.size(), 3)
+	ok(String(it[due[0]]["due"]) <= String(it[due[2]]["due"]), "이른 순")
+	eq(ReviewRules.due_keys(it, "2026-12-30", ["s9_none"]).size(), 0, "주제 거르기")
+
+
+func test_sanitize() -> void:
+	var raw := {"ok": {"t": "s1_living", "d": 1, "box": 9, "due": "2026-12-23", "seen": "2026-12-22", "miss": 1},
+		"bad_day": {"t": "s1_living", "due": "어제", "seen": "2026-12-22"}, "bad_type": [1, 2], 5: {"t": "x"},
+		"no_topic": {"due": "2026-12-23", "seen": "2026-12-22"}}
+	var s := ReviewRules.sanitize(raw)
+	eq(s.size(), 1, "깨진 항목은 버림")
+	eq(int(s["ok"]["box"]), ReviewRules.MAX_BOX, "상자 범위 맞춤")
+	eq(ReviewRules.sanitize("문자열").size(), 0)
+	eq(ReviewRules.sanitize(null).size(), 0)
+
+
+## 확률 시험(ADR-025 §4): 3지선다 찍기는 2단계 이상에 오래 머물지 않는다.
+func test_adaptive_guesser_stays_low() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var high := 0
+	var total := 0
+	for run in 200:
+		var s := AdaptiveRules.new_state()
+		for i in 60:
+			s = AdaptiveRules.update(s, rng.randf() < 1.0 / 3.0)["state"]
+			total += 1
+			if int(s["level"]) >= 2:
+				high += 1
+	var ratio := float(high) / float(total)
+	print("  [적응형] 3지선다 찍기: 2단계 이상 비율 %.3f" % ratio)
+	# 예전 규칙(5개 중 4개 오르기, 4개 중 1개 이하 내리기)은 같은 시뮬레이션에서 0.110이었다.
+	ok(ratio <= 0.07, "찍기 2단계 이상 비율 %.3f ≤ 0.07" % ratio)
+
+
+## 힌트로만 맞히면 오르지 않고, 힌트를 써서 맞히면 내려가지도 않는다.
+func test_adaptive_hint_rules() -> void:
+	var s := AdaptiveRules.new_state()
+	for i in 12:
+		s = AdaptiveRules.update(s, true, true)["state"]
+	eq(int(s["level"]), 1, "힌트로만 맞히면 오르지 않음")
+	s = {"level": 2, "recent": [], "recent_nh": [], "wrong_streak": 0}
+	for c in [false, true, false, true, false, true, false, true]:
+		s = AdaptiveRules.update(s, c, c)["state"]
+	eq(int(s["level"]), 2, "반은 힌트로 맞히면 그대로")
+
+
+## 실력 70%: 단계가 자주 오르내리지 않는다.
+func test_adaptive_stable_for_70() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var changes := 0
+	for run in 100:
+		var s := AdaptiveRules.new_state()
+		var lv := 1
+		for i in 100:
+			s = AdaptiveRules.update(s, rng.randf() < 0.7)["state"]
+			if int(s["level"]) != lv:
+				changes += 1
+				lv = int(s["level"])
+	var avg := float(changes) / 100.0
+	print("  [적응형] 실력 70%%: 100문제당 단계 바뀜 평균 %.2f" % avg)
+	# 정답률이 늘 70%인 가상 아이라 위에서 가끔 내려온다. 예전 규칙은 같은 시뮬레이션에서 8.1이었다.
+	ok(avg <= 5.0, "단계 바뀜 평균 %.2f ≤ 5" % avg)

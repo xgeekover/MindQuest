@@ -329,7 +329,10 @@ func next_question(enemy_id: String) -> Dictionary:
 					topic = String(t)
 					break
 	if q.is_empty():
-		q = Learning.ask_one(topic, [], level)   # 모두 냈으면 다시 낸다
+		# 모두 냈으면 다시 낸다. Q2: 그래도 방금 낸 문항은 빼서 다시 도전이 같은 문제가 되지 않게 한다.
+		q = Learning.ask_one(topic, [run.used_qids.back()] if not run.used_qids.is_empty() else [], level)
+		if q.is_empty():
+			q = Learning.ask_one(topic, [], level)
 	if q.is_empty():
 		return {}
 	run.used_qids.append(String(q["id"]))
@@ -365,7 +368,9 @@ func answer(enemy_id: String, given, hints_shown: int = 0, ms: int = 0) -> Dicti
 	var p: Dictionary = _pending[enemy_id]
 	_pending.erase(enemy_id)
 	var hints_for_reward := 0 if bool(p["feather"]) else hints_shown
-	var res := Learning.submit_one(String(p["topic"]), p["q"], given, hints_for_reward, ms)
+	# Q2: 깃털·연 힌트·친구가 지운 보기는 "도움"(복습 상자·적응형 오르기에서 힌트 없이로 치지 않음, ADR-025 §2)
+	var helped := bool(p["feather"]) or hints_shown > 0 or int(p.get("hints_open", 0)) > 0
+	var res := Learning.submit_one(String(p["topic"]), p["q"], given, hints_for_reward, ms, 1 if helped else 0)
 	var enc := EncounterRules.on_answer(run.enemies[enemy_id], bool(res["correct"]))
 	var st: Dictionary = enc["state"]
 	st["topic"] = String(run.enemies[enemy_id].get("topic", p["topic"]))
