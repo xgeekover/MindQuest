@@ -181,10 +181,11 @@ func test_04_quiz_question_card_and_choices() -> void:
 	var uniq := {}
 	for x in lips:
 		uniq[x] = true
-	eq(uniq.size(), 4, "보기마다 턱 색이 다름")
+	eq(uniq.size(), 1, "Q1: 보기 턱은 모두 같은 중립색(초록·주황은 정답·오답 표시에만)")
 	c.choice_buttons[2].pressed.emit()
 	eq(c.answer, 2, "고른 답")
 	ok(bool(c.choice_buttons[2].get_meta("choice_selected")), "고른 카드 표시")
+	ok(c.choice_buttons[2].text.begins_with("✓"), "Q1: 고른 카드 글 앞 ✓")
 	var sel := c.choice_buttons[2].get_theme_stylebox("normal") as StyleBoxFlat
 	eq(sel.border_color, UiTheme.c("accent"), "고른 카드는 노란 테두리")
 	ok(sel.border_width_top >= 4, "고른 카드 테두리 둘레")

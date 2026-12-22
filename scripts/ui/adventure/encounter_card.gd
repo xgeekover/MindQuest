@@ -137,10 +137,15 @@ func _build_result() -> void:
 	if ok:
 		v.add_child(UiTheme.label(String(r.get("message", "")), 2, "ink", "bold"))
 	var q: Dictionary = r.get("question", {})
-	v.add_child(UiTheme.label("문제: %s" % q.get("prompt", ""), -2, "ink_soft"))
-	v.add_child(UiTheme.label("정답: %s" % r.get("answer_text", ""), 4, "ink", "bold"))
+	var pr := UiTheme.label(String(q.get("prompt", "")), -2, "ink_soft")
+	pr.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(pr)
+	# Q1: 내 답과 정답을 나란히
+	v.add_child(AnswerCompare.make(q, r.get("given"), ok, String(r.get("answer_text", ""))))
 	if String(r.get("explanation", "")) != "":
-		v.add_child(UiTheme.label("해설: %s" % r["explanation"], 0, "ink"))
+		var ex := UiTheme.label("해설: %s" % r["explanation"], 0, "ink")
+		ex.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(ex)
 	if ok:
 		v.add_child(UiTheme.label("EXP +%d · 코인 +%d · 빛 조각 +%d" % [int(r.get("exp", 0)), int(r.get("coins", 0)), int(r.get("shards", 0))], -2, "ink_soft"))
 	elif helped:

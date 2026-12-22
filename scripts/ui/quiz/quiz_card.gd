@@ -32,9 +32,11 @@ var _order_pick: Array = []
 var _match_left := ""
 var _match_pairs := {}
 var _done := false
-## Y4: 문제 글 크기(본문보다), 보기 카드 아래 턱 색(1~4번). 고대비는 예전 테두리.
+## Y4: 문제 글 크기(본문보다). 고대비는 예전 테두리.
+## Q1: 보기 카드 아래 턱은 모두 같은 중립색이다. 초록·주황은 정답·오답 표시에만 쓴다(3.3.0 검토 "색의 뜻이 겹침").
+## 고른 카드는 채움색 + 노란 안쪽 테두리 + 글 앞 ✓. 키보드 포커스는 카드 바깥 고리(UiTheme)라 모양이 다르다.
 const PROMPT_SIZE := 12
-const CHOICE_COLORS := [Color("#3B6FE0"), Color("#2E8B57"), Color("#C9662B"), Color("#7B4FD0")]
+const PICK_MARK := "✓ "
 
 
 func _init() -> void:
@@ -195,6 +197,7 @@ func _build_choice(area: VBoxContainer) -> void:
 	for i in choices.size():
 		# Joon 2026-12-22: 보기 번호(1. 2. …)는 붙이지 않는다. 숫자 답(1. 3)과 번호가 섞여 헷갈린다. 보기 칸 색·자리로 구분.
 		var b := UiTheme.ghost_button(String(choices[i]), pick_choice.bind(i), 6)
+		b.set_meta("base_text", String(choices[i]))
 		b.custom_minimum_size = Vector2(460 if grid.columns == 2 else 300, 88)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_style_choice(b, i, false)
@@ -257,8 +260,9 @@ func _style_choice(b: Button, i: int, selected: bool) -> void:
 			b.add_theme_stylebox_override("normal", UiTheme.box(UiTheme.c("bg"), UiTheme.c("primary"), 14))
 			b.add_theme_stylebox_override("hover", UiTheme.box(UiTheme.c("bg2"), UiTheme.c("accent"), 14, UiTheme.border_width() + 1))
 		b.set_meta("choice_selected", selected)
+		_mark(b, selected)
 		return
-	var col: Color = CHOICE_COLORS[i % CHOICE_COLORS.size()]
+	var col: Color = UiTheme.c("line").darkened(0.12)
 	var n := UiTheme.lip_box(UiTheme.c("surface"), col, 18, 6)
 	var h := UiTheme.lip_box(col.lightened(0.88), col, 18, 6)
 	if selected:
@@ -275,6 +279,14 @@ func _style_choice(b: Button, i: int, selected: bool) -> void:
 	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 		b.add_theme_color_override(k, UiTheme.c("ink"))
 	b.set_meta("choice_selected", selected)
+	_mark(b, selected)
+
+
+## Q1: 고른 보기 글 앞에 ✓(색만으로 뜻을 전하지 않게)
+static func _mark(b: Button, selected: bool) -> void:
+	if not b.has_meta("base_text"):
+		return
+	b.text = (PICK_MARK if selected else "") + String(b.get_meta("base_text"))
 
 
 func _build_ox(area: VBoxContainer) -> void:
@@ -283,12 +295,17 @@ func _build_ox(area: VBoxContainer) -> void:
 	area.add_child(row)
 	for v in ["O", "X"]:
 		var b := UiTheme.ghost_button("O  맞아요" if v == "O" else "X  아니에요", Callable(), 8)
+		b.set_meta("base_text", b.text)
 		b.custom_minimum_size = Vector2(300, 110)
 		b.pressed.connect(func():
 			for c in choice_buttons:
 				c.remove_theme_stylebox_override("normal")
+				c.set_meta("choice_selected", false)
+				_mark(c, false)
 			var sb := UiTheme.box(UiTheme.c("bg2"), _accent(), 14, 5)
 			b.add_theme_stylebox_override("normal", sb)
+			b.set_meta("choice_selected", true)
+			_mark(b, true)
 			set_answer(v))
 		row.add_child(b)
 		choice_buttons.append(b)
