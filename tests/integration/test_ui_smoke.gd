@@ -122,7 +122,7 @@ func test_01_title_slots_create() -> void:
 
 func test_02_world_built() -> void:
 	var w: TownWorld = main.world
-	eq(w.sites.size(), 6, "시설 6곳")
+	eq(w.sites.size(), 7, "시설 7곳(core 6 + 영어 회관)")
 	eq(w.plots.size(), 8, "장식 자리 8곳")
 	ok(w.npcs.size() >= 7, "주민 7명 이상")
 	ok(w.npcs.has("npc_mimi"), "안내 로봇 미미")

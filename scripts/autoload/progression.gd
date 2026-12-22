@@ -65,9 +65,11 @@ func facility_max_stars(facility_id: String, band: int = -1) -> int:
 	return Content.topics_for(facility_id, b).size() * 3
 
 
-## 단계 기준을 줄일 때 쓰는 최대 별 수. core 시설만 줄이고, 지역 시설은 원래 기준을 쓴다.
+## 단계 기준을 줄일 때 쓰는 최대 별 수. 마을에 서는 시설(core와 3.5.0 영어 회관)만 줄이고,
+## 탐험 지역 학습소는 원래 기준을 쓴다.
 func stage_max_stars(facility_id: String, band: int = -1) -> int:
-	if not bool(Content.facility(facility_id).get("core", false)):
+	var f := Content.facility(facility_id)
+	if not bool(f.get("core", false)) and String(f.get("region", "town")) != "town":
 		return StarRules.BASE_MAX_STARS
 	return facility_max_stars(facility_id, band)
 
