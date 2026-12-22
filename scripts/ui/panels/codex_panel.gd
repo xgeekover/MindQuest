@@ -63,6 +63,8 @@ func _build() -> void:
 			var how := "더 탐험하기"
 			if not t.is_empty():
 				how = "'%s' 주제에서 별 1개" % t.get("name", "")
+			elif e.has("design"):
+				how = "내 땅 설계 과제 '%s'" % String(e.get("title", ""))
 			elif e.has("project"):
 				how = "'%s' 프로젝트 끝내기" % Content.project(String(e["project"])).get("title", "")
 			elif String(e["facility"]) == ADV_TAB:

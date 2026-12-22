@@ -168,6 +168,9 @@ func _fill() -> void:
 		r3.add_child(_small("처음 자리로", region.go_home_spot, true))
 		r3.add_child(_small("사진 찍기", region.take_photo, not region.photo_busy))   # W6
 		more.add_child(r3)
+		var dz := _small("설계 과제", func(): EventBus.request_screen.emit("design_tasks"), true)   # Q5
+		dz.name = "DesignTasksButton"
+		more.add_child(dz)
 		_fly_rows()
 		return
 	_box.add_child(UiTheme.label("집 꾸미기", 2, "ink", "bold"))
@@ -214,6 +217,19 @@ func _msg_label() -> Label:
 	m.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	m.custom_minimum_size = Vector2(280, 0)
 	return m
+
+
+## Q5: 고른 설계 과제가 있으면 한 줄로 "과제 확인" 버튼(마지막에 놓은 블록이 있는 모양을 센다)
+func _design_row() -> void:
+	var id: String = region.session.build.design_now()
+	var t := DesignTasks.task(id)
+	if t.is_empty():
+		return
+	var b := _small("과제 확인: %s" % String(t["title"]), region.check_design, true)
+	b.name = "DesignCheck"
+	b.clip_text = true
+	b.tooltip_text = String(t["goal"]) + " 마지막에 놓은 블록이 있는 모양을 세어요."
+	_box.add_child(b)
 
 
 ## 날기: 날기 시간이 있으면 켜고 끄기, 날 때는 위로·아래로(W3, OD-W03)
@@ -313,6 +329,7 @@ func _block_panel() -> void:
 		var c := UiTheme.label("%d층부터 위는 숨겼어요." % (region.cut_level + 1), -6, "ink_soft")
 		_box.add_child(c)
 	_fly_rows()
+	_design_row()
 	var done := UiTheme.button("다 했어요", region.exit_block_mode, -2)
 	done.custom_minimum_size.y = row_h() + 4
 	_box.add_child(done)
