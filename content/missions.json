@@ -179,6 +179,15 @@
    "goal": 1,
    "exp": 40,
    "coins": 25
+  },
+  {
+   "id": "d_forest3",
+   "title": "복습 숲에서 반짝이 3마리 만나기",
+   "stat": "forest_friends",
+   "goal": 3,
+   "exp": 30,
+   "coins": 20,
+   "when_review": true
   }
  ]
 }

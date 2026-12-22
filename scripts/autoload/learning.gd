@@ -152,6 +152,24 @@ func due_today_count() -> int:
 	return ReviewRules.due_keys(Game.state.review.items(), today(), topics).size()
 
 
+## Q5: 오늘 복습 숲 계획(ReviewForest.plan). 지금 학년군 모든 주제의 복습 항목, 채우기는 푼 적 있는 주제.
+func review_forest_plan() -> Dictionary:
+	var topics: Array = []
+	for f in Content.facilities():
+		for t in Content.topics_for(String(f["id"]), Game.band() if Game.has_profile() else 1):
+			topics.append(String(t["id"]))
+	var due: Array = []
+	var played: Array = []
+	if Game.has_profile():
+		prune_review()
+		due = ReviewRules.due_keys(Game.state.review.items(), today(), topics, ReviewForest.MAX)
+		for t in topics:
+			if int(Game.topic_progress_or_empty(t).get("attempts", 0)) > 0:
+				played.append(t)
+		played = Content.filter_for_grade(played, Game.grade())
+	return ReviewForest.plan(today(), due, played)
+
+
 ## Q2: 시설의 지금 학년군 주제 중 복습 날이 된 문항(준비된 문항, q["review"] = true). 없으면 빈 배열.
 func review_questions(facility_id: String, limit: int) -> Array:
 	if limit <= 0 or not Game.has_profile():

@@ -38,6 +38,9 @@ var play_mode := ""
 var play_result: Dictionary = {}
 var friend: Dictionary = {}     # 놀고 있는 친구 섬(같은 컴퓨터·받은 섬, M5). 비어 있으면 내 섬.
 var _play_from := "edit"
+## Q5: 복습 숲을 놀고 있는지, 그 판 설정
+var review_mode := false
+var review_plan := {}
 var _warn_node: Node3D
 var block_id := "grass"
 var fill_a = null              # 채우기 상자 첫 칸(Vector3i) 또는 null
@@ -132,6 +135,8 @@ func on_enter(gate: String = "") -> void:
 	super.on_enter(gate)
 	if ui:
 		ui.visible = true
+	if gate == ReviewForest.RUN_ID:
+		play_review_forest.call_deferred()
 	var w := get_window()
 	if w and not w.files_dropped.is_connected(_on_files_dropped):
 		w.files_dropped.connect(_on_files_dropped)
@@ -640,6 +645,9 @@ func start_play(mode: String, start_at = null) -> String:
 	path_a = null
 	ui.visible = false
 	play = MakerPlay.new().setup(self, map, mode, start_at)
+	if review_mode:
+		play.stage_override = {"id": ReviewForest.RUN_ID, "review_keys": review_plan.get("review_keys", []),
+			"topics": review_plan.get("filler_topics", [])}
 	play.finished.connect(_on_play_finished)
 	play.quit_requested.connect(func(): stop_play())
 	add_child(play)
@@ -661,6 +669,17 @@ func stop_play(back: bool = true) -> void:
 	remove_child(play)
 	play.queue_free()
 	play = null
+	if review_mode:
+		# Q5: 복습 숲은 저장하지 않는 섬이다. 끝내면 모험 지도로 돌아간다.
+		review_mode = false
+		_close_map()
+		ui.visible = true
+		screen = "list"
+		if back:
+			var host := get_parent() as RegionHost
+			if host:
+				host.switch_to.call_deferred(AdventureMapRegion.ID, "from_island")
+		return
 	if rig.camera:
 		rig.camera.current = true
 	ui.visible = true
@@ -685,6 +704,12 @@ func restart_play() -> void:
 func _on_play_finished(res: Dictionary) -> void:
 	play_result = res
 	var stars := "별 %d/%d" % [int(res["stars"]), int(res["chests"])] if int(res["chests"]) > 0 else ""
+	if review_mode:
+		if Game.has_profile() and not Game.read_only:
+			Game.state.review.set_forest_day(Learning.today())
+			Game.save_now()
+		play.say("오늘의 복습 숲을 다 돌았어요! 반짝이 %d마리. 내일은 새 숲이 열려요." % int(res.get("friends", 0)), 8.0)
+		return
 	match play_mode:
 		"test":
 			play.say("도착했어요! 섬을 다 만들었으면 '완성하기'로 처음부터 깨 보세요. %s" % stars, 8.0)
@@ -709,6 +734,25 @@ func _on_play_finished(res: Dictionary) -> void:
 ## 완성하기: 도달 검사 → 처음부터 깨기
 func complete() -> String:
 	return start_play("clear")
+
+
+## Q5: 오늘의 복습 숲. 섬은 그 자리에서 만들고 저장하지 않는다. 실패하면 까닭 글.
+func play_review_forest() -> String:
+	if play != null:
+		stop_play(false)
+	if map != null:
+		save_if_dirty()
+	review_plan = Learning.review_forest_plan()
+	var m := ReviewForest.build_map(String(review_plan["day"]), int(review_plan["enemies"]), types)
+	_open("", m)
+	friend = {}
+	review_mode = true
+	_play_from = "list"
+	screen = "list"
+	var why := start_play("play")
+	if why != "":
+		review_mode = false
+	return why
 
 
 ## 목록에서 완성 섬 놀기
@@ -811,7 +855,7 @@ func warn_count() -> int:
 
 ## 지금 섬을 저장한다. 성공하면 "".
 func save() -> String:
-	if map == null or not friend.is_empty():
+	if map == null or not friend.is_empty() or review_mode:   # Q5: 복습 숲은 저장하지 않음
 		return ""
 	var err: String = Maker.save_map(map_id, map)
 	if err == "":

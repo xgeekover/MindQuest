@@ -318,6 +318,13 @@ func _build_ui() -> void:
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		_list.add_child(b)
 		_buttons[sid] = b
+	# Q5: 오늘의 복습 숲(매일 바뀌는 작은 섬, 흐림이 = 오늘 복습할 문항 수)
+	var fb := UiTheme.button(forest_button_text(), enter_review_forest, 0)
+	fb.name = "ReviewForestButton"
+	fb.custom_minimum_size = Vector2(400, 68)
+	fb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	UiTheme.set_icon(fb, "sparkle")
+	_list.add_child(fb)
 	_list.add_child(UiTheme.spacer(0, 6, false))
 	_assist_btn = UiTheme.ghost_button("", _toggle_assist, -2)
 	_assist_btn.name = "AssistButton"
@@ -351,6 +358,10 @@ func _place(c: Control, ax: float, ay: float, l: float, t: float, r: float, b: f
 
 ## 버튼 글·등불·도움 모드 글을 기록에 맞춘다.
 func refresh() -> void:
+	if _list != null:
+		var fb := _list.find_child("ReviewForestButton", false, false) as Button
+		if fb:
+			fb.text = forest_button_text()
 	var has_island := not Content.adv_island_for_world(world_id).is_empty()
 	for i in stages().size():
 		var st: Dictionary = stages()[i]
@@ -447,6 +458,28 @@ func enter_island(island_id: String) -> bool:
 		return false
 	Audio.play_sfx("pop")
 	return host.switch_to(island_id, "from_map")
+
+
+## Q5: 복습 숲 단추 글
+func forest_button_text() -> String:
+	if not Game.has_profile():
+		return "오늘의 복습 숲"
+	var plan := Learning.review_forest_plan()
+	var due: int = Array(plan["review_keys"]).size()
+	var t := "오늘의 복습 숲 · 흐림이 %d" % int(plan["enemies"])
+	if Game.state.review.forest_day() == Learning.today():
+		t += " (오늘 다 돌았어요)"
+	elif due > 0:
+		t += " (복습 %d개)" % due
+	return t
+
+
+func enter_review_forest() -> bool:
+	var host := get_parent() as RegionHost
+	if host == null or not host.has_region(MakerRegion.ID):
+		return false
+	Audio.play_sfx("pop")
+	return host.switch_to(MakerRegion.ID, ReviewForest.RUN_ID)
 
 
 func go_town() -> void:
