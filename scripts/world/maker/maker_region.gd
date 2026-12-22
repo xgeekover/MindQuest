@@ -174,8 +174,8 @@ func show_new() -> void:
 
 
 ## 새 섬을 만들어 바로 연다. 실패하면 까닭 글.
-func create_and_open(size_i: int, ground: int, subject: int, title: Array) -> String:
-	var r: Dictionary = Maker.create(size_i, ground, subject, title)
+func create_and_open(size_i: int, ground: int, subject: int, title: Array, topic: String = "") -> String:
+	var r: Dictionary = Maker.create(size_i, ground, subject, title, topic)
 	if not r["ok"]:
 		return String(r["message"])
 	_open(String(r["id"]), r["map"])
@@ -648,6 +648,10 @@ func start_play(mode: String, start_at = null) -> String:
 	if review_mode:
 		play.stage_override = {"id": ReviewForest.RUN_ID, "review_keys": review_plan.get("review_keys", []),
 			"topics": review_plan.get("filler_topics", [])}
+	elif map_id != "" and friend.is_empty():
+		var tp: String = Maker.topic_of(map_id)   # Q5: 고른 연습 주제만(섬 파일의 과목에도 맞아야 함)
+		if tp != "" and Maker.topic_choices(map.subject).has(tp):
+			play.stage_override = {"topics": [tp]}
 	play.finished.connect(_on_play_finished)
 	play.quit_requested.connect(func(): stop_play())
 	add_child(play)

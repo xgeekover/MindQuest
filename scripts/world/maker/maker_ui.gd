@@ -12,6 +12,7 @@ var root: Control
 var new_size := 0
 var new_ground := MakerCatalog.GROUND_FLAT
 var new_subject := 3
+var new_topic := ""   # Q5: 연습할 주제("" = 과목 전체)
 var new_title: Array = [0, 0, 0]
 var _confirm_delete := ""
 var list_tab := "mine"       # 목록 판: mine(내 섬) · friends(친구 섬: 같은 컴퓨터·받은 섬, M5)
@@ -203,6 +204,9 @@ func _row(e: Dictionary) -> Control:
 	info.add_child(UiTheme.label("열 수 없는 섬" if broken else Maker.title_of(e), 2, "ink", "bold"))
 	var size_i := MakerCatalog.size_index(int(e.get("size", 32)))
 	var sub := "%s · %s" % [MakerCatalog.SIZE_NAMES[maxi(size_i, 0)], MakerCatalog.SUBJECT_NAMES[clampi(int(e.get("subject", 3)), 0, 3)]]
+	var tp: String = Maker.topic_of(id)
+	if tp != "":
+		sub += " · " + String(Content.topic(tp).get("name", tp))
 	if bool(e.get("cleared", false)):
 		sub += " · 완성"
 	info.add_child(UiTheme.label(sub, -2, "ink_soft"))
@@ -260,9 +264,36 @@ func show_new() -> void:
 	v.add_child(_choice("시작 땅", MakerCatalog.GROUND_NAMES, new_ground, func(i):
 		new_ground = i
 		show_new(), [] if Maker.land_available() else [MakerCatalog.GROUND_LAND]))
-	v.add_child(_choice("과목", MakerCatalog.SUBJECT_NAMES, new_subject, func(i):
+	# Q5: 과목과 "연습할 주제"를 한 줄에(새 섬 창이 720 화면 안에 들어가게). 주제는 지금 학년군에서 고를 수 있는 것만.
+	var srow := UiTheme.hbox(16)
+	var sub_choice := _choice("과목", MakerCatalog.SUBJECT_NAMES, new_subject, func(i):
 		new_subject = i
-		show_new()))
+		new_topic = ""
+		show_new())
+	sub_choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL   # 과목 단추가 한 줄로 펼쳐지게
+	srow.add_child(sub_choice)
+	var tps: Array = Maker.topic_choices(new_subject)
+	if not tps.has(new_topic):
+		new_topic = ""
+	var tcol := UiTheme.vbox(4)
+	tcol.add_child(UiTheme.label("연습할 주제", 0, "ink", "bold"))
+	var tob := OptionButton.new()
+	tob.name = "TopicPick"
+	tob.custom_minimum_size = Vector2(250, UiTheme.min_button_height())
+	tob.clip_text = true
+	tob.add_item("과목 전체 (섞어서)")
+	var grade := Game.grade() if Game.has_profile() else 0
+	for t in tps:
+		var tname := String(Content.topic(String(t)).get("name", t))
+		if not Content.grade_ok(String(t), grade):
+			tname += " (%d학년 내용)" % int(Content.topic(String(t)).get("grade_min", 2))
+		tob.add_item(tname)
+	tob.select(tps.find(new_topic) + 1)
+	tob.item_selected.connect(func(i):
+		new_topic = "" if i <= 0 else String(tps[i - 1]))
+	tcol.add_child(tob)
+	srow.add_child(tcol)
+	v.add_child(srow)
 	v.add_child(UiTheme.label("섬 이름: 낱말 세 개를 골라요", 0, "ink", "bold"))
 	var names := HFlowContainer.new()
 	names.add_theme_constant_override("h_separation", 10)
@@ -291,7 +322,7 @@ func show_new() -> void:
 	v.add_child(_list_note)
 	var foot := UiTheme.hbox(12)
 	var mk := UiTheme.button("만들기", func():
-		var why := region.create_and_open(new_size, new_ground, new_subject, new_title)
+		var why := region.create_and_open(new_size, new_ground, new_subject, new_title, new_topic)
 		if why != "" and _list_note:
 			_list_note.text = why, 2)
 	mk.name = "CreateIsland"
