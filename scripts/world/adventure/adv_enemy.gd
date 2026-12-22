@@ -80,8 +80,8 @@ func _ready() -> void:
 		o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_body.add_child(o)
 	for x in [-0.13, 0.13]:
-		var e := MeshKit.sphere(0.07, EYE, Vector3(x, 0.52, 0.38), 0.0, 8)
-		e.scale = Vector3(1.0, 0.55, 1.0)   # 졸린 눈
+		var e := MeshKit.sphere(0.09, EYE, Vector3(x, 0.52, 0.38), 0.0, 8)
+		e.scale = Vector3(1.0, 0.7, 1.0)   # 졸린 눈(Q7 재검토: 섬에서 바위처럼 보인다는 지적에 조금 크게)
 		_body.add_child(e)
 		_eyes.append(e)
 	_add_pattern()

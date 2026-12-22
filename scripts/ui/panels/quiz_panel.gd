@@ -35,6 +35,7 @@ func _ready() -> void:
 	panel_size = Vector2(1100, 640)
 	Learning.start_session(facility_id, topic_id)
 	Audio.push_scene("quiz", self)   # 문제를 푸는 동안 퀴즈·공부 곡(W1)
+	EventBus.toast_hold.emit(true)   # Q7: 문제·해설 위에 알림이 뜨지 않게
 	super._ready()
 
 
@@ -50,7 +51,12 @@ func close() -> void:
 	if Learning.has_session():
 		Learning.abort_session()
 	Tts.stop()
+	EventBus.toast_hold.emit(false)
 	super.close()
+
+
+func _exit_tree() -> void:
+	EventBus.toast_hold.emit(false)   # 창이 어떤 길로 닫혀도 알림을 풀어 준다
 
 
 func on_settings_changed() -> void:
@@ -73,6 +79,25 @@ func _build() -> void:
 
 ## 지금 문제가 판에서 몇 번째인지(0부터). Q7: 틀린 문제 바로 뒤에 "한 번 더"가 끼어들 수 있어,
 ## 앞에 지나간 한 번 더 문제는 번호에서 뺀다.
+## 1~2학년(학년군 1)이 틀렸고 "왜 아닐까요" 줄이 있으면 해설을 접는다
+static func fold_explanation(ok: bool, has_why: bool) -> bool:
+	return not ok and has_why and Game.has_profile() and Game.band() == 1
+
+
+## 피드백 아래 한 줄. 맞히면 얻은 것(0인 것은 빼고), 틀리면 다음에 할 일.
+static func feedback_gain(r: Dictionary, ok: bool) -> String:
+	if ok:
+		var parts: Array = ["EXP +%d" % int(r.get("exp", 0))]
+		if int(r.get("coins", 0)) > 0:
+			parts.append("코인 +%d" % int(r.get("coins", 0)))
+		return " · ".join(parts)
+	if bool(r.get("retry_next", false)):
+		if String(r.get("retry_kind", "similar")) == "topic":
+			return "같은 주제 문제가 바로 한 번 더 나와요. 해설을 읽고 풀어 봐요."
+		return "비슷한 문제가 바로 한 번 더 나와요. 해설을 읽고 풀어 봐요."
+	return "해설을 읽어 봐요."
+
+
 static func progress_pos(s: Dictionary) -> int:
 	var idx := int(s.get("index", 0))
 	var qs: Array = s.get("questions", [])
@@ -107,7 +132,7 @@ func _progress_row() -> HBoxContainer:
 		row.add_child(rp)
 	row.add_child(UiTheme.spacer())
 	var diff := int(_q.get("difficulty", 1)) if not _q.is_empty() else 1
-	row.add_child(UiTheme.label("난이도 " + UiTheme.stars_text(diff), -2, "ink_soft", "bold"))
+	row.add_child(UiTheme.label("어려움 %d단계" % clampi(diff, 1, 3), -2, "ink_soft", "bold"))   # Q7: ★는 별(보상)에만 쓴다
 	return row
 
 
@@ -188,7 +213,17 @@ func _build_feedback() -> void:
 		ex.name = "Explanation"
 		ex.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		v.add_child(ex)
-	var gain := "EXP +%d · 코인 +%d" % [int(r.get("exp", 0)), int(r.get("coins", 0))] if ok else ("비슷한 문제가 바로 한 번 더 나와요. 해설을 읽고 풀어 봐요." if bool(r.get("retry_next", false)) else "해설을 읽어 봐요.")
+		# Q7(재검토 2회차): 1~2학년은 "왜 아닐까요" 한 줄만 먼저 보여 읽을 글을 줄이고, 해설은 단추로 펼친다
+		if fold_explanation(ok, why != null):
+			ex.visible = false
+			var more := UiTheme.ghost_button("해설 더 보기", Callable(), -2)
+			more.name = "MoreExplanation"
+			more.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			more.pressed.connect(func():
+				ex.visible = true
+				more.queue_free())
+			v.add_child(more)
+	var gain := feedback_gain(r, ok)
 	v.add_child(UiTheme.label(gain, -2, "ink_soft"))
 	if r.get("promoted", false):
 		v.add_child(UiTheme.label("잘하고 있어요! 다음 문제부터 조금 더 어려워져요.", -2, "success", "bold"))
@@ -220,6 +255,7 @@ func _next() -> void:
 func _finish() -> void:
 	_summary = Learning.finish_session()
 	_phase = "result"
+	EventBus.toast_hold.emit(false)
 	if not body.get_children().is_empty():
 		rebuild()
 	else:
@@ -267,7 +303,7 @@ func _build_result() -> void:
 	# Q1: 다음 별까지 남은 조건(조건마다 막대). 별은 이 주제에서 맞힌 문제를 모아 받는다.
 	v.add_child(next_star_box(String(s.get("topic", ""))))
 	var lvl := int(s.get("level", 1))
-	var lv := UiTheme.label("다음엔 %s 문제도 나와요" % "★".repeat(clampi(lvl, 1, 3)), -2, "ink_soft")
+	var lv := UiTheme.label("다음엔 %d단계 문제도 나와요" % clampi(lvl, 1, 3), -2, "ink_soft")
 	lv.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(lv)
 	var row := UiTheme.hbox(16)
@@ -301,24 +337,30 @@ static func next_star_box(topic_id: String) -> VBoxContainer:
 	var t := UiTheme.label("다음 별까지", 0, "ink", "bold")
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(t)
+	# Q7: 막대 시작점을 맞추려고 2칸 격자(막대 | 글)
+	var grid := GridContainer.new()
+	grid.name = "NextStarGrid"
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 6)
+	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(grid)
 	for n in needs:
 		var have := int(n["have"])
 		var need := int(n["need"])
 		var left := maxi(0, need - have)
 		var what := "맞힌 문제"
 		if String(n["kind"]) == "d2":
-			what = "★★ 이상 문제 맞히기"
+			what = "2단계 이상 문제 맞히기"
 		elif String(n["kind"]) == "d3":
-			what = "★★★ 문제 맞히기"
-		var row := UiTheme.hbox(10)
-		row.alignment = BoxContainer.ALIGNMENT_CENTER
+			what = "3단계 문제 맞히기"
 		var bar := UiTheme.progress(mini(have, need), need)
 		bar.custom_minimum_size = Vector2(260, 16)
-		row.add_child(bar)
+		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		grid.add_child(bar)
 		var l := UiTheme.label("%s %d/%d" % [what, mini(have, need), need] + ("" if left == 0 else " · %d개 더" % left), -2, "ink")
 		l.autowrap_mode = TextServer.AUTOWRAP_OFF   # Q7(재검토): 가로 상자 안 긴 글이 한 글자 폭으로 무너지지 않게
-		row.add_child(l)
-		box.add_child(row)
+		grid.add_child(l)
 	return box
 
 

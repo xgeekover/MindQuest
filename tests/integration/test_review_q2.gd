@@ -297,3 +297,43 @@ func test_resave_keeps_sections() -> void:
 	ok(Game.state.review.items().has("s1_living_04"), "복습 섹션 유지")
 	ok(Game.topic_progress("s1_living").has("recent_nh"), "recent_nh 유지")
 	ok(Game.data["answer_log"].back().has("pick"), "답 기록 pick 유지")
+
+
+## 재검토 2회차: 덧셈을 틀리면 바로 다시 풀기가 같은 받아올림 여부·다른 답이다
+func test_generated_retry_keeps_skill() -> void:
+	for i in 12:
+		_fresh()
+		Learning.start_session("math", "m1_addsub")
+		var q0 := Learning.current_question()
+		if not String(q0.get("id", "")).begins_with("gen:"):
+			Learning.abort_session()
+			continue
+		Learning.submit(Oracle.wrong(q0), 0, 100)
+		var x := Learning.current_question()
+		if not bool(x.get("extra", false)):
+			Learning.abort_session()
+			continue
+		if String(x.get("id", "")).begins_with("gen:"):
+			ok(MathGenerator.same_skill(q0, x), "같은 기능: %s → %s" % [q0["prompt"], x["prompt"]])
+			ok(MathGenerator.answer_text(q0) != MathGenerator.answer_text(x), "답이 다름")
+		Learning.abort_session()
+
+
+## 재검토 2회차: 은행 문항을 틀리면 같은 지식(글이 많이 겹치는) 문항을 먼저 고른다
+func test_bank_retry_prefers_similar() -> void:
+	_fresh(3)
+	Learning.start_session("museum", "h3_ancient")
+	var q0 := Learning.current_question()
+	var r := Learning.submit(Oracle.wrong(q0), 0, 100)
+	ok(bool(r.get("retry_next", false)))
+	var x := Learning.current_question()
+	var used := {}
+	for q in Learning.session["questions"]:
+		if q != x:
+			used[String(q["id"])] = true
+	var best := QuestionPicker.most_similar(q0, Content.questions_for("h3_ancient"), used)
+	if String(r.get("retry_kind", "")) == "similar":
+		eq(String(x["id"]), String(best.get("id", "")), "가장 비슷한 문항")
+	else:
+		ok(best.is_empty(), "비슷한 문항이 없을 때만 같은 주제")
+	Learning.abort_session()

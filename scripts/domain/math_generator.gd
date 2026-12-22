@@ -178,8 +178,39 @@ static func _addsub(d: int, rng: RandomNumberGenerator) -> Dictionary:
 
 
 ## Q3: 덧셈·뺄셈 풀이 과정(받아올림·받아내림을 말로)
+## 정답 글(고르기는 정답 보기, 그 밖은 answer)
+static func answer_text(q: Dictionary) -> String:
+	if String(q.get("type", "")) == "choice":
+		var ch: Array = q.get("choices", [])
+		var a := int(q.get("answer", -1))
+		return String(ch[a]) if a >= 0 and a < ch.size() else ""
+	return str(q.get("answer", ""))
+
+
+## 바로 다시 풀기 짝이 같은 기능을 연습하는지: "a + b"/"a - b" 꼴은 받아올림·받아내림 여부(한 자리 덧셈은 10을 넘는지)가 같아야 한다.
+static func same_skill(a: Dictionary, b: Dictionary) -> bool:
+	return _carry_sig(String(a.get("prompt", ""))) == _carry_sig(String(b.get("prompt", "")))
+
+
+static func _carry_sig(p: String) -> String:
+	var m := RegEx.create_from_string("^(\\d+) ([+-]) (\\d+) =").search(p)
+	if m == null:
+		return ""
+	var x := int(m.get_string(1))
+	var y := int(m.get_string(3))
+	if m.get_string(2) == "+":
+		if x < 10 and y < 10:
+			return "+%s" % (x + y > 10)   # 한 자리 덧셈: 10을 넘는지
+		return "+%s" % ((x % 10 + y % 10) >= 10)
+	return "-%s" % ((x % 10) < (y % 10))
+
+
 static func addsub_steps(a: int, b: int, plus: bool, r: int) -> String:
 	var op := "+" if plus else "-"
+	if a < 10 and b < 10 and plus and r > 10:
+		# Q7(재검토 2회차): 1학년 교과서의 "10 만들기" 전략
+		var fill := 10 - a
+		return "%d에 %s 더하면 10이 돼요. 남은 %s 10에 더하면 %s. 그래서 %d + %d = %d 이에요." % [a, Josa.eul(str(fill)), Josa.eul(str(b - fill)), Josa.ieyo(str(r)), a, b, r]
 	if a < 10 and b < 10:
 		return "%d에서 %d만큼 %s 세면 %s. 그래서 %d %s %d = %d 이에요." % [a, b, "이어" if plus else "거꾸로", Josa.ieyo(str(r)), a, op, b, r]
 	var ua := a % 10
@@ -542,8 +573,8 @@ static func _fracops(d: int, rng: RandomNumberGenerator) -> Dictionary:
 			_why(q, [
 				[no_common, "%s %s 바꾸지 않고 분자를 더했어요." % [Josa.eul("%d/%d" % [a, n]), Josa.ro("%d/%d" % [a * k, den])]],
 				[wrong_den, "분모끼리 더하면 안 돼요. 분모를 %s 같게 만든 다음 분자만 더해요." % Josa.ro(str(den))],
-				[frac_str(num + 1, den), "분자를 더할 때 하나가 많아졌어요. %d + %d를 다시 계산해요." % [a * k, b]],
-				[frac_str(maxi(num - 1, 1), den), "분자를 더할 때 하나가 모자라요. %d + %d를 다시 계산해요." % [a * k, b]],
+				[frac_str(num + 1, den), "분자를 더할 때 하나가 많아졌어요. %s 다시 계산해요." % Josa.eul("%d + %d" % [a * k, b])],
+				[frac_str(maxi(num - 1, 1), den), "분자를 더할 때 하나가 모자라요. %s 다시 계산해요." % Josa.eul("%d + %d" % [a * k, b])],
 			])
 		2:
 			var x := rng.randi_range(2, 6)

@@ -201,6 +201,12 @@ func _build_choice(area: VBoxContainer) -> void:
 	var grid := GridContainer.new()
 	grid.name = "Choices"
 	grid.columns = 2 if choices.size() > 3 else choices.size()
+	# Q7(재검토 2회차): 보기가 길면(15자 넘음) 세 개짜리는 한 줄에 하나, 넓게 그려 낱말 중간에서 줄이 바뀌지 않게
+	var longest := 0
+	for c in choices:
+		longest = maxi(longest, String(c).length())
+	if longest > 14 and choices.size() <= 3:
+		grid.columns = 1
 	grid.add_theme_constant_override("h_separation", 16)
 	grid.add_theme_constant_override("v_separation", 16)
 	# Y4: 보기 카드 묶음을 가운데에(2×2 또는 한 줄)
@@ -211,7 +217,7 @@ func _build_choice(area: VBoxContainer) -> void:
 		# Joon 2026-12-22: 보기 번호(1. 2. …)는 붙이지 않는다. 숫자 답(1. 3)과 번호가 섞여 헷갈린다. 보기 칸 색·자리로 구분.
 		var b := UiTheme.ghost_button(String(choices[i]), pick_choice.bind(i), 6)
 		b.set_meta("base_text", String(choices[i]))
-		b.custom_minimum_size = Vector2(460 if grid.columns == 2 else 300, 88)
+		b.custom_minimum_size = Vector2(760 if grid.columns == 1 else (460 if grid.columns == 2 else 300), 88 if grid.columns != 1 else 72)
 		# Q4: 1~2학년 그림 보기(choice_art). 그림은 글자 위에, 글자도 그대로 둔다.
 		var tex := ChoiceArt.texture(choice_art_name(i))
 		if tex != null:

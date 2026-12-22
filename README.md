@@ -147,8 +147,9 @@ Godot 4.8 실행 파일이 `godot`라는 이름으로 PATH에 있어야 한다.
 bash tools/run_tests.sh
 bash tools/run_tests.sh ui_smoke      # 이름에 ui_smoke가 들어간 테스트만
 
-# 문항 수정: tools/authoring/q_<시설>.py 를 고친 뒤
-cd tools/authoring && python3 q_math.py <프로젝트 경로>
+# 문항 수정: 3.4.0부터 content/questions/*.json(과 content/packs/*/questions/*.json)이 원본이다.
+# JSON을 직접 고친다(들여쓰기 1칸, 한글 그대로). tools/authoring/q_<시설>.py는 예전 씨앗이라
+# 다시 돌리면 보기별 이유(why_wrong)·그림 보기·고친 힌트가 사라진다.
 python3 tools/validate_content.py --build   # 도감 병합 + 검증
 
 # 화면 캡처(30장), 성능 측정 (Linux는 Xvfb 필요)
