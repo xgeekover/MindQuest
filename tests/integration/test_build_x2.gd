@@ -182,14 +182,19 @@ func test_03_settings_panel_rebind() -> void:
 	await _frames(3)
 	var sp = main.top_modal()
 	ok(sp is SettingsPanel, "설정 창")
-	ok(_find_button(sp, "F") != null, "앞에 놓기 키 버튼(F)")
-	ok(sp.find_child("Key_key_place", true, false) != null, "키 줄")
+	# Y3: 멀리 짓기는 짓기 탭, 키 설정은 조작 탭
+	sp.set_tab("build")
+	await _frames(2)
 	var cbs: Array = sp.find_children("*", "CheckBox", true, false)
 	var far: CheckBox = null
 	for c in cbs:
 		if (c as CheckBox).text.begins_with("멀리 짓기"):
 			far = c
 	ok(far != null and not far.button_pressed, "멀리 짓기 상자(꺼짐)")
+	sp.set_tab("control")
+	await _frames(2)
+	ok(_find_button(sp, "F") != null, "앞에 놓기 키 버튼(F)")
+	ok(sp.find_child("Key_key_place", true, false) != null, "키 줄")
 	sp.start_key_wait("key_place")
 	await _frames(2)
 	eq(sp.waiting_action, "key_place", "누를 키 기다림")

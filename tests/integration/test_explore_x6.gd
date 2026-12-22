@@ -331,6 +331,8 @@ func test_10_settings_roundtrip_and_old_cfg() -> void:
 	var panel := SettingsPanel.new()
 	main.add_child(panel)
 	await _frames(2)
+	panel.set_tab("explore")   # Y3: 탐험 탭
+	await _frames(1)
 	var found := false
 	for n in panel.find_children("*", "CheckBox", true, false):
 		if (n as CheckBox).text.begins_with("길 안내 화살표"):
