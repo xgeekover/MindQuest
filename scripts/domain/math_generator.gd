@@ -162,9 +162,11 @@ static func _addsub(d: int, rng: RandomNumberGenerator) -> Dictionary:
 			reasons.append([str(r + 10), "받아내림하고 십의 자리에서 1을 빼지 않았어요."])
 			reasons.append([str(r - 10), "십의 자리에서 1을 두 번 뺐어요."])
 	else:
-		reasons.append([str(r + 10), "10만큼 더 커요. 십의 자리를 다시 봐요."])
+		# 한 자리 계산(어려움 1)에는 십의 자리가 없으므로 "다시 세어 봐요"(재검토 3회차)
+		var again := "십의 자리를 다시 봐요." if (a >= 10 or b >= 10) else "다시 세어 봐요."
+		reasons.append([str(r + 10), "10만큼 더 커요. " + again])
 		if r >= 10:
-			reasons.append([str(r - 10), "10만큼 작아요. 십의 자리를 다시 봐요."])
+			reasons.append([str(r - 10), "10만큼 작아요. " + again])
 	_why(q, reasons)
 	q["hints"] = [
 		"%d에서 %d만큼 %s 세어 봐요." % [a, b, "이어" if plus else "거꾸로"],

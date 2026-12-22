@@ -61,10 +61,6 @@ func _build(q: Dictionary, given, correct: bool, answer_text: String) -> void:
 			if type == "ox":
 				txt = "O  맞아요" if i == 0 else "X  아니에요"
 			flow.add_child(_chip(txt, i == right_i, i == given_i))
-		if not correct:
-			var note := UiTheme.label("%s 내 답   %s 정답" % [MARK_WRONG, MARK_RIGHT], -4, "ink_soft")
-			note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			add_child(note)
 		return
 	var mine := UiTheme.label("%s 내 답: %s" % [MARK_RIGHT if correct else MARK_WRONG, AnswerChecker.given_text(q, given)], 2, "ink", "bold")
 	mine.name = "MyAnswer"
@@ -103,7 +99,16 @@ func _chip(text: String, is_right: bool, is_given: bool) -> PanelContainer:
 	# Q7(재검토 2회차): 긴 보기는 넓게(한 줄에 하나) 그려 낱말 중간에서 줄이 바뀌지 않게
 	l.custom_minimum_size = Vector2(chip_width(text), 0)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	pc.add_child(l)
+	# Q7(재검토 3회차): "내 답·정답" 범례가 가운데 한 줄에 따로 있어 다른 보기 밑에 놓이던 것 → 그 보기 안에 작은 글로
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	v.add_child(l)
+	if is_right or is_given:
+		var cap := UiTheme.label("정답" if is_right else "내 답", -4, "ink_soft")
+		cap.name = "ChipCaption"
+		cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(cap)
+	pc.add_child(v)
 	pc.set_meta("is_right", is_right)
 	pc.set_meta("is_given", is_given)
 	return pc
