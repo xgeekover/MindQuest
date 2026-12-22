@@ -77,6 +77,30 @@ func test_01_new_island_topic_pick() -> void:
 	if pick != null:
 		eq(pick.item_count, Maker.topic_choices(r.ui.new_subject).size() + 1, "과목 전체 + 주제")
 		eq(pick.selected, 0, "처음은 과목 전체")
+	# 새 섬 창이 1280×720 화면 안에 들어감(리뷰: 위아래가 잘리지 않게)
+	var panel := r.ui.find_child("MakerNew", true, false).get_parent() as Control
+	for sub in 4:
+		r.ui.new_subject = sub
+		r.show_new()
+		await _frames(1)
+		panel = r.ui.find_child("MakerNew", true, false).get_parent() as Control
+		ok(panel.get_combined_minimum_size().y <= 700.0, "과목 %d 새 섬 창 높이 %.0f" % [sub, panel.get_combined_minimum_size().y])
+		ok(panel.get_combined_minimum_size().x <= 1240.0, "새 섬 창 너비 %.0f" % panel.get_combined_minimum_size().x)
+	r.ui.new_subject = 3
+	# 학년보다 높은 주제는 이름 뒤에 알림(Q4와 같은 방식)
+	Game.set_grade(1)
+	r.ui.new_subject = 0
+	Game.set_band(1)
+	r.show_new()
+	await _frames(1)
+	var tp := r.ui.find_child("TopicPick", true, false) as OptionButton
+	var found := false
+	for i in tp.item_count:
+		if tp.get_item_text(i).contains("곱셈구구") and tp.get_item_text(i).contains("2학년 내용"):
+			found = true
+	ok(found, "1학년에게 곱셈구구는 '2학년 내용' 표시")
+	Game.set_grade(3)
+	r.ui.new_subject = 3
 
 
 func test_02_create_and_play_with_topic() -> void:

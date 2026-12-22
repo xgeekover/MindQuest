@@ -264,29 +264,36 @@ func show_new() -> void:
 	v.add_child(_choice("시작 땅", MakerCatalog.GROUND_NAMES, new_ground, func(i):
 		new_ground = i
 		show_new(), [] if Maker.land_available() else [MakerCatalog.GROUND_LAND]))
-	v.add_child(_choice("과목", MakerCatalog.SUBJECT_NAMES, new_subject, func(i):
+	# Q5: 과목과 "연습할 주제"를 한 줄에(새 섬 창이 720 화면 안에 들어가게). 주제는 지금 학년군에서 고를 수 있는 것만.
+	var srow := UiTheme.hbox(16)
+	var sub_choice := _choice("과목", MakerCatalog.SUBJECT_NAMES, new_subject, func(i):
 		new_subject = i
 		new_topic = ""
-		show_new()))
-	# Q5: 이 섬에서 연습할 주제(지금 학년군에서 고를 수 있는 것만). 칸을 덜 차지하게 펼침 목록으로.
+		show_new())
+	sub_choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL   # 과목 단추가 한 줄로 펼쳐지게
+	srow.add_child(sub_choice)
 	var tps: Array = Maker.topic_choices(new_subject)
 	if not tps.has(new_topic):
 		new_topic = ""
-	var trow := UiTheme.hbox(10)
-	var tcap := UiTheme.label("연습할 주제", 0, "ink", "bold")
-	tcap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	trow.add_child(tcap)
+	var tcol := UiTheme.vbox(4)
+	tcol.add_child(UiTheme.label("연습할 주제", 0, "ink", "bold"))
 	var tob := OptionButton.new()
 	tob.name = "TopicPick"
-	tob.custom_minimum_size = Vector2(320, UiTheme.min_button_height())
+	tob.custom_minimum_size = Vector2(250, UiTheme.min_button_height())
+	tob.clip_text = true
 	tob.add_item("과목 전체 (섞어서)")
+	var grade := Game.grade() if Game.has_profile() else 0
 	for t in tps:
-		tob.add_item(String(Content.topic(String(t)).get("name", t)))
+		var tname := String(Content.topic(String(t)).get("name", t))
+		if not Content.grade_ok(String(t), grade):
+			tname += " (%d학년 내용)" % int(Content.topic(String(t)).get("grade_min", 2))
+		tob.add_item(tname)
 	tob.select(tps.find(new_topic) + 1)
 	tob.item_selected.connect(func(i):
 		new_topic = "" if i <= 0 else String(tps[i - 1]))
-	trow.add_child(tob)
-	v.add_child(trow)
+	tcol.add_child(tob)
+	srow.add_child(tcol)
+	v.add_child(srow)
 	v.add_child(UiTheme.label("섬 이름: 낱말 세 개를 골라요", 0, "ink", "bold"))
 	var names := HFlowContainer.new()
 	names.add_theme_constant_override("h_separation", 10)

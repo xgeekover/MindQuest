@@ -649,8 +649,8 @@ func start_play(mode: String, start_at = null) -> String:
 		play.stage_override = {"id": ReviewForest.RUN_ID, "review_keys": review_plan.get("review_keys", []),
 			"topics": review_plan.get("filler_topics", [])}
 	elif map_id != "" and friend.is_empty():
-		var tp: String = Maker.topic_of(map_id)   # Q5: 고른 연습 주제만
-		if tp != "":
+		var tp: String = Maker.topic_of(map_id)   # Q5: 고른 연습 주제만(섬 파일의 과목에도 맞아야 함)
+		if tp != "" and Maker.topic_choices(map.subject).has(tp):
 			play.stage_override = {"topics": [tp]}
 	play.finished.connect(_on_play_finished)
 	play.quit_requested.connect(func(): stop_play())
