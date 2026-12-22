@@ -71,6 +71,7 @@ func _ready() -> void:
 	view.name = "YardView"
 	view.setup(land, 1)
 	add_child(view)
+	add_child(MeshKit.sea_plane(Vector3(BossYardMap.CENTER.x, -3.0, BossYardMap.CENTER.y)))   # Q6
 	var sun := DirectionalLight3D.new()
 	sun.name = "YardSun"
 	sun.rotation_degrees = Vector3(-55, -30, 0)
@@ -473,10 +474,13 @@ func _build_ui() -> void:
 	root.add_child(cam)
 	var cv := UiTheme.vbox(6)
 	cam.add_child(cv)
-	cv.add_child(_btn("왼쪽 회전", func(): rig.rotate_by(-45.0)))
-	cv.add_child(_btn("오른쪽 회전", func(): rig.rotate_by(45.0)))
-	cv.add_child(_btn("크게", func(): rig.zoom_by(-4.0)))
-	cv.add_child(_btn("작게", func(): rig.zoom_by(4.0)))
+	# Q6: 마을 HUD와 같은 카메라 그림을 단추에
+	for c in [["rotate_left", "왼쪽 회전", func(): rig.rotate_by(-45.0)], ["rotate_right", "오른쪽 회전", func(): rig.rotate_by(45.0)],
+			["zoom_in", "크게", func(): rig.zoom_by(-4.0)], ["zoom_out", "작게", func(): rig.zoom_by(4.0)]]:
+		var cb := _btn(String(c[1]), c[2])
+		cb.name = "Cam_" + String(c[0])
+		UiTheme.set_icon(cb, String(c[0]))
+		cv.add_child(cb)
 
 
 func _btn(text: String, cb: Callable) -> Button:

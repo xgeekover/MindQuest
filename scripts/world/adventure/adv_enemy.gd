@@ -7,8 +7,12 @@ extends Node3D
 ## A5 세계별 무늬(look): number(셈셈 들판: 배에 숫자 하나), dots(반짝 회로 동굴: 이마에 깜빡이는 점 셋),
 ## leaf(새싹 탐구 숲: 머리에 나뭇잎 한 장). 무늬가 없으면 A2 모습 그대로.
 
-const GREY := Color("#a3a8b8")
-const GREY_DARK := Color("#8a8fa0")
+## Q6: 돌·바위와 헷갈리지 않게 보랏빛 회색 + 진한 외곽선(뒤집은 껍데기)
+const GREY := Color("#a9a2cf")
+const GREY_DARK := Color("#8d86ad")
+const OUTLINE := Color("#3d3766")
+const OUTLINE_FRIEND := Color("#a0711c")
+const OUTLINE_W := 0.045
 const FRIEND := Color("#ffe27a")
 const FRIEND_GLOW := Color("#fff3b8")
 const EYE := Color("#2b2b3a")
@@ -24,6 +28,7 @@ var look := ""
 var _dots: Array = []
 var _body: Node3D
 var _mat: StandardMaterial3D
+var _outline_mat: StandardMaterial3D
 var _eyes: Array = []
 var _sparkles: Node3D
 var _t := 0.0
@@ -61,10 +66,19 @@ func _ready() -> void:
 	_body.name = "Body"
 	_body.scale = Vector3.ONE * size_scale()
 	add_child(_body)
+	_outline_mat = StandardMaterial3D.new()
+	_outline_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_outline_mat.cull_mode = BaseMaterial3D.CULL_FRONT
+	_outline_mat.albedo_color = OUTLINE
 	for p in [[Vector3(0, 0.45, 0), 0.42], [Vector3(-0.3, 0.32, 0.05), 0.28], [Vector3(0.3, 0.34, 0.05), 0.3]]:
 		var s := MeshKit.sphere(float(p[1]), GREY, p[0], 0.0, 12)
 		s.material_override = _mat
 		_body.add_child(s)
+		var o := MeshKit.sphere(float(p[1]) + OUTLINE_W, OUTLINE, p[0], 0.0, 12)
+		o.name = "Outline%d" % _body.get_child_count()
+		o.material_override = _outline_mat
+		o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_body.add_child(o)
 	for x in [-0.13, 0.13]:
 		var e := MeshKit.sphere(0.07, EYE, Vector3(x, 0.52, 0.38), 0.0, 8)
 		e.scale = Vector3(1.0, 0.55, 1.0)   # 졸린 눈
@@ -119,6 +133,8 @@ func apply_status(s: String, animate: bool = true) -> void:
 		return
 	match s:
 		EncounterRules.FRIEND:
+			_outline_mat.albedo_color = OUTLINE_FRIEND
+			_outline_mat.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
 			_mat.albedo_color = FRIEND
 			_mat.emission_enabled = true
 			_mat.emission = FRIEND
@@ -133,6 +149,8 @@ func apply_status(s: String, animate: bool = true) -> void:
 			else:
 				_float = 0.6
 		EncounterRules.PASSED:
+			_outline_mat.albedo_color = Color(OUTLINE.r, OUTLINE.g, OUTLINE.b, 0.25)
+			_outline_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			_mat.albedo_color = Color(GREY_DARK.r, GREY_DARK.g, GREY_DARK.b, 0.35)
 			_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			_mat.emission_enabled = false
@@ -140,6 +158,8 @@ func apply_status(s: String, animate: bool = true) -> void:
 			for e in _eyes:
 				(e as Node3D).scale = Vector3(1.0, 0.12, 1.0)   # 눈을 감고 존다
 		_:
+			_outline_mat.albedo_color = OUTLINE
+			_outline_mat.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
 			_mat.albedo_color = GREY
 			_mat.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
 			_mat.emission_enabled = false

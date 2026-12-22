@@ -71,6 +71,8 @@ func _build() -> void:
 				how = adventure_how(cid)
 			var b := UiTheme.ghost_button("잠김 · %s" % how, Callable(), -4)
 			b.disabled = true
+			b.icon = EmptyArt.lock_icon()   # Q6: 잠금 칸 그림자 그림
+			b.name = "Locked_" + cid
 			list.add_child(b)
 	# 지역 학습소(E7)는 지역에서 찾은 탐험 카드도 함께 보여 준다.
 	var region_id := String(Content.facility(facility_id).get("region", "town"))
@@ -99,6 +101,7 @@ func _build() -> void:
 		body_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		dv.add_child(body_l)
 	else:
+		dv.add_child(EmptyArt.new("book", Vector2(260, 160)))   # Q6
 		dv.add_child(UiTheme.label("왼쪽에서 열린 지식 카드를 골라 보세요.", 0, "ink_soft"))
 
 

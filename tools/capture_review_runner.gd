@@ -95,6 +95,11 @@ func _encounter(tag: String) -> void:
 	await _shot("%s_e1_question" % tag)
 	c.answer_with(Oracle.wrong(c._p["q"]))
 	await _shot("%s_e2_wrong" % tag)
+	# Q5: 다시 풀어 맞히면 카드 안 흐림이가 반짝이로
+	c.choose_retry()
+	await _wait(6)
+	c.answer_with(Oracle.right(c._p["q"]))
+	await _shot("%s_e3_right" % tag, 40)
 	main.close_all_modals()
 	r.encounter = null
 	r.set_input_enabled(true)
@@ -128,8 +133,7 @@ func run() -> void:
 		cs._name_edit.text = "별빛"
 		cs._next_from_name()
 		await _shot("a04_create_band")
-		cs._pick_band(1)
-		cs._to_look()
+		cs._pick_grade(1)   # Q4: 학년 카드를 누르면 바로 모습 단계로
 		await _shot("a05_create_look")
 		cs._finish()
 	await _wait(20)
@@ -156,6 +160,9 @@ func run() -> void:
 		Game.state.adventure.open_world(w)
 	await _go(AdventureMapRegion.ID, "from_town")
 	await _shot("c01_adventure_map")
+	# Q5: 복습 숲(오늘 복습 + 지난 주제)
+	await _go(MakerRegion.ID, ReviewForest.RUN_ID)
+	await _shot("c05_review_forest", 40)
 	await _go("isl_w1", "from_map")
 	await _shot("c02_island_w1")
 	await _encounter("b1")
@@ -182,6 +189,9 @@ func run() -> void:
 	if main.regions.has_region("maker"):
 		await _go("maker", "from_town")
 		await _shot("d02_maker")
+		main.open_modal(DesignTasksPanel.new())   # Q5
+		await _shot("d03_design_tasks")
+		main.close_all_modals()
 	main.close_all_modals()
 	main.enter_town()
 	await _wait(10)

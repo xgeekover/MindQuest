@@ -12,6 +12,15 @@ extends Node
 ## - 2.2.0까지의 town.wav·study.wav는 파일만 남겨 두고 쓰지 않는다.
 
 const SFX := ["click", "correct", "wrong", "levelup", "coin", "restore", "open", "close", "step", "achievement", "pop"]
+## Q6: 파일 없이 합성하는 효과음(블록 놓기·빼기, 섬 도착, 복습 숲). 이름 → [[주파수…] 박마다], 박 길이(초)
+const SYNTH := {
+	"place": [[[196.0], [294.0]], 0.05],
+	"break": [[[330.0], [220.0], [147.0]], 0.05],
+	"arrive": [[[523.25], [659.25], [783.99], [1046.5]], 0.09],
+	"forest": [[[783.99, 987.77], [1174.66]], 0.12],
+}
+## 걷기 소리 두 가지(높낮이를 번갈아): 발 하나씩 다르게 들린다
+const STEP_PITCH := [1.0, 0.86]
 ## 장면 이름. 곡이 있는 장면은 MUSIC_FILES에, 곡 없이 조용한 장면은 SILENT_SCENES에 있다.
 const MUSIC := ["title", "town", "explore", "boss", "build"]
 ## 퀴즈·공부는 배경음악을 빼고 조용히(Joon 2026-12-19 "퀴즈/공부는 배경음악을 빼도 될 것 같아").
@@ -35,6 +44,7 @@ var _base_scene := ""     # 지역·화면이 정한 장면
 var _overlays: Array = [] # [{scene, owner_id}] 위에 얹은 장면(마지막이 맨 위)
 var _fade := FADE_SCENE
 var _closed := false  # 종료 절차가 시작되면 새 소리를 내지 않는다.
+var _step_i := 0
 
 
 func _ready() -> void:
@@ -44,6 +54,8 @@ func _ready() -> void:
 		var path := "res://assets/audio/%s.wav" % n
 		if ResourceLoader.exists(path):
 			_streams[n] = load(path)
+	for n in SYNTH.keys():
+		_streams[n] = SongSynth.synth(SYNTH[n][0], float(SYNTH[n][1]))
 	for i in 6:
 		var p := AudioStreamPlayer.new()
 		p.bus = "SFX"
@@ -114,6 +126,7 @@ func play_correct(streak: int) -> void:
 	var step := mini(streak - 3, 6)
 	var f := 523.25 * pow(2.0, step * 2.0 / 12.0)
 	var p := _sfx_players[_sfx_players.size() - 1]
+	p.pitch_scale = 1.0
 	p.stream = SongSynth.synth([[f], [f * 1.5]], 0.11)
 	p.play()
 
@@ -122,16 +135,24 @@ static func streak_freq(streak: int) -> float:
 	return 0.0 if streak < 3 else 523.25 * pow(2.0, mini(streak - 3, 6) * 2.0 / 12.0)
 
 
-func play_sfx(sound: String) -> void:
+func play_sfx(sound: String, pitch: float = 1.0) -> void:
 	if _closed or not _streams.has(sound):
 		return
 	for p in _sfx_players:
 		if not p.playing:
 			p.stream = _streams[sound]
+			p.pitch_scale = pitch
 			p.play()
 			return
 	_sfx_players[0].stream = _streams[sound]
+	_sfx_players[0].pitch_scale = pitch
 	_sfx_players[0].play()
+
+
+## Q6: 걷기 소리. 두 가지 높이를 번갈아 낸다.
+func play_step() -> void:
+	_step_i = (_step_i + 1) % STEP_PITCH.size()
+	play_sfx("step", float(STEP_PITCH[_step_i]))
 
 
 ## 바탕 장면을 바꾼다(지역·처음 화면). 위에 얹은 장면이 있으면 그것이 끝난 뒤에 들린다.

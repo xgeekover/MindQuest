@@ -110,6 +110,8 @@ func test_02_enter_first_zone() -> void:
 	eq(Adventure.run.shards_placed, 8)
 	ok(r.info_text().contains("빛 조각 0/"), r.info_text())
 	ok(r.land.blockers.size() >= 8, "큰 흐림이가 울타리 틈을 막음")
+	ok(r.ui.find_child("IslandHudCard", true, false) != null, "Q6: 섬 이름·모은 것이 카드 위에")
+	ok(r.find_child("Sea", false, false) != null, "Q6: 섬 아래 바다 판")
 	ok(not main._hud_wanted(), "마을 HUD는 숨김(섬 화면 버튼)")
 	ok(r.ui.visible)
 

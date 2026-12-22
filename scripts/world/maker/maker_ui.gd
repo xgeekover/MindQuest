@@ -98,7 +98,14 @@ func show_list() -> void:
 		v.add_child(UiTheme.label("탐험에서 얻은 블록으로 나만의 탐험 섬을 만들어요.", 0, "ink_soft"))
 		var list: Array = Maker.list()
 		if list.is_empty():
-			rows.add_child(UiTheme.label("아직 만든 섬이 없어요. 새 섬을 만들어 보세요!", 2))
+			# Q6: 빈 첫 화면에 그림 카드
+			var art := EmptyArt.new("island", Vector2(300, 170))
+			art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			rows.add_child(art)
+			var el := UiTheme.label("아직 만든 섬이 없어요. 아래 '새 섬 만들기'로 시작하고, 깃발까지 직접 가 보면 섬이 완성돼요!", 2)
+			el.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			el.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			rows.add_child(el)
 		for e in list:
 			rows.add_child(_row(e))
 	v.add_child(UiTheme.scroll(rows, 330))

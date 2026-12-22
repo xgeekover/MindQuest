@@ -224,7 +224,7 @@ static func build() -> Theme:
 	var bar_bg := box(p["bg2"], p["border"], 8, -1, 0)
 	var bar_fg := box(p["success"], p["success"], 8, 0, 0)
 	if not _contrast():
-		bar_bg = box(p["line"], p["line"], 10, 0, 0)
+		bar_bg = box(Color.WHITE, Color("#C9B797"), 10, 2, 0)   # Q6: 빈 막대도 카드 위에서 보이게(흰 칸 + 테두리)
 		bar_fg = box(p["success"], p["success"], 10, 0, 0)
 	t.set_stylebox("background", "ProgressBar", bar_bg)
 	t.set_stylebox("fill", "ProgressBar", bar_fg)

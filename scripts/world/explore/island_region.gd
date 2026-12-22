@@ -109,6 +109,7 @@ func _ready() -> void:
 	view.name = "IslandView"
 	view.setup(land, 1)
 	add_child(view)
+	add_child(MeshKit.sea_plane(Vector3(46, -3.0, 16)))   # Q6
 	var sun := DirectionalLight3D.new()
 	sun.name = "IslandSun"
 	sun.rotation_degrees = Vector3(-50, -35, 0)
@@ -287,6 +288,7 @@ func set_input_enabled(on: bool) -> void:
 
 func on_enter(gate: String = "") -> void:
 	super.on_enter(gate)
+	Audio.play_sfx("arrive")   # Q6: 섬 도착 소리
 	_toast_inset(250.0)   # 오른쪽 위 버튼 판(너비 234 + 여백)을 피해 알림을 띄운다(W6)
 	player.teleport_local(_arrive_point(gate))
 	player.motor.jump_v = BOOTS_JUMP_V if Adventure.has_boots() else VoxelMotor.JUMP_V
@@ -771,14 +773,20 @@ func _build_ui() -> void:
 	# Q4: 큰 글자 설정을 섬 HUD에도(바뀌면 테마·글자 크기를 다시 맞춘다)
 	_ui_root = root
 	EventBus.settings_changed.connect(_on_ui_settings)
-	_title = _outlined(30)
+	# Q6: 섬 이름·모은 것을 마을 카드처럼 판 위에(땅 색에 묻히지 않게)
+	var card := UiTheme.panel(12)
+	card.name = "IslandHudCard"
+	card.position = Vector2(16, 16)
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(card)
+	var cv0 := UiTheme.vbox(2)
+	card.add_child(cv0)
+	_title = _outlined(30, false)
 	_title.name = "IslandTitle"
-	_title.position = Vector2(24, 18)
-	root.add_child(_title)
-	_info = _outlined(26)
+	cv0.add_child(_title)
+	_info = _outlined(26, false)
 	_info.name = "IslandInfo"
-	_info.position = Vector2(24, 62)
-	root.add_child(_info)
+	cv0.add_child(_info)
 	_msg = _outlined(26)
 	_msg.name = "IslandMessage"
 	_msg.anchor_left = 0.5
@@ -818,10 +826,13 @@ func _build_ui() -> void:
 	root.add_child(cam)
 	var cv := UiTheme.vbox(6)
 	cam.add_child(cv)
-	cv.add_child(_btn("왼쪽 회전", func(): rig.rotate_by(-45.0)))
-	cv.add_child(_btn("오른쪽 회전", func(): rig.rotate_by(45.0)))
-	cv.add_child(_btn("크게", func(): rig.zoom_by(-4.0)))
-	cv.add_child(_btn("작게", func(): rig.zoom_by(4.0)))
+	# Q6: 마을 HUD와 같은 카메라 그림을 단추에
+	for c in [["rotate_left", "왼쪽 회전", func(): rig.rotate_by(-45.0)], ["rotate_right", "오른쪽 회전", func(): rig.rotate_by(45.0)],
+			["zoom_in", "크게", func(): rig.zoom_by(-4.0)], ["zoom_out", "작게", func(): rig.zoom_by(4.0)]]:
+		var cb := _btn(String(c[1]), c[2])
+		cb.name = "Cam_" + String(c[0])
+		UiTheme.set_icon(cb, String(c[0]))
+		cv.add_child(cb)
 
 
 var _ui_root: Control
@@ -834,6 +845,8 @@ func _on_ui_settings() -> void:
 	for l in [_title, _info, _msg]:
 		if l != null:
 			l.add_theme_font_size_override("font_size", int(round(float(l.get_meta("base_font", 26)) * MeshKit.label_scale())))
+			if l.has_meta("on_card"):
+				l.add_theme_color_override("font_color", UiTheme.c("ink"))
 
 
 func _btn(text: String, cb: Callable) -> Button:
@@ -843,13 +856,17 @@ func _btn(text: String, cb: Callable) -> Button:
 	return b
 
 
-func _outlined(size: int) -> Label:
+func _outlined(size: int, outline: bool = true) -> Label:
 	var l := Label.new()
 	l.set_meta("base_font", size)
 	l.add_theme_font_size_override("font_size", int(round(size * MeshKit.label_scale())))
-	l.add_theme_color_override("font_color", Color("#2b2b3a"))
-	l.add_theme_color_override("font_outline_color", Color.WHITE)
-	l.add_theme_constant_override("outline_size", 8)
+	if outline:
+		l.add_theme_color_override("font_color", Color("#2b2b3a"))
+		l.add_theme_color_override("font_outline_color", Color.WHITE)
+		l.add_theme_constant_override("outline_size", 8)
+	else:
+		l.set_meta("on_card", true)
+		l.add_theme_color_override("font_color", UiTheme.c("ink"))   # 카드 안: 고대비에서도 판 색에 맞춘다
 	return l
 
 
