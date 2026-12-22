@@ -14,14 +14,14 @@ const GATES := {
 	"longest_museum": ["<=", 0.40, false],
 	"longest_workshop": ["<=", 0.40, false],
 	"ox_absolute_x": ["<=", 0.65, false],
-	"blank_circle_questions": ["<=", 0, false],
+	"blank_circle_questions": ["<=", 0, true],
 	"b1_prompt_median": ["<=", 20, false],
 	"b1_prompt_over35": ["<=", 0.05, false],
 	"b1_visual": [">=", 0.30, false],
 	"why_wrong_all": [">=", 0.70, false],
 	"why_wrong_b1": [">=", 0.90, false],
 	"topics_without_std": ["<=", 0, false],
-	"gen_restate": ["<=", 0.0, false],
+	"gen_restate": ["<=", 0.0, true],
 }
 
 
