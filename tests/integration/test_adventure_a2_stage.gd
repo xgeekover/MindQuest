@@ -271,6 +271,12 @@ func test_06_encounter_right() -> void:
 	eq(card.phase, "result", "결과 화면")
 	eq(String(card.last.get("outcome", "")), "friend", "맞힘 → 반짝이")
 	ok(Game.coins() > coins0, "코인 받음")
+	await _frames(1)
+	var foe := card.find_child("EncounterFoe", true, false) as EncounterFoe
+	ok(foe != null, "Q5: 결과 카드에 흐림이 그림")
+	if foe != null:
+		await tree.create_timer(EncounterFoe.MORPH_SECS + 0.2).timeout
+		eq(foe.t, 1.0, "Q5: 맞히면 카드 안에서 반짝이로 바뀜")
 	card.confirm()
 	ok(st.encounter == null, "카드 닫힘")
 	eq(st.enemies[id].status, EncounterRules.FRIEND, "흐림이가 반짝이 모습으로")

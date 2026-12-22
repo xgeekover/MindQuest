@@ -105,6 +105,23 @@ func has_stream(sound: String) -> bool:
 	return _streams.has(sound)
 
 
+## Q5: 정답 소리. 3번 이어서 맞히면부터 짧은 높은 음을 더하고 한 번에 한 칸(온음)씩 올린다(합성, 최대 6칸).
+## 3 미만이면 보통 정답 소리만.
+func play_correct(streak: int) -> void:
+	play_sfx("correct")
+	if streak < 3 or _closed:
+		return
+	var step := mini(streak - 3, 6)
+	var f := 523.25 * pow(2.0, step * 2.0 / 12.0)
+	var p := _sfx_players[_sfx_players.size() - 1]
+	p.stream = SongSynth.synth([[f], [f * 1.5]], 0.11)
+	p.play()
+
+
+static func streak_freq(streak: int) -> float:
+	return 0.0 if streak < 3 else 523.25 * pow(2.0, mini(streak - 3, 6) * 2.0 / 12.0)
+
+
 func play_sfx(sound: String) -> void:
 	if _closed or not _streams.has(sound):
 		return

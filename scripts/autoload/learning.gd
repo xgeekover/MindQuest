@@ -8,6 +8,8 @@ const ENCOURAGE := ["괜찮아요, 실수하며 배워요.", "아깝다! 해설�
 const REVIEW_PER_SESSION := 2   # Q2: 판 앞에 넣는 복습 문항 수(ADR-025 §3)
 
 var rng := RandomNumberGenerator.new()
+## Q5: 이어서 맞힌 수(실행 동안만, 세이브에 남기지 않음). 3부터 연속 정답 소리가 한 칸씩 올라간다.
+var streak := 0
 var session := {}
 ## 시험용: 오늘 날짜를 바꾼다(""이면 PC 날짜)
 var today_override := ""
@@ -387,7 +389,9 @@ func _grade_and_record(topic_id: String, q: Dictionary, answer, hints_used: int,
 	var coin_gain := RewardRules.answer_coins(correct, hints_used)
 	Progression.grant_exp(exp_gain)
 	Progression.grant_coins(coin_gain)
+	streak = streak + 1 if correct else 0
 	return {
+		"streak": streak,
 		"correct": correct, "question": q, "answer_text": AnswerChecker.answer_text(q),
 		"given": answer, "given_text": AnswerChecker.given_text(q, answer),
 		"explanation": String(q.get("explanation", "")), "exp": exp_gain, "coins": coin_gain,
