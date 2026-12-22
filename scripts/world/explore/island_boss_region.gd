@@ -71,6 +71,7 @@ func _ready() -> void:
 	view.name = "YardView"
 	view.setup(land, 1)
 	add_child(view)
+	add_child(MeshKit.sea_plane(Vector3(BossYardMap.CENTER.x, -3.0, BossYardMap.CENTER.y)))   # Q6
 	var sun := DirectionalLight3D.new()
 	sun.name = "YardSun"
 	sun.rotation_degrees = Vector3(-55, -30, 0)

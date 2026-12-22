@@ -30,6 +30,19 @@ static func _inst(mesh: Mesh, color: Color, pos: Vector3, emission: float = 0.0)
 	return mi
 
 
+## Q6: 섬 아래 넓은 바다 판(섬이 빈 하늘에 떠 보이지 않게). 그림자는 만들지 않는다.
+const SEA := Color("#7cc6ea")
+
+
+static func sea_plane(center: Vector3, size: float = 600.0) -> MeshInstance3D:
+	var m := PlaneMesh.new()
+	m.size = Vector2(size, size)
+	var mi := _inst(m, SEA, center)
+	mi.name = "Sea"
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
+
+
 static func box(size: Vector3, color: Color, pos: Vector3 = Vector3.ZERO, emission: float = 0.0) -> MeshInstance3D:
 	var m := BoxMesh.new()
 	m.size = size

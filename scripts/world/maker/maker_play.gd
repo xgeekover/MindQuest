@@ -630,7 +630,11 @@ func _build_ui() -> void:
 	var h := UiTheme.hbox(10)
 	top.add_child(h)
 	var v := UiTheme.vbox(2)
-	v.add_child(UiTheme.label(MakerCatalog.title_text(map.title), 2, "ink", "bold"))
+	# Q6: 복습 숲은 섬 이름 대신 "오늘의 복습 숲"
+	var head := "오늘의 복습 숲" if String(stage_override.get("id", "")) == ReviewForest.RUN_ID else MakerCatalog.title_text(map.title)
+	var hl := UiTheme.label(head, 2, "ink", "bold")
+	hl.name = "PlayTitle"
+	v.add_child(hl)
 	_info = UiTheme.label("", -2, "ink_soft")
 	v.add_child(_info)
 	h.add_child(v)

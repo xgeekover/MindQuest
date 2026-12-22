@@ -76,6 +76,8 @@ func test_map_to_forest_and_back() -> void:
 	if mk == null or mk.play == null:
 		return
 	eq(mk.play.enemies.size(), ReviewForest.MIN, "복습이 없으면 흐림이 3마리")
+	var pt := mk.play.find_child("PlayTitle", true, false) as Label
+	ok(pt != null and pt.text == "오늘의 복습 숲", "Q6: 복습 숲 제목")
 	eq(Adventure.run.stage_id, ReviewForest.RUN_ID)
 	ok(not Adventure.run.topics.is_empty(), "채우기 주제")
 	# 한 마리와 문제를 풀어 반짝이로
