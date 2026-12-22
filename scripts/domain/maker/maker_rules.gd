@@ -33,10 +33,16 @@ static func cells_of(p: Dictionary) -> Array:
 	if k == MakerCatalog.P_GATE:
 		var step := Vector3i(1, 0, 0) if MakerCatalog.gate_axis(int(p.get("n", 0))) == 1 else Vector3i(0, 0, 1)
 		return [a, a + step]
-	if k in [MakerCatalog.P_ENEMY, MakerCatalog.P_FOG_BALL]:
+	if k in MakerCatalog.TWO_POINT:
 		var b := v3(p.get("b"))
 		return [a] if b == a else [a, b]
 	return [a]
+
+
+## 사라지는 구름 발판이 비워 두어야 하는 칸: 구름 칸과 그 위 두 칸(밟고 서는 자리)
+static func cloud_cells(p: Dictionary) -> Array:
+	var a := v3(p.get("a"))
+	return [a, a + Vector3i.UP, a + Vector3i.UP * 2]
 
 
 ## 흐림이·안개 공 길의 칸(a에서 b까지 한 줄)
@@ -63,6 +69,8 @@ static func piece_at(m: MakerMap, c: Vector3i) -> int:
 ## 이 칸 블록이 거리를 받치고 있나(빼면 거리가 뜸)
 static func supports_piece(m: MakerMap, c: Vector3i) -> bool:
 	for p in m.pieces:
+		if int(p.get("k", 0)) == MakerCatalog.P_CLOUD:
+			continue   # 구름은 떠 있다(받침 없음)
 		for q in cells_of(p):
 			if q + Vector3i.DOWN == c:
 				return true
@@ -115,13 +123,28 @@ static func check(m: MakerMap, types: BlockTypes, p: Dictionary, skip: int = -1)
 			if count_traps(m, skip) >= MakerCatalog.TRAP_MAX:
 				return "함정은 %d개까지 놓을 수 있어요." % MakerCatalog.TRAP_MAX
 		elif count_kind(m, k, skip) >= int(MakerCatalog.PIECE_MAX.get(k, 1)):
-			return "%s%s %d개까지 놓을 수 있어요." % [MakerCatalog.PIECE_NAMES[k], Josa.eun(MakerCatalog.PIECE_NAMES[k]), int(MakerCatalog.PIECE_MAX.get(k, 1))]
+			return "%s %d개까지 놓을 수 있어요." % [Josa.eun(MakerCatalog.PIECE_NAMES[k]), int(MakerCatalog.PIECE_MAX.get(k, 1))]
 	if k == MakerCatalog.P_SIGN and n >= MakerCatalog.SIGNS.size():
 		return "모르는 표지판이에요."
 	if k in [MakerCatalog.P_ENEMY, MakerCatalog.P_GATE] and MakerCatalog.enemy_look(n) != (n & 3):
 		return "모르는 흐림이에요."
+	if k == MakerCatalog.P_BOSS_DOOR and n >= MakerCatalog.BOSS_LOOKS.size():
+		return "모르는 보스예요."
+	# 도착 깃발과 보스 문은 섬의 끝이라 하나만
+	if k in [MakerCatalog.P_GOAL, MakerCatalog.P_BOSS_DOOR]:
+		var other_k := MakerCatalog.P_BOSS_DOOR if k == MakerCatalog.P_GOAL else MakerCatalog.P_GOAL
+		if count_kind(m, other_k, skip) > 0:
+			return "도착 깃발과 보스 문 가운데 하나만 놓을 수 있어요. 먼저 다른 하나를 빼 주세요."
+	if k == MakerCatalog.P_CLOUD:
+		return _check_cloud(m, a, skip)
 	var cells := cells_of(p)
-	if k in [MakerCatalog.P_ENEMY, MakerCatalog.P_FOG_BALL]:
+	if k == MakerCatalog.P_PORTAL:
+		var pb := v3(p.get("b"))
+		if pb == a:
+			return "순간이동 문 두 개는 서로 다른 곳에 놓아요."
+		if maxi(absi(pb.x - a.x), absi(pb.z - a.z)) < 2 and absi(pb.y - a.y) < 2:
+			return "순간이동 문 두 개는 조금 떨어뜨려 놓아요."
+	if k in MakerCatalog.PATHS:
 		var b := v3(p.get("b"))
 		if b.y != a.y or (b.x != a.x and b.z != a.z):
 			return "길은 한 줄로 곧게 놓아요."
@@ -148,9 +171,31 @@ static func check(m: MakerMap, types: BlockTypes, p: Dictionary, skip: int = -1)
 			var q: Dictionary = m.pieces[i]
 			var qk := int(q.get("k", 0))
 			if i != skip and (qk in [MakerCatalog.P_ENEMY, MakerCatalog.P_GATE] or MakerCatalog.is_trap(qk)):
-				for c in (path_cells(q) if qk in [MakerCatalog.P_ENEMY, MakerCatalog.P_FOG_BALL] else cells_of(q)):
+				for c in (path_cells(q) if qk in MakerCatalog.PATHS else cells_of(q)):
 					if maxi(absi(c.x - a.x), absi(c.z - a.z)) <= MakerCatalog.START_CLEAR and absi(c.y - a.y) <= 2:
 						return "흐림이나 함정과 너무 가까워요. 조금 떨어진 곳에 놓아요."
+	return ""
+
+
+## 구름 발판: 빈 칸(떠 있어도 됨)이고 위 두 칸이 비어 밟고 설 수 있어야 한다. 다른 거리·시작 자리 둘레와 겹치지 않는다.
+static func _check_cloud(m: MakerMap, a: Vector3i, skip: int) -> String:
+	if not m.in_board(a) or a.y < 1 or a.y + 2 >= MakerCatalog.HEIGHT:
+		return "구름 발판은 섬 판 안 빈 곳에 놓아요."
+	for c in [a, a + Vector3i.UP, a + Vector3i.UP * 2]:
+		if m.get_block(c) != 0:
+			return "구름 발판은 빈 곳에 놓고, 위에 설 자리를 비워 두어요."
+	for i in m.pieces.size():
+		if i == skip:
+			continue
+		var q: Dictionary = m.pieces[i]
+		var qc: Array = cloud_cells(q) if int(q.get("k", 0)) == MakerCatalog.P_CLOUD else (path_cells(q) if int(q.get("k", 0)) in MakerCatalog.PATHS else cells_of(q))
+		for c in [a, a + Vector3i.UP]:
+			if qc.has(c):
+				return "여기에는 벌써 다른 거리가 있어요."
+	if _near_start(m, a + Vector3i.UP):
+		return "시작 자리 가까이에는 흐림이나 함정을 놓지 않아요."
+	if count_traps(m, skip) >= MakerCatalog.TRAP_MAX:
+		return "함정은 %d개까지 놓을 수 있어요." % MakerCatalog.TRAP_MAX
 	return ""
 
 

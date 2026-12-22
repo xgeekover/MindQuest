@@ -369,8 +369,9 @@ func show_edit() -> void:
 ## 거리 판: 종류 단추(닫힌 것은 흐리게, 누르면 여는 방법), 흐림이 모습 셋, 큰 흐림이 방향, 표지판 문장, 거리 빼기
 func _build_piece_tab(grid: GridContainer, box: VBoxContainer) -> void:
 	for k in [MakerCatalog.P_START, MakerCatalog.P_GOAL, MakerCatalog.P_LAMP, MakerCatalog.P_ENEMY, MakerCatalog.P_GATE,
-			MakerCatalog.P_CHEST, MakerCatalog.P_SIGN]:
-		var b := UiTheme.ghost_button(String(MakerCatalog.PIECE_NAMES[k]), region.choose_piece.bind(k, -1), -6)
+			MakerCatalog.P_CHEST, MakerCatalog.P_SIGN, MakerCatalog.P_THORN, MakerCatalog.P_FOG_BALL, MakerCatalog.P_CLOUD,
+			MakerCatalog.P_BOSS_DOOR, MakerCatalog.P_PORTAL]:
+		var b := UiTheme.ghost_button(String(MakerCatalog.PIECE_SHORT.get(k, MakerCatalog.PIECE_NAMES[k])), region.choose_piece.bind(k, -1), -6)
 		b.custom_minimum_size = Vector2(124, 44)
 		b.clip_text = true
 		b.toggle_mode = true
@@ -403,6 +404,17 @@ func _build_piece_tab(grid: GridContainer, box: VBoxContainer) -> void:
 				show_edit(), -6)
 			turn.name = "GateTurn"
 			box.add_child(turn)
+	if region.piece_kind == MakerCatalog.P_BOSS_DOOR:
+		var bl := UiTheme.hbox(4)
+		for i in MakerCatalog.BOSS_LOOKS.size():
+			var lb := UiTheme.ghost_button(["뭉게셈", "얽힘이", "부엉이"][i], region.choose_piece.bind(MakerCatalog.P_BOSS_DOOR, i), -8)
+			lb.toggle_mode = true
+			lb.button_pressed = (region.piece_n & 3) == i
+			lb.name = "Boss_%d" % i
+			if not Maker.piece_open(MakerCatalog.P_BOSS_DOOR, i):
+				lb.modulate = Color(1, 1, 1, 0.45)
+			bl.add_child(lb)
+		box.add_child(bl)
 	if region.piece_kind == MakerCatalog.P_SIGN:
 		_sign_pick = OptionButton.new()
 		_sign_pick.name = "SignPick"

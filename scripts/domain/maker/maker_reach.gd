@@ -4,6 +4,8 @@ extends RefCounted
 ## - 시작 자리에서 걷기·보통 점프(두 칸)로 갈 수 있는 설 자리를 넓게 찾는다(IslandReach 그대로).
 ## - 큰 흐림이 칸은 막힌 칸으로 시작하고, 다가갈 수 있는 큰 흐림이는 문제를 맞혀 비켜선 것으로 보고 다시 찾는다(되풀이).
 ## - 섬 둘레 밖으로는 못 나간다(놀이 판의 보이지 않는 벽과 같음). 1층 아래(안개 바다)에는 서지 못한다(물은 됨).
+## - M4: 사라지는 구름 발판은 다시 나타나므로 단단한 칸으로 본다. 순간이동 문은 한쪽 문에 닿으면 다른 쪽 문에서 다시 찾는다.
+##   가시 덤불·안개 공은 지나갈 수 있는 칸으로 본다(하트를 잃을 뿐 길을 막지 않음). 진짜로 깰 수 있는지는 "완성하기"에서 직접 깨서 본다.
 ## 결과 {"ok", "problems": [아이에게 보일 글], "unreach": [못 가는 거리 칸]}
 
 const MAX_UP := 2
@@ -33,6 +35,25 @@ static func box(size: int) -> Array:
 	return [Vector3i(-1, -2, -1), Vector3i(size, MakerCatalog.HEIGHT, size)]
 
 
+## 시작에서 닿는 설 자리. 순간이동 문 한쪽에 닿으면 다른 쪽에서도 찾는다(되풀이).
+static func reach_all(land: LandData, start: Vector3i, portals: Array, size: int) -> Dictionary:
+	var seen := IslandReach.reach(land, start, MAX_UP, MIN_Y, box(size))
+	var tried := {}
+	var more := true
+	while more:
+		more = false
+		for pr in portals:
+			for i in 2:
+				var from: Vector3i = pr[i]
+				var to: Vector3i = pr[1 - i]
+				if seen.has(from) and not seen.has(to) and not tried.has(to):
+					tried[to] = true
+					seen.merge(IslandReach.reach(land, to, MAX_UP, MIN_Y, box(size)))
+					seen[to] = true
+					more = true
+	return seen
+
+
 static func analyze(m: MakerMap, types: BlockTypes) -> Dictionary:
 	var problems: Array = []
 	var start = MakerRules.start_cell(m)
@@ -40,6 +61,8 @@ static func analyze(m: MakerMap, types: BlockTypes) -> Dictionary:
 	var lamps: Array = []
 	var chests: Array = []
 	var gates: Array = []
+	var portals: Array = []
+	var clouds: Array = []
 	for p in m.pieces:
 		var k := int(p.get("k", 0))
 		var a := MakerRules.v3(p.get("a"))
@@ -52,6 +75,10 @@ static func analyze(m: MakerMap, types: BlockTypes) -> Dictionary:
 				chests.append(a)
 			MakerCatalog.P_GATE:
 				gates.append(p)
+			MakerCatalog.P_PORTAL:
+				portals.append([a, MakerRules.v3(p.get("b"))])
+			MakerCatalog.P_CLOUD:
+				clouds.append(a)
 	if start == null:
 		problems.append("시작 자리를 놓아 주세요.")
 	if goal == null:
@@ -62,12 +89,14 @@ static func analyze(m: MakerMap, types: BlockTypes) -> Dictionary:
 		return {"ok": false, "problems": problems, "unreach": []}
 	var land := m.to_land(types)
 	add_edge_walls(land, m.size)
+	for c in clouds:
+		land.blockers[c] = true
 	var closed := {}
 	for i in gates.size():
 		closed[i] = true
 		for c in gate_cells(gates[i]):
 			land.blockers[c] = true
-	var seen := IslandReach.reach(land, start, MAX_UP, MIN_Y, box(m.size))
+	var seen := reach_all(land, start, portals, m.size)
 	var changed := true
 	while changed:
 		changed = false
@@ -85,7 +114,7 @@ static func analyze(m: MakerMap, types: BlockTypes) -> Dictionary:
 					land.blockers.erase(c)
 				changed = true
 		if changed:
-			seen = IslandReach.reach(land, start, MAX_UP, MIN_Y, box(m.size))
+			seen = reach_all(land, start, portals, m.size)
 	var unreach: Array = []
 	if not seen.has(goal):
 		unreach.append(goal)

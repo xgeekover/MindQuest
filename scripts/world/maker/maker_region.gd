@@ -326,20 +326,38 @@ func choose_piece(k: int, n: int = -1) -> void:
 	var nn := piece_n if n < 0 else n
 	if k != piece_kind and n < 0:
 		nn = 0
+		if k == MakerCatalog.P_BOSS_DOOR:
+			# 친구가 된 보스 가운데 첫째(없으면 0 → 여는 방법 안내)
+			for i in MakerCatalog.BOSS_LOOKS.size():
+				if Maker.piece_open(k, i):
+					nn = i
+					break
 	if not Maker.piece_open(k, nn):
 		_say(false, MakerCatalog.piece_hint(k, nn))
 		return
-	var rebuild := k != piece_kind or ((piece_n & 3) != (nn & 3) and k in [MakerCatalog.P_ENEMY, MakerCatalog.P_GATE])
+	var rebuild := k != piece_kind or ((piece_n & 3) != (nn & 3) and k in [MakerCatalog.P_ENEMY, MakerCatalog.P_GATE, MakerCatalog.P_BOSS_DOOR])
 	piece_kind = k
 	piece_n = nn
 	tool = "piece"
 	path_a = null
 	_corner.visible = false
-	message = "%s: %s" % [MakerCatalog.PIECE_NAMES[k], "길의 한쪽 끝을 누르고, 다른 끝을 눌러요." if k == MakerCatalog.P_ENEMY else TOOL_TEXT["piece"]]
+	message = "%s: %s" % [MakerCatalog.PIECE_NAMES[k], piece_help(k)]
 	if rebuild and side_tab == "pieces":
 		ui.show_edit()
 	else:
 		ui.refresh()
+
+
+## 거리 고를 때 알려 줄 말
+static func piece_help(k: int) -> String:
+	match k:
+		MakerCatalog.P_ENEMY, MakerCatalog.P_FOG_BALL:
+			return "길의 한쪽 끝을 누르고, 다른 끝을 눌러요."
+		MakerCatalog.P_PORTAL:
+			return "첫째 문 자리를 누르고, 둘째 문 자리를 눌러요."
+		MakerCatalog.P_CLOUD:
+			return "절벽 옆면이나 땅을 누르면 그 옆 빈 곳에 구름이 떠요."
+	return TOOL_TEXT["piece"]
 
 
 ## 큰 흐림이 방향 바꾸기(남북 ↔ 동서)
@@ -388,7 +406,11 @@ func _guard() -> Dictionary:
 	var sup := {}
 	for p in map.pieces:
 		var k := int(p.get("k", 0))
-		var cells: Array = MakerRules.path_cells(p) if k in [MakerCatalog.P_ENEMY, MakerCatalog.P_FOG_BALL] else MakerRules.cells_of(p)
+		if k == MakerCatalog.P_CLOUD:
+			for c in MakerRules.cloud_cells(p):
+				occ[c] = true   # 구름 칸과 밟고 설 자리, 받침은 없다
+			continue
+		var cells: Array = MakerRules.path_cells(p) if k in MakerCatalog.PATHS else MakerRules.cells_of(p)
 		for c in cells:
 			occ[c] = true
 			sup[c + Vector3i.DOWN] = true
@@ -522,7 +544,7 @@ func place_piece(p: Dictionary) -> Dictionary:
 	else:
 		map.pieces.append(p)
 	_record(rec)
-	return _say(true, "%s%s 놓았어요." % [MakerCatalog.PIECE_NAMES[k], Josa.eul(MakerCatalog.PIECE_NAMES[k])])
+	return _say(true, "%s 놓았어요." % Josa.eul(MakerCatalog.PIECE_NAMES[k]))
 
 
 ## 이 칸에 선 거리를 뺀다(흐림이는 길 어디를 눌러도).
@@ -532,7 +554,9 @@ func remove_piece_at(c: Vector3i) -> Dictionary:
 	var idx := -1
 	for i in map.pieces.size():
 		var q: Dictionary = map.pieces[i]
-		var cells: Array = MakerRules.path_cells(q) if int(q.get("k", 0)) in [MakerCatalog.P_ENEMY, MakerCatalog.P_FOG_BALL] else MakerRules.cells_of(q)
+		var cells: Array = MakerRules.path_cells(q) if int(q.get("k", 0)) in MakerCatalog.PATHS else MakerRules.cells_of(q)
+		if int(q.get("k", 0)) == MakerCatalog.P_CLOUD:
+			cells = [MakerRules.v3(q.get("a")), MakerRules.v3(q.get("a")) + Vector3i.UP]
 		if cells.has(c):
 			idx = i
 			break
@@ -542,20 +566,15 @@ func remove_piece_at(c: Vector3i) -> Dictionary:
 	var k := int(map.pieces[idx].get("k", 0))
 	map.pieces.remove_at(idx)
 	_record(rec)
-	return _say(true, "%s%s 뺐어요." % [MakerCatalog.PIECE_NAMES[k], Josa.eul(MakerCatalog.PIECE_NAMES[k])])
+	return _say(true, "%s 뺐어요." % Josa.eul(MakerCatalog.PIECE_NAMES[k]))
 
 
 func _rebuild_pieces() -> void:
 	if _pieces_node:
 		remove_child(_pieces_node)
 		_pieces_node.queue_free()
-	_pieces_node = Node3D.new()
-	_pieces_node.name = "MakerPieces"
+	_pieces_node = MakerProps.build_all(map.pieces if map else [])
 	add_child(_pieces_node)
-	if map == null:
-		return
-	for p in map.pieces:
-		_pieces_node.add_child(MakerProps.build(p))
 
 
 func piece_count() -> int:
@@ -588,7 +607,7 @@ func apply_stamp(at: Vector3i, kind: String = "", dir: Vector3i = Vector3i(1, 0,
 	_record(rec)
 	if (rec["cells"] as Dictionary).is_empty():
 		return _say(false, "바뀐 칸이 없어요.")
-	return _say(true, "%s%s 찍었어요.%s" % [MakerCatalog.STAMP_NAMES[MakerCatalog.STAMPS.find(st)], Josa.eul(MakerCatalog.STAMP_NAMES[MakerCatalog.STAMPS.find(st)]),
+	return _say(true, "%s 찍었어요.%s" % [Josa.eul(MakerCatalog.STAMP_NAMES[MakerCatalog.STAMPS.find(st)]),
 		" 거리가 있는 칸은 그대로 두었어요." if skipped > 0 else ""])
 
 
@@ -758,7 +777,36 @@ func target_for(r: Dictionary, t: String):
 	return c
 
 
+## 화면에서 눌린 구름 발판(구름은 땅 블록이 아니라 광선이 지나간다). 땅보다 가까우면 그 거리 번호, 없으면 -1.
+func cloud_at(screen_pos: Vector2) -> int:
+	if map == null or rig == null or rig.camera == null:
+		return -1
+	var from := rig.camera.project_ray_origin(screen_pos) - global_position
+	var dir := rig.camera.project_ray_normal(screen_pos)
+	var r := ray_at(screen_pos)
+	var land_d := INF
+	if r.get("hit", false):
+		land_d = (Vector3(r["cell"]) + Vector3(0.5, 0.5, 0.5) - from).length() - 0.5
+	var best := -1
+	var best_d := land_d
+	for i in map.pieces.size():
+		var q: Dictionary = map.pieces[i]
+		if int(q.get("k", 0)) != MakerCatalog.P_CLOUD:
+			continue
+		var a := Vector3(MakerRules.v3(q.get("a")))
+		var hit = AABB(a, Vector3.ONE).intersects_ray(from, dir)
+		if hit != null and (hit - from).length() < best_d:
+			best_d = (hit - from).length()
+			best = i
+	return best
+
+
 func click(screen_pos: Vector2, right: bool) -> void:
+	if not right and tool == "unpiece":
+		var ci := cloud_at(screen_pos)
+		if ci >= 0:
+			remove_piece_at(MakerRules.v3(map.pieces[ci].get("a")))
+			return
 	var r := ray_at(screen_pos)
 	var t := "dig" if right else tool
 	var p = target_for(r, t)
@@ -767,7 +815,7 @@ func click(screen_pos: Vector2, right: bool) -> void:
 		return
 	match t:
 		"piece":
-			if piece_kind == MakerCatalog.P_ENEMY:
+			if piece_kind in MakerCatalog.TWO_POINT:
 				if path_a == null:
 					if not MakerRules.standable(map, types, p):
 						_say(false, "설 수 있는 땅 위에 놓아요.")
@@ -775,7 +823,9 @@ func click(screen_pos: Vector2, right: bool) -> void:
 					path_a = p
 					_corner.position = Vector3(p) + Vector3(0.5, 0.5, 0.5)
 					_corner.visible = true
-					_say(true, "이제 흐림이가 걸어갈 길의 다른 끝을 눌러요. 같은 칸을 누르면 제자리에 서 있어요.")
+					_say(true, {MakerCatalog.P_ENEMY: "이제 흐림이가 걸어갈 길의 다른 끝을 눌러요. 같은 칸을 누르면 제자리에 서 있어요.",
+						MakerCatalog.P_FOG_BALL: "이제 안개 공이 굴러갈 길의 다른 끝을 눌러요.",
+						MakerCatalog.P_PORTAL: "이제 둘째 순간이동 문 자리를 눌러요."}.get(piece_kind, ""))
 				else:
 					var a: Vector3i = path_a
 					path_a = null
