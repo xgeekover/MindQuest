@@ -117,18 +117,26 @@ func _spawn(text: String, kind: String, sound: bool = true) -> void:
 	var pc := PanelContainer.new()
 	pc.set_meta("text", text)
 	pc.set_meta("kind", kind)
-	var sb := UiTheme.box(UiTheme.c("bg"), UiTheme.c(color_key), 12, 4, 6 if _modal else 12)
+	# Y2: 반투명 흰 띠 + 왼쪽 색 막대 + 종류 그림(고대비는 예전 테두리 상자)
+	var sb := UiTheme.notice_box(color_key, 6 if _modal else 10)
 	pc.add_theme_stylebox_override("panel", sb)
 	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var row := UiTheme.hbox(10)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pc.add_child(row)
+	var ic := UiTheme.icon_rect(icon_for_kind(kind), 22, color_key if not Settings.high_contrast else "ink")
+	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(ic)
 	var l := UiTheme.label(text, -2, "ink", "bold")
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if _modal:
 		l.autowrap_mode = TextServer.AUTOWRAP_OFF
 		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.custom_minimum_size = Vector2(MODAL_WIDTH - 20, 0)
+		l.custom_minimum_size = Vector2(MODAL_WIDTH - 72, 0)
 	else:
-		l.custom_minimum_size = Vector2(390, 0)
-	pc.add_child(l)
+		l.custom_minimum_size = Vector2(350, 0)
+	row.add_child(l)
 	_box.add_child(pc)
 	if sound:
 		if kind == "achievement":
@@ -142,6 +150,24 @@ func _spawn(text: String, kind: String, sound: bool = true) -> void:
 	tw.tween_interval((MODAL_LIFE if _modal else LIFE) + text.length() * 0.03)
 	tw.tween_property(pc, "modulate:a", 0.0, 0.4)
 	tw.tween_callback(_expire.bind(pc))
+
+
+## Y2: 알림 종류마다 붙이는 그림
+static func icon_for_kind(kind: String) -> String:
+	match kind:
+		"achievement":
+			return "trophy"
+		"level":
+			return "star"
+		"codex":
+			return "codex"
+		"mission":
+			return "mission"
+		"pet":
+			return "heart"
+		"warn":
+			return "hint"
+	return "sparkle"
 
 
 func _expire(pc: Control) -> void:

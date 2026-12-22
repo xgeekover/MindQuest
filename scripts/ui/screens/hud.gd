@@ -12,6 +12,11 @@ const MENUS := [
 	["bag", "가방"], ["shop", "상점"], ["missions", "미션"], ["quests", "퀘스트"], ["codex", "도감"],
 	["achievements", "업적"], ["progress", "학습 기록"], ["settings", "설정"],
 ]
+## Y2: 메뉴 버튼 위 그림(UiIcons 이름)
+const MENU_ICONS := {
+	"bag": "bag", "shop": "shop", "missions": "mission", "quests": "quest", "codex": "codex",
+	"achievements": "trophy", "progress": "chart", "settings": "gear",
+}
 const CAMERA_BUTTONS := [
 	["rotate_left", "왼쪽 회전"], ["rotate_right", "오른쪽 회전"], ["zoom_in", "크게"], ["zoom_out", "작게"],
 ]
@@ -25,12 +30,17 @@ var _grade_label: Label
 var _goal_label: Label
 var _quest_btn: Button
 const QUEST_MAX_W := 760.0
+const MENU_W := 100.0
 var _hint_box: PanelContainer
 var _hint_label: Label
 var _hint_btn: Button
 var _menu_buttons: Array[Button] = []
 var _camera_buttons: Array[Button] = []
 var _target := {}
+## Y2: 카메라 버튼 판을 접었다 펼친다. 이번 실행 동안만 기억한다(세이브·설정 파일은 바꾸지 않음).
+static var camera_open := true
+var _cam_col: VBoxContainer
+var _cam_toggle: Button
 
 
 func _ready() -> void:
@@ -66,13 +76,20 @@ func _build() -> void:
 	tl.add_child(tlv)
 	var row := UiTheme.hbox(10)
 	tlv.add_child(row)
+	# Y2: 이름 옆 레벨은 파란 알약, 아래에 EXP 막대와 숫자
 	_name_label = UiTheme.label("", 2, "ink", "bold")
 	row.add_child(_name_label)
-	_level_label = UiTheme.label("", 0, "primary", "bold")
-	row.add_child(_level_label)
+	var lv_pill := UiTheme.pill("", "primary", -2)
+	lv_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(lv_pill)
+	_level_label = lv_pill.get_child(0) as Label
+	var exp_row := UiTheme.hbox(8)
+	tlv.add_child(exp_row)
+	exp_row.add_child(UiTheme.icon_rect("star", 18, "accent" if not Settings.high_contrast else "ink"))
 	_exp_bar = UiTheme.progress(0, 100)
-	_exp_bar.custom_minimum_size = Vector2(240, 16)
-	tlv.add_child(_exp_bar)
+	_exp_bar.custom_minimum_size = Vector2(220, 14)
+	_exp_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	exp_row.add_child(_exp_bar)
 	_exp_label = UiTheme.label("", -4, "ink_soft")
 	tlv.add_child(_exp_label)
 
@@ -84,12 +101,21 @@ func _build() -> void:
 	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var trv := UiTheme.vbox(4)
 	tr.add_child(trv)
+	# Y2: 그림 + 글자 두 줄(코인, 마을 등급), 오른쪽 맞춤
+	var coin_row := UiTheme.hbox(8)
+	coin_row.alignment = BoxContainer.ALIGNMENT_END
+	trv.add_child(coin_row)
+	coin_row.add_child(UiTheme.icon_rect("coin", 24, "accent" if not Settings.high_contrast else "ink"))
 	_coin_label = UiTheme.label("", 2, "ink", "bold")
 	_coin_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	trv.add_child(_coin_label)
+	coin_row.add_child(_coin_label)
+	var grade_row := UiTheme.hbox(6)
+	grade_row.alignment = BoxContainer.ALIGNMENT_END
+	trv.add_child(grade_row)
+	grade_row.add_child(UiTheme.icon_rect("home", 18, "ink_soft"))
 	_grade_label = UiTheme.label("", -2, "ink_soft")
 	_grade_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	trv.add_child(_grade_label)
+	grade_row.add_child(_grade_label)
 
 	# 가운데 위: 목표(1장 미션) + 퀘스트 추적 칸(E3)
 	var tc := VBoxContainer.new()
@@ -103,10 +129,15 @@ func _build() -> void:
 	goal_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	goal_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	tc.add_child(goal_panel)
+	var goal_row := UiTheme.hbox(8)
+	goal_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	goal_panel.add_child(goal_row)
+	goal_row.add_child(UiTheme.icon_rect("flag", 20, "primary"))
 	_goal_label = UiTheme.label("", -2, "ink")
 	_goal_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	goal_panel.add_child(_goal_label)
+	goal_row.add_child(_goal_label)
 	_quest_btn = UiTheme.ghost_button("", func(): menu_requested.emit("quests"), -4)
+	UiTheme.set_icon(_quest_btn, "quest")
 	_quest_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_quest_btn.custom_minimum_size = Vector2(0, 48)
 	_quest_btn.visible = false
@@ -133,6 +164,7 @@ func _build() -> void:
 	_hint_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	hint_row.add_child(_hint_label)
 	_hint_btn = UiTheme.button("들어가기", _on_hint_pressed)
+	UiTheme.set_icon(_hint_btn, "door")
 	hint_row.add_child(_hint_btn)
 	var menu_center := CenterContainer.new()
 	menu_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -141,30 +173,72 @@ func _build() -> void:
 	menu_center.add_child(menu_row)
 	for m in MENUS:
 		var b := UiTheme.ghost_button(String(m[1]), func(): menu_requested.emit(String(m[0])), -2)
-		b.custom_minimum_size = Vector2(112, 58)
+		# Y2: 그림을 글자 위에 둔다(글만 있던 버튼보다 1~2학년이 찾기 쉽게)
+		UiTheme.set_icon(b, String(MENU_ICONS.get(String(m[0]), "")))
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		b.add_theme_constant_override("h_separation", 4)
+		b.custom_minimum_size = Vector2(MENU_W, 0)
 		b.tooltip_text = String(m[1])
 		b.focus_mode = Control.FOCUS_NONE   # X2: 눌렀던 버튼에 초점이 남으면 점프 키(스페이스 바)가 그 버튼도 누른다
 		menu_row.add_child(b)
 		_menu_buttons.append(b)
 
 	# 왼쪽 가운데: 카메라 버튼(회전·확대). 오른쪽은 알림(토스트)이 쌓이는 자리라 가려지지 않게 왼쪽에 둔다.
+	# Y2: 머리줄의 작은 버튼으로 접었다 펼친다. 접으면 머리줄만 남는다.
 	var cam_panel := UiTheme.panel(10)
+	cam_panel.name = "CameraPanel"
 	add_child(cam_panel)
 	cam_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT, Control.PRESET_MODE_MINSIZE, 16)
 	cam_panel.grow_horizontal = Control.GROW_DIRECTION_END
 	cam_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
-	var cam_col := UiTheme.vbox(8)
-	cam_panel.add_child(cam_col)
+	var cam_v := UiTheme.vbox(8)
+	cam_panel.add_child(cam_v)
+	var head := UiTheme.hbox(6)
+	cam_v.add_child(head)
+	head.add_child(UiTheme.icon_rect("camera", 20, "ink_soft"))
 	var cam_title := UiTheme.label("카메라", -4, "ink_soft", "bold")
-	cam_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	cam_col.add_child(cam_title)
+	cam_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(cam_title)
+	_cam_toggle = UiTheme.quiet_button("", toggle_camera_panel, -6)
+	_cam_toggle.focus_mode = Control.FOCUS_NONE
+	_cam_toggle.custom_minimum_size = Vector2(0, 36)
+	head.add_child(_cam_toggle)
+	_cam_col = UiTheme.vbox(8)
+	cam_v.add_child(_cam_col)
 	for c in CAMERA_BUTTONS:
 		var cb := UiTheme.ghost_button(String(c[1]), func(): camera_requested.emit(String(c[0])), -4)
-		cb.custom_minimum_size = Vector2(112, 44)
+		UiTheme.set_icon(cb, String(c[0]))
+		cb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		cb.custom_minimum_size = Vector2(150, 44)
 		cb.tooltip_text = String(c[1])
 		cb.focus_mode = Control.FOCUS_NONE   # X2: 위와 같은 까닭
-		cam_col.add_child(cb)
+		_cam_col.add_child(cb)
 		_camera_buttons.append(cb)
+	_apply_camera_open()
+
+
+## Y2: 카메라 판 접기·펼치기
+func toggle_camera_panel() -> void:
+	camera_open = not camera_open
+	_apply_camera_open()
+
+
+func is_camera_open() -> bool:
+	return _cam_col != null and _cam_col.visible
+
+
+func _apply_camera_open() -> void:
+	if _cam_col == null:
+		return
+	_cam_col.visible = camera_open
+	_cam_toggle.text = "접기" if camera_open else "펼치기"
+	_cam_toggle.tooltip_text = "카메라 버튼 접기" if camera_open else "카메라 버튼 펼치기"
+	UiTheme.set_icon(_cam_toggle, "up" if camera_open else "down")
+	var panel := _cam_col.get_parent().get_parent() as Control
+	if panel:
+		panel.reset_size()
+		panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT, Control.PRESET_MODE_MINSIZE, 16)
 
 
 func set_menu_enabled(on: bool) -> void:
@@ -172,6 +246,8 @@ func set_menu_enabled(on: bool) -> void:
 		b.disabled = not on
 	for b in _camera_buttons:
 		b.disabled = not on
+	if _cam_toggle:
+		_cam_toggle.disabled = not on
 	if _hint_btn:
 		_hint_btn.disabled = not on
 	if _quest_btn:
