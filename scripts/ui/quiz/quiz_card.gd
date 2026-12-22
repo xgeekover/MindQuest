@@ -193,12 +193,13 @@ func _build_choice(area: VBoxContainer) -> void:
 	area.add_child(gc)
 	gc.add_child(grid)
 	for i in choices.size():
-		var b := UiTheme.ghost_button("%d. %s" % [i + 1, choices[i]], pick_choice.bind(i), 6)
+		# Joon 2026-12-22: 보기 번호(1. 2. …)는 붙이지 않는다. 숫자 답(1. 3)과 번호가 섞여 헷갈린다. 보기 칸 색·자리로 구분.
+		var b := UiTheme.ghost_button(String(choices[i]), pick_choice.bind(i), 6)
 		b.custom_minimum_size = Vector2(460 if grid.columns == 2 else 300, 88)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_style_choice(b, i, false)
 		if i == removed_choice:
-			b.text = "%d. (힌트 깃털이 지웠어요)" % (i + 1)
+			b.text = "(힌트 깃털이 지웠어요)"
 			b.disabled = true
 		grid.add_child(b)
 		choice_buttons.append(b)
@@ -209,7 +210,7 @@ func remove_choice(i: int, why: String = "친구가 지웠어요") -> bool:
 	if i < 0 or i >= choice_buttons.size() or choice_buttons[i].disabled:
 		return false
 	var b := choice_buttons[i]
-	b.text = "%d. (%s)" % [i + 1, why]
+	b.text = "(%s)" % why
 	b.disabled = true
 	b.release_focus()
 	b.focus_mode = Control.FOCUS_NONE
