@@ -66,4 +66,6 @@ func test_02_decor_is_baked_one_mesh() -> void:
 
 
 func test_03_version() -> void:
-	eq(String(ProjectSettings.get_setting("application/config/version")), "3.2.0", "버전 3.2.0")
+	# 3.2.0 이후 판(3.3.0 공방 M6)도 통과하게: 3.2.0보다 낮지 않으면 된다
+	var v := String(ProjectSettings.get_setting("application/config/version")).split(".")
+	ok(v.size() == 3 and (int(v[0]) > 3 or (int(v[0]) == 3 and int(v[1]) >= 2)), "버전 3.2.0 이상(%s)" % ".".join(v))

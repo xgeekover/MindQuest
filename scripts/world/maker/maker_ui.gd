@@ -116,6 +116,9 @@ func show_list() -> void:
 		mk.disabled = not Maker.can_create()
 		foot.add_child(mk)
 	foot.add_child(UiTheme.spacer())
+	var hp := UiTheme.ghost_button("도움말", func(): show_help())
+	hp.name = "MakerHelpButton"
+	foot.add_child(hp)
 	var back := UiTheme.ghost_button("마을로", func(): region.go_town())
 	back.name = "GoTown"
 	foot.add_child(back)
@@ -328,10 +331,14 @@ func show_edit() -> void:
 	top.name = "MakerTop"
 	top.position = Vector2(16, 12)
 	root.add_child(top)
-	var th := UiTheme.hbox(10)
-	top.add_child(th)
+	# 제목 한 줄 + 단추 한 줄(작은 창에서도 오른쪽 블록 판에 가리지 않게, M6)
+	var tv := UiTheme.vbox(6)
+	top.add_child(tv)
 	_title_label = UiTheme.label("", 2, "ink", "bold")
-	th.add_child(_title_label)
+	_title_label.name = "MakerTitle"
+	tv.add_child(_title_label)
+	var th := UiTheme.hbox(8)
+	tv.add_child(th)
 	var sv := UiTheme.button("저장", func(): region.save())
 	sv.name = "SaveIsland"
 	th.add_child(sv)
@@ -349,6 +356,9 @@ func show_edit() -> void:
 	var tw := UiTheme.ghost_button("마을로", func(): region.go_town())
 	tw.name = "GoTown"
 	th.add_child(tw)
+	var hp := UiTheme.ghost_button("도움말", func(): show_help())
+	hp.name = "MakerHelpButton"
+	th.add_child(hp)
 	# 오른쪽 블록 판
 	var side := UiTheme.panel(10)
 	side.name = "MakerBlocks"
@@ -514,9 +524,8 @@ func refresh() -> void:
 	if region == null or region.screen != "edit":
 		return
 	if _title_label and region.map:
-		_title_label.text = "%s · %s%s%s" % [MakerCatalog.title_text(region.map.title),
-			MakerCatalog.SIZE_NAMES[maxi(MakerCatalog.size_index(region.map.size), 0)], " · 완성" if region.map.cleared else "",
-			" · 저장 안 함" if region.dirty else ""]
+		_title_label.text = "%s%s%s" % [MakerCatalog.title_text(region.map.title),
+			" · 완성" if region.map.cleared else "", " · 저장 안 함" if region.dirty else ""]
 	for k in _tool_btns.keys():
 		(_tool_btns[k] as Button).set_pressed_no_signal(k == region.tool)
 	for k in _block_btns.keys():
@@ -529,3 +538,57 @@ func refresh() -> void:
 		_undo_btn.disabled = not region.can_undo()
 	if _msg:
 		_msg.text = region.message
+
+
+# ================================================================ 도움말(M6)
+
+## 공방 도움말 카드 넷. 글로만 설명하고 단축키는 쓰지 않는다(눈에 보이는 단추로 하는 방법만).
+const HELP := [
+	["섬 만들기", "블록 판에서 블록을 고르고 '놓기'로 땅을 쌓아요. '채우기'·'비우기'는 상자의 두 끝을 눌러 한꺼번에 바꿔요. 잘못하면 '되돌리기'를 눌러요."],
+	["거리 놓기", "거리 판에서 시작 자리와 도착 깃발(또는 보스 문)을 꼭 놓아요. 흐림이·안개 공 길·순간이동 문은 두 곳을 차례로 눌러요. 흐린 단추는 탐험에서 열면 쓸 수 있어요."],
+	["해 보기와 완성하기", "'해 보기'로 언제든 걸어 봐요. '완성하기'는 시작 자리에서 끝까지 직접 깨야 해요. 갈 수 없는 곳은 빨갛게 보여요. 섬을 고치면 다시 깨야 해요."],
+	["친구와 나누기", "완성한 섬은 같은 컴퓨터의 다른 칸 친구가 '친구 섬'에서 놀 수 있어요. '파일로'를 누르면 섬 파일이 되고, 친구는 '섬 파일 가져오기'로 놀아요. 섬 파일에는 이름이 들어가지 않아요."],
+]
+
+
+func show_help() -> void:
+	hide_help()
+	var shade := ColorRect.new()
+	shade.name = "MakerHelp"
+	shade.color = Color(0, 0, 0, 0.35)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_STOP
+	root.add_child(shade)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.add_child(center)
+	var panel := UiTheme.panel(16)
+	panel.custom_minimum_size = Vector2(760, 0)
+	center.add_child(panel)
+	var v := UiTheme.vbox(10)
+	panel.add_child(v)
+	v.add_child(UiTheme.title("공방 도움말", 30))
+	for h in HELP:
+		var card := UiTheme.card("bg2", 10)
+		var cv := UiTheme.vbox(4)
+		card.add_child(cv)
+		cv.add_child(UiTheme.label(String(h[0]), 2, "ink", "bold"))
+		var body := UiTheme.label(String(h[1]), 0, "ink_soft")
+		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		body.custom_minimum_size = Vector2(700, 0)
+		cv.add_child(body)
+		v.add_child(card)
+	var close := UiTheme.button("알겠어요", func(): hide_help(), 2)
+	close.name = "MakerHelpClose"
+	v.add_child(close)
+
+
+func hide_help() -> void:
+	var h := root.get_node_or_null("MakerHelp") if root else null
+	if h:
+		root.remove_child(h)
+		h.queue_free()
+
+
+func help_open() -> bool:
+	return root != null and root.get_node_or_null("MakerHelp") != null
