@@ -34,7 +34,12 @@
     "name": "숲 속 관찰",
     "generator": false,
     "goal": "숲의 나무·열매·동물을 오감으로 살피고 숲 예절을 알아요.",
-    "source": "src_integrated_12"
+    "source": "src_integrated_12",
+    "std": [
+     "통합교과(슬기로운 생활)",
+     "주변 자연 관찰",
+     "1~2학년군"
+    ]
    },
    {
     "id": "fo2_plants",
@@ -42,7 +47,12 @@
     "name": "식물의 생활",
     "generator": false,
     "goal": "식물의 한살이와 여러 환경에 사는 식물을 알아요.",
-    "source": "src_sci_3_plants"
+    "source": "src_sci_3_plants",
+    "std": [
+     "과학",
+     "식물의 생활(3학년)",
+     "3~4학년군"
+    ]
    },
    {
     "id": "fo2_diverse",
@@ -50,7 +60,12 @@
     "name": "다양한 생물과 우리 생활",
     "generator": false,
     "goal": "균류·원생생물·세균의 특징과 쓰임을 알아요.",
-    "source": "src_sci_4_diverse"
+    "source": "src_sci_4_diverse",
+    "std": [
+     "과학",
+     "다양한 생물과 우리 생활(4학년)",
+     "3~4학년군"
+    ]
    },
    {
     "id": "fo3_plantparts",
@@ -58,7 +73,12 @@
     "name": "식물의 구조와 기능",
     "generator": false,
     "goal": "뿌리·줄기·잎·꽃·열매가 하는 일과 광합성을 알아요.",
-    "source": "src_sci_6_plants"
+    "source": "src_sci_6_plants",
+    "std": [
+     "과학",
+     "식물의 구조와 기능(6학년)",
+     "5~6학년군"
+    ]
    }
   ]
  },
@@ -97,7 +117,12 @@
     "name": "바닷가 탐험과 물놀이 안전",
     "generator": false,
     "goal": "바닷가 생물을 살피고 물놀이 안전 수칙을 알아요.",
-    "source": "src_integrated_12"
+    "source": "src_integrated_12",
+    "std": [
+     "통합교과(슬기로운 생활 · 바른 생활)",
+     "여름과 바닷가",
+     "1~2학년군"
+    ]
    },
    {
     "id": "se2_earthsea",
@@ -105,7 +130,12 @@
     "name": "지구와 바다",
     "generator": false,
     "goal": "육지와 바다의 특징, 밀물과 썰물, 갯벌의 가치를 알아요.",
-    "source": "src_sci_3_earthsea"
+    "source": "src_sci_3_earthsea",
+    "std": [
+     "과학",
+     "지구와 바다(3학년)",
+     "3~4학년군"
+    ]
    },
    {
     "id": "se3_strata",
@@ -113,7 +143,12 @@
     "name": "지층과 화석",
     "generator": false,
     "goal": "지층과 퇴적암이 만들어지는 과정과 화석을 알아요.",
-    "source": "src_sci_5_strata"
+    "source": "src_sci_5_strata",
+    "std": [
+     "과학",
+     "지층과 화석(5학년)",
+     "5~6학년군"
+    ]
    },
    {
     "id": "se3_weather",
@@ -121,7 +156,12 @@
     "name": "날씨와 우리 생활",
     "generator": false,
     "goal": "습도·이슬·구름·기압과 바닷가의 바람을 알아요.",
-    "source": "src_sci_5_weather"
+    "source": "src_sci_5_weather",
+    "std": [
+     "과학",
+     "날씨와 우리 생활(5학년)",
+     "5~6학년군"
+    ]
    }
   ]
  }

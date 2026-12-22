@@ -33,7 +33,7 @@ func test_real_manifest_matches_110_content() -> void:
 	eq(reg.packs, ["core", "town_life", "quest_world", "projects", "studio", "character", "knowledge_world", "adventure", "build"], "E2 town_life, E3 quest_world, E4 projects, E5 studio, E6 character, E7 knowledge_world, A4 adventure, W2 build 팩 추가")
 	eq(reg.data["facilities"].size(), 8, "E7 지역 학습소 2곳만 더함(town_life 등은 시설을 더하지 않음)")
 	ok(reg.data["requests"].size() >= 9, "주민 부탁 템플릿")
-	eq(reg.data["questions"].size(), 1304 + 160, "E7 지역 문항 160개")
+	eq(reg.data["questions"].size(), 1304 + 160 + 12, "E7 지역 문항 160개 + Q3 듣기 문항 12개")
 	eq(reg.data["regions"].size(), 2)
 	eq(reg.data["sources"].size(), 7)
 	eq(reg.data["missions"]["main"].size(), 10)

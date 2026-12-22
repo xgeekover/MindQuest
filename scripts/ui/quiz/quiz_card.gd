@@ -88,6 +88,15 @@ func _build() -> void:
 		var vc := CenterContainer.new()
 		add_child(vc)
 		vc.add_child(QuizVisual.make(vis))
+	# Q3: 듣기 문항(소리 높낮이·세기·빠르기·길이). 몇 번이든 다시 들을 수 있다.
+	var aud = q.get("audio", {})
+	if typeof(aud) == TYPE_DICTIONARY and not Array(aud.get("parts", [])).is_empty():
+		var ac := CenterContainer.new()
+		add_child(ac)
+		var play := UiTheme.button("▶  소리 듣기", _play_audio.bind(aud), 4)
+		play.name = "PlayAudio"
+		play.custom_minimum_size = Vector2(260, 64)
+		ac.add_child(play)
 	var area := UiTheme.vbox(10)
 	area.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(area)
@@ -451,3 +460,15 @@ func _build_match(area: VBoxContainer) -> void:
 		_match_left = ""
 		refresh.call(), -2))
 	refresh.call()
+
+
+## Q3 듣기 문항 재생. 누를 때마다 처음부터 다시 들려준다.
+func _play_audio(aud: Dictionary) -> void:
+	var p := get_node_or_null("AudioPlayer") as AudioStreamPlayer
+	if p == null:
+		p = AudioStreamPlayer.new()
+		p.name = "AudioPlayer"
+		p.bus = "SFX" if AudioServer.get_bus_index("SFX") != -1 else "Master"
+		add_child(p)
+	p.stream = SongSynth.clip(Array(aud.get("parts", [])))
+	p.play()
