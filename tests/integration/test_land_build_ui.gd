@@ -124,7 +124,8 @@ func test_03_block_mode_place_dig_paint_fill_undo() -> void:
 	await _frames(2)
 	ok(h.block_mode and not h.get_player().click_walk, "블록 짓기 모드(누르기는 짓기)")
 	ok(_find_button(h.ui, "놓기") != null and _find_button(h.ui, "파기") != null and _find_button(h.ui, "칠하기") != null, "도구 버튼")
-	ok(_find_button(h.ui, "나무판", false) != null, "가방 블록 줄")
+	var tile = h.ui.find_child("Tile_plank", true, false)
+	ok(tile != null and (tile.find_child("TileText", true, false) as Label).text.begins_with("나무판("), "가방 블록 타일(X7: 이름(개수))")
 	var t := Content.block_types()
 	h.choose_block("brick")
 	var before := h.session.build.count("brick")
@@ -143,7 +144,7 @@ func test_03_block_mode_place_dig_paint_fill_undo() -> void:
 	h.choose_block("plank")
 	var f := h.fill_blocks(Vector3i(14, 0, 18), Vector3i(17, 0, 21))
 	eq(int(f["placed"]), 16, "끌어 채우기 4×4")
-	_press(h.ui, "되돌리기")
+	_press(h.ui, "되돌리기", false)   # X7: "되돌리기 (Z)"
 	await _frames(1)
 	eq(h.session.land.get_block(Vector3i(14, 0, 18)), 0, "채우기 되돌림")
 	var pc: Vector3i = h.get_player().cell()

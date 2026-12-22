@@ -23,6 +23,15 @@ var camera_mode := "iso"
 ## X2(Joon 2026-12-19): 멀리 짓기. 끄면(기본) 캐릭터 가까이(REACH칸 안)에만 블록을 놓고 판다(마인크래프트처럼).
 ## 켜면 예전처럼 마우스로 먼 곳에도 놓는다.
 var far_build := false
+## X6(Joon 2026-12-20): 탐험 섬 길 안내 화살표(기본 켬)
+var guide_arrow := true
+## X9(Joon 2026-12-20): 뒤에서·내 눈으로 보기에서 마우스로 바로 둘러보기(마인크래프트처럼, 기본 켬).
+## 끄면 예전처럼 오른쪽 단추를 누른 채 끌어 둘러본다.
+var mouse_look := true
+## X8 블록 친구 도움(탐험 섬·보스 마당). 같이 다니는 친구가 있을 때만 쓴다.
+var friend_shards := true
+var friend_hint := true
+var friend_shield := true
 ## X2: 바꾼 키(동작 id → 물리 키 코드). 비어 있는 동작은 KEY_DEFS의 기본 키.
 var keys := {}
 var config_path := PATH
@@ -47,6 +56,9 @@ const KEY_DEFS := [
 	["key_block_mode", "블록 짓기 켜고 끄기", KEY_B],
 	["key_far_view", "멀리 보기", KEY_M],
 	["key_fly", "날기 켜고 끄기", KEY_V],
+	["key_level_up", "앞에 놓을 높이 올리기", KEY_T],     # X7
+	["key_level_down", "앞에 놓을 높이 내리기", KEY_G],   # X7
+	["key_view", "보기 바꾸기", KEY_F5],   # X9: 위에서 → 뒤에서 → 내 눈으로
 ]
 const ARROW_KEYS := {"move_up": KEY_UP, "move_down": KEY_DOWN, "move_left": KEY_LEFT, "move_right": KEY_RIGHT}
 ## 바꿀 수 없는 키: 키 바꾸기 그만에 쓰는 Esc와 방향키, 화면 버튼을 누르는 Enter·Tab,
@@ -88,12 +100,33 @@ func load_settings() -> void:
 	if not camera_mode in CAMERA_MODES:
 		camera_mode = "iso"
 	far_build = bool(cfg.get_value("build", "far_build", far_build))
+	guide_arrow = bool(cfg.get_value("explore", "guide_arrow", guide_arrow))
+	mouse_look = bool(cfg.get_value("display", "mouse_look", mouse_look))
+	friend_shards = bool(cfg.get_value("friend", "shards", friend_shards))
+	friend_hint = bool(cfg.get_value("friend", "hint", friend_hint))
+	friend_shield = bool(cfg.get_value("friend", "shield", friend_shield))
 	keys = {}
+	var added: Array = []   # 이 설정 파일에 줄이 없는 동작(새 버전에서 생긴 키, X7)
 	for d in KEY_DEFS:
+		if cfg.has_section("keys") and not cfg.has_section_key("keys", String(d[0])):
+			added.append(String(d[0]))
+			continue
 		var raw = cfg.get_value("keys", String(d[0]), int(d[2]))
 		var k := int(raw) if (raw is int or raw is float) else int(d[2])   # 손으로 고친 이상한 값은 기본 키
 		if k > 0 and not k in RESERVED_KEYS:
 			keys[String(d[0])] = k
+		elif k == 0 and (raw is int or raw is float):
+			keys[String(d[0])] = 0   # 키 없음(X7: 새 키가 예전 키와 겹쳐 비워 둔 것)도 그대로 읽는다
+	# 새로 생긴 동작의 기본 키를 예전에 다른 동작에 쓰고 있으면, 새 동작은 키 없음(0)으로 둔다.
+	# 그렇지 않으면 겹침으로 보고 바꾼 키가 모두 처음대로 돌아간다(X7).
+	for a in added:
+		var dk := default_key(String(a))
+		var used := false
+		for d in KEY_DEFS:
+			if String(d[0]) != a and not added.has(String(d[0])) and key_of(String(d[0])) == dk:
+				used = true
+		if used:
+			keys[String(a)] = 0
 	if not _keys_unique():
 		keys = {}   # 겹치는 키가 적혀 있으면(손으로 고친 파일 등) 모두 처음대로
 
@@ -115,6 +148,11 @@ func save_settings() -> void:
 	cfg.set_value("display", "graphics_quality", graphics_quality)
 	cfg.set_value("display", "camera_mode", camera_mode)
 	cfg.set_value("build", "far_build", far_build)
+	cfg.set_value("explore", "guide_arrow", guide_arrow)
+	cfg.set_value("display", "mouse_look", mouse_look)
+	cfg.set_value("friend", "shards", friend_shards)
+	cfg.set_value("friend", "hint", friend_hint)
+	cfg.set_value("friend", "shield", friend_shield)
 	for d in KEY_DEFS:
 		cfg.set_value("keys", String(d[0]), key_of(String(d[0])))
 	cfg.save(config_path)
@@ -208,6 +246,8 @@ func _keys_unique() -> bool:
 	var seen := {}
 	for d in KEY_DEFS:
 		var k := key_of(String(d[0]))
+		if k == 0:
+			continue   # 키 없음은 여럿이어도 된다
 		if seen.has(k):
 			return false
 		seen[k] = true
@@ -232,6 +272,8 @@ func apply_keys() -> void:
 			InputMap.add_action(action)
 		InputMap.action_erase_events(action)
 		for key in map[action]:
+			if int(key) <= 0:
+				continue   # 키 없음
 			var ev := InputEventKey.new()
 			ev.physical_keycode = key
 			if not InputMap.action_has_event(action, ev):

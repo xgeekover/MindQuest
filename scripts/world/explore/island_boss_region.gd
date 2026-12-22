@@ -35,6 +35,9 @@ var _input_on := true
 var _balls: Array = []
 var _shadows: Array = []
 var _focus: Node3D
+var see: SeeThrough          # X6: 가린 벽 반투명·흐린 윤곽
+## X8: 블록 친구 방패(피하기 구간마다 안개 공 한 번)
+var shield_left := 0
 const FOCUS_TOWARD_BOSS := 0.5
 
 
@@ -136,6 +139,8 @@ func _ready() -> void:
 	player.rig = rig
 	view.focus(player.position)
 	view.rebuild_now()
+	see = SeeThrough.new().setup(view, player, rig)
+	add_child(see)
 	_build_ui()
 	EventBus.settings_changed.connect(func(): if rig: _apply_camera())
 
@@ -210,6 +215,7 @@ func start_fight() -> void:
 
 func _start_dodge() -> void:
 	arena.reset()
+	shield_left = FriendHelp.SHIELDS_PER_DODGE if FriendHelp.on("shield") and player.friend_node() != null else 0
 	dodge_left = BossRules.dodge_steps(_band())
 	land_left = 0
 	boss_node.rise()
@@ -249,15 +255,7 @@ func step_arena() -> void:
 		BossRules.DODGE:
 			var ev := arena.step(player.position)
 			if "hit" in ev:
-				var h := Adventure.run.hurt("boss_puff")
-				Audio.play_sfx("wrong")
-				if bool(h["restart"]):
-					Adventure.boss_hearts_out()
-					player.teleport_local(BossYardMap.spawn())
-					_start_dodge()
-					say("하트가 다 떨어졌어요. 걷힌 안개는 그대로! 피하기만 다시 해요", 4.0)
-				else:
-					say("아야! 안개 공에 맞았어요", 2.0)
+				on_hit()
 			elif "throw_roll" in ev or "throw_drop" in ev:
 				Audio.play_sfx("pop")
 			if phase() == BossRules.DODGE and arena.frame > 0:
@@ -272,6 +270,29 @@ func step_arena() -> void:
 			if land_left <= 0:
 				open_card()
 	_refresh_hud()
+
+
+## 안개 공에 맞았을 때. X8: 블록 친구 방패가 남아 있으면 한 번 막아 준다(하트가 줄지 않음).
+## 돌려주는 값: "shield" 또는 "hurt"
+func on_hit() -> String:
+	if shield_left > 0 and FriendHelp.on("shield") and player.friend_node() != null:
+		shield_left -= 1
+		Audio.play_sfx("pop")
+		say("친구가 막아 줬어요!", 2.0)
+		var parent := player.get_parent() as Node3D
+		var fwd := player.position + player.transform.basis.z * 0.7
+		player.friend_dash(parent.to_global(fwd) if parent else fwd)
+		return "shield"
+	var h := Adventure.run.hurt("boss_puff")
+	Audio.play_sfx("wrong")
+	if bool(h["restart"]):
+		Adventure.boss_hearts_out()
+		player.teleport_local(BossYardMap.spawn())
+		_start_dodge()
+		say("하트가 다 떨어졌어요. 걷힌 안개는 그대로! 피하기만 다시 해요", 4.0)
+	else:
+		say("아야! 안개 공에 맞았어요", 2.0)
+	return "hurt"
 
 
 ## 시험용: 걸음을 직접 진행한다(manual(true)로 물리 걸음을 끈 뒤). 한 번 = 1/60초.

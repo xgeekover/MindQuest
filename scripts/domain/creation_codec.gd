@@ -4,14 +4,15 @@ extends RefCounted
 ## - 그림은 이미지 파일이 아니라 "획" 목록으로 남긴다. 좌표는 캔버스 크기와 상관없이 0~1000 정수.
 ## - 노래는 음 이름 줄 + 켜진 칸 [줄, 박] 목록.
 ## - 플립북은 장마다 그림 획 목록.
+## - 블록 친구(X8)는 12×8×18 칸의 색 글자(FigureData).
 ## 파일 하나는 64KB를 넘지 않는다. 점이 너무 많으면 가까운 점을 덜어 낸다.
 ## 순수 계산만 한다(파일·장면 트리 없음). 저장은 CreationStore, 서비스는 Studio가 맡는다.
 
 const VERSION := 1
-const KINDS := ["paint", "music", "flipbook"]
+const KINDS := ["paint", "music", "flipbook", "figure"]
 ## 활동 id → 창작물 종류
-const ACTIVITY_KIND := {"act_paint": "paint", "act_music": "music", "act_flipbook": "flipbook"}
-const KIND_NAMES := {"paint": "그림", "music": "노래", "flipbook": "플립북"}
+const ACTIVITY_KIND := {"act_paint": "paint", "act_music": "music", "act_flipbook": "flipbook", "act_figure": "figure"}
+const KIND_NAMES := {"paint": "그림", "music": "노래", "flipbook": "플립북", "figure": "블록 친구"}
 const MAX_BYTES := 65536
 const SCALE := 1000
 ## 캔버스 크기를 모를 때(화면에 붙기 전, 헤드리스 테스트) 쓰는 기준 크기. 플립북 미리보기와 같다.
@@ -212,10 +213,13 @@ static func validate(doc) -> Array:
 					_check_strokes(frames[i], "frame %d" % i, errs)
 			if not _num(doc.get("fps", 0)) in FPS_CHOICES:
 				errs.append("fps")
+		"figure":
+			FigureData.check(doc, errs)
 	if count_points(doc) > MAX_POINTS:
 		errs.append("too many points")
+	var allowed: Array = ["v", "kind", "size", "vox"] if kind == "figure" else ["v", "kind", "strokes", "rows", "steps", "notes", "frames", "fps"]
 	for k in doc.keys():
-		if not String(k) in ["v", "kind", "strokes", "rows", "steps", "notes", "frames", "fps"]:
+		if not String(k) in allowed:
 			errs.append("unknown key %s" % k)
 	return errs
 

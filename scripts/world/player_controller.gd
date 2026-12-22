@@ -20,6 +20,14 @@ var _path: Array = []
 var _avatar: Node3D
 var _pet: Node3D
 var _pet_hop: Array = [160.0, 0.12]
+## X8 블록 친구(작품 보관함에서 고른 한 명). 펫 반대쪽(왼쪽 뒤)에서 따라온다.
+var _friend: Node3D
+var _friend_walk := 0.0
+var _friend_dash = null         # Vector3(전역) 또는 null: 빛 조각 줍기처럼 잠깐 달려갈 곳
+var _friend_dash_cb: Callable
+const FRIEND_SIDE := 1.0
+const FRIEND_BACK := 1.1
+const FRIEND_DASH_SPEED := 9.0
 var _move_target = null            # Vector3 또는 null
 var _pending_interact: Node = null # 클릭으로 고른 대상(도착하면 상호작용)
 var _current_target: Node = null
@@ -44,6 +52,7 @@ func _ready() -> void:
 	rebuild_avatar()
 	EventBus.avatar_changed.connect(rebuild_avatar)
 	EventBus.pet_grew.connect(func(_p, _s): _rebuild_pet())
+	EventBus.companion_changed.connect(func(_id): _rebuild_friend())
 	EventBus.ui_modal_changed.connect(func(open: bool): set_input_enabled(not open))
 
 
@@ -78,6 +87,7 @@ func rebuild_avatar() -> void:
 	_avatar = AvatarBuilder.build(av)
 	add_child(_avatar)
 	_rebuild_pet()
+	_rebuild_friend()
 
 
 ## 펫만 다시 만든다(E6: 자라면 단계 모양으로 바뀐다). 자리는 이어받는다.
@@ -100,11 +110,94 @@ func _rebuild_pet() -> void:
 			_pet.global_position = Vector3(at.x, 0.0, at.z)
 
 
+## X8: 같이 다니는 블록 친구를 다시 만든다(고르거나 바꾸거나 그만둘 때). 자리는 이어받는다.
+func _rebuild_friend() -> void:
+	var at := global_position - transform.basis.x * FRIEND_SIDE if is_inside_tree() else Vector3(-1, 0, 0)
+	if _friend:
+		if is_instance_valid(_friend) and _friend.is_inside_tree():
+			at = _friend.global_position
+		_friend.queue_free()
+		_friend = null
+	_friend_dash = null
+	var cells := Studio.companion_cells() if Game.has_profile() else PackedByteArray()
+	if cells.is_empty() or FigureData.block_count(cells) == 0:
+		return
+	_friend = FigureModel.build(cells)
+	_friend.name = "Friend"
+	_friend.top_level = true
+	add_child(_friend)
+	_friend.global_position = at
+
+
+## 같이 다니는 블록 친구 노드(없으면 null).
+func friend_node() -> Node3D:
+	return _friend if _friend and is_instance_valid(_friend) else null
+
+
+## 블록 친구가 잠깐 target(전역 위치)으로 달려가서 done을 부르고 돌아온다. 친구가 없으면 false.
+func friend_dash(target: Vector3, done_cb: Callable = Callable()) -> bool:
+	if friend_node() == null or _friend_dash != null:
+		return false
+	_friend_dash = target
+	_friend_dash_cb = done_cb
+	return true
+
+
+func friend_busy() -> bool:
+	return _friend_dash != null
+
+
+func _follow_friend(delta: float, speed: float) -> void:
+	if friend_node() == null:
+		return
+	var f := _friend
+	var goal: Vector3
+	var moving := speed > 0.5
+	if _friend_dash != null:
+		goal = _friend_dash
+		var to: Vector3 = goal - f.global_position
+		var step := FRIEND_DASH_SPEED * delta
+		if to.length() <= maxf(step, 0.15):
+			f.global_position = goal
+			_friend_dash = null
+			var cb := _friend_dash_cb
+			_friend_dash_cb = Callable()
+			if cb.is_valid():
+				cb.call()
+		else:
+			f.global_position += to.normalized() * step
+			if Vector2(to.x, to.z).length() > 0.05:
+				f.rotation.y = atan2(to.x, to.z)
+		moving = true
+	else:
+		goal = global_position - transform.basis.z * FRIEND_BACK - transform.basis.x * FRIEND_SIDE
+		# 멀리 떨어졌으면(순간이동 문·지역 이동) 바로 옆으로 데려온다
+		if f.global_position.distance_to(goal) > 8.0:
+			f.global_position = goal
+		f.global_position = f.global_position.lerp(goal, clampf(delta * 3.0, 0.0, 1.0))
+		var d := global_position - f.global_position
+		if Vector2(d.x, d.z).length() > 0.1:
+			f.rotation.y = lerp_angle(f.rotation.y, atan2(d.x, d.z) if moving or Vector2(d.x, d.z).length() > 1.8 else rotation.y, clampf(delta * 6.0, 0.0, 1.0))
+	var body := f.get_node_or_null("Mesh") as Node3D
+	if body == null:
+		return
+	if Settings.reduce_motion:
+		body.position.y = 0.0
+		body.rotation.z = 0.0
+		return
+	if moving:
+		_friend_walk += delta * 9.0
+	var amp := 1.0 if moving else 0.0
+	body.position.y = absf(sin(_friend_walk)) * 0.07 * amp
+	body.rotation.z = sin(_friend_walk) * 0.06 * amp
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not input_enabled or move_locked:
 		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		var hit = _ground_point(event.position)
+		# X9: 마우스를 잡아 둘러보는 중이면 화면 가운데(조준점)가 누른 곳
+		var hit = _ground_point(rig.aim(event.position) if rig else event.position)
 		if hit != null:
 			var picked := _interactable_near(hit, 1.8)
 			if picked:
@@ -228,6 +321,7 @@ func _animate(delta: float, speed: float) -> void:
 	if _marker and not Settings.reduce_motion:
 		var k := 1.0 + sin(Time.get_ticks_msec() / 300.0) * 0.05
 		_marker.scale = Vector3(k, 0.25, k)
+	_follow_friend(delta, speed)
 	if _pet and is_instance_valid(_pet):
 		var behind := global_position - transform.basis.z * 1.2 + transform.basis.x * 0.8
 		_pet.global_position = _pet.global_position.lerp(behind, clampf(delta * 3.0, 0.0, 1.0))

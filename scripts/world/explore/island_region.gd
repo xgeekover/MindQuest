@@ -56,6 +56,10 @@ var _msg_left := 0.0
 var _input_on := true
 var _shard_mm: MultiMeshInstance3D
 var _shard_xf: Array = []    # [{zone, index, id, pos, xf}]
+## X8 블록 친구 도움: 빛 조각 줍기 쉬는 시간, 달려가는 조각, 문제 힌트를 쓴 구역
+var _friend_cool := 0.0
+var _friend_shard := -1
+var friend_hint_zones := {}
 var _lamps: Array = []       # 구역별 MeshInstance3D(등불 머리)
 var _chests := {}            # 상자 id -> Node3D
 var _cards: Array = []       # 구역별 도감 카드 Node3D 또는 null
@@ -63,6 +67,10 @@ var _fog: MeshInstance3D
 var _last_safe := Vector3.ZERO   # 떨어지면 돌아갈 자리: 마지막으로 섬 땅 위에 서 있던 곳(W4 리뷰)
 var _safe_ok := false
 var _hinted := {}            # 도감 카드 도구 알림을 이번에 한 번만(구역 번호 -> true)
+var see: SeeThrough          # X6: 가린 벽 반투명·흐린 윤곽
+var arrow: GuideArrow        # X6: 길 안내 화살표
+var _goal_left := 0.0        # 다음 목표를 다시 정하기까지(매 걸음은 무거워서 0.25초마다)
+const GOAL_EVERY := 0.25
 const CARD_HINT := 3.2
 
 
@@ -128,6 +136,11 @@ func _ready() -> void:
 	player.rig = rig
 	view.focus(player.position)
 	view.rebuild_now()
+	see = SeeThrough.new().setup(view, player, rig)
+	add_child(see)
+	arrow = GuideArrow.new()
+	arrow.land = land
+	add_child(arrow)
 	_build_ui()
 	EventBus.settings_changed.connect(func(): if rig: rig.set_mode(Settings.camera_mode))
 
@@ -281,6 +294,9 @@ func on_enter(gate: String = "") -> void:
 	zone_cur = -1
 	_hinted = {}
 	_safe_ok = false
+	if arrow:
+		arrow.reset_visit()
+		_goal_left = 0.0
 	for i in runs.size():
 		runs[i] = null
 	refresh_props()
@@ -294,6 +310,8 @@ func on_enter(gate: String = "") -> void:
 
 
 func on_exit() -> void:
+	if arrow:
+		arrow.hide_now()
 	_toast_inset(0.0)
 	if encounter:
 		encounter.close()
@@ -333,6 +351,10 @@ func _enter_zone(zi: int) -> void:
 	else:
 		Adventure.use_run(runs[zi])
 	_refresh_hud()
+	if arrow and Settings.guide_arrow:   # X6: 구역에 처음 들어오면 갈 곳을 잠깐 알려 준다
+		arrow.set_goal(guide_goal())
+		_goal_left = GOAL_EVERY
+		arrow.trigger_zone(zi)
 
 
 func _set_gate(en: IslandEnemy, on: bool) -> void:
@@ -354,6 +376,8 @@ func run() -> AdventureRun:
 
 func _physics_process(delta: float) -> void:
 	if player == null or not _input_on or encounter != null or result_panel != null:
+		if arrow:
+			arrow.hide_now()
 		return
 	var p := player.position
 	var walk_y := float(def.get("walk_y", 2))
@@ -378,6 +402,7 @@ func _physics_process(delta: float) -> void:
 				var sp: Vector3 = s["pos"]
 				if Vector2(sp.x - p.x, sp.z - p.z).length() < SHARD_PICK and absf(sp.y - 0.6 - p.y) < 1.2:
 					take_shard(int(s["index"]))
+		_friend_fetch(delta, p)
 		var lp := _c(zones()[zone_cur].get("lantern"))
 		if not r.goal_lit and Vector2(lp.x - p.x, lp.z - p.z).length() < LANTERN_TOUCH and absf(lp.y - p.y) < 1.5:
 			if gate_open(zone_cur):
@@ -388,7 +413,61 @@ func _physics_process(delta: float) -> void:
 	_check_chests(p)
 	_check_card(p)
 	_door_btn.visible = near_boss_door()
+	if arrow:
+		_goal_left -= delta
+		if _goal_left <= 0.0:
+			_goal_left = GOAL_EVERY
+			arrow.set_goal(guide_goal() if Settings.guide_arrow else {})
+		arrow.tick(delta, player.position)
 	view.focus(p)
+
+
+# ------------------------------------------------------------------ 길 안내(X6)
+
+## 길 안내 화살표가 가리킬 다음 목표 {"kind", "pos"(섬 기준 발 자리)}. 없으면 {}.
+## 켜지 않은 구역: 남은 흐림이(가까운 것) → 남은 빛 조각 → 큰 등불.
+## 켠 구역: 켜지 않은 첫 구역 시작 자리 → 다 켰으면 보스 문(보스와 아직 친구가 아니면).
+func guide_goal() -> Dictionary:
+	if player == null or zone_cur < 0 or zone_cur >= zones().size():
+		return {}
+	var p := player.position
+	var lit := lit_zones()
+	var r := run()
+	if not lit.has(zone_cur):
+		if r == null or r.goal_lit:
+			return {}
+		var best := {}
+		var best_d := INF
+		for e in zones()[zone_cur].get("enemies", []):
+			var id := String(e["id"])
+			var st: Dictionary = r.enemies.get(id, {})
+			if st.is_empty() or not EncounterRules.triggers(st) or not enemies.has(id):
+				continue
+			var ep := (enemies[id] as IslandEnemy).position
+			var d := p.distance_to(ep)
+			if d < best_d:
+				best_d = d
+				best = {"kind": "enemy", "pos": ep, "id": id}
+		if not best.is_empty():
+			return best
+		for s in _shard_xf:
+			if int(s["zone"]) != zone_cur or r.shards.has(s["id"]):
+				continue
+			var sp: Vector3 = (s["pos"] as Vector3) - Vector3(0, 0.6, 0)
+			var d := p.distance_to(sp)
+			if d < best_d:
+				best_d = d
+				best = {"kind": "shard", "pos": sp, "id": String(s["id"])}
+		if not best.is_empty():
+			return best
+		return {"kind": "lantern", "pos": _c(zones()[zone_cur].get("lantern"))}
+	for zi in zones().size():
+		if zi != zone_cur and not lit.has(zi):
+			return {"kind": "zone", "pos": start_point(zi), "zone": zi}
+	var bd: Dictionary = def.get("boss_door", {})
+	if not bd.is_empty() and not Adventure.boss_done(String(def.get("world", ""))):
+		return {"kind": "boss_door", "pos": _c(bd.get("at"))}
+	return {}
 
 
 func _process(delta: float) -> void:
@@ -406,6 +485,44 @@ func _fell() -> void:
 		player.teleport_local(start_point(maxi(0, zone_cur)))
 	say("앗, 안개 바다에 빠졌어요. 서 있던 자리에서 다시!", 3.0)
 	Audio.play_sfx("click")
+
+
+## X8: 같이 다니는 블록 친구가 3칸 안의 빛 조각을 달려가 주워 온다(설정에서 끌 수 있음).
+func _friend_fetch(delta: float, p: Vector3) -> void:
+	_friend_cool = maxf(0.0, _friend_cool - delta)
+	if _friend_shard >= 0 and not player.friend_busy():
+		_friend_shard = -1     # 친구를 바꾸거나 지워서 달리기가 취소됨
+	if _friend_cool > 0.0 or _friend_shard >= 0 or not FriendHelp.on("shards") or player.friend_node() == null or player.friend_busy():
+		return
+	var r := run()
+	var best := -1
+	var best_d := FriendHelp.SHARD_REACH
+	for s in _shard_xf:
+		if int(s["zone"]) != zone_cur or r.shards.has(s["id"]):
+			continue
+		var sp: Vector3 = s["pos"]
+		var d := Vector2(sp.x - p.x, sp.z - p.z).length()
+		if d < best_d and absf(sp.y - 0.6 - p.y) < 1.5:
+			best_d = d
+			best = int(s["index"])
+	if best < 0:
+		return
+	var foot: Vector3 = (_shard_xf[best]["pos"] as Vector3) - Vector3(0, 0.6, 0)
+	var parent := player.get_parent() as Node3D
+	var target := parent.to_global(foot) if parent else foot
+	_friend_shard = best
+	var zi := zone_cur
+	player.friend_dash(target, func():
+		var idx := _friend_shard
+		_friend_shard = -1
+		_friend_cool = FriendHelp.SHARD_COOL
+		# 달려가는 사이 구역을 넘었으면 줍지 않는다(조각은 제 구역 기록에만 들어간다)
+		if zi != zone_cur:
+			return
+		var rr := run()
+		if rr != null and idx >= 0 and not rr.shards.has(_shard_xf[idx]["id"]):
+			take_shard(idx)
+			say("친구가 빛 조각을 주워 왔어요!", 2.0))
 
 
 func take_shard(index: int) -> void:
@@ -532,6 +649,10 @@ func start_encounter(id: String) -> EncounterCard:
 		return encounter
 	set_input_enabled(false)
 	encounter = EncounterCard.new(id, (enemies[id] as IslandEnemy).role)
+	# X8: 블록 친구 문제 힌트는 구역마다 한 번
+	var hz := zone_cur
+	encounter.friend_hint_ok = FriendHelp.on("hint") and player.friend_node() != null and not friend_hint_zones.has(hz)
+	encounter.friend_hint_used.connect(func(): friend_hint_zones[hz] = true)
 	encounter.resolved.connect(_on_encounter_resolved)
 	encounter.closed.connect(func():
 		encounter = null

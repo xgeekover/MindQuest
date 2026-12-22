@@ -3,7 +3,8 @@
 - 작성일: 2026-12-20 · 기준 코드: 3.0.0(`e9c0c0b`) 위 X1~X4 작업본(커밋 안 함)
 - 요청: Joon 2026-12-20 07:31 KST "3.1.0 마무리 시작"
 - 판정: **조건부 완료**. 시험·빌드·시작 점검·3.0.0 오가기는 통과. Windows exe 실행과 손맛은 Joon 확인 대기.
-- 시작 전 사본: `../mind-quest-snapshots/before-3.1.0-2026-12-20.tar.gz`. 커밋·푸시·외부 배포 안 함.
+- 시작 전 사본: `../mind-quest-snapshots/before-3.1.0-2026-12-20.tar.gz`.
+- 올림: Joon "올리기"(2026-12-20 07:55 KST) → main `0e1a78c`(145개 파일, 빠졌던 37개 포함, GitHub에서 build 폴더 파일 확인). GitHub Release v3.1.0은 Joon.
 
 ## 1. 한 일
 

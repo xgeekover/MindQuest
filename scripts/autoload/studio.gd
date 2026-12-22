@@ -11,13 +11,17 @@ const BROKEN_TITLE := "열 수 없는 작품"
 
 ## 되돌리기용 이전 배치(이번 실행 동안만, 저장하지 않음).
 var _undo: Array = []
+## X8: 같이 다니는 친구 파일을 열 수 있는지(매 걸음 파일을 다시 읽지 않게). 작품이 바뀌면 비운다.
+var _companion_ok := {}
 
 
 func _ready() -> void:
 	EventBus.profile_loaded.connect(_on_profile_loaded)
+	EventBus.creations_changed.connect(func(): _companion_ok.clear())
 
 
 func _on_profile_loaded() -> void:
+	_companion_ok.clear()
 	_undo.clear()
 	_photo_thumbs.clear()
 
@@ -76,7 +80,7 @@ func save_creation(kind: String, doc: Dictionary, title: String = "") -> Diction
 		return {"ok": false, "id": "", "message": "저장할 수 없는 작품이에요."}
 	if count(kind) >= PER_KIND_MAX:
 		return {"ok": false, "id": "", "message": "%s %d개까지 모을 수 있어요. 보관함에서 하나를 지우고 저장해 보세요." % [
-			{"paint": "그림은", "music": "노래는", "flipbook": "플립북은"}[kind], PER_KIND_MAX]}
+			{"paint": "그림은", "music": "노래는", "flipbook": "플립북은", "figure": "블록 친구는"}[kind], PER_KIND_MAX]}
 	var why := check_title(title)
 	if why != "":
 		return {"ok": false, "id": "", "message": why}
@@ -147,6 +151,9 @@ func delete_creation(id: String) -> bool:
 		if typeof(cells[k]) == TYPE_DICTIONARY and String(cells[k].get("show", "")) == id:
 			cells[k].erase("show")
 			home_touched = true
+	if st.companion() == id:
+		st.set_companion("")
+		EventBus.companion_changed.emit("")
 	var g := st.gallery()
 	if id in g:
 		g.erase(id)
@@ -155,6 +162,52 @@ func delete_creation(id: String) -> bool:
 		EventBus.home_changed.emit()
 	Game.mark_dirty()
 	EventBus.creations_changed.emit()
+	Game.save_now()
+	return true
+
+
+# ================================================================ 블록 친구(X8)
+
+## 같이 다니는 블록 친구 id. 작품이 없어졌거나 열 수 없으면 "".
+func companion_id() -> String:
+	if not Game.has_profile():
+		return ""
+	var id := Game.state.studio.companion()
+	if id == "":
+		return ""
+	var e := entry(id)
+	if e.is_empty() or String(e.get("kind", "")) != "figure":
+		return ""
+	if not _companion_ok.has(id):
+		_companion_ok[id] = not is_broken(id)
+	return id if bool(_companion_ok[id]) else ""
+
+
+## 같이 다니는 블록 친구의 칸(PackedByteArray). 없거나 열 수 없으면 빈 배열.
+func companion_cells() -> PackedByteArray:
+	var id := companion_id()
+	if id == "":
+		return PackedByteArray()
+	var res := load_creation(id)
+	if not res["ok"]:
+		return PackedByteArray()
+	return FigureData.decode(String(res["data"].get("vox", "")))
+
+
+## 같이 다닐 친구를 고른다(작품 보관함에서만 부른다). id가 ""이면 혼자 다닌다.
+## 한 번에 한 명만. 성공하면 true.
+func set_companion(id: String) -> bool:
+	if not _ready_to_write():
+		return false
+	if id != "":
+		var e := entry(id)
+		if e.is_empty() or String(e.get("kind", "")) != "figure" or is_broken(id):
+			return false
+	if Game.state.studio.companion() == id:
+		return true
+	Game.state.studio.set_companion(id)
+	Game.mark_dirty()
+	EventBus.companion_changed.emit(id)
 	Game.save_now()
 	return true
 

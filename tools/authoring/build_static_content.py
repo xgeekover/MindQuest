@@ -124,6 +124,8 @@ minigames = [
    "desc": "칸을 눌러 나만의 멜로디를 만들어요.", "script": "res://scripts/ui/activities/music_pad.gd", "bands": [1, 2, 3]},
   {"id": "act_flipbook", "facility": "workshop", "kind": "creation", "name": "플립북 만들기", "icon": "🎞️",
    "desc": "4장의 그림으로 움직이는 애니메이션을 만들어요.", "script": "res://scripts/ui/activities/flipbook.gd", "bands": [1, 2, 3]},
+  {"id": "act_figure", "facility": "workshop", "kind": "creation", "name": "블록 친구 만들기", "icon": "🧱",
+   "desc": "작은 색 블록을 쌓아 같이 다닐 친구를 만들어요.", "script": "res://scripts/ui/activities/figure_builder.gd", "bands": [1, 2, 3]},
 ]
 
 def I(iid, kind, name, price, params=None, level=1):

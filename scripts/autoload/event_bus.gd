@@ -68,6 +68,8 @@ signal project_result_ready
 signal creation_saved(creation_id: String)
 ## 작품 목록(이름·지우기 포함)이 바뀌었다.
 signal creations_changed
+## X8: 같이 다니는 블록 친구가 바뀌었다(id가 ""이면 혼자 다님).
+signal companion_changed(creation_id: String)
 ## 내 집 배치가 바뀌었다.
 signal home_changed
 ## 마을 작품 게시판에 건 작품이 바뀌었다.

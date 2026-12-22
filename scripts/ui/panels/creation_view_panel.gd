@@ -55,6 +55,19 @@ func _build() -> void:
 			row.add_child(_play_btn)
 			row.add_child(UiTheme.ghost_button("다음 장", _next_frame, -2))
 			_show_frame()
+		"figure":
+			# X8: 블록 친구는 3D로 천천히 돌려 보여 준다(끌어서 직접 돌리기).
+			_pic.visible = false
+			var stage := FigureStage.new()
+			stage.name = "FigureStage"
+			stage.custom_minimum_size = Vector2(840, 430)
+			body.add_child(stage)
+			body.move_child(stage, _pic.get_index())
+			stage.set_cells(FigureData.decode(String(_doc.get("vox", ""))))
+			row.add_child(UiTheme.label("끌어서 돌려 볼 수 있어요.", -2, "ink_soft"))
+			if Studio.companion_id() == creation_id:
+				row.add_child(UiTheme.spacer())
+				row.add_child(UiTheme.label("지금 같이 다니는 친구예요.", -2, "success", "bold"))
 		"music":
 			_pic.texture = ImageTexture.create_from_image(CreationRender.music_image(_doc, Vector2i(640, 360)))
 			_player = AudioStreamPlayer.new()

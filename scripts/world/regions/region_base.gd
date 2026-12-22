@@ -28,6 +28,8 @@ func set_input_enabled(on: bool) -> void:
 	var r := get_rig()
 	if r:
 		r.input_enabled = on
+		if not on:
+			r.release()   # X9: 입력을 끄면 잡은 마우스도 푼다
 
 
 ## 전환 직후. 카메라를 이 지역 것으로 바꾼다.

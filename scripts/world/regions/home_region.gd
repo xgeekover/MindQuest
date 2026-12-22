@@ -12,6 +12,8 @@ extends RegionBase
 ##   멀리 보고 눌러 가기, 순간이동 문, 날기. 캐릭터는 칸 격자 모터로 걷는다(LandPlayer).
 
 signal build_state_changed
+## X7: 잠깐 떴다 사라지는 알림(kind: warn 경고 · info 알림). 블록 짓기 패널 안 글 대신 화면 아래에 뜬다.
+signal build_notice(text: String, kind: String)
 
 const ORIGIN := Vector3(1000, 0, 0)
 const HALF := HomeRules.GRID * HomeRules.CELL * 0.5
@@ -24,6 +26,11 @@ const PIC_SIZE := Vector2i(144, 104)
 const REACH := 5.0
 const EYE_Y := 1.5
 const TOO_FAR_TEXT := "너무 멀어요. 가까이 가거나 설정에서 '멀리 짓기'를 켜요."
+## X7(Joon 2026-12-20): 앞에 놓을 높이. null = 자동(발 아래부터 빈 칸), 아니면 발 기준 칸 높이.
+const LEVELS := [-1, 0, 1, 2]
+const LEVEL_NAMES := {-1: "발 아래", 0: "발 높이", 1: "머리 높이", 2: "머리 위"}
+## 오른쪽 누르기를 이만큼(화면 px) 넘게 끌면 둘러보기로 보고 빼지 않는다(뒤에서·내 눈으로 보기)
+const RIGHT_DRAG_PX := 8.0
 
 var player: PlayerController
 var rig: CameraRig
@@ -67,6 +74,13 @@ var _front_ghost: MeshInstance3D   # X2: 키로 놓거나 팔 앞 칸 표시
 var _front_ghost_mat: StandardMaterial3D
 var _held: MeshInstance3D           # X2: 블록 짓기 중 손에 든 블록
 var _held_id := ""
+var place_level = null          # X7: 앞에 놓을 높이(null = 자동)
+var _right_press = null         # X7: 오른쪽 누른 화면 자리
+var _dig_ghost: MeshInstance3D  # X7: 오른쪽 누르면 뺄 블록 표시
+var _right_moved := 0.0         # X7: 오른쪽 누른 뒤 움직인 거리(둘러보기면 빼지 않음)
+var _last_mouse = null          # X7: 마지막으로 가리킨 화면 자리(표시를 다시 맞춘다)
+var _hover_left := 0.0
+var see: SeeThrough             # X6: 가린 벽 반투명·흐린 윤곽
 var _fly_announced := false   # [{quad: MeshInstance3D, textures: Array, fps: float, t: float, i: int}]
 
 
@@ -117,6 +131,8 @@ func _ready() -> void:
 	player.rig = rig
 	view.focus(player.position)
 	view.rebuild_now()
+	see = SeeThrough.new().setup(view, player, rig)
+	add_child(see)
 	_portal_root = Node3D.new()
 	_portal_root.name = "Portals"
 	add_child(_portal_root)
@@ -143,6 +159,19 @@ func _ready() -> void:
 	_front_ghost.visible = false
 	_front_ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_front_ghost)
+	var dgm := StandardMaterial3D.new()
+	dgm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	dgm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	dgm.albedo_color = Color(0.95, 0.5, 0.2, 0.2)   # 연한 주황: 오른쪽 누르면 빠질 블록
+	_dig_ghost = MeshInstance3D.new()
+	_dig_ghost.name = "DigGhost"
+	var dgb := BoxMesh.new()
+	dgb.size = Vector3(1.07, 1.07, 1.07)
+	_dig_ghost.mesh = dgb
+	_dig_ghost.material_override = dgm
+	_dig_ghost.visible = false
+	_dig_ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_dig_ghost)
 	session.changed.connect(_on_land_changed)
 	EventBus.saving.connect(_flush_land)
 	EventBus.settings_changed.connect(func(): if rig: rig.set_mode(Settings.camera_mode))
@@ -334,7 +363,11 @@ func set_tool(t: String) -> void:
 		"place": message = "%s: 놓을 곳을 누르세요." % _block_name(block_id)
 		"dig": message = "파거나 부술 블록을 누르세요. 블록은 가방으로 돌아와요."
 		"paint": message = "칠할 블록을 누르세요. %s으로 바뀌어요." % _block_name(block_id)
+	if t != "place":
+		build_notice.emit(message, "info")   # X7: 패널 안 글 대신
 	_update_block_ghost(null)
+	if _dig_ghost:
+		_dig_ghost.visible = false
 	build_state_changed.emit()
 
 
@@ -345,15 +378,25 @@ func enter_block_mode() -> void:
 	rig.set_far_view(false)
 	block_mode = true
 	player.click_walk = false
+	player.set_grid_mode(true)   # X5: 여덟 방향 보기·짧게 눌러 돌기·칸 가운데 서기
+	player.edge_guard = true     # X7: 가장자리에서 떨어지지 않기
+	player.stop_walking()
 	set_tool("place")
+	build_notice.emit("마우스 왼쪽 누르기는 놓기, 오른쪽 누르기는 빼기예요. 끌면 한 번에 채워요.", "info")   # X7
 	_update_held()
 
 
 func exit_block_mode() -> void:
 	block_mode = false
 	player.click_walk = true
+	player.set_grid_mode(false)
+	player.edge_guard = false
+	place_level = null   # X7: 다음에 켜면 다시 자동
 	_block_ghost.visible = false
 	_front_ghost.visible = false
+	_dig_ghost.visible = false
+	_right_press = null
+	_last_mouse = null
 	_update_held()
 	_press_target = null
 	message = ""
@@ -364,9 +407,10 @@ func undo_block() -> void:
 	if session.undo(_player_cells()):
 		Audio.play_sfx("click")
 		message = "바로 전으로 되돌렸어요."
+		build_notice.emit(message, "info")
 		_unstick_player()
 	else:
-		message = LandSession.reason_text(session.undo_reason)
+		_warn(LandSession.reason_text(session.undo_reason))
 	build_state_changed.emit()
 
 
@@ -412,6 +456,7 @@ func ray_at(screen_pos: Vector2) -> Dictionary:
 	var cam := rig.camera
 	var from := to_local(cam.project_ray_origin(screen_pos))
 	var dir := global_transform.basis.inverse() * cam.project_ray_normal(screen_pos)
+	from = rig.ray_start(from, dir, eye_pos())   # X9: 뒤에서 보기로 잡았으면 눈에서 쏜다
 	return VoxelRay.cast(session.land, from, dir, 220.0, cut_level if cut_level >= 0 else LandTerrain.MAX_Y, true)
 
 
@@ -462,8 +507,9 @@ func fill_blocks(a: Vector3i, b: Vector3i) -> Dictionary:
 	if int(r.get("placed", 0)) > 0:
 		Audio.play_sfx("pop")
 		message = "%d칸을 채웠어요. 남은 %s %d개" % [int(r["placed"]), _block_name(block_id), session.build.count(block_id)]
+		build_notice.emit(message, "info")
 	else:
-		message = LandSession.reason_text(String(r.get("reason", "")))
+		_warn(LandSession.reason_text(String(r.get("reason", ""))))
 		Audio.play_sfx("wrong")
 	_unstick_player()
 	build_state_changed.emit()
@@ -488,8 +534,82 @@ func _after_act(r: Dictionary) -> void:
 		else:
 			message = "칠했어요."
 	else:
-		message = LandSession.reason_text(String(r.get("reason", "")))
+		_warn(LandSession.reason_text(String(r.get("reason", ""))))
 		Audio.play_sfx("wrong")
+	build_state_changed.emit()
+
+
+## X7: 경고를 잠깐 뜨는 알림으로(글은 message에도 남는다)
+func _warn(text: String) -> void:
+	message = text
+	if text != "":
+		build_notice.emit(text, "warn")
+
+
+## X7: 오른쪽 누르기 = 그 블록 빼기(도구와 상관없이). 결과 사전.
+func dig_at(c: Vector3i) -> Dictionary:
+	if not in_reach(c):
+		_too_far()
+		return {"ok": false, "reason": "far"}
+	var keep := tool
+	tool = "dig"
+	var r := act_block(c)
+	tool = keep
+	if r.get("ok", false):
+		player.reach()
+	_update_held()
+	return r
+
+
+## X7: 마우스가 가리키는 곳 표시(왼쪽 누르기 칸 + 오른쪽 누르기로 뺄 블록)
+func _hover(screen_pos: Vector2) -> void:
+	_last_mouse = screen_pos
+	var r := ray_at(screen_pos)
+	_update_block_ghost(block_target(r))
+	_update_dig_ghost(r)
+
+
+func _update_dig_ghost(r: Dictionary) -> void:
+	if not block_mode or tool != "place" or photo_busy or not r.get("hit", false):
+		_dig_ghost.visible = false
+		return
+	var c: Vector3i = r["cell"]
+	if session.land.types.liquid[int(r["block"])] == 1:
+		_dig_ghost.visible = false
+		return
+	_dig_ghost.position = Vector3(c) + Vector3(0.5, 0.5, 0.5)
+	_dig_ghost.visible = in_reach(c)
+
+
+# ---- X7: 앞에 놓을 높이
+
+func level_text() -> String:
+	return "자동" if place_level == null else String(LEVEL_NAMES[int(place_level)])
+
+
+## 높이 올리기: 자동이면 머리 높이부터
+func level_up() -> void:
+	place_level = 1 if place_level == null else mini(int(LEVELS[-1]), int(place_level) + 1)
+	_level_changed()
+
+
+## 높이 내리기: 자동이면 발 아래부터(구덩이 위 다리 놓기)
+func level_down() -> void:
+	place_level = -1 if place_level == null else maxi(int(LEVELS[0]), int(place_level) - 1)
+	_level_changed()
+
+
+func level_auto() -> void:
+	place_level = null
+	_level_changed()
+
+
+func _level_changed() -> void:
+	if not block_mode:
+		enter_block_mode()
+	message = "앞에 놓을 높이: " + level_text()
+	build_notice.emit(message, "info")
+	Audio.play_sfx("click")
 	build_state_changed.emit()
 
 
@@ -535,22 +655,21 @@ func box_in_reach(a: Vector3i, b: Vector3i) -> bool:
 
 
 func _too_far() -> void:
-	message = TOO_FAR_TEXT
+	_warn(TOO_FAR_TEXT)
 	Audio.play_sfx("wrong")
 	build_state_changed.emit()
 
 
 ## 캐릭터가 보는 방향(동서남북 넷 중 하나). 내 눈으로 보기에서는 카메라가 보는 쪽.
+## X5: 여덟 방향(대각선 포함). 비스듬한 화면에서 W는 칸의 대각선이라, 네 방향으로 고르면
+## 앞 칸이 캐릭터가 보는 쪽의 왼쪽·오른쪽으로 어긋났다(Joon 2026-12-20 Windows 사진).
 func facing_dir() -> Vector3i:
-	var f: Vector3
+	var d: Vector2i
 	if rig != null and rig.current_mode() == "first":
-		f = -rig.global_transform.basis.z
+		d = LandPlayer.snap8(-rig.global_transform.basis.z)
 	else:
-		var ry := player.rotation.y
-		f = Vector3(sin(ry), 0, cos(ry))
-	if absf(f.x) >= absf(f.z):
-		return Vector3i(1 if f.x >= 0.0 else -1, 0, 0)
-	return Vector3i(0, 0, 1 if f.z >= 0.0 else -1)
+		d = player.current_face()
+	return Vector3i(d.x, 0, d.y)
 
 
 ## 위층 가리기로 숨긴 칸인가(키로도 만지지 않는다)
@@ -567,7 +686,7 @@ func _empty_at(c: Vector3i) -> bool:
 func front_place_target():
 	var base: Vector3i = player.cell() + facing_dir()
 	var mine := _player_cells()
-	for dy in [-1, 0, 1, 2]:
+	for dy in (LEVELS if place_level == null else [int(place_level)]):
 		var c: Vector3i = base + Vector3i(0, dy, 0)
 		if _hidden_cell(c):
 			continue
@@ -579,7 +698,7 @@ func front_place_target():
 ## 앞에서 팔 칸: 머리 높이 → 발 높이 → 발 아래 순서로 처음 블록이 있는 칸. 없으면 null.
 func front_dig_target():
 	var base: Vector3i = player.cell() + facing_dir()
-	for dy in [1, 0, -1]:
+	for dy in ([1, 0, -1] if place_level == null else [int(place_level)]):
 		var c: Vector3i = base + Vector3i(0, dy, 0)
 		if _hidden_cell(c):
 			continue
@@ -593,13 +712,16 @@ func place_front() -> Dictionary:
 	if not block_mode:
 		enter_block_mode()
 	if bag_ids().is_empty():
-		message = "가방에 블록이 없어요. 땅을 파거나 블록 가게에서 구해 보세요."
+		_warn("가방에 블록이 없어요. 땅을 파거나 블록 가게에서 구해 보세요.")
 		Audio.play_sfx("wrong")
 		build_state_changed.emit()
 		return {"ok": false, "reason": "bag"}
 	var t = front_place_target()
 	if t == null:
-		message = "앞이 꽉 막혔어요. 다른 쪽을 보거나 점프해서 쌓아요."
+		if place_level == null:
+			_warn("앞이 꽉 막혔어요. 다른 쪽을 보거나 점프해서 쌓아요.")
+		else:
+			_warn("앞 %s 칸에는 놓을 수 없어요. 높이를 바꿔 보세요." % level_text())
 		Audio.play_sfx("wrong")
 		build_state_changed.emit()
 		return {"ok": false, "reason": "blocked"}
@@ -607,6 +729,8 @@ func place_front() -> Dictionary:
 	tool = "place"
 	var r := act_block(t)
 	tool = keep
+	if r.get("ok", false):
+		player.reach()
 	_update_held()
 	return r
 
@@ -617,7 +741,7 @@ func dig_front() -> Dictionary:
 		enter_block_mode()
 	var t = front_dig_target()
 	if t == null:
-		message = "앞에 팔 블록이 없어요."
+		_warn("앞에 팔 블록이 없어요." if place_level == null else "앞 %s에 팔 블록이 없어요." % level_text())
 		Audio.play_sfx("wrong")
 		build_state_changed.emit()
 		return {"ok": false, "reason": "empty"}
@@ -625,6 +749,8 @@ func dig_front() -> Dictionary:
 	tool = "dig"
 	var r := act_block(t)
 	tool = keep
+	if r.get("ok", false):
+		player.reach()
 	_update_held()
 	return r
 
@@ -635,7 +761,7 @@ func cycle_block(step: int) -> void:
 		enter_block_mode()
 	var ids := bag_ids()
 	if ids.is_empty():
-		message = "가방에 블록이 없어요."
+		_warn("가방에 블록이 없어요.")
 		build_state_changed.emit()
 		return
 	var i := ids.find(block_id)
@@ -675,6 +801,12 @@ func handle_key(event: InputEvent) -> bool:
 		return true
 	if build_mode:
 		return false   # 집 꾸미기 중에는 멀리 보기·날기 버튼이 없으니 키도 쓰지 않는다(X2 리뷰)
+	if event.is_action_pressed("key_level_up"):   # X7: 집 꾸미기 중에는 쓰지 않는다
+		level_up()
+		return true
+	if event.is_action_pressed("key_level_down"):
+		level_down()
+		return true
 	if event.is_action_pressed("key_far_view"):
 		toggle_far_view()
 		return true
@@ -682,10 +814,10 @@ func handle_key(event: InputEvent) -> bool:
 		if player.is_flying() or can_fly():
 			toggle_fly()
 		elif session.read_only:
-			message = LandSession.reason_text("read_only")
+			_warn(LandSession.reason_text("read_only"))
 			build_state_changed.emit()
 		else:
-			message = "날기 시간이 없어요. 블록 가게에서 날기 시간을 살 수 있어요."
+			_warn("날기 시간이 없어요. 블록 가게에서 날기 시간을 살 수 있어요.")
 			build_state_changed.emit()
 		return true
 	return false
@@ -712,6 +844,8 @@ func _update_held() -> void:
 		_held.queue_free()
 	_held = null
 	_held_id = want
+	if player != null:
+		player.carrying = want != ""
 	if want == "" or player == null:
 		return
 	var av := player.avatar_node()
@@ -784,6 +918,9 @@ func take_photo() -> void:
 		return
 	photo_busy = true
 	_photo_hidden = _hide_for_photo()
+	if see:   # X6: 사진에는 벽 구멍·흐린 윤곽을 넣지 않는다
+		see.paused = true
+		see.update(0.0)
 	var img: Image = null
 	if DisplayServer.get_name() != "headless":   # 그림을 그리지 않는 시험 실행에서는 찍을 화면이 없다
 		# 숨긴 뒤 한 장을 다 그릴 때까지 두 프레임 기다린다(창이 내려가 그리지 않아도 멈추지 않게 프레임 수로)
@@ -819,7 +956,7 @@ func _hide_for_photo() -> Array:
 		if l.visible:
 			l.visible = false
 			out.append(l)
-	for m in [_ghost, _sel, _block_ghost, _front_ghost]:
+	for m in [_ghost, _sel, _block_ghost, _front_ghost, _dig_ghost]:
 		if m != null and m.visible:
 			m.visible = false
 			out.append(m)
@@ -832,6 +969,8 @@ func _show_after_photo() -> void:
 			n.visible = true
 	_photo_hidden = []
 	photo_busy = false
+	if see:
+		see.paused = false
 
 
 func can_fly() -> bool:
@@ -845,6 +984,8 @@ func toggle_fly() -> void:
 	elif can_fly():
 		player.set_flying(true)
 		message = "날고 있어요. 위로·아래로 버튼으로 높이를 바꿔요."
+	if block_mode:
+		build_notice.emit(message, "info")
 	build_state_changed.emit()
 
 
@@ -902,17 +1043,28 @@ func _physics_process(delta: float) -> void:
 	if session.tick(delta) > 0:
 		_unstick_player()
 		message = "묘목이 나무로 자랐어요!"
+		if block_mode:
+			build_notice.emit(message, "info")
 		build_state_changed.emit()
 	if player.is_flying():
 		if not session.use_fly(delta):
 			player.set_flying(false)
-			message = "날기 시간이 다 됐어요."
+			_warn("날기 시간이 다 됐어요.")
 			build_state_changed.emit()
 	if session.save_due() and Game.has_profile():
 		Game.save_now()   # EventBus.saving → 땅 파일도 함께
 	view.focus(player.position)
 	_update_front_ghost()
 	_update_held()
+	# X9: 마우스를 잡아 둘러보는 중이면 시점이 늘 바뀌니 조준점 표시를 매 걸음 맞춘다
+	if block_mode and rig != null and rig.captured and not photo_busy:
+		_hover(rig.aim(Vector2.ZERO))
+	# X7: 키로 놓거나 걸어서 손 닿는 범위가 바뀌어도 마우스 표시를 맞춘다(0.2초마다)
+	elif block_mode and _last_mouse != null and not photo_busy:
+		_hover_left -= delta
+		if _hover_left <= 0.0:
+			_hover_left = 0.2
+			_hover(_last_mouse)
 
 
 # ================================================================ 가구 그리기
@@ -1292,10 +1444,48 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if block_mode:
+		# X9: 마우스를 잡아 둘러보는 중이면 화면 가운데(조준점)를 가리킨 곳으로 쓴다
+		var at: Vector2 = rig.aim(event.position) if "position" in event else Vector2.ZERO
+		if rig.captured and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
+			# 잡은 동안 오른쪽 누르기는 끌기(둘러보기)가 아니라 바로 빼기
+			if event.pressed:
+				var rr := ray_at(at)
+				if rr["hit"] and not session.land.types.liquid[int(rr["block"])] == 1:
+					dig_at(rr["cell"])
+				_hover(at)
+			get_viewport().set_input_as_handled()
+			return
 		if event is InputEventMouseMotion:
-			_update_block_ghost(block_target(ray_at(event.position)))
+			if _right_press != null:
+				_right_moved += (event.relative as Vector2).length()
+			_hover(at)
+		elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
+			# X7(Joon 2026-12-20): 가리킨 블록을 오른쪽 누르기로 뺀다. 끌면(뒤에서 보기 둘러보기) 빼지 않는다.
+			if event.pressed:
+				_right_press = event.position
+				_right_moved = 0.0
+			else:
+				if _right_press != null and _right_moved <= RIGHT_DRAG_PX and (event.position as Vector2).distance_to(_right_press) <= RIGHT_DRAG_PX:
+					var r := ray_at(event.position)
+					if r["hit"] and not session.land.types.liquid[int(r["block"])] == 1:
+						dig_at(r["cell"])
+				_right_press = null
+				_hover(event.position)
+			get_viewport().set_input_as_handled()
+		elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and rig.captured:
+			# X9: 잡은 동안에는 누르는 순간 조준점에 하나(누른 채 시점이 돌아 끌어 채우기가 되지 않게)
+			if event.pressed:
+				var tgc = block_target(ray_at(at))
+				if tgc != null:
+					if in_reach(tgc):
+						act_block(tgc)
+					else:
+						_too_far()
+				_hover(at)
+			_press_target = null
+			get_viewport().set_input_as_handled()
 		elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-			var tg = block_target(ray_at(event.position))
+			var tg = block_target(ray_at(at))
 			if event.pressed:
 				_press_target = tg
 			else:
@@ -1310,18 +1500,18 @@ func _unhandled_input(event: InputEvent) -> void:
 					else:
 						_too_far()
 				_press_target = null
-				_update_block_ghost(block_target(ray_at(event.position)))
+				_hover(at)
 			get_viewport().set_input_as_handled()
 		return
 	if not build_mode:
 		return
 	if event is InputEventMouseMotion:
-		var c := _cell_under(event.position)
+		var c := _cell_under(rig.aim(event.position))
 		if c != hover_cell:
 			hover_cell = c
 			_update_ghost()
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		var c := _cell_under(event.position)
+		var c := _cell_under(rig.aim(event.position))
 		hover_cell = c
 		click_cell(c)
 		get_viewport().set_input_as_handled()
