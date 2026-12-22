@@ -142,6 +142,9 @@ func _build_result() -> void:
 	v.add_child(pr)
 	# Q1: 내 답과 정답을 나란히
 	v.add_child(AnswerCompare.make(q, r.get("given"), ok, String(r.get("answer_text", ""))))
+	var why := AnswerCompare.why_wrong_label(q, r.get("given"), ok)
+	if why != null:
+		v.add_child(why)
 	if String(r.get("explanation", "")) != "":
 		var ex := UiTheme.label("해설: %s" % r["explanation"], 0, "ink")
 		ex.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

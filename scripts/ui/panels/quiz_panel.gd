@@ -158,6 +158,9 @@ func _build_feedback() -> void:
 	v.add_child(p)
 	# Q1: 내 답과 정답을 나란히(보기 카드를 다시 그림)
 	v.add_child(AnswerCompare.make(q, r.get("given"), ok, String(r.get("answer_text", ""))))
+	var why := AnswerCompare.why_wrong_label(q, r.get("given"), ok)
+	if why != null:
+		v.add_child(why)
 	if String(r.get("explanation", "")) != "":
 		var ex := UiTheme.label("해설: %s" % r["explanation"], 2, "ink")
 		ex.name = "Explanation"
