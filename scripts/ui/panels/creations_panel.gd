@@ -5,6 +5,7 @@ extends ModalPanel
 ## - 내 집 전시 가구에서 열면(pick_key) 그 가구에 걸 작품을 고른다.
 ## - 파일이 망가진 작품은 "열 수 없는 작품"으로 보이고, 지우기만 할 수 있다. 나머지는 그대로 열린다.
 ## - 밖으로 내보내기(PC에 그림 파일 저장)는 없다(OD-07 기본안 A).
+## - X8: '블록 친구' 칸. "같이 다니기"로 따라다닐 친구 한 명을 고른다(바꾸기는 여기서만, Joon 2026-12-20). 마을에는 걸지 않는다.
 ## - W6: '사진' 칸(kind = "photo")에 내 땅에서 찍은 사진을 24장까지 둔다. 보기·지우기(두 번 확인)만 한다(마을에 걸지 않음).
 
 var host: Node
@@ -57,10 +58,16 @@ func _build() -> void:
 	var items := Studio.list(kind)
 	if items.is_empty():
 		var e := UiTheme.label("아직 %s 없어요. %s에서 만든 뒤 '보관함에 저장'을 눌러 보세요." % [
-				{"paint": "그림이", "music": "노래가", "flipbook": "플립북이"}[kind], _where(kind)], 0, "ink_soft")
+				{"paint": "그림이", "music": "노래가", "flipbook": "플립북이", "figure": "블록 친구가"}[kind], _where(kind)], 0, "ink_soft")
 		e.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		body.add_child(e)
 		return
+	if kind == "figure":
+		var cid := Studio.companion_id()
+		var who := UiTheme.label("같이 다니는 친구: %s" % (Studio.title_of(Studio.entry(cid)) if cid != "" else "없음(혼자 다녀요)")
+				+ " · 한 번에 한 명만 같이 다닐 수 있어요.", -2, "ink_soft", "bold")
+		who.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		body.add_child(who)
 	var grid := GridContainer.new()
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 10)
@@ -138,7 +145,8 @@ func _delete_photo(id: String) -> void:
 
 
 static func _where(k: String) -> String:
-	return {"paint": "창작 공방의 그림판", "music": "창작 공방의 작곡 패드", "flipbook": "창작 공방의 플립북 만들기"}.get(k, "창작 공방")
+	return {"paint": "창작 공방의 그림판", "music": "창작 공방의 작곡 패드", "flipbook": "창작 공방의 플립북 만들기",
+			"figure": "창작 공방의 블록 친구 만들기"}.get(k, "창작 공방")
 
 
 func _card(e: Dictionary) -> Control:
@@ -201,13 +209,32 @@ func _card(e: Dictionary) -> Control:
 	row1.add_child(ren)
 	var row2 := UiTheme.hbox(6)
 	v.add_child(row2)
-	if kind != "music":
+	if kind == "figure":
+		var with_me := Studio.companion_id() == id
+		var go := UiTheme.ghost_button("혼자 다니기" if with_me else "같이 다니기", _toggle_companion.bind(id), -4)
+		go.name = "Companion"
+		go.disabled = Game.read_only or (broken and not with_me)
+		row2.add_child(go)
+		if with_me:
+			v.add_child(UiTheme.label("지금 같이 다니는 중", -4, "success", "bold"))
+	elif kind != "music":
 		var hung := Studio.in_gallery(id)
 		var hang := UiTheme.ghost_button("마을에서 내리기" if hung else "마을에 걸기", _toggle_gallery.bind(id), -4)
 		hang.disabled = not hung and (broken or Studio.gallery_ids().size() >= StudioSlice.GALLERY_MAX)
 		row2.add_child(hang)
 	row2.add_child(UiTheme.ghost_button("지우기", _ask_delete.bind(id), -4))
 	return card
+
+
+## X8: 같이 다닐 블록 친구 고르기·그만두기. 다른 친구가 같이 다니고 있었으면 바뀐다(한 명만).
+func _toggle_companion(id: String) -> void:
+	var stop := Studio.companion_id() == id
+	var t := Studio.title_of(Studio.entry(id))
+	if Studio.set_companion("" if stop else id):
+		_msg = "이제 혼자 다녀요." if stop else "%s 같이 다녀요!" % Josa.i(t)
+	else:
+		_msg = "지금은 바꿀 수 없어요."
+	rebuild()
 
 
 func _set_kind(k: String) -> void:

@@ -219,19 +219,20 @@ func test_08_full_home_save_size_and_slot_delete() -> void:
 	eq(Studio.home_cells().size(), 144 + 40, "바닥 144 + 물건 40")
 	for k in CreationCodec.KINDS:
 		for i in Studio.PER_KIND_MAX:
-			var doc: Dictionary = {"paint": _paint(3), "music": _music(), "flipbook": _flip()}[k]
+			var doc: Dictionary = {"paint": _paint(3), "music": _music(), "flipbook": _flip(),
+					"figure": FigureData.to_doc(FigureData.template("robot"))}[k]
 			ok(Studio.save_creation(k, doc, "작품 제목 %d" % i)["ok"], "%s %d 저장" % [k, i])
-	eq(Studio.list().size(), 36, "작품 36개")
+	eq(Studio.list().size(), 12 * CreationCodec.KINDS.size(), "작품 종류마다 12개(X8: 블록 친구 포함 48개)")
 	ok(Game.save_now())
 	var f := FileAccess.open(Game.repository.path_for(2), FileAccess.READ)
 	var bytes := f.get_length()
 	f.close()
-	print("    메인 세이브(바닥 144 + 물건 40 + 작품 36): %d바이트" % bytes)
+	print("    메인 세이브(바닥 144 + 물건 40 + 작품 %d): %d바이트" % [Studio.list().size(), bytes])
 	ok(bytes <= 300 * 1024, "메인 세이브 %d바이트 ≤ 300KB" % bytes)
 	var store: CreationStore = Game.repository.creation_store()
-	eq(store.list_ids(2).size(), 36, "작품 파일 36개는 따로")
+	eq(store.list_ids(2).size(), 12 * CreationCodec.KINDS.size(), "작품 파일은 따로")
 	var slots: Array = Game.repository.list_slots()
-	eq(int(slots[1].get("creations", -1)), 36, "슬롯 목록에 작품 수")
+	eq(int(slots[1].get("creations", -1)), 12 * CreationCodec.KINDS.size(), "슬롯 목록에 작품 수")
 	Game.unload()
 	Game.repository.delete_slot(2)
 	ok(not DirAccess.dir_exists_absolute(store.dir_for(2)), "슬롯 지우기 = 작품 폴더도 지움")

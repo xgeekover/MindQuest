@@ -5,6 +5,7 @@ extends StateSlice
 ## - counters: {kind: 지금까지 저장한 수} 기본 제목("그림 3")과 id에 쓴다. 지워도 줄지 않는다.
 ## - home.cells: 내 집 배치(HomeRules 형식). 광장 장식 자리(decor)와 따로 저장한다(R-12).
 ## - gallery: 마을 작품 게시판에 건 작품 id(최대 3개).
+## - companion: 같이 다니는 블록 친구 작품 id(X8, 하나만). 없으면 "". 옛 세이브에는 없다.
 
 const GALLERY_MAX := 3
 
@@ -113,3 +114,17 @@ func gallery() -> Array:
 
 func set_gallery(ids: Array) -> void:
 	_studio()["gallery"] = ids.slice(0, GALLERY_MAX)
+
+
+## 같이 다니는 블록 친구 id(X8). 없거나 형식이 틀리면 "".
+func companion() -> String:
+	var v = _sec("studio").get("companion", "")
+	return String(v) if typeof(v) == TYPE_STRING else ""
+
+
+func set_companion(id: String) -> void:
+	var st := _studio()
+	if id == "":
+		st.erase("companion")
+	else:
+		st["companion"] = id

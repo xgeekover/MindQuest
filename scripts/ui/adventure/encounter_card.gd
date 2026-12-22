@@ -7,6 +7,8 @@ extends ModalPanel
 ## 닫기 버튼이 없다: 흐림이는 반짝이가 되거나(맞힘·문지기 도움) 지나가기로 끝난다. 틀려도 잃는 것은 없다(CP-11).
 
 signal resolved(enemy_id: String, status: String)
+## X8: 블록 친구 힌트를 썼다(섬이 구역마다 한 번으로 센다).
+signal friend_hint_used
 
 var enemy_id := ""
 var role := EncounterRules.NORMAL
@@ -15,6 +17,9 @@ var quiz: QuizCard
 var last: Dictionary = {}
 var _p: Dictionary = {}
 var _color := Color("#7a6fd6")
+## X8: 블록 친구 힌트 단추를 보일지(섬이 정한다: 친구가 있고, 설정이 켜져 있고, 이 구역에서 아직 안 썼을 때)
+var friend_hint_ok := false
+var friend_btn: Button
 
 
 func _init(id: String = "", role_: String = EncounterRules.NORMAL) -> void:
@@ -64,6 +69,38 @@ func _build_question() -> void:
 	quiz.setup(_p["q"], _color)
 	quiz.submitted.connect(_on_submitted)
 	body.add_child(quiz)
+	if friend_hint_ok and (quiz.wrong_choices_left().size() > 1 or quiz.hints_left() > 0) and quiz.hint_btn:
+		# 힌트 보기 옆에 둔다(문제 카드 높이가 늘지 않게)
+		friend_btn = UiTheme.ghost_button("친구 힌트 (이 구역 한 번)", use_friend_hint)
+		friend_btn.tooltip_text = "블록 친구가 틀린 보기를 지우거나 힌트를 열어 줘요. 힌트 하나를 쓴 것으로 세요."
+		var row := quiz.hint_btn.get_parent()
+		row.add_child(friend_btn)
+		row.move_child(friend_btn, quiz.hint_btn.get_index() + 1)
+
+
+## X8: 블록 친구 힌트. 보기 문제면 틀린 보기 하나를 지우고(남은 보기가 둘 이상일 때), 아니면 힌트 하나를 연다.
+## 힌트를 하나 쓴 것으로 센다. 썼으면 true.
+func use_friend_hint() -> bool:
+	if not friend_hint_ok or quiz == null or phase != "question":
+		return false
+	var wrong := quiz.wrong_choices_left()
+	var used := false
+	if wrong.size() > 1:
+		used = quiz.remove_choice(int(wrong[randi() % wrong.size()]))
+		if used:
+			quiz.extra_hints += 1    # 힌트 하나를 쓴 것으로 센다(힌트 목록 번호는 그대로)
+	elif quiz.hints_left() > 0:
+		quiz.show_hint()
+		used = true
+	if not used:
+		return false
+	friend_hint_ok = false
+	if friend_btn:
+		friend_btn.text = "친구가 도와줬어요"
+		friend_btn.disabled = true
+	Audio.play_sfx("pop")
+	friend_hint_used.emit()
+	return true
 
 
 func _on_submitted(answer, hints_shown: int, ms: int) -> void:

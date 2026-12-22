@@ -126,13 +126,13 @@ func test_01_key_defaults_and_no_menu_shortcuts() -> void:
 
 
 func test_02_set_swap_reserved_reset_save_load() -> void:
-	var r := Settings.set_key("key_place", KEY_G)
-	ok(r["ok"] and String(r["swapped"]) == "", "앞에 놓기 → G")
-	ok(_has_key("key_place", KEY_G) and not _has_key("key_place", KEY_F), "입력 지도도 G로 바뀜")
+	var r := Settings.set_key("key_place", KEY_H)
+	ok(r["ok"] and String(r["swapped"]) == "", "앞에 놓기 → H")
+	ok(_has_key("key_place", KEY_H) and not _has_key("key_place", KEY_F), "입력 지도도 H로 바뀜")
 	# 이미 쓰는 키를 고르면 서로 바꾼다
-	r = Settings.set_key("key_dig", KEY_G)
+	r = Settings.set_key("key_dig", KEY_H)
 	eq(String(r["swapped"]), "key_place", "겹치면 서로 바꿈")
-	eq(Settings.key_of("key_dig"), KEY_G)
+	eq(Settings.key_of("key_dig"), KEY_H)
 	eq(Settings.key_of("key_place"), KEY_R, "앞에 놓기는 파기의 옛 키로")
 	# 바꿀 수 없는 키
 	ok(not Settings.set_key("key_jump", KEY_ESCAPE)["ok"], "Esc는 못 씀")
@@ -150,14 +150,14 @@ func test_02_set_swap_reserved_reset_save_load() -> void:
 	Settings.far_build = false
 	Settings.load_settings()
 	Settings.apply_keys()
-	eq(Settings.key_of("key_dig"), KEY_G, "저장한 키를 다시 읽음")
+	eq(Settings.key_of("key_dig"), KEY_H, "저장한 키를 다시 읽음")
 	eq(Settings.key_of("move_left"), KEY_J)
 	ok(Settings.far_build, "멀리 짓기 저장")
 	# 겹친 키가 적힌 파일은 모두 처음대로
 	var cfg := ConfigFile.new()
 	cfg.load(Settings.config_path)
-	cfg.set_value("keys", "key_place", KEY_G)
-	cfg.set_value("keys", "key_dig", KEY_G)
+	cfg.set_value("keys", "key_place", KEY_H)
+	cfg.set_value("keys", "key_dig", KEY_H)
 	cfg.save(Settings.config_path)
 	Settings.load_settings()
 	Settings.apply_keys()
@@ -169,7 +169,7 @@ func test_02_set_swap_reserved_reset_save_load() -> void:
 	Settings.apply_keys()
 	eq(Settings.key_of("key_place"), KEY_F, "이상한 값 → 기본 키")
 	# 처음대로
-	Settings.set_key("key_place", KEY_G)
+	Settings.set_key("key_place", KEY_H)
 	Settings.reset_keys()
 	eq(Settings.key_of("key_place"), KEY_F)
 	ok(_has_key("adv_left", KEY_A), "처음대로: 모험 왼쪽 A")
@@ -199,10 +199,10 @@ func test_03_settings_panel_rebind() -> void:
 	sp.start_key_wait("key_place")
 	ok(sp.take_key(KEY_UP), "방향키는 받되")
 	eq(sp.waiting_action, "key_place", "못 쓰는 키면 계속 기다림")
-	ok(sp.take_key(KEY_G), "G를 누름")
+	ok(sp.take_key(KEY_H), "H를 누름")
 	await _frames(2)
-	eq(Settings.key_of("key_place"), KEY_G, "창에서 바꾼 키")
-	ok(_find_button(sp, "G") != null, "버튼 글자도 G")
+	eq(Settings.key_of("key_place"), KEY_H, "창에서 바꾼 키")
+	ok(_find_button(sp, "H") != null, "버튼 글자도 H")
 	sp.reset_keys()
 	await _frames(2)
 	eq(Settings.key_of("key_place"), KEY_F, "키를 처음대로 버튼")
@@ -326,13 +326,13 @@ func test_07_jump_key_and_buttons() -> void:
 	var b := _find_button(h.ui, "앞에 놓기")
 	eq(b.focus_mode, Control.FOCUS_NONE, "패널 버튼은 키보드 초점을 받지 않음(스페이스 바 겹침 막기)")
 	# 키를 바꾸면 버튼 글자도 바뀐다
-	Settings.set_key("key_place", KEY_G)
+	Settings.set_key("key_place", KEY_H)
 	h.ui.refresh()
-	ok(_find_button(h.ui, "앞에 놓기 (G)") != null, "버튼 글자가 새 키")
+	ok(_find_button(h.ui, "앞에 놓기 (H)") != null, "버튼 글자가 새 키")
 	var before := h.session.build.count(h.block_id)
 	ok(not h.handle_key(_key(KEY_F)), "옛 키 F는 이제 아무 일 없음")
-	ok(h.handle_key(_key(KEY_G)), "새 키 G로 놓기")
-	ok(h.session.build.count(h.block_id) < before or h.message != "", "G로 놓음")
+	ok(h.handle_key(_key(KEY_H)), "새 키 G로 놓기")
+	ok(h.session.build.count(h.block_id) < before or h.message != "", "H로 놓음")
 	Settings.reset_keys()
 	h.exit_block_mode()
 

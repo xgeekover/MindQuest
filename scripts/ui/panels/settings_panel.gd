@@ -79,7 +79,20 @@ func _build() -> void:
 		var mid := String(Settings.CAMERA_MODES[i])
 		cm.add_child(UiTheme.button(t, _set_camera_mode.bind(mid), -2) if Settings.camera_mode == mid else UiTheme.ghost_button(t, _set_camera_mode.bind(mid), -2))
 	content.add_child(cm)
-	content.add_child(UiTheme.label("뒤에서·내 눈으로 보기에서는 마우스 오른쪽 단추를 누른 채 끌면 둘러봐요.", -4, "ink_soft"))
+	content.add_child(_toggle("마우스로 바로 둘러보기 (뒤에서·내 눈으로 보기)", "mouse_look"))
+	var vk := Settings.key_of("key_view")
+	var look_help := "켜면 화면을 누른 뒤 마우스를 움직여 둘러보고, 가운데 + 표시가 가리킨 곳에 블록을 놓아요. Esc를 누르면 마우스가 풀려요. 끄면 오른쪽 단추를 누른 채 끌어 둘러봐요."
+	if vk != 0:
+		look_help += " 보기는 %s 키로도 바꿔요." % Settings.key_text(vk)
+	var lh := UiTheme.label(look_help, -4, "ink_soft")
+	lh.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(lh)
+	content.add_child(UiTheme.label("탐험", 2, "ink", "bold"))
+	content.add_child(_toggle("길 안내 화살표 (탐험 섬에서 갈 곳을 가끔 알려 줘요)", "guide_arrow"))
+	content.add_child(UiTheme.label("블록 친구 도움 (작품 보관함에서 고른 친구가 같이 다닐 때)", -2, "ink_soft", "bold"))
+	content.add_child(_toggle("빛 조각 줍기 (가까운 빛 조각을 친구가 주워 와요)", "friend_shards"))
+	content.add_child(_toggle("문제 힌트 (구역마다 한 번, 틀린 보기를 지우거나 힌트를 열어 줘요. 힌트 하나로 세요)", "friend_hint"))
+	content.add_child(_toggle("보스 방패 (피하기 때마다 안개 공 한 번을 막아 줘요)", "friend_shield"))
 	_build_land_keys(content)
 	if in_game and Game.has_profile():
 		content.add_child(UiTheme.label("학습", 2, "ink", "bold"))

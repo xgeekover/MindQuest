@@ -6,6 +6,11 @@ extends Node3D
 ##   iso = 비스듬한 위(기본), third = 캐릭터 뒤(원근), first = 캐릭터 눈(원근, 캐릭터 숨김).
 ##   원근 보기에서는 마우스 오른쪽 단추를 누른 채 끌면 둘러본다(화면 회전 버튼도 그대로). 확대 버튼은 거리를 바꾼다.
 ##   far_view(멀리 보기)는 잠시 위에서 아주 넓게 본다(눌러 바로 가기, OD-W03).
+## X9(Joon 2026-12-20 "마인크래프트의 사용자가 조작하는 것을 벤치마킹", "1번으로 진행"): 마우스로 바로 둘러보기.
+##   뒤에서·내 눈으로 보기에서 화면을 누르면 마우스가 잡히고(첫 누름은 잡기만), 마우스를 움직이면 버튼 없이 시점이 돈다.
+##   화면 가운데 조준점이 가리키는 곳에 놓기·빼기(지역이 aim()으로 가리킨 자리를 쓴다). Esc·창 열기·창 밖으로 나가기면 풀린다.
+##   설정 "마우스로 바로 둘러보기"(Settings.mouse_look, 기본 켬)를 끄면 예전처럼 오른쪽 단추를 누른 채 끈다.
+##   보기 바꾸기 키(처음 F5)로 위에서 → 뒤에서 → 내 눈으로를 돌아가며 바꾼다(설정에 저장).
 
 const PITCH_DEG := -35.0
 const DIST := 40.0
@@ -32,6 +37,15 @@ const FIRST_EYE := 1.55
 var third_dist := 7.0
 var look_pitch := -22.0       # 원근 보기 위아래(도)
 var _dragging := false
+## X9: 마우스를 잡아 둘러보는 중인가(실제 마우스 모양과 별개로 이 값으로 판단한다. 시험에서도 같은 값)
+var captured := false
+const LOOK_YAW := 0.22        # 마우스 1픽셀에 도는 각도(도)
+const LOOK_PITCH := 0.18
+const SHOULDER := 0.9         # 뒤에서 보기 카메라를 오른쪽으로 옮기는 거리
+var _hud: CanvasLayer
+var _cross: Control
+var _hint: Label
+var _hint_left := 0.0         # 잡은 뒤 안내 글을 보여 줄 남은 시간(초)
 
 
 func _ready() -> void:
@@ -43,18 +57,184 @@ func _ready() -> void:
 	add_child(camera)
 	camera.current = true
 	_apply(1.0)
+	_build_hud()
+	EventBus.ui_modal_changed.connect(func(open: bool): if open: release())
+	EventBus.settings_changed.connect(_refresh_hud)
+
+
+func _exit_tree() -> void:
+	if captured:
+		captured = false
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		release()
+
+
+# ---------------------------------------------------------------- X9 마우스로 둘러보기
+
+## 마우스로 바로 둘러보기를 쓸 수 있는 때: 보기 방식을 바꿀 수 있는 지역의 뒤에서·내 눈으로 보기, 설정이 켜져 있을 때
+func mouse_look_on() -> bool:
+	return allow_modes and Settings.mouse_look and current_mode() != "iso" and input_enabled and is_visible_in_tree()
+
+
+## 마우스를 잡는다(첫 누름). 잡았으면 true.
+func capture() -> bool:
+	if not mouse_look_on():
+		return false
+	captured = true
+	_dragging = false
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_refresh_hud()
+	return true
+
+
+func release() -> void:
+	if not captured:
+		return
+	captured = false
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_refresh_hud()
+
+
+## 지역이 쓸 "가리킨 화면 자리": 마우스를 잡았으면 화면 가운데(조준점), 아니면 마우스 자리.
+func aim(screen_pos: Vector2) -> Vector2:
+	if captured:
+		return get_viewport().get_visible_rect().size * 0.5
+	return screen_pos
+
+
+## 뒤에서 보기로 마우스를 잡았을 때 광선을 캐릭터 눈 쪽에서 시작한다(마인크래프트처럼 눈에서 쏘기).
+## 카메라와 캐릭터 사이 벽이나 등 뒤 블록을 건드리지 않게. from·dir·eye는 같은 좌표계.
+func ray_start(from: Vector3, dir: Vector3, eye: Vector3) -> Vector3:
+	if not captured or current_mode() != "third":
+		return from
+	var t0 := (eye - from).dot(dir.normalized())
+	return from + dir.normalized() * maxf(t0, 0.0)
+
+
+## 보기 바꾸기(위에서 → 뒤에서 → 내 눈으로). 설정에 저장한다.
+func cycle_mode() -> void:
+	if not allow_modes:
+		return
+	var modes: Array = Settings.CAMERA_MODES
+	var i := modes.find(Settings.camera_mode)
+	Settings.camera_mode = String(modes[(i + 1) % modes.size()])
+	set_mode(Settings.camera_mode)
+	Settings.save_settings()   # settings_changed도 보낸다(지역이 보기를 다시 맞춘다. 보스 마당은 내 눈으로 → 뒤에서)
+	var shown := mode if allow_modes else "iso"
+	var text := "보기: %s" % String(Settings.CAMERA_MODE_NAMES[maxi(0, modes.find(shown))])
+	if far_view:
+		text += " (멀리 보기를 그만두면 바뀌어요)"
+	EventBus.toast.emit(text, "info")
+
+
+func _build_hud() -> void:
+	_hud = CanvasLayer.new()
+	_hud.layer = 3
+	add_child(_hud)
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud.add_child(root)
+	_cross = Control.new()
+	_cross.name = "Crosshair"
+	_cross.anchor_left = 0.5
+	_cross.anchor_right = 0.5
+	_cross.anchor_top = 0.5
+	_cross.anchor_bottom = 0.5
+	_cross.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(_cross)
+	for r in [Rect2(-11, -2, 22, 4), Rect2(-2, -11, 4, 22)]:
+		var back := ColorRect.new()
+		back.color = Color(0, 0, 0, 0.55)
+		back.position = (r as Rect2).position - Vector2(1, 1)
+		back.size = (r as Rect2).size + Vector2(2, 2)
+		back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_cross.add_child(back)
+	for r in [Rect2(-10, -1, 20, 2), Rect2(-1, -10, 2, 20)]:
+		var line := ColorRect.new()
+		line.color = Color(1, 1, 1, 0.95)
+		line.position = (r as Rect2).position
+		line.size = (r as Rect2).size
+		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_cross.add_child(line)
+	_hint = Label.new()
+	_hint.name = "LookHint"
+	_hint.anchor_left = 0.5
+	_hint.anchor_right = 0.5
+	_hint.anchor_top = 1.0
+	_hint.anchor_bottom = 1.0
+	_hint.offset_top = -112    # 아래 메뉴 줄 바로 위(캐릭터·위쪽 목표 칸을 가리지 않게)
+	_hint.offset_bottom = -88
+	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hint.add_theme_font_override("font", UiTheme.font("bold"))
+	_hint.add_theme_font_size_override("font_size", maxi(14, UiTheme.body_size() - 4))
+	_hint.add_theme_color_override("font_color", Color.WHITE)
+	_hint.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	_hint.add_theme_constant_override("outline_size", 6)
+	root.add_child(_hint)
+	_refresh_hud()
+
+
+func _refresh_hud() -> void:
+	if _cross == null:
+		return
+	var on := mouse_look_on()
+	if not on and captured:
+		release()
+		return
+	_cross.visible = captured
+	if captured:
+		_hint_left = 5.0
+	_hint.visible = on
+	_hint.text = "마우스로 둘러보는 중 · Esc를 누르면 마우스가 풀려요" if captured else "화면을 누르면 마우스로 둘러봐요"
+
+
+func _input(event: InputEvent) -> void:
+	# X9: Esc는 다른 곳보다 먼저 받아 마우스만 푼다
+	if captured and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		release()
+		get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not input_enabled:
 		return
+	if allow_modes and event.is_action_pressed("key_view"):
+		cycle_mode()
+		get_viewport().set_input_as_handled()
+		return
+	# X9: 마우스로 바로 둘러보기
+	if mouse_look_on():
+		# 터치를 흉내 낸 누르기는 잡지 않는다(Esc를 누를 수 없는 터치 화면에서 갇히지 않게)
+		if not captured and event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT] \
+				and event.device != InputEvent.DEVICE_ID_EMULATION:
+			capture()   # 첫 누름은 잡기만 한다(블록을 놓지 않음)
+			get_viewport().set_input_as_handled()
+			return
+		if captured and event is InputEventMouseMotion:
+			# 화면 늘리기 배율과 상관없이 같은 손 움직임에 같은 만큼 돌게 화면 픽셀 기준
+			var rel: Vector2 = event.screen_relative if event.screen_relative != Vector2.ZERO else event.relative
+			yaw_deg = wrapf(yaw_deg - rel.x * LOOK_YAW, -180.0, 180.0)
+			_yaw_current = yaw_deg
+			tilt_by(-rel.y * LOOK_PITCH)
+			return
+	elif captured:
+		release()
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			zoom_by(-1.5)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			zoom_by(1.5)
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
-		_dragging = event.pressed and current_mode() != "iso"
+		_dragging = event.pressed and current_mode() != "iso" and not captured
 	elif event is InputEventMouseMotion and _dragging:
 		yaw_deg = wrapf(yaw_deg - event.relative.x * 0.3, -180.0, 180.0)
 		_yaw_current = yaw_deg
@@ -69,9 +249,12 @@ func current_mode() -> String:
 
 
 func set_mode(m: String) -> void:
-	mode = m if m in ["iso", "third", "first"] else "iso"
-	look_pitch = -10.0 if mode == "first" else -22.0
+	var nm := m if m in ["iso", "third", "first"] else "iso"
+	if nm != mode:
+		look_pitch = -10.0 if nm == "first" else -22.0
+	mode = nm
 	_apply(1.0)
+	_refresh_hud()
 
 
 ## 원근 보기에서 위아래로 기울이기(도)
@@ -82,6 +265,7 @@ func tilt_by(deg: float) -> void:
 func set_far_view(on: bool) -> void:
 	far_view = on
 	_apply(1.0)
+	_refresh_hud()
 
 
 func rotate_by(deg: float) -> void:
@@ -101,6 +285,10 @@ func yaw_radians() -> float:
 
 
 func _process(delta: float) -> void:
+	if captured and _hint and _hint.visible:
+		_hint_left -= delta
+		if _hint_left <= 0.0:
+			_hint.visible = false   # 잡은 뒤 안내는 5초만
 	var k := 1.0 if Settings.reduce_motion else clampf(delta * 6.0, 0.0, 1.0)
 	_apply(k)
 
@@ -135,5 +323,6 @@ func _apply(k: float) -> void:
 		camera.rotation = Vector3(lp, 0, 0)
 	else:
 		var head := Vector3(0, 1.4, 0)
-		camera.position = head + Vector3(0, -sin(lp) * third_dist, cos(lp) * third_dist)
+		# X9: 어깨 너머(오른쪽으로 조금)에서 본다. 가운데 조준점이 캐릭터 머리에 가리지 않고 앞 땅을 가리킨다.
+		camera.position = head + Vector3(SHOULDER, -sin(lp) * third_dist, cos(lp) * third_dist)
 		camera.rotation = Vector3(lp, 0, 0)

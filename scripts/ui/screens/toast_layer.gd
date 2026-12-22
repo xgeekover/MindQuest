@@ -58,7 +58,7 @@ static func inset_for_region(rid: String) -> float:
 	if rid.begins_with("isl_"):
 		return 250.0
 	if rid == "home":
-		return 318.0   # HomeUi 패널 너비 306 + 여백
+		return 384.0   # HomeUi 패널 너비(블록 짓기 중 372) + 여백(X7)
 	return 0.0
 
 

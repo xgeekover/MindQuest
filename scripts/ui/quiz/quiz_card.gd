@@ -20,6 +20,7 @@ var color := Color("#3B6FE0")
 var answer = null
 var hints_shown := 0               # 카드에서 연 힌트 수(처음부터 열어 둔 것 포함)
 var hints_pressed := 0             # 그중 아이가 직접 누른 수
+var extra_hints := 0               # X8: 힌트 목록 밖에서 받은 도움(블록 친구가 보기 지우기). 채점에만 더한다.
 var started_ms := 0
 var choice_buttons: Array[Button] = []
 var submit_btn: Button
@@ -154,7 +155,7 @@ func submit() -> void:
 		return
 	_done = true
 	submit_btn.disabled = true
-	submitted.emit(answer, hints_shown, Time.get_ticks_msec() - started_ms)
+	submitted.emit(answer, hints_shown + extra_hints, Time.get_ticks_msec() - started_ms)
 
 
 func _on_text_submitted(_t: String) -> void:
@@ -180,6 +181,37 @@ func _build_choice(area: VBoxContainer) -> void:
 			b.disabled = true
 		grid.add_child(b)
 		choice_buttons.append(b)
+
+
+## X8: 보기 하나를 지운다(블록 친구 힌트). 고른 보기였으면 고르기를 푼다. 지웠으면 true.
+func remove_choice(i: int, why: String = "친구가 지웠어요") -> bool:
+	if i < 0 or i >= choice_buttons.size() or choice_buttons[i].disabled:
+		return false
+	var b := choice_buttons[i]
+	b.text = "%d. (%s)" % [i + 1, why]
+	b.disabled = true
+	b.release_focus()
+	b.focus_mode = Control.FOCUS_NONE
+	for k in ["normal", "hover", "pressed", "focus"]:
+		b.remove_theme_stylebox_override(k)
+	if answer is int and int(answer) == i:
+		set_answer(null)
+	return true
+
+
+## 아직 남아 있는(지우지 않은) 틀린 보기 번호들
+func wrong_choices_left() -> Array:
+	var out: Array = []
+	if String(q.get("type", "")) != "choice":
+		return out
+	for i in choice_buttons.size():
+		if i != int(q.get("answer", -1)) and not choice_buttons[i].disabled:
+			out.append(i)
+	return out
+
+
+func hints_left() -> int:
+	return Array(q.get("hints", [])).size() - hints_shown
 
 
 func pick_choice(i: int) -> void:

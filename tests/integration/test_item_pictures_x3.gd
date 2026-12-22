@@ -235,13 +235,15 @@ func test_07_review_fixes() -> void:
 	for ic in _icons(h.ui):
 		if (ic as ItemIcon).block_id == target:
 			hit = ic
-	ok(hit != null and hit.mouse_filter == Control.MOUSE_FILTER_STOP, "블록 그림은 누를 수 있음")
-	var ev := InputEventMouseButton.new()
-	ev.button_index = MOUSE_BUTTON_LEFT
-	ev.pressed = true
-	hit._gui_input(ev)
+	# X7: 블록은 타일(그림 + 이름(개수))이다. 그림은 눌림을 타일 버튼에 넘기고, 타일 전체가 눌린다.
+	ok(hit != null and hit.mouse_filter == Control.MOUSE_FILTER_IGNORE, "블록 그림은 눌림을 타일에 넘김")
+	var tile := hit.get_parent()
+	while tile != null and not tile is Button:
+		tile = tile.get_parent()
+	ok(tile != null and String(tile.name) == "Tile_" + target, "그림이 든 타일")
+	(tile as Button).pressed.emit()
 	await _frames(1)
-	eq(h.block_id, target, "그림을 눌러 블록 고르기")
+	eq(h.block_id, target, "그림(타일)을 눌러 블록 고르기")
 	h.exit_block_mode()
 	# 그림 없는 타일 그림(가방 입기)은 누름을 버튼에 넘긴다
 	var plain := ItemIcon.for_item(Content.item("hat_cap"), 40)

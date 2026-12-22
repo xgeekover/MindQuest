@@ -133,7 +133,8 @@ func _build_save_row(v: VBoxContainer) -> void:
 	var cv := UiTheme.vbox(8)
 	card.add_child(cv)
 	if _saved_id != "":
-		var done := UiTheme.label("보관함에 저장했어요! 작품 보관함과 내 집에서 볼 수 있어요.", 0, "success", "bold")
+		var done := UiTheme.label("보관함에 저장했어요! 작품 보관함에서 '같이 다니기'를 누르면 같이 다녀요." if kind == "figure"
+				else "보관함에 저장했어요! 작품 보관함과 내 집에서 볼 수 있어요.", 0, "success", "bold")
 		done.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		cv.add_child(done)
 		return
