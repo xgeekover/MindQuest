@@ -55,6 +55,9 @@ static func ro(word: String) -> String:
 	if not has_batchim(word):
 		return word + "로"
 	var w := _core(word)
+	# 분수 a/b는 "b분의 a"로 읽으므로 분자의 끝자리를 본다(has_batchim과 같게).
+	if w.contains("/") and w.get_slice("/", 0).is_valid_int():
+		w = w.get_slice("/", 0)
 	var code := w.unicode_at(w.length() - 1) - 0xAC00
 	if code >= 0 and code < 11172 and code % 28 == 8:
 		return word + "로"

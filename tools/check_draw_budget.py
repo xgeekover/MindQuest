@@ -12,8 +12,8 @@ BUDGET = {"town": 250, "island": 120, "maker": 140}
 
 
 def kind(name: str) -> str:
-    if name.startswith(("c05", "d02", "d03")):
-        return "maker"          # 복습 숲·공방·공방 위 설계 과제 창
+    if name.startswith(("c05", "d02")):
+        return "maker"          # 복습 숲·공방 (d03 설계 과제 창은 Q7부터 마을에서 연다)
     if name.startswith(("c02", "c03", "c04")) or re.search(r"_e\d_", name):
         return "island"         # 섬·보스 마당·섬 만남 카드
     return "town"               # 처음 화면·마을·퀴즈 창·내 땅

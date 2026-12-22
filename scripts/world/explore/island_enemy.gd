@@ -8,6 +8,7 @@ const SPEED := 1.2          # 칸/초
 const WAIT_NEAR := 3.0      # 캐릭터가 이만큼 가까우면 멈춤
 const TOUCH := 0.95         # 보통 흐림이와 닿는 거리(수평)
 const GATE_TOUCH := 1.9     # 큰 흐림이 앞에 오면 문제
+const LOOK_SCALE := 1.35
 
 var enemy_id := ""
 var role := EncounterRules.NORMAL
@@ -35,6 +36,7 @@ func setup(def: Dictionary, zone_index: int, kind: Dictionary) -> IslandEnemy:
 		b = Vector3(pb.x + 0.5, pb.y, pb.z + 0.5)
 	position = a
 	look = AdvEnemy.new().setup(enemy_id, role, Vector2.ZERO, String(kind.get("look", "")))
+	look.scale = Vector3.ONE * LOOK_SCALE   # Q7(재검토): 섬에서 흐림이가 작고 벽에 가려 잘 안 보여 키운다(닿는 거리는 그대로)
 	add_child(look)
 	return self
 

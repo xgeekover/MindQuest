@@ -2,11 +2,12 @@ class_name ReviewRules
 extends RefCounted
 ## Q2(ADR-025): 다시 배우기 상자 규칙. 순수 규칙이라 저장·시간을 직접 읽지 않는다(오늘 날짜를 인자로 받는다).
 ## 항목 열쇠: 은행 문항은 문항 id, 생성 문항은 "gen:<주제>:<난이도>:<꼴>"(같은 개념을 여러 번 틀려도 하나).
-## 항목: {"t": 주제, "d": 난이도, "box": 0~2, "due": "YYYY-MM-DD", "miss": n, "seen": "YYYY-MM-DD", "form": 꼴(생성 문항)}
+## 항목: {"t": 주제, "d": 난이도, "box": 0~4, "due": "YYYY-MM-DD", "miss": n, "seen": "YYYY-MM-DD", "form": 꼴(생성 문항)}
 
-## 상자에 들어갈 때 다음에 낼 때까지 날 수(상자 0 = 내일, 1 = 3일, 2 = 7일)
-const INTERVALS := [1, 3, 7]
-const MAX_BOX := 2
+## 상자에 들어갈 때 다음에 낼 때까지 날 수(상자 0 = 내일, 1 = 3일, 2 = 7일, 3 = 14일, 4 = 30일)
+## Q7(재검토): 7일에서 끝나던 간격에 14일·30일을 더했다(학기 단위 기억). 옛 세이브의 상자 0~2는 그대로 읽힌다.
+const INTERVALS := [1, 3, 7, 14, 30]
+const MAX_BOX := 4
 const MAX_ITEMS := 80
 
 
@@ -70,6 +71,8 @@ static func sanitize(items) -> Dictionary:
 		keys.sort_custom(func(x, y):
 			var a2: Dictionary = out[x]
 			var b2: Dictionary = out[y]
+			if (int(a2["miss"]) > 0) != (int(b2["miss"]) > 0):
+				return int(a2["miss"]) > 0   # 틀린 적 있는 항목을 먼저 남긴다(힌트로만 넣은 항목은 나중)
 			if int(a2["box"]) != int(b2["box"]):
 				return int(a2["box"]) < int(b2["box"])
 			return String(a2["seen"]) > String(b2["seen"]))
@@ -96,12 +99,20 @@ static func on_answer(items: Dictionary, q: Dictionary, correct: bool, assisted:
 			items[key] = e
 			_trim(items)
 			return {"event": "added", "key": key, "topic": topic}
-		e["box"] = 0
+		e["box"] = maxi(0, int(e.get("box", 0)) - 1)   # Q7(재검토): 틀리면 한 칸만 내린다(다시 내일 나온다)
 		e["miss"] = int(e.get("miss", 0)) + 1
 		e["due"] = add_days(today, INTERVALS[0])
 		e["seen"] = today
 		return {"event": "missed", "key": key, "topic": topic}
 	if e.is_empty():
+		# Q7(재검토): 힌트·도움으로 맞힌 문제도 상자에 넣어 내일 혼자 다시 풀게 한다
+		if assisted:
+			e = {"t": topic, "d": int(q.get("difficulty", 1)), "box": 0, "miss": 0, "form": form_of(q) if bool(q.get("generated", false)) else ""}
+			e["due"] = add_days(today, INTERVALS[0])
+			e["seen"] = today
+			items[key] = e
+			_trim(items)
+			return {"event": "added", "key": key, "topic": topic}
 		return {"event": "none", "key": key, "topic": topic}
 	var seen := String(e.get("seen", today))
 	if today < seen:
@@ -142,7 +153,7 @@ static func due_keys(items: Dictionary, today: String, topics: Array = [], limit
 	return keys
 
 
-## 한도를 넘으면 숙달에 가까운 것(상자 높음), 오래 안 본 것부터 뺀다.
+## 한도를 넘으면 힌트로만 넣은 항목(miss 0), 숙달에 가까운 것(상자 높음), 오래 안 본 것 순서로 뺀다.
 static func _trim(items: Dictionary) -> void:
 	while items.size() > MAX_ITEMS:
 		var worst := ""
@@ -150,8 +161,17 @@ static func _trim(items: Dictionary) -> void:
 			if worst == "":
 				worst = k
 				continue
-			var a: Dictionary = items[k]
-			var b: Dictionary = items[worst]
-			if int(a["box"]) > int(b["box"]) or (int(a["box"]) == int(b["box"]) and String(a["seen"]) < String(b["seen"])):
+			if _drop_first(items[k], items[worst]):
 				worst = k
 		items.erase(worst)
+
+
+## a를 b보다 먼저 뺄까
+static func _drop_first(a: Dictionary, b: Dictionary) -> bool:
+	var am := int(a.get("miss", 0)) > 0
+	var bm := int(b.get("miss", 0)) > 0
+	if am != bm:
+		return not am
+	if int(a["box"]) != int(b["box"]):
+		return int(a["box"]) > int(b["box"])
+	return String(a["seen"]) < String(b["seen"])

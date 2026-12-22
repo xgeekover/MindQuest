@@ -2,7 +2,7 @@ class_name EmptyArt
 extends Control
 ## Q6(PLAN_Q): 빈 화면 그림. 파일 없이 그린다(그림 파일·외부 자원 없음).
 ## - "island": 공방 첫 화면(바다 위 작은 섬, 나무, 깃발)
-## - "book": 도감에서 아직 고른 카드가 없을 때(펼친 책과 반짝임)
+## - "book": 도감에서 아직 고른 카드가 없을 때(펼친 책과 반짝임, 한 번 만든 그림 한 장)
 ## lock_icon(): 도감 잠금 칸 앞에 붙이는 자물쇠 그림자 그림(작은 텍스처, 한 번 만들어 둔다).
 
 const INK := Color("#3d3766")
@@ -14,6 +14,7 @@ const GOLD := Color("#ffd23f")
 
 var kind := "island"
 static var _lock: ImageTexture
+static var _book_tex: ImageTexture
 
 
 func _init(k: String = "island", sz: Vector2 = Vector2(260, 150)) -> void:
@@ -60,28 +61,9 @@ func _island() -> void:
 
 
 func _book() -> void:
-	var c := size / 2.0
-	var l := PackedVector2Array([c + Vector2(-90, -40), c + Vector2(-4, -30), c + Vector2(-4, 44), c + Vector2(-90, 34)])
-	var r := PackedVector2Array([c + Vector2(4, -30), c + Vector2(90, -40), c + Vector2(90, 34), c + Vector2(4, 44)])
-	for poly in [l, r]:
-		draw_colored_polygon(poly, PAGE)
-		var o: PackedVector2Array = poly.duplicate()
-		o.append(poly[0])
-		draw_polyline(o, INK, 2.0)
-	for i in 3:
-		var y := -14.0 + i * 16.0
-		draw_line(c + Vector2(-76, y), c + Vector2(-18, y + 4), Color("#c9b797"), 3.0)
-		draw_line(c + Vector2(18, y + 4), c + Vector2(76, y), Color("#c9b797"), 3.0)
-	for sp in [Vector2(-70, -60), Vector2(80, -62), Vector2(0, -58)]:
-		_star(c + sp, 9.0)
-
-
-func _star(p: Vector2, r: float) -> void:
-	var pts := PackedVector2Array()
-	for i in 8:
-		var a := i * PI / 4.0
-		pts.append(p + Vector2(cos(a), sin(a)) * (r if i % 2 == 0 else r * 0.38))
-	draw_colored_polygon(pts, GOLD)
+	# Q7: 도감 화면 그리기 부담(250 한도) 때문에 책은 한 번 만든 그림 한 장으로 그린다.
+	var tex := book_texture()
+	draw_texture(tex, ((size - Vector2(tex.get_size())) / 2.0).floor())
 
 
 ## 자물쇠 그림자(28px). 고리 + 몸통 + 열쇠 구멍
@@ -103,3 +85,22 @@ static func lock_icon() -> ImageTexture:
 	img.fill_rect(Rect2i(13, 19, 2, 4), Color("#f3e7d3"))
 	_lock = ImageTexture.create_from_image(img)
 	return _lock
+
+
+## 펼친 책과 반짝임(200×120). 왼쪽·오른쪽 쪽, 테두리, 글줄, 별 셋
+static func book_texture() -> ImageTexture:
+	if _book_tex != null:
+		return _book_tex
+	var img := Image.create(200, 120, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for x0 in [8, 104]:
+		img.fill_rect(Rect2i(x0, 28, 88, 84), INK)
+		img.fill_rect(Rect2i(x0 + 3, 31, 82, 78), PAGE)
+		for i in 3:
+			img.fill_rect(Rect2i(x0 + 14, 50 + i * 16, 60, 3), Color("#c9b797"))
+	for sp in [Vector2i(30, 10), Vector2i(100, 6), Vector2i(172, 10)]:
+		img.fill_rect(Rect2i(sp.x - 2, sp.y - 8, 5, 17), GOLD)
+		img.fill_rect(Rect2i(sp.x - 8, sp.y - 2, 17, 5), GOLD)
+		img.fill_rect(Rect2i(sp.x - 4, sp.y - 4, 9, 9), GOLD)
+	_book_tex = ImageTexture.create_from_image(img)
+	return _book_tex
