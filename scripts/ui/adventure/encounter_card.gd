@@ -110,7 +110,10 @@ func _on_submitted(answer, hints_shown: int, ms: int) -> void:
 	if last.is_empty():
 		return
 	phase = "result"
-	Audio.play_sfx("correct" if bool(last.get("correct", false)) else "wrong")
+	if bool(last.get("correct", false)):
+		Audio.play_correct(int(last.get("streak", 0)))
+	else:
+		Audio.play_sfx("wrong")
 	rebuild()
 
 
@@ -133,8 +136,15 @@ func _build_result() -> void:
 		head_text = "괜찮아요, 같이 알아봐요"
 	var head := UiTheme.title(head_text, 38)
 	head.add_theme_color_override("font_color", col)
-	v.add_child(head)
+	# Q5: 카드 안 흐림이 그림. 맞히면 반짝이로 바뀐다.
+	var head_row := UiTheme.hbox(14)
+	var foe := EncounterFoe.new(false)
+	head_row.add_child(foe)
+	head.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head_row.add_child(head)
+	v.add_child(head_row)
 	if ok:
+		foe.morph_to_friend.call_deferred()
 		v.add_child(UiTheme.label(String(r.get("message", "")), 2, "ink", "bold"))
 	var q: Dictionary = r.get("question", {})
 	var pr := UiTheme.label(String(q.get("prompt", "")), -2, "ink_soft")

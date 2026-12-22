@@ -130,7 +130,10 @@ func _on_card_submitted(answer, hints_shown: int, ms: int) -> void:
 	_last_result = Learning.submit(answer, hints_shown, ms)
 	_suggest_hint = bool(_last_result.get("suggest_hint", false))
 	_phase = "feedback"
-	Audio.play_sfx("correct" if _last_result.get("correct", false) else "wrong")
+	if _last_result.get("correct", false):
+		Audio.play_correct(int(_last_result.get("streak", 0)))
+	else:
+		Audio.play_sfx("wrong")
 	rebuild()
 
 

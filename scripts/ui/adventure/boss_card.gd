@@ -63,7 +63,10 @@ func _on_submitted(answer, hints_shown: int, ms: int) -> void:
 	if last.is_empty():
 		return
 	phase = "result"
-	Audio.play_sfx("correct" if bool(last.get("correct", false)) else "wrong")
+	if bool(last.get("correct", false)):
+		Audio.play_correct(int(last.get("streak", 0)))
+	else:
+		Audio.play_sfx("wrong")
 	rebuild()
 
 
