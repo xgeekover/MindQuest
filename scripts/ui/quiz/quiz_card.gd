@@ -32,6 +32,9 @@ var _order_pick: Array = []
 var _match_left := ""
 var _match_pairs := {}
 var _done := false
+## Y4: 문제 글 크기(본문보다), 보기 카드 아래 턱 색(1~4번). 고대비는 예전 테두리.
+const PROMPT_SIZE := 12
+const CHOICE_COLORS := [Color("#3B6FE0"), Color("#2E8B57"), Color("#C9662B"), Color("#7B4FD0")]
 
 
 func _init() -> void:
@@ -60,9 +63,22 @@ func _build() -> void:
 	_done = false
 	choice_buttons.clear()
 	started_ms = Time.get_ticks_msec()
-	var prompt_row := UiTheme.hbox(12)
+	# Y4: 문제는 가운데 큰 글자 카드(흰 바탕 + 아래 턱)
+	var prompt_row := PanelContainer.new()
+	prompt_row.name = "QuestionCard"
+	var psb: StyleBoxFlat
+	if Settings.high_contrast:
+		psb = UiTheme.box(UiTheme.c("bg"), UiTheme.c("border"), 18, 3, 16)
+	else:
+		psb = UiTheme.lip_box(UiTheme.c("surface"), UiTheme.c("line"), 18, 4, 24)
+		psb.content_margin_top = 16
+		psb.content_margin_bottom = 20
+	prompt_row.add_theme_stylebox_override("panel", psb)
 	add_child(prompt_row)
-	var prompt := UiTheme.label(String(q.get("prompt", "")), 8, "ink", "bold")
+	var prompt := UiTheme.label(String(q.get("prompt", "")), PROMPT_SIZE, "ink", "bold")
+	prompt.name = "QuestionText"
+	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	prompt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	prompt_row.add_child(prompt)
 	var vis: Dictionary = q.get("visual", {})
@@ -168,14 +184,19 @@ func _on_text_submitted(_t: String) -> void:
 func _build_choice(area: VBoxContainer) -> void:
 	var choices: Array = q.get("choices", [])
 	var grid := GridContainer.new()
+	grid.name = "Choices"
 	grid.columns = 2 if choices.size() > 3 else choices.size()
-	grid.add_theme_constant_override("h_separation", 12)
-	grid.add_theme_constant_override("v_separation", 12)
-	area.add_child(grid)
+	grid.add_theme_constant_override("h_separation", 16)
+	grid.add_theme_constant_override("v_separation", 16)
+	# Y4: 보기 카드 묶음을 가운데에(2×2 또는 한 줄)
+	var gc := CenterContainer.new()
+	area.add_child(gc)
+	gc.add_child(grid)
 	for i in choices.size():
-		var b := UiTheme.ghost_button("%d. %s" % [i + 1, choices[i]], pick_choice.bind(i), 4)
-		b.custom_minimum_size = Vector2(440 if grid.columns == 2 else 300, 72)
+		var b := UiTheme.ghost_button("%d. %s" % [i + 1, choices[i]], pick_choice.bind(i), 6)
+		b.custom_minimum_size = Vector2(460 if grid.columns == 2 else 300, 88)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_style_choice(b, i, false)
 		if i == removed_choice:
 			b.text = "%d. (힌트 깃털이 지웠어요)" % (i + 1)
 			b.disabled = true
@@ -217,17 +238,42 @@ func hints_left() -> int:
 func pick_choice(i: int) -> void:
 	for j in choice_buttons.size():
 		var b := choice_buttons[j]
-		if j == i:
+		if b.disabled:
+			continue
+		_style_choice(b, j, j == i)
+	set_answer(i)
+
+
+## Y4: 보기 카드 모양. 보통은 흰 카드 + 번호 색 아래 턱, 고른 카드는 연한 파랑 + 노란 테두리.
+## 고대비는 예전처럼 검은 바탕 + 노란 테두리(고르면 굵게).
+func _style_choice(b: Button, i: int, selected: bool) -> void:
+	if Settings.high_contrast:
+		if selected:
 			var sb := UiTheme.box(UiTheme.c("bg2"), _accent(), 14, 5)
 			b.add_theme_stylebox_override("normal", sb)
 			b.add_theme_stylebox_override("hover", sb)
 		else:
-			b.remove_theme_stylebox_override("normal")
-			b.remove_theme_stylebox_override("hover")
-			var n := UiTheme.box(UiTheme.c("bg"), UiTheme.c("primary"), 14)
-			b.add_theme_stylebox_override("normal", n)
+			b.add_theme_stylebox_override("normal", UiTheme.box(UiTheme.c("bg"), UiTheme.c("primary"), 14))
 			b.add_theme_stylebox_override("hover", UiTheme.box(UiTheme.c("bg2"), UiTheme.c("accent"), 14, UiTheme.border_width() + 1))
-	set_answer(i)
+		b.set_meta("choice_selected", selected)
+		return
+	var col: Color = CHOICE_COLORS[i % CHOICE_COLORS.size()]
+	var n := UiTheme.lip_box(UiTheme.c("surface"), col, 18, 6)
+	var h := UiTheme.lip_box(col.lightened(0.88), col, 18, 6)
+	if selected:
+		n = UiTheme.lip_box(UiTheme.c("primary_soft"), col, 18, 6)
+		n.border_color = UiTheme.c("accent")
+		n.border_width_left = 4
+		n.border_width_right = 4
+		n.border_width_top = 4
+		h = n
+	b.add_theme_stylebox_override("normal", n)
+	b.add_theme_stylebox_override("hover", h)
+	b.add_theme_stylebox_override("pressed", n)
+	b.add_theme_stylebox_override("hover_pressed", n)
+	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(k, UiTheme.c("ink"))
+	b.set_meta("choice_selected", selected)
 
 
 func _build_ox(area: VBoxContainer) -> void:

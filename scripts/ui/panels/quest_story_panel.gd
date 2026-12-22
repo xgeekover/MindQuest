@@ -18,7 +18,8 @@ func _ready() -> void:
 	title_text = "%s: %s" % [who, t] if who != "" and t != "" else (t if t != "" else who)
 	if not npc.is_empty():
 		accent = Color(String(npc.get("color", "#888888")))
-	panel_size = Vector2(980, 360)
+	panel_size = Vector2(1120, 280)
+	dock_bottom = true   # Y4: 대화처럼 화면 아래 띠
 	super._ready()
 
 
@@ -26,7 +27,7 @@ func _build() -> void:
 	var text := String(_lines[_page])
 	# X4: 말하는 주민 얼굴 + 말풍선
 	var npc := Content.npc(String(story.get("speaker", "")))
-	var sp := GameCard.speech(npc, text, accent if accent.a > 0.0 else UiTheme.c("primary"))
+	var sp := GameCard.speech(npc, text, accent if accent.a > 0.0 else UiTheme.c("primary"), DialoguePanel.FACE_PX)
 	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(sp)
 	if Tts.active():
