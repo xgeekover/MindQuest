@@ -129,6 +129,9 @@ static func _addsub(d: int, rng: RandomNumberGenerator) -> Dictionary:
 		"일의 자리끼리 먼저 계산해요." if d > 1 else "손가락이나 구슬을 써도 좋아요.",
 	]
 	q["explanation"] = addsub_steps(a, b, plus, r)
+	# Q4: 한 자리 수 계산(어려움 1)에는 열 칸 틀 그림. 덧셈은 두 틀(a개·b개), 뺄셈은 a개 틀 하나.
+	if d == 1:
+		q["visual"] = {"kind": "tenframe", "frames": [a, b] if plus else [a]}
 	return q
 
 

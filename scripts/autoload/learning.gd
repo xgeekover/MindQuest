@@ -102,6 +102,16 @@ func prepare_question(src: Dictionary) -> Dictionary:
 		q["choices"] = mixed
 		q["answer"] = order.find(int(q["answer"]))
 		q["perm"] = order
+		# Q4: 보기 그림도 보기와 같이 섞는다(길이가 다르면 그림을 쓰지 않음)
+		var art = q.get("choice_art")
+		if typeof(art) == TYPE_ARRAY:
+			if art.size() == choices.size():
+				var mixed_art: Array = []
+				for i in order:
+					mixed_art.append(art[int(i)])
+				q["choice_art"] = mixed_art
+			else:
+				q.erase("choice_art")
 	if String(q.get("type", "")) == "order":
 		var items: Array = q["answer"].duplicate()
 		var mixed2 := QuestionPicker.shuffled(items, rng)

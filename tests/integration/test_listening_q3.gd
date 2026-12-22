@@ -79,3 +79,18 @@ func test_card_has_play_button() -> void:
 	c.queue_free()
 	plain.queue_free()
 	await _frames(1)
+
+
+## Q4: 그림 보기 카드는 버튼 그림(icon)으로 보이고 글자도 남는다.
+func test_card_shows_choice_art() -> void:
+	var c := QuizCard.new()
+	c.setup({"id": "art_c", "type": "choice", "prompt": "파란색은?", "choices": ["빨강", "파랑", "노랑"], "answer": 1,
+		"choice_art": ["빨강", "파랑", "노랑"]}, Color("#3B6FE0"))
+	tree.root.add_child(c)
+	await _frames(2)
+	for i in 3:
+		ok(c.choice_buttons[i].icon != null, "보기 %d 그림" % i)
+		eq(String(c.choice_buttons[i].get_meta("art", "")), String(["빨강", "파랑", "노랑"][i]))
+	ok(c.choice_buttons[1].text.contains("파랑"), "글자도 그대로")
+	c.queue_free()
+	await _frames(1)

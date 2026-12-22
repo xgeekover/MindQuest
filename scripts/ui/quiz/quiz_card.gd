@@ -208,6 +208,14 @@ func _build_choice(area: VBoxContainer) -> void:
 		var b := UiTheme.ghost_button(String(choices[i]), pick_choice.bind(i), 6)
 		b.set_meta("base_text", String(choices[i]))
 		b.custom_minimum_size = Vector2(460 if grid.columns == 2 else 300, 88)
+		# Q4: 1~2학년 그림 보기(choice_art). 그림은 글자 위에, 글자도 그대로 둔다.
+		var tex := ChoiceArt.texture(choice_art_name(i))
+		if tex != null:
+			b.icon = tex
+			b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+			b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			b.custom_minimum_size.y = 168
+			b.set_meta("art", choice_art_name(i))
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_style_choice(b, i, false)
 		if i == removed_choice:
@@ -215,6 +223,14 @@ func _build_choice(area: VBoxContainer) -> void:
 			b.disabled = true
 		grid.add_child(b)
 		choice_buttons.append(b)
+
+
+## Q4: i번 보기 그림 이름(없으면 "")
+func choice_art_name(i: int) -> String:
+	var art = q.get("choice_art")
+	if typeof(art) != TYPE_ARRAY or art.size() != Array(q.get("choices", [])).size() or i < 0 or i >= art.size():
+		return ""
+	return String(art[i]) if typeof(art[i]) == TYPE_STRING else ""
 
 
 ## X8: 보기 하나를 지운다(블록 친구 힌트). 고른 보기였으면 고르기를 푼다. 지웠으면 true.
