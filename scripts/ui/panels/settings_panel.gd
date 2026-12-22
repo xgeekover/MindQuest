@@ -2,6 +2,7 @@ class_name SettingsPanel
 extends ModalPanel
 ## 설정: 소리, 글자 크기, 고대비, 시간 제한 없음, 움직임 줄이기, 쉬는 시간 알림, 전체 화면,
 ## 게임 안에서는 학년 단계·지금 저장·처음 화면으로.
+## Y3: 왼쪽 탭(소리·화면·조작·탐험·짓기·학습)으로 나누고, 저장·처음 화면은 아래 줄에 따로 둔다.
 
 signal to_title
 
@@ -44,88 +45,207 @@ func _restore_scroll(v: int) -> void:
 		_scroll.scroll_vertical = v
 
 
+## Y3: 왼쪽 탭 6개. 탭마다 묶음 제목(그림+선) 아래에 줄을 둔다. 저장·처음 화면은 탭 밖 아래 줄에 따로.
+const TABS := [
+	["sound", "소리", "sound"], ["screen", "화면", "eye"], ["control", "조작", "keyboard"],
+	["explore", "탐험", "map"], ["build", "짓기", "hammer"], ["learn", "학습", "learn"],
+]
+## 이번 실행 동안 마지막으로 본 탭(창을 다시 열면 그 탭부터). 설정 파일에는 남기지 않는다.
+static var last_tab := "sound"
+var tab := ""
+
+
+func set_tab(id: String) -> void:
+	var known := false
+	for t in TABS:
+		if String(t[0]) == id:
+			known = true
+	if not known:
+		return
+	if id != "control":
+		waiting_action = ""
+	tab = id
+	last_tab = id
+	rebuild()
+
+
+func current_tab() -> String:
+	return tab if tab != "" else last_tab
+
+
 func _build() -> void:
+	if tab == "" or not _tab_known(tab):
+		tab = last_tab if _tab_known(last_tab) else "sound"
+	var split := UiTheme.hbox(16)
+	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(split)
+	# 왼쪽: 탭(글자가 아주 커도 넘치지 않게 스크롤 안에)
+	var tabs_col := UiTheme.vbox(6)
+	tabs_col.name = "Tabs"
+	for t in TABS:
+		var tb := UiTheme.tab_button(String(t[1]), String(t[2]), String(t[0]) == tab, set_tab.bind(String(t[0])))
+		tb.name = "Tab_" + String(t[0])
+		tb.custom_minimum_size = Vector2(176, UiTheme.min_button_height())
+		tabs_col.add_child(tb)
+	var tabs_scroll := UiTheme.scroll(tabs_col, 0)
+	tabs_scroll.custom_minimum_size = Vector2(196, 0)
+	tabs_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	split.add_child(tabs_scroll)
+	var sep := ColorRect.new()
+	sep.color = UiTheme.c("line")
+	sep.custom_minimum_size = Vector2(2, 0)
+	split.add_child(sep)
+	# 오른쪽: 고른 탭의 내용
+	var right := UiTheme.vbox(10)
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	split.add_child(right)
 	var content := UiTheme.vbox(12)
-	_scroll = UiTheme.scroll(content, 500)
-	body.add_child(_scroll)
-	content.add_child(UiTheme.label("소리", 2, "ink", "bold"))
+	content.name = "TabContent"
+	_scroll = UiTheme.scroll(content, 200)
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	right.add_child(_scroll)
+	match tab:
+		"sound":
+			_build_sound(content)
+		"screen":
+			_build_screen(content)
+		"control":
+			_build_control(content)
+		"explore":
+			_build_explore(content)
+		"build":
+			_build_land(content)
+		"learn":
+			_build_learn(content)
+	# 아래 줄: 게임 안에서만 저장·처음 화면(탭과 상관없이 늘 같은 자리)
+	if in_game and Game.has_profile():
+		var foot := UiTheme.hbox(12)
+		foot.name = "Footer"
+		right.add_child(foot)
+		var msg := UiTheme.label(_msg, -2, "primary", "bold")
+		msg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		foot.add_child(msg)
+		var sv := UiTheme.ghost_button("지금 저장하기", _save_game)
+		UiTheme.set_icon(sv, "save")
+		foot.add_child(sv)
+		var tt := UiTheme.ghost_button("처음 화면으로", _go_title)
+		UiTheme.set_icon(tt, "home")
+		foot.add_child(tt)
+
+
+## 키보드 초점은 고른 탭에 둔다(첫 탭에 노란 초점 테두리가 남아 고른 것처럼 보이지 않게).
+func _focus_first() -> void:
+	if not is_inside_tree():
+		return
+	var tb := find_child("Tab_" + tab, true, false) as Control
+	if tb:
+		tb.grab_focus()
+	else:
+		super._focus_first()
+
+
+func _tab_known(id: String) -> bool:
+	for t in TABS:
+		if String(t[0]) == id:
+			return true
+	return false
+
+
+func _choice_row(text: String, names: Array, current: int, cb: Callable) -> Control:
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 8)
+	row.add_theme_constant_override("v_separation", 8)
+	row.add_child(_row_label(text))
+	for i in names.size():
+		var t := String(names[i])
+		row.add_child(UiTheme.button(t, cb.bind(i), -2) if current == i else UiTheme.ghost_button(t, cb.bind(i), -2))
+	return row
+
+
+func _help(text: String) -> Label:
+	var l := UiTheme.label(text, -4, "ink_soft")
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return l
+
+
+func _build_sound(content: VBoxContainer) -> void:
+	content.add_child(UiTheme.section("소리 크기", "sound"))
 	content.add_child(_slider_row("전체 소리", "master_volume"))
 	content.add_child(_slider_row("배경 음악", "music_volume"))
 	content.add_child(_slider_row("효과음", "sfx_volume"))
-	content.add_child(UiTheme.label("보기", 2, "ink", "bold"))
-	var fs := UiTheme.hbox(8)
-	fs.add_child(_row_label("글자 크기"))
-	for i in 3:
-		var t := ["보통", "크게", "아주 크게"][i] as String
-		fs.add_child(UiTheme.button(t, _set_font.bind(i), -2) if Settings.font_scale_index == i else UiTheme.ghost_button(t, _set_font.bind(i), -2))
-	content.add_child(fs)
-	content.add_child(_toggle("고대비 화면 (글자와 버튼을 더 또렷하게)", "high_contrast"))
-	content.add_child(UiTheme.label("편하게 하기", 2, "ink", "bold"))
-	content.add_child(_toggle("시간 제한 없애기 (미니게임을 천천히)", "no_time_limit"))
-	content.add_child(_toggle("움직임 줄이기 (화면 효과를 줄여요)", "reduce_motion"))
-	content.add_child(_toggle("오래 하면 쉬는 시간 알려 주기", "break_reminder"))
+
+
+func _build_screen(content: VBoxContainer) -> void:
+	content.add_child(UiTheme.section("글자와 색", "eye"))
+	content.add_child(_choice_row("글자 크기", ["보통", "크게", "아주 크게"], Settings.font_scale_index, _set_font))
+	content.add_child(_toggle("고대비 화면", "high_contrast", "글자와 버튼을 더 또렷하게 보여요."))
+	content.add_child(_toggle("움직임 줄이기", "reduce_motion", "화면 효과와 흔들림을 줄여요."))
+	content.add_child(UiTheme.section("그래픽", "photo"))
+	content.add_child(_choice_row("그래픽 품질", Settings.QUALITY_NAMES, Settings.graphics_quality, _set_quality))
+	content.add_child(_help("느린 컴퓨터에서는 낮음이 더 부드러워요. 캐릭터 모양은 다음에 만들 때 바뀌어요."))
 	content.add_child(_toggle("전체 화면", "fullscreen"))
-	var gq := UiTheme.hbox(8)
-	gq.add_child(_row_label("그래픽 품질"))
-	for i in 3:
-		var t := String(Settings.QUALITY_NAMES[i])
-		gq.add_child(UiTheme.button(t, _set_quality.bind(i), -2) if Settings.graphics_quality == i else UiTheme.ghost_button(t, _set_quality.bind(i), -2))
-	content.add_child(gq)
-	content.add_child(UiTheme.label("느린 컴퓨터에서는 낮음이 더 부드러워요. 캐릭터 모양은 다음에 만들 때 바뀌어요.", -4, "ink_soft"))
-	var cm := UiTheme.hbox(8)
-	cm.add_child(_row_label("내 땅 보기"))
+
+
+func _build_control(content: VBoxContainer) -> void:
+	content.add_child(UiTheme.section("둘러보기", "camera"))
+	var names: Array = []
+	var cur := 0
 	for i in Settings.CAMERA_MODES.size():
-		var t := String(Settings.CAMERA_MODE_NAMES[i])
-		var mid := String(Settings.CAMERA_MODES[i])
-		cm.add_child(UiTheme.button(t, _set_camera_mode.bind(mid), -2) if Settings.camera_mode == mid else UiTheme.ghost_button(t, _set_camera_mode.bind(mid), -2))
-	content.add_child(cm)
-	content.add_child(_toggle("마우스로 바로 둘러보기 (뒤에서·내 눈으로 보기)", "mouse_look"))
+		names.append(String(Settings.CAMERA_MODE_NAMES[i]))
+		if Settings.camera_mode == String(Settings.CAMERA_MODES[i]):
+			cur = i
+	content.add_child(_choice_row("내 땅 보기", names, cur, func(i: int): _set_camera_mode(String(Settings.CAMERA_MODES[i]))))
 	var vk := Settings.key_of("key_view")
 	var look_help := "켜면 화면을 누른 뒤 마우스를 움직여 둘러보고, 가운데 + 표시가 가리킨 곳에 블록을 놓아요. Esc를 누르면 마우스가 풀려요. 끄면 오른쪽 단추를 누른 채 끌어 둘러봐요."
 	if vk != 0:
 		look_help += " 보기는 %s 키로도 바꿔요." % Settings.key_text(vk)
-	var lh := UiTheme.label(look_help, -4, "ink_soft")
-	lh.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	content.add_child(lh)
-	content.add_child(UiTheme.label("탐험", 2, "ink", "bold"))
-	content.add_child(_toggle("길 안내 화살표 (탐험 섬에서 갈 곳을 가끔 알려 줘요)", "guide_arrow"))
-	content.add_child(UiTheme.label("블록 친구 도움 (작품 보관함에서 고른 친구가 같이 다닐 때)", -2, "ink_soft", "bold"))
-	content.add_child(_toggle("빛 조각 줍기 (가까운 빛 조각을 친구가 주워 와요)", "friend_shards"))
-	content.add_child(_toggle("문제 힌트 (구역마다 한 번, 틀린 보기를 지우거나 힌트를 열어 줘요. 힌트 하나로 세요)", "friend_hint"))
-	content.add_child(_toggle("보스 방패 (피하기 때마다 안개 공 한 번을 막아 줘요)", "friend_shield"))
-	_build_land_keys(content)
+	content.add_child(_toggle("마우스로 바로 둘러보기", "mouse_look", "뒤에서·내 눈으로 보기에서 써요. " + look_help))
+	content.add_child(_help("조작: 땅을 클릭하면 그곳으로 걸어가요(걷기 키·방향키로도 걸을 수 있어요) · 건물이나 친구를 클릭하면 말을 걸어요 · 카메라는 왼쪽의 회전·크게·작게 버튼으로 바꿔요"))
+	_build_keys(content)
+
+
+func _build_explore(content: VBoxContainer) -> void:
+	content.add_child(UiTheme.section("탐험 섬", "map"))
+	content.add_child(_toggle("길 안내 화살표", "guide_arrow", "탐험 섬에서 갈 곳을 가끔 알려 줘요."))
+	content.add_child(UiTheme.section("블록 친구 도움", "friend"))
+	content.add_child(_help("작품 보관함에서 고른 친구가 같이 다닐 때 도와줘요."))
+	content.add_child(_toggle("빛 조각 줍기", "friend_shards", "가까운 빛 조각을 친구가 주워 와요."))
+	content.add_child(_toggle("문제 힌트", "friend_hint", "구역마다 한 번, 틀린 보기를 지우거나 힌트를 열어 줘요. 힌트 하나로 세요."))
+	content.add_child(_toggle("보스 방패", "friend_shield", "피하기 때마다 안개 공 한 번을 막아 줘요."))
+
+
+func _build_learn(content: VBoxContainer) -> void:
+	content.add_child(UiTheme.section("공부 편하게", "learn"))
+	content.add_child(_toggle("시간 제한 없애기", "no_time_limit", "미니게임을 천천히 해요."))
+	content.add_child(_toggle("쉬는 시간 알려 주기", "break_reminder", "오래 하면 잠깐 쉬자고 알려 줘요."))
 	if in_game and Game.has_profile():
-		content.add_child(UiTheme.label("학습", 2, "ink", "bold"))
-		var br := UiTheme.hbox(8)
-		br.add_child(_row_label("학년 단계"))
+		content.add_child(UiTheme.section("학년 단계", "chart"))
+		var names: Array = []
 		for b in [1, 2, 3]:
-			var t := "%d~%d학년" % [b * 2 - 1, b * 2]
-			br.add_child(UiTheme.button(t, _set_band.bind(b), -2) if Game.band() == b else UiTheme.ghost_button(t, _set_band.bind(b), -2))
-		content.add_child(br)
-		var row := UiTheme.hbox(12)
-		row.add_child(UiTheme.ghost_button("지금 저장하기", _save_game))
-		row.add_child(UiTheme.ghost_button("처음 화면으로", _go_title))
-		content.add_child(row)
-		if _msg != "":
-			content.add_child(UiTheme.label(_msg, -2, "primary", "bold"))
-	content.add_child(UiTheme.label("조작: 땅을 클릭하면 그곳으로 걸어가요(걷기 키·방향키로도 걸을 수 있어요) · 건물이나 친구를 클릭하면 말을 걸어요 · 카메라는 왼쪽의 회전·크게·작게 버튼으로 바꿔요", -4, "ink_soft"))
+			names.append("%d~%d학년" % [b * 2 - 1, b * 2])
+		content.add_child(_choice_row("학년 단계", names, Game.band() - 1, func(i: int): _set_band(i + 1)))
 
 
-## X2: 내 땅 짓기(멀리 짓기)와 키 설정. 키는 버튼을 누른 뒤 쓰고 싶은 키를 누르면 바뀐다(Esc는 그만).
-func _build_land_keys(content: VBoxContainer) -> void:
-	content.add_child(UiTheme.label("내 땅 짓기", 2, "ink", "bold"))
-	content.add_child(_toggle("멀리 짓기 (마우스로 먼 곳에도 블록 놓기)", "far_build"))
-	var fb := UiTheme.label("끄면 캐릭터가 블록을 들고 가까운 곳(%d칸 안)에만 쌓아요. 켜면 멀리 있는 곳도 눌러서 쌓아요." % int(HomeRegion.REACH), -4, "ink_soft")
-	fb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	content.add_child(fb)
-	content.add_child(UiTheme.label("키 설정", 2, "ink", "bold"))
+## X2: 내 땅 짓기(멀리 짓기). Y3부터 짓기 탭.
+func _build_land(content: VBoxContainer) -> void:
+	content.add_child(UiTheme.section("내 땅 짓기", "hammer"))
+	content.add_child(_toggle("멀리 짓기", "far_build", "마우스로 먼 곳에도 블록을 놓아요. 끄면 캐릭터가 블록을 들고 가까운 곳(%d칸 안)에만 쌓아요." % int(HomeRegion.REACH)))
+	content.add_child(_help("짓기 키(앞에 놓기·앞 파기 등)는 조작 탭의 키 설정에서 바꿔요."))
+
+
+## X2: 키 설정. 키는 버튼을 누른 뒤 쓰고 싶은 키를 누르면 바뀐다(Esc는 그만). Y3부터 조작 탭.
+func _build_keys(content: VBoxContainer) -> void:
+	content.add_child(UiTheme.section("키 설정", "keyboard"))
 	var hint := UiTheme.label("바꿀 줄의 키 버튼을 누른 다음, 쓰고 싶은 키를 누르세요. 이미 쓰는 키를 고르면 두 줄의 키를 서로 바꿔요. 방향키로도 늘 걸을 수 있어요.", -4, "ink_soft")
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(hint)
 	if _key_msg != "":
 		content.add_child(UiTheme.label(_key_msg, -2, "primary", "bold"))
 	var grid := GridContainer.new()
-	grid.columns = 2
+	grid.name = "KeyGrid"
+	# 글자가 아주 크면 한 줄에 하나씩(넘치지 않게)
+	grid.columns = 1 if Settings.font_scale_index >= 2 else 2
 	grid.add_theme_constant_override("h_separation", 24)
 	grid.add_theme_constant_override("v_separation", 6)
 	content.add_child(grid)
@@ -133,7 +253,7 @@ func _build_land_keys(content: VBoxContainer) -> void:
 		var a := String(d[0])
 		var row := UiTheme.hbox(8)
 		var l := UiTheme.label(String(d[1]), -2, "ink")
-		l.custom_minimum_size = Vector2(250, 0)
+		l.custom_minimum_size = Vector2(200, 0)
 		row.add_child(l)
 		var t := "누를 키를 기다려요…" if waiting_action == a else Settings.key_text(Settings.key_of(a))
 		var b: Button
@@ -141,14 +261,18 @@ func _build_land_keys(content: VBoxContainer) -> void:
 			b = UiTheme.button(t, cancel_key_wait, -4)
 		else:
 			b = UiTheme.ghost_button(t, start_key_wait.bind(a), -4)
-		b.custom_minimum_size = Vector2(170, 0)
+		b.custom_minimum_size = Vector2(150, 0)
 		b.name = "Key_" + a
 		row.add_child(b)
 		grid.add_child(row)
-	content.add_child(UiTheme.ghost_button("키를 처음대로", reset_keys))
+	var rk := UiTheme.ghost_button("키를 처음대로", reset_keys)
+	rk.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	content.add_child(rk)
 
 
 func start_key_wait(action: String) -> void:
+	tab = "control"
+	last_tab = "control"
 	waiting_action = action
 	_key_msg = "'%s'에 쓸 키를 누르세요. 그만하려면 Esc를 눌러요." % Settings.key_label(action)
 	Audio.play_sfx("click")
@@ -239,13 +363,23 @@ func _slider_row(text: String, prop: String) -> Control:
 	return row
 
 
-func _toggle(text: String, prop: String) -> CheckBox:
+## 켜고 끄는 줄. Y3: 이름은 짧게 스위치 옆에, 설명은 그 아래 옅은 글자로.
+func _toggle(text: String, prop: String, desc: String = "") -> Control:
 	var cb := CheckBox.new()
 	cb.text = text
+	cb.name = "Toggle_" + prop
 	cb.button_pressed = bool(Settings.get(prop))
 	cb.custom_minimum_size = Vector2(0, UiTheme.min_button_height())
 	cb.toggled.connect(_on_toggle.bind(prop))
-	return cb
+	if desc == "":
+		return cb
+	var v := UiTheme.vbox(0)
+	v.add_child(cb)
+	var m := MarginContainer.new()
+	m.add_theme_constant_override("margin_left", 12)
+	m.add_child(_help(desc))
+	v.add_child(m)
+	return v
 
 
 func _on_toggle(on: bool, prop: String) -> void:
