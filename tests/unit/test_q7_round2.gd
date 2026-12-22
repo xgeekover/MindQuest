@@ -93,3 +93,26 @@ func test_toast_hold_during_quiz() -> void:
 	ok(tl.pending_count() <= 1, "풀면 차례대로 보임")
 	holder.queue_free()
 	await tree.process_frame
+
+
+## 재검토 3회차: 한 자리 계산의 보기 이유에 "십의 자리"가 나오지 않는다
+func test_single_digit_reasons_no_tens() -> void:
+	var rng := _rng(9)
+	for i in 300:
+		var q: Dictionary = MathGenerator.generate("m1_addsub", 1, rng)
+		for k in q.get("why_wrong", {}):
+			ok(not String(q["why_wrong"][k]).contains("십의 자리"), "%s: %s" % [q["prompt"], q["why_wrong"][k]])
+
+
+## 재검토 3회차: "내 답·정답"은 그 보기 안에 작은 글로
+func test_answer_chip_captions() -> void:
+	var q := {"type": "choice", "choices": ["옷", "학용품", "음식"], "answer": 1}
+	var a := AnswerCompare.make(q, 2, false, "학용품")
+	tree.root.add_child(a)
+	await tree.process_frame
+	var caps := []
+	for c in a.find_children("ChipCaption", "Label", true, false):
+		caps.append((c as Label).text)
+	caps.sort()
+	eq(caps, ["내 답", "정답"], "고른 보기와 정답 보기에만")
+	a.queue_free()

@@ -165,7 +165,8 @@ godot --headless --path . --export-release "Windows Desktop" ../build/windows/Mi
 godot --headless --path . --export-release "Windows Desktop (검수 전 지역 제외)" ../build/windows-noregion/MindQuest.exe
 
 # 교사 검수 목록(엑셀) 다시 만들기 → docs/review/
-python3 tools/make_review_list.py
+python3 tools/make_review_list.py       # 2.0.0 목록
+python3 tools/make_review_list_340.py   # 3.4.0 목록(사람이 정할 것·학년 배치·보기 길이 단서·보기별 이유)
 ```
 
 ## 문서

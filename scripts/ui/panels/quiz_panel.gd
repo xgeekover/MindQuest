@@ -303,9 +303,11 @@ func _build_result() -> void:
 	# Q1: 다음 별까지 남은 조건(조건마다 막대). 별은 이 주제에서 맞힌 문제를 모아 받는다.
 	v.add_child(next_star_box(String(s.get("topic", ""))))
 	var lvl := int(s.get("level", 1))
-	var lv := UiTheme.label("다음엔 %d단계 문제도 나와요" % clampi(lvl, 1, 3), -2, "ink_soft")
-	lv.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(lv)
+	# 1단계일 때는 "다음엔 1단계 문제도"가 뜻이 없어 2단계부터만 보인다(재검토 3회차)
+	if lvl >= 2:
+		var lv := UiTheme.label("다음엔 %d단계 문제도 나와요" % clampi(lvl, 1, 3), -2, "ink_soft")
+		lv.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(lv)
 	var row := UiTheme.hbox(16)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_child(row)
