@@ -1,6 +1,8 @@
 # MIND QUEST 프로젝트 상태
 
-- 기준일: 2026-12-20 (3.0.0 올림 뒤, Windows 피드백 X1~X4, 3.1.0 준비)
+- 기준일: 2026-12-22 (3.4.0: 완성도 계획 PLAN_Q Q0~Q7, PR #19~#36, main CI 통과)
+- 3.4.0 요약: 다시 배우기 상자·보기별 이유·복습 숲·학년 1~6·처음 10분 줄이기·설계 과제·공방 주제·그래픽·합성 효과음. 점수표 docs/quality/SCORECARD.md, Windows 확인표 docs/quality/WINDOWS_CHECK_3.4.0.md(Joon 몫), 아이 관찰표 docs/quality/PLAYTEST_KIT.md
+- 아래 줄들은 3.1.0 때 기록이다
 - 버전: **3.1.0 배포 준비 끝**(X1~X4 조건부 완료, 커밋·외부 배포 안 함). 묶음은 `../mind-quest-release/3.1.0/`. 3.0.0은 GitHub main에 올라감(e9c0c0b), 묶음 `../mind-quest-release/3.0.0/`. 3.0.0 커밋에는 이름이 build인 소스 폴더 4곳(37개 파일)이 빠져 있어 3.1.0을 올릴 때 함께 들어감. 2.2.0은 GitHub main에 올라감(09cf613), 묶음 `../mind-quest-release/2.2.0/`. 2.1.0은 GitHub main에 올라감(a6cd3cc), 묶음 `../mind-quest-release/2.1.0/`. 2.0.0 소스는 GitHub main에 올라감(6ce6ed0). 아래 2.0.0 설명은 그때 기록: 전체판과 검수 전 지역 제외판 두 묶음이 `../mind-quest-release/2.0.0/`에 있다. 1.1.1 패치는 준비만 됨(배포 안 함). 1.0.0·1.1.0은 GitHub에 공개됨
 - 확장판: Phase 0 설계 승인(2026-12-17), E1~E7 보고서 `docs/phase-reports/PHASE_E1.md`~`PHASE_E7.md`. 로드맵 E1~E7 모두 조건부 완료, 다음 일은 Joon 결정 후
 - 엔진: Godot 4.8-stable, GDScript, Compatibility(OpenGL 3.3) 렌더러
