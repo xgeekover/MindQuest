@@ -18,7 +18,7 @@ func band() -> int:
 func set_band(b: int) -> void:
 	raw()["band"] = clampi(b, 1, 3)
 	# 학년이 새 학년군 밖이면 그 학년군의 낮은 학년으로(Q4)
-	if raw().has("grade") and band_of_grade(int(raw()["grade"])) != band():
+	if raw().has("grade") and not has_grade():
 		raw()["grade"] = low_grade(band())
 
 

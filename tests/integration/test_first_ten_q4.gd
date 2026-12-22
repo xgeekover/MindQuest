@@ -65,6 +65,16 @@ func test_old_save_and_band_only_change() -> void:
 	eq(Game.band(), 3)
 	Game.set_grade(99)
 	eq(Game.grade(), 6, "범위 밖은 6으로")
+	# 깨진 학년 값(리뷰): 학년군의 낮은 학년으로 보고, set_band도 오류 없이 정리한다
+	Game.set_band(2)
+	for bad in ["4", null, -1, [], {}, 3.5]:
+		Game.state.profile.raw()["grade"] = bad
+		eq(Game.grade(), 3, "깨진 학년 %s → 3" % str(bad))
+		Game.set_band(2)
+		eq(Game.grade(), 3)
+		ok(Game.state.profile.has_grade(), "set_band가 깨진 값을 정리")
+	Game.state.profile.raw()["grade"] = 4.0
+	eq(Game.grade(), 4, "JSON에서 읽은 4.0")
 
 
 func test_grade_filter_only_on_auto_pick() -> void:
