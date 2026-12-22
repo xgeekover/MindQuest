@@ -6,6 +6,8 @@ signal start_pressed
 signal settings_pressed
 signal quit_pressed
 
+const LOGO := "MIND QUEST"
+
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -25,20 +27,28 @@ func rebuild() -> void:
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.custom_minimum_size = Vector2(520, 0)
 	p.add_child(v)
-	var t := UiTheme.title("MIND QUEST", 64)
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	t.add_theme_color_override("font_color", UiTheme.c("primary"))
-	v.add_child(t)
+	# Y2: 로고를 색 블록 글자로(뒤에서는 마을이 천천히 돈다, main.gd _title_spin)
+	v.add_child(UiTheme.block_logo(LOGO, 64))
 	var sub := UiTheme.label("마인드 타운의 꺼진 불을 배움으로 다시 밝혀요!", 0, "ink_soft")
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(sub)
 	v.add_child(UiTheme.spacer(0, 8, false))
 	var start := UiTheme.button("시작하기", func(): start_pressed.emit(), 6)
+	UiTheme.set_icon(start, "next")
 	start.custom_minimum_size = Vector2(0, 72)
 	v.add_child(start)
-	v.add_child(UiTheme.ghost_button("설정", func(): settings_pressed.emit()))
-	v.add_child(UiTheme.ghost_button("끝내기", func(): quit_pressed.emit()))
-	var note := UiTheme.label("광고·채팅·현금 결제가 없는 학습 게임이에요. 기록은 이 컴퓨터에만 저장돼요.", -6, "ink_soft")
+	# Y2: 설정·끝내기는 나란히 두어 시작하기가 가장 눈에 띄게
+	var row := UiTheme.hbox(12)
+	v.add_child(row)
+	var st := UiTheme.ghost_button("설정", func(): settings_pressed.emit())
+	UiTheme.set_icon(st, "gear")
+	st.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(st)
+	var qt := UiTheme.ghost_button("끝내기", func(): quit_pressed.emit())
+	UiTheme.set_icon(qt, "door")
+	qt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(qt)
+	var note := UiTheme.label("광고·채팅·현금 결제가 없는 학습 게임이에요.\n기록은 이 컴퓨터에만 저장돼요.", -6, "ink_soft")
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(note)
 	UiTheme.focus_later(start)

@@ -3,6 +3,9 @@ extends RefCounted
 ## 화면 공통 테마와 위젯 생성 도우미. 색·크기 토큰은 docs/05_UI_UX.md를 따른다.
 ## 테마는 코드로 만들며, 설정(글자 크기·고대비)이 바뀌면 build()를 다시 호출해 적용한다.
 
+## Y2: 알림 띠 바탕 불투명도, 로고 블록 색(흰 글자와 대비 3:1 이상인 진한 색만)
+const NOTICE_ALPHA := 0.93
+const LOGO_COLORS := [Color("#3B6FE0"), Color("#2E8B57"), Color("#C9662B"), Color("#C93C3C"), Color("#7B4FD0"), Color("#1F7F8C")]
 const BODY_FONT := "res://assets/fonts/NanumGothic-Regular.ttf"
 const BOLD_FONT := "res://assets/fonts/NanumGothic-Bold.ttf"
 const TITLE_FONT := "res://assets/fonts/Jua-Regular.ttf"
@@ -326,6 +329,107 @@ static func set_icon(b: Button, icon_name: String) -> void:
 	b.icon = UiIcons.texture(icon_name, int(round(fs * 1.15)), col)
 	b.add_theme_constant_override("h_separation", 8)
 	b.set_meta("icon_name", icon_name)
+
+
+## Y2: 아이콘 그림 하나(글자 옆에 붙이는 작은 그림). 누르기를 막지 않는다.
+static func icon_rect(icon_name: String, px: int, color_key: String = "ink_soft") -> TextureRect:
+	var tr := TextureRect.new()
+	tr.texture = UiIcons.texture(icon_name, px, c(color_key))
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	tr.custom_minimum_size = Vector2(px, px)
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tr.set_meta("icon_name", icon_name)
+	return tr
+
+
+## Y2: 둥근 알약 모양 글자(레벨 표시 등). 바탕색 위 글자는 버튼 글자색(primary_ink).
+static func pill(text: String, bg_key: String = "primary", size_delta: int = -2) -> PanelContainer:
+	var pc := PanelContainer.new()
+	var p := palette()
+	var bg: Color = p[bg_key]
+	var sb := box(bg, bg if not _contrast() else p["border"], 999, 0 if not _contrast() else 2, 0)
+	sb.content_margin_left = 12
+	sb.content_margin_right = 12
+	sb.content_margin_top = 2
+	sb.content_margin_bottom = 2
+	pc.add_theme_stylebox_override("panel", sb)
+	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var l := label(text, size_delta, "primary_ink", "bold")
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pc.add_child(l)
+	return pc
+
+
+## Y2: 알림 띠. 반투명 흰 바탕 + 왼쪽 색 막대 + 그림자. 고대비는 예전처럼 검은 바탕 + 굵은 테두리.
+static func notice_box(color_key: String = "primary", pad: int = 12) -> StyleBoxFlat:
+	var p := palette()
+	if _contrast():
+		return box(p["bg"], p.get(color_key, p["primary"]), 12, 4, pad)
+	var sb := StyleBoxFlat.new()
+	var bg: Color = p["surface"]
+	bg.a = NOTICE_ALPHA
+	sb.bg_color = bg
+	sb.set_corner_radius_all(14)
+	sb.border_width_left = 8
+	sb.border_color = p.get(color_key, p["primary"])
+	sb.shadow_color = p["shadow"]
+	sb.shadow_size = 12
+	sb.shadow_offset = Vector2(0, 4)
+	sb.content_margin_left = pad + 10
+	sb.content_margin_right = pad + 4
+	sb.content_margin_top = maxi(pad - 2, 4)
+	sb.content_margin_bottom = maxi(pad - 2, 4)
+	return sb
+
+
+## Y2: 처음 화면 로고. 글자 하나하나를 색 블록 위에 올리고 위아래로 조금씩 엇갈리게 둔다.
+## 고대비에서는 검은 블록 + 노란 글자·테두리.
+static func block_logo(text: String, px: int = 72) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.name = "BlockLogo"
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", maxi(px / 12, 4))
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.set_meta("logo_text", text)
+	var p := palette()
+	var i := 0
+	for ch in text:
+		if ch == " ":
+			row.add_child(spacer(px * 0.35, 0, false))
+			continue
+		var col: Color = LOGO_COLORS[i % LOGO_COLORS.size()]
+		var tile := PanelContainer.new()
+		tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var sb: StyleBoxFlat
+		if _contrast():
+			sb = box(p["bg"], p["primary"], 12, 3, 0)
+		else:
+			sb = lip_box(col, col.darkened(0.32), 14, maxi(px / 12, 4), 0)
+			sb.shadow_color = p["shadow"]
+			sb.shadow_size = 6
+			sb.shadow_offset = Vector2(0, 3)
+		sb.content_margin_top = 0
+		sb.content_margin_bottom = sb.border_width_bottom
+		tile.add_theme_stylebox_override("panel", sb)
+		tile.custom_minimum_size = Vector2(px * 0.86, px)
+		var l := Label.new()
+		l.text = ch
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		l.add_theme_font_override("font", font("title"))
+		l.add_theme_font_size_override("font_size", int(px * 0.62))
+		l.add_theme_color_override("font_color", p["primary"] if _contrast() else Color.WHITE)
+		tile.add_child(l)
+		# 엇갈림: 짝수 글자는 위로, 홀수 글자는 아래로 조금
+		var m := MarginContainer.new()
+		m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var off := int(px * 0.08)
+		m.add_theme_constant_override("margin_top", 0 if i % 2 == 0 else off)
+		m.add_theme_constant_override("margin_bottom", off if i % 2 == 0 else 0)
+		m.add_child(tile)
+		row.add_child(m)
+		i += 1
+	return row
 
 
 ## 색을 지정한 버튼(시설 색 등). 고대비에서는 기본 강조색을 쓴다.

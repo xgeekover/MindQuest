@@ -63,7 +63,7 @@ func _build_notice(root: Control) -> void:
 func show_notice(text: String, kind: String = "info") -> void:
 	if _notice == null or text == "":
 		return
-	_notice.add_theme_stylebox_override("panel", UiTheme.box(UiTheme.c("bg"), UiTheme.c("warn" if kind == "warn" else "primary"), 14, 4, 12))
+	_notice.add_theme_stylebox_override("panel", UiTheme.notice_box("warn" if kind == "warn" else "primary", 12))   # Y2: 알림 띠
 	_notice_label.text = text
 	# 긴 글은 줄을 바꿔 화면 가운데 폭(NOTICE_MAX_W) 안에 둔다(오른쪽 패널과 겹치지 않게)
 	var fs := _notice_label.get_theme_font_size("font_size")
