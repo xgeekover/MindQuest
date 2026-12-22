@@ -370,7 +370,7 @@ func answer(enemy_id: String, given, hints_shown: int = 0, ms: int = 0) -> Dicti
 	var hints_for_reward := 0 if bool(p["feather"]) else hints_shown
 	# Q2: 깃털·연 힌트·친구가 지운 보기는 "도움"(복습 상자·적응형 오르기에서 힌트 없이로 치지 않음, ADR-025 §2)
 	var helped := bool(p["feather"]) or hints_shown > 0 or int(p.get("hints_open", 0)) > 0
-	var res := Learning.submit_one(String(p["topic"]), p["q"], given, hints_for_reward, ms, 1 if helped else 0)
+	var res: Dictionary = Learning.submit_one(String(p["topic"]), p["q"], given, hints_for_reward, ms, 1 if helped else 0)
 	var enc := EncounterRules.on_answer(run.enemies[enemy_id], bool(res["correct"]))
 	var st: Dictionary = enc["state"]
 	st["topic"] = String(run.enemies[enemy_id].get("topic", p["topic"]))
@@ -510,7 +510,7 @@ func boss_answer(given, hints_shown: int = 0, ms: int = 0) -> Dictionary:
 		return {}
 	var p: Dictionary = _boss_pending
 	_boss_pending = {}
-	var res := Learning.submit_one(String(p["topic"]), p["q"], given, hints_shown, ms)
+	var res: Dictionary = Learning.submit_one(String(p["topic"]), p["q"], given, hints_shown, ms)
 	var r := BossRules.on_answer(boss, bool(res["correct"]), String(p["q"].get("type", "")))
 	boss = r["state"]
 	res["outcome"] = r["outcome"]

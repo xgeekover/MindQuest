@@ -117,6 +117,7 @@ func start_session(facility_id: String, topic_id: String, count: int = -1) -> Di
 	var prog := Game.topic_progress(topic_id)
 	var n := count if count > 0 else session_length(Game.band())
 	# Q2: 같은 시설·학년군에서 복습 날이 된 항목을 판 앞에 최대 2개(ADR-025 §3)
+	prune_review()
 	var reviews := review_questions(facility_id, mini(REVIEW_PER_SESSION, maxi(0, n - 1)))
 	var ex := {}
 	for rq in reviews:
@@ -152,20 +153,50 @@ func review_questions(facility_id: String, limit: int) -> Array:
 		return []
 	var items: Dictionary = Game.state.review.items()
 	var out: Array = []
+	var used := {}   # 이 판에 이미 넣은 문항(원래 id와 다른 문항 id 모두). 한 판에 같은 문항이 두 번 나오지 않게.
+	for k in items.keys():
+		if ReviewRules.due_keys({k: items[k]}, today(), topics).size() > 0 and not String(k).begins_with("gen:"):
+			used[String(k)] = true
 	for k in ReviewRules.due_keys(items, today(), topics, -1):
 		if out.size() >= limit:
 			break
-		var q := review_question(String(k), items[k])
+		var q := review_question(String(k), items[k], used)
 		if q.is_empty():
+			# 낼 수 없게 된 항목(콘텐츠에서 사라진 문항)은 뺀다. 마을 띠 수가 영영 남지 않게.
+			if not Game.read_only and _undeliverable(String(k), items[k]):
+				Game.state.review.drop(String(k))
 			continue
+		used[String(q.get("id", ""))] = true
 		q["review"] = true
 		out.append(q)
 	return out
 
 
+func _undeliverable(key: String, e: Dictionary) -> bool:
+	var topic := String(e.get("t", ""))
+	if Content.topic(topic).is_empty():
+		return true
+	if key.begins_with("gen:"):
+		return not MathGenerator.supports(topic)
+	for q in Content.questions_for(topic):
+		if String(q["id"]) == key:
+			return false
+	return true
+
+
+## Q2: 학년군과 상관없이 콘텐츠에 없는 주제의 항목을 뺀다(판을 시작할 때 한 번)
+func prune_review() -> void:
+	if not Game.has_profile() or Game.read_only or not Game.state.doc.has("review"):
+		return
+	var items: Dictionary = Game.state.review.items()
+	for k in items.keys():
+		if Content.topic(String(items[k]["t"])).is_empty():
+			Game.state.review.drop(String(k))
+
+
 ## 복습 항목 하나를 문항으로. 생성 문항은 같은 꼴·다른 숫자로 새로 만든다.
 ## 은행 문항은 상자 0이면 원래 문항, 상자 1~2면 같은 주제·난이도의 다른 문항을 먼저 쓴다(없으면 원래 문항).
-func review_question(key: String, e: Dictionary) -> Dictionary:
+func review_question(key: String, e: Dictionary, used: Dictionary = {}) -> Dictionary:
 	var topic := String(e.get("t", ""))
 	var d := int(e.get("d", 1))
 	if key.begins_with("gen:"):
@@ -193,7 +224,7 @@ func review_question(key: String, e: Dictionary) -> Dictionary:
 	if int(e.get("box", 0)) >= 1:
 		var alts: Array = []
 		for q in bank:
-			if String(q["id"]) != key and int(q.get("difficulty", 1)) == d:
+			if String(q["id"]) != key and int(q.get("difficulty", 1)) == d and not used.has(String(q["id"])):
 				alts.append(q)
 		if not alts.is_empty():
 			var alt: Dictionary = alts[rng.randi_range(0, alts.size() - 1)].duplicate(true)
@@ -204,37 +235,44 @@ func review_question(key: String, e: Dictionary) -> Dictionary:
 
 ## 결과 전에 "한 번 더" 문제가 붙을 것인가(피드백 단추 글에 쓴다)
 func extra_pending() -> bool:
-	if not has_session() or bool(session.get("extra_added", false)):
-		return false
-	for r in session["results"]:
-		if not bool(r.get("correct", false)):
-			return true
-	return false
+	return not _extra_candidate().is_empty()
 
 
-## Q2: 판에서 틀린 문제가 있으면 결과 전에 같은 주제의 다른 문제 하나를 더 낸다("한 번 더", 판에 한 번).
-## 이 문제는 EXP만 주고 판 성적·별·주제 진행은 바꾸지 않는다. 더했으면 true.
-func add_extra_if_needed() -> bool:
+## 한 번 더 문제를 미리 만들어 둔다(단추 글과 실제 동작이 같게). 낼 게 없으면 {}.
+func _extra_candidate() -> Dictionary:
 	if not has_session() or bool(session.get("extra_added", false)):
-		return false
+		return {}
+	if session.has("extra_q"):
+		return session["extra_q"]
 	var wrong := false
 	for r in session["results"]:
 		if not bool(r.get("correct", false)) and not bool(r.get("question", {}).get("extra", false)):
 			wrong = true
 			break
 	if not wrong:
-		return false
+		return {}
 	var used := {}
 	for q in session["questions"]:
 		used[String(q.get("id", ""))] = true
 	var topic := String(session["topic"])
 	var lv := int(Game.topic_progress(topic).get("level", 1))
 	var qs := _build(topic, lv, 1, used, true)
-	session["extra_added"] = true
-	if qs.is_empty():
+	var cand: Dictionary = {} if qs.is_empty() else qs[0]
+	if not cand.is_empty():
+		cand["extra"] = true
+	session["extra_q"] = cand
+	return cand
+
+
+## Q2: 판에서 틀린 문제가 있으면 결과 전에 같은 주제의 다른 문제 하나를 더 낸다("한 번 더", 판에 한 번).
+## 이 문제는 EXP만 주고 판 성적·별·주제 진행은 바꾸지 않는다. 더했으면 true.
+func add_extra_if_needed() -> bool:
+	var q := _extra_candidate()
+	if not has_session():
 		return false
-	var q: Dictionary = qs[0]
-	q["extra"] = true
+	session["extra_added"] = true
+	if q.is_empty():
+		return false
 	session["questions"].append(q)
 	return true
 
@@ -398,6 +436,14 @@ func finish_session() -> Dictionary:
 	Game.add_stat("sessions")
 	if bonus["perfect"]:
 		Game.add_stat("perfect_sessions")
+	# Q2: 복습 문항이 다른 주제였으면 그 주제의 별·도감도 바로 갱신한다
+	var touched := {}
+	for r in session["results"]:
+		var tq := String(r.get("question", {}).get("topic", ""))
+		if tq != "" and tq != topic_id and not bool(r.get("extra", false)):
+			touched[tq] = true
+	for t in touched.keys():
+		Progression.refresh_topic(String(t))
 	var stars := Progression.refresh_topic(topic_id)
 	var summary := {
 		"facility": session["facility"], "topic": topic_id, "total": total, "correct": correct,

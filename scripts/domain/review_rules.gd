@@ -40,7 +40,15 @@ static func valid_day(day) -> bool:
 		and s.substr(5, 2).is_valid_int() and s.substr(8, 2).is_valid_int()
 
 
-## 깨진 항목은 버린다. 남은 항목 사전(복사본)을 돌려준다.
+static func _num(v, fallback: int) -> int:
+	return int(v) if typeof(v) in [TYPE_INT, TYPE_FLOAT] else fallback
+
+
+static func _str(v) -> String:
+	return String(v) if typeof(v) == TYPE_STRING else ""
+
+
+## 깨진 항목은 그 항목만 버린다. 남은 항목 사전(복사본)을 돌려준다. MAX_ITEMS를 넘으면 한도까지 자른다.
 static func sanitize(items) -> Dictionary:
 	var out := {}
 	if typeof(items) != TYPE_DICTIONARY:
@@ -53,10 +61,22 @@ static func sanitize(items) -> Dictionary:
 			continue
 		if not valid_day(e.get("due")) or not valid_day(e.get("seen")):
 			continue
-		var box := int(e.get("box", 0)) if (typeof(e.get("box")) in [TYPE_INT, TYPE_FLOAT]) else 0
-		out[String(k)] = {"t": String(e["t"]), "d": clampi(int(e.get("d", 1)) if (typeof(e.get("d")) in [TYPE_INT, TYPE_FLOAT]) else 1, 1, 3),
-			"box": clampi(box, 0, MAX_BOX), "due": String(e["due"]), "miss": maxi(0, int(e.get("miss", 0)) if (typeof(e.get("miss")) in [TYPE_INT, TYPE_FLOAT]) else 0),
-			"seen": String(e["seen"]), "form": String(e.get("form", ""))}
+		out[String(k)] = {"t": String(e["t"]), "d": clampi(_num(e.get("d"), 1), 1, 3),
+			"box": clampi(_num(e.get("box"), 0), 0, MAX_BOX), "due": String(e["due"]), "miss": maxi(0, _num(e.get("miss"), 0)),
+			"seen": String(e["seen"]), "form": _str(e.get("form"))}
+	if out.size() > MAX_ITEMS:
+		# 한 번 정렬해서 자른다(상자 낮고 최근에 본 것을 남김). 손으로 고친 큰 세이브에서도 멈추지 않게.
+		var keys := out.keys()
+		keys.sort_custom(func(x, y):
+			var a2: Dictionary = out[x]
+			var b2: Dictionary = out[y]
+			if int(a2["box"]) != int(b2["box"]):
+				return int(a2["box"]) < int(b2["box"])
+			return String(a2["seen"]) > String(b2["seen"]))
+		var cut := {}
+		for i in MAX_ITEMS:
+			cut[keys[i]] = out[keys[i]]
+		out = cut
 	return out
 
 

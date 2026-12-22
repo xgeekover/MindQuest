@@ -62,6 +62,19 @@ func test_generated_one_key_per_form() -> void:
 	eq(it.size(), 2, "다른 꼴(덧셈)은 다른 항목")
 
 
+func test_sanitize_huge_is_capped() -> void:
+	var big := {}
+	for i in 5000:
+		big["k%d" % i] = {"t": "s1_living", "due": "2026-12-23", "seen": "2026-12-%02d" % (1 + i % 28), "box": i % 3}
+	var t0 := Time.get_ticks_msec()
+	var s2 := ReviewRules.sanitize(big)
+	eq(s2.size(), ReviewRules.MAX_ITEMS, "큰 세이브도 한도까지만")
+	ok(Time.get_ticks_msec() - t0 < 2000, "빨리 끝남")
+	for e in s2.values():
+		eq(int(e["box"]), 0, "상자 낮은 것부터 남김")
+		break
+
+
 func test_due_keys_and_trim() -> void:
 	var it := {}
 	for i in 90:
@@ -83,6 +96,14 @@ func test_sanitize() -> void:
 	eq(s.size(), 1, "깨진 항목은 버림")
 	eq(int(s["ok"]["box"]), ReviewRules.MAX_BOX, "상자 범위 맞춤")
 	eq(ReviewRules.sanitize("문자열").size(), 0)
+	# 리뷰 지적 1: form 같은 값이 다른 형식이어도 그 항목만 고치고 나머지는 지키기
+	var mixed := {"a": {"t": "s1_living", "due": "2026-12-23", "seen": "2026-12-22", "form": 7},
+		"b": {"t": "s1_living", "due": "2026-12-23", "seen": "2026-12-22", "form": {"x": 1}, "d": "셋", "miss": [1]},
+		"c": {"t": "s1_living", "due": "2026-12-23", "seen": "2026-12-22"}}
+	var ms := ReviewRules.sanitize(mixed)
+	eq(ms.size(), 3, "형식이 다른 form이 있어도 항목을 잃지 않음")
+	eq(String(ms["a"]["form"]), "")
+	eq(int(ms["b"]["d"]), 1)
 	eq(ReviewRules.sanitize(null).size(), 0)
 
 

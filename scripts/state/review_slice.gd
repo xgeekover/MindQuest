@@ -22,6 +22,11 @@ func items() -> Dictionary:
 	return ReviewRules.sanitize(_doc().get("items"))
 
 
+## 항목 하나를 뺀다(낼 수 없게 된 항목: 콘텐츠에서 사라진 문항·주제)
+func drop(key: String) -> void:
+	items_w().erase(key)
+
+
 func count() -> int:
 	return items().size()
 
@@ -50,7 +55,8 @@ func practicing(topic_id: String) -> int:
 
 
 func forest_day() -> String:
-	return String(_doc().get("forest_day", ""))
+	var v = _doc().get("forest_day", "")
+	return String(v) if typeof(v) == TYPE_STRING else ""
 
 
 func set_forest_day(day: String) -> void:

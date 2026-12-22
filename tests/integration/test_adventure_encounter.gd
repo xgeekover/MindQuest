@@ -177,3 +177,21 @@ func test_answer_saved_immediately() -> void:
 	ok(not Game.dirty, "답 뒤 바로 저장")
 	var loaded = Game.repository.load_slot(1)
 	ok(typeof(loaded) == TYPE_DICTIONARY, "저장 파일 읽힘")
+
+
+## Q2: 문항이 바닥난 대체 경로에서도 다시 도전은 방금 문항과 다름
+func test_retry_fallback_differs() -> void:
+	var run := Adventure.start_stage(_stage(1, false, ["s1_living"]), false)
+	var p := Adventure.next_question("e0")
+	ok(not p.is_empty())
+	var first := String(p["q"]["id"])
+	Adventure.answer("e0", Oracle.wrong(p["q"]), 0, 1)
+	var all: Array = []
+	for q in Content.questions_for("s1_living"):
+		if String(q["id"]) != first:
+			all.append(String(q["id"]))
+	all.append(first)   # 방금 문항이 마지막
+	run.used_qids = all
+	var p2 := Adventure.next_question("e0")
+	ok(not p2.is_empty(), "다시 도전 문제")
+	ok(String(p2["q"]["id"]) != first, "바닥나도 방금 문항은 다시 안 냄")
