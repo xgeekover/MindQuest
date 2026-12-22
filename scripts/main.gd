@@ -59,6 +59,7 @@ func _ready() -> void:
 				regions.register(sid, func(): return BossRegion.new(Adventure.region_data(sid), false), false)
 			else:
 				regions.register(sid, func(): return StageRegion.new(Adventure.region_data(sid), false), false)
+		regions.register(MakerRegion.ID, func(): return MakerRegion.new(), false)   # M1 모험 섬 공방(맨 뒤에 더함)
 	EventBus.region_changed.connect(_on_region_changed)
 	ui = CanvasLayer.new()
 	ui.layer = 5
@@ -369,7 +370,7 @@ func close_all_modals() -> void:
 ## 모험 스테이지(StageRegion)에서는 마을 HUD를 숨긴다. 스테이지는 자기 화면 버튼을 쓴다.
 func _hud_wanted() -> bool:
 	return not (regions.current is StageRegion or regions.current is AdventureMapRegion or regions.current is IslandRegion \
-		or regions.current is IslandBossRegion)
+		or regions.current is IslandBossRegion or regions.current is MakerRegion)
 
 
 func _on_region_changed(_id: String) -> void:

@@ -58,6 +58,11 @@ func photo_store() -> PhotoStore:
 	return PhotoStore.new(base_dir)
 
 
+## 같은 폴더를 쓰는 공방 섬 저장소(M1, ADR-023).
+func maker_store() -> MakerStore:
+	return MakerStore.new(base_dir)
+
+
 func slot_exists(slot: int) -> bool:
 	for p in [path_for(slot), backup_path_for(slot), v1_path_for(slot), v1_backup_path_for(slot)]:
 		if FileAccess.file_exists(p):
@@ -227,6 +232,7 @@ func delete_slot(slot: int) -> bool:
 		return false
 	land_store().remove_all(slot)
 	photo_store().remove_all(slot)
+	maker_store().remove_all(slot)
 	creation_store().remove_all(slot)   # 마지막: 빈 slot_N 폴더도 여기서 지운다
 	for p in [path_for(slot), backup_path_for(slot), temp_path_for(slot),
 			v1_path_for(slot), v1_backup_path_for(slot), "%s/slot_%d.tmp.json" % [base_dir, slot]]:

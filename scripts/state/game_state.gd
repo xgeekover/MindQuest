@@ -19,6 +19,7 @@ var projects: ProjectSlice
 var adventure: AdventureSlice
 var build: BuildSlice
 var explore3d: Explore3dSlice
+var maker: MakerSlice
 
 
 func _init(d: Dictionary = {}) -> void:
@@ -36,6 +37,7 @@ func _init(d: Dictionary = {}) -> void:
 	adventure = AdventureSlice.new(self)
 	build = BuildSlice.new(self)
 	explore3d = Explore3dSlice.new(self)
+	maker = MakerSlice.new(self)
 	apply(d)
 
 

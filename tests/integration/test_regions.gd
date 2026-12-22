@@ -69,7 +69,8 @@ func test_01_starts_in_town() -> void:
 			want.append(IslandBossRegion.region_for(String(isl["id"])))
 		for st in Content.adv_stages():
 			want.append(String(st["id"]))
-	eq(host.region_ids(), want, "보이는 지역 목록: 마을·내 집(E5)·초록 숲·바닷가(E7)·모험(A4)·섬(W4)·보스 마당(W5)")
+		want.append(MakerRegion.ID)   # M1 모험 섬 공방
+	eq(host.region_ids(), want, "보이는 지역 목록: 마을·내 집(E5)·초록 숲·바닷가(E7)·모험(A4)·섬(W4)·보스 마당(W5)·공방(M1)")
 	ok(host.region_ids(true).has("test_empty"), "디버그 빌드에는 시험용 지역 등록")
 	ok(not host.switch_to("town"), "같은 지역으로는 전환 안 함")
 	ok(not host.switch_to("nowhere"), "모르는 지역은 거부")

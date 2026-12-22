@@ -1,0 +1,140 @@
+extends Node
+## 모험 섬 공방 서비스(M1, docs/maker/PLAN_MAKER.md, ADR-023). 내 섬 목록·만들기·열기·저장·지우기·제목, 공방 문 열림.
+## 섬 블록과 거리는 MakerStore 파일(.mqisle)에, 목록은 세이브 maker 칸(MakerSlice)에 둔다.
+## 기존 기능과 엮지 않는다: 내 땅 가방·블록·코인을 쓰거나 바꾸지 않는다(A5: 연 블록 종류는 개수 제한 없이).
+
+## 공방 문이 열리는 탐험 기록: 셈셈 들판 섬 구역 1 등불(§3.1)
+const OPEN_STAGE := "w1_s1"
+const LOCKED_TEXT := "셈셈 들판 섬에서 첫 등불을 켜면 공방이 열려요."
+
+
+func _store() -> MakerStore:
+	return Game.repository.maker_store() if Game.repository != null else null
+
+
+func _ready_to_write() -> bool:
+	return Game.has_profile() and not Game.read_only and _store() != null
+
+
+func types() -> BlockTypes:
+	return Content.block_types()
+
+
+# ================================================================ 문
+
+## 공방 문을 막는 까닭(""이면 열림)
+func lock_reason() -> String:
+	if not Game.has_profile():
+		return LOCKED_TEXT
+	if Game.state.adventure.is_cleared(OPEN_STAGE):
+		return ""
+	return LOCKED_TEXT
+
+
+func is_open() -> bool:
+	return lock_reason() == ""
+
+
+# ================================================================ 목록
+
+func list() -> Array:
+	return Game.state.maker.maps() if Game.has_profile() else []
+
+
+func count() -> int:
+	return list().size()
+
+
+func can_create() -> bool:
+	return _ready_to_write() and count() < MakerCatalog.MAX_MAPS
+
+
+func entry(id: String) -> Dictionary:
+	return Game.state.maker.entry(id) if Game.has_profile() else {}
+
+
+func title_of(e: Dictionary) -> String:
+	return MakerCatalog.title_text(e.get("title", []))
+
+
+## 공방 블록 판(블록 id 목록)
+func palette() -> Array:
+	var unlocked: Array = Game.state.build.unlocked() if Game.has_profile() else []
+	return MakerCatalog.palette(types(), unlocked)
+
+
+# ================================================================ 만들기·열기·저장·지우기
+
+## 새 섬을 만들고 파일로 저장한다. {"ok", "id", "map", "message"}
+func create(size_i: int, ground: int, subject: int, title: Array) -> Dictionary:
+	var no := {"ok": false, "id": "", "map": null, "message": ""}
+	if not _ready_to_write():
+		no["message"] = "지금은 만들 수 없어요."
+		return no
+	if count() >= MakerCatalog.MAX_MAPS:
+		no["message"] = "섬은 %d개까지 만들 수 있어요. 목록에서 하나를 지우고 만들어 보세요." % MakerCatalog.MAX_MAPS
+		return no
+	if size_i < 0 or size_i >= MakerCatalog.SIZES.size() or ground < 0 or ground >= MakerCatalog.GROUND_NAMES.size() \
+			or subject < 0 or subject >= MakerCatalog.SUBJECTS.size() or not MakerCatalog.valid_title(title):
+		no["message"] = "섬 모양을 다시 골라 주세요."
+		return no
+	var m := MakerMap.blank(int(MakerCatalog.SIZES[size_i]), ground, types())
+	m.subject = subject
+	m.title = [int(title[0]), int(title[1]), int(title[2])]
+	var id := Game.state.maker.next_id()
+	while _store().exists(Game.slot, id):
+		id = "isle_%03d" % (id.trim_prefix("isle_").to_int() + 1)
+	var err := _store().write(Game.slot, id, MakerCodec.encode(m))
+	if err != "":
+		no["message"] = "섬을 저장하지 못했어요."
+		return no
+	var now := Time.get_datetime_string_from_system()
+	Game.state.maker.add_map({"id": id, "size": m.size, "ground": ground, "subject": subject, "title": m.title.duplicate(),
+		"cleared": false, "created": now, "updated": now})
+	Game.mark_dirty()
+	Game.save_now()
+	return {"ok": true, "id": id, "map": m, "message": "새 섬을 만들었어요."}
+
+
+## {"ok", "map", "error"}. 파일이 없거나 망가졌으면 ok false(파일은 그대로 둔다).
+func load_map(id: String) -> Dictionary:
+	if not Game.has_profile() or _store() == null:
+		return {"ok": false, "map": null, "error": "no profile"}
+	if entry(id).is_empty():
+		return {"ok": false, "map": null, "error": "unknown"}
+	var r := _store().read(Game.slot, id)
+	if not r["ok"]:
+		return {"ok": false, "map": null, "error": r["error"]}
+	return MakerCodec.decode(r["bytes"], types())
+
+
+func is_broken(id: String) -> bool:
+	return not load_map(id)["ok"]
+
+
+## 고친 섬을 저장한다. 성공하면 "", 아니면 아이에게 보일 글.
+func save_map(id: String, m: MakerMap) -> String:
+	if not _ready_to_write():
+		return "지금은 저장할 수 없어요."
+	if entry(id).is_empty():
+		return "섬을 찾지 못했어요."
+	var err := _store().write(Game.slot, id, MakerCodec.encode(m))
+	if err != "":
+		return "섬을 저장하지 못했어요."
+	Game.state.maker.update_map(id, {"title": m.title.duplicate(), "subject": m.subject, "cleared": m.cleared,
+		"updated": Time.get_datetime_string_from_system()})
+	Game.mark_dirty()
+	Game.save_now()
+	return ""
+
+
+## 아이가 고른 섬을 지운다(화면에서 두 번 확인한 뒤 부른다).
+func delete_map(id: String) -> bool:
+	if not _ready_to_write():
+		return false
+	if not Game.state.maker.remove_map(id):
+		return false
+	_store().remove(Game.slot, id)
+	Game.mark_dirty()
+	Game.save_now()
+	return true
