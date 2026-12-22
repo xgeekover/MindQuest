@@ -55,6 +55,7 @@ func test_330_keeps_340_keys() -> void:
 	var made = JSON.parse_string(FileAccess.get_file_as_string(FIX + "/v2_340_new.json"))
 	var back = JSON.parse_string(FileAccess.get_file_as_string(FIX + "/v2_340_after_330.json"))
 	eq(String(back["app"]["written_by"]), "3.3.0", "3.3.0이 다시 저장한 파일")
+	eq(int(back["profile"]["coins"]), int(made["profile"]["coins"]) + 5, "3.3.0이 실제로 읽고 코인 5를 더해 저장함")
 	eq(JSON.stringify(back.get("review")), JSON.stringify(made.get("review")), "3.3.0이 복습 상자를 지우지 않음")
 	eq(JSON.stringify(back["build"].get("design")), JSON.stringify(made["build"].get("design")), "설계 과제 그대로")
 	eq(back["profile"].get("grade"), made["profile"].get("grade"), "학년 그대로")
