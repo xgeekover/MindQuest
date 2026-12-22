@@ -135,7 +135,7 @@ mind-quest/
 Godot 4.8 실행 파일이 `godot`라는 이름으로 PATH에 있어야 한다.
 
 ```bash
-# 테스트(콘텐츠 검증 + 헤드리스 테스트 전체)
+# 테스트(콘텐츠 검증 + 헤드리스 테스트 전체). PR과 main push 때 GitHub Actions(.github/workflows/ci.yml)도 같은 명령을 돈다
 bash tools/run_tests.sh
 bash tools/run_tests.sh ui_smoke      # 이름에 ui_smoke가 들어간 테스트만
 
