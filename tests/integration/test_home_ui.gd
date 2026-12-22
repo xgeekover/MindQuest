@@ -208,7 +208,7 @@ func test_04_display_pick_view_and_music() -> void:
 	box.interact()
 	await _frames(2)
 	ok(main.top_modal() == null, "노래는 창 없이 바로 들려줌")
-	ok(h._song_player != null and h._song_player.stream != null, "노래 재생기에 소리")
+	ok(h._song_player != null and h._song_player.playing, "음악 상자가 오르골 소리로 노래를 돌림")
 	h._song_player.stop()
 
 

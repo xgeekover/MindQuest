@@ -145,7 +145,7 @@ func _delete_photo(id: String) -> void:
 
 
 static func _where(k: String) -> String:
-	return {"paint": "창작 공방의 그림판", "music": "창작 공방의 작곡 패드", "flipbook": "창작 공방의 플립북 만들기",
+	return {"paint": "창작 공방의 그림판", "music": "창작 공방의 오르골 만들기", "flipbook": "창작 공방의 플립북 만들기",
 			"figure": "창작 공방의 블록 친구 만들기"}.get(k, "창작 공방")
 
 
