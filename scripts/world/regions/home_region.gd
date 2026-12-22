@@ -414,6 +414,30 @@ func undo_block() -> void:
 	build_state_changed.emit()
 
 
+## Q5: 설계 과제 확인. 마지막에 놓은 블록이 있는 모양(같은 블록으로 이어진 덩어리)을 센다.
+## 맞으면 끝낸 과제로 적고, 처음이면 도감 카드를 준다. 결과 {"ok", "text"}
+func check_design() -> Dictionary:
+	if Game.read_only or session.read_only:
+		return {"ok": false, "text": "보기만 하는 땅이에요."}
+	var id := session.build.design_now()
+	var land := session.land
+	var r := DesignTasks.judge(id, func(p: Vector3i) -> int: return land.get_block(p), session.last_placed)
+	if bool(r["ok"]):
+		Audio.play_sfx("correct")
+		var first := session.build.mark_design_done(id)
+		if first:
+			Game.unlock_codex(String(DesignTasks.task(id).get("codex", "")))
+		session.build.set_design_now("")
+		Game.mark_dirty()
+		message = String(r["text"]) + (" 도감 카드를 받았어요." if first else "")
+		build_notice.emit(message, "info")
+	else:
+		Audio.play_sfx("wrong")
+		_warn(String(r["text"]))
+	build_state_changed.emit()
+	return r
+
+
 ## 블록·가구·자란 나무가 캐릭터 자리를 차지했으면 가까운 빈 자리로 옮긴다(W3 리뷰).
 func _unstick_player() -> void:
 	if player and player.motor and player.motor.collides(player.motor.pos):

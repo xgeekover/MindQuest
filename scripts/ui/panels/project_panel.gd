@@ -39,10 +39,26 @@ func _build() -> void:
 		content.add_child(_note("지금 학년군의 프로젝트를 이미 시작했거나 끝냈어요. 학년군을 바꾸면 다른 프로젝트가 보여요."))
 	for id in board:
 		content.add_child(_offer_card(Projects.summary(String(id))))
+	# Q5: 내 땅 설계 과제(배운 것을 블록으로 지어 확인)
+	var drow := UiTheme.hbox(10)
+	var dl := UiTheme.label("내 땅 설계 과제: 넓이, 규칙, 대칭을 블록으로 지어 봐요.", 0, "ink")
+	dl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	drow.add_child(dl)
+	var db := UiTheme.button("설계 과제 보기", open_design_tasks, -2)
+	db.name = "DesignTasksButton"
+	drow.add_child(db)
+	content.add_child(drow)
 	var done := Projects.done_ids()
 	content.add_child(UiTheme.label("끝낸 프로젝트 %d개 / 전체 %d개" % [done.size(), Content.projects().size()], 2, "ink", "bold"))
 	for id in done:
 		content.add_child(_done_card(Projects.summary(String(id))))
+
+
+## Q5: 설계 과제 창을 이 게시판 위에 연다(닫으면 게시판으로 돌아온다)
+func open_design_tasks() -> void:
+	if host != null and host.has_method("open_modal"):
+		host.open_modal(DesignTasksPanel.new())
 
 
 func _note(text: String) -> Label:

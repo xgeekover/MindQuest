@@ -105,6 +105,48 @@
   "body": "괄호 안을 먼저, 그다음 곱셈과 나눗셈, 마지막으로 덧셈과 뺄셈을 해요. 같은 순위끼리는 왼쪽부터 계산해요."
  },
  {
+  "id": "cx_design_area12",
+  "design": "area12",
+  "facility": "math",
+  "title": "넓이 12칸 텃밭",
+  "body": "직사각형의 넓이는 가로 × 세로예요. 4 × 3도, 6 × 2도, 12 × 1도 모두 12칸이에요. 모양이 달라도 넓이는 같을 수 있어요."
+ },
+ {
+  "id": "cx_design_fence16",
+  "design": "fence16",
+  "facility": "math",
+  "title": "블록 16개 울타리",
+  "body": "네모 마당을 빙 두른 블록 수는 네 변의 블록을 더한 뒤 모서리에서 두 번 센 4개를 빼서 구해요. 5 × 5 마당이면 5 + 5 + 5 + 5 − 4 = 16이에요."
+ },
+ {
+  "id": "cx_design_tower20",
+  "design": "tower20",
+  "facility": "math",
+  "title": "블록 20개로 탑",
+  "body": "블록 4개를 한 층으로 5층 쌓으면 4 × 5 = 20개예요. 같은 수를 여러 번 더할 때는 곱셈으로 짧게 셀 수 있어요."
+ },
+ {
+  "id": "cx_design_box24",
+  "design": "box24",
+  "facility": "math",
+  "title": "24칸 직육면체 상자",
+  "body": "상자 모양의 칸 수는 가로 × 세로 × 높이예요. 2 × 3 × 4 = 24처럼 세 수를 곱해요. 이것을 부피라고 해요."
+ },
+ {
+  "id": "cx_design_stairs5",
+  "design": "stairs5",
+  "facility": "math",
+  "title": "한 칸씩 높아지는 계단",
+  "body": "1, 2, 3, 4, 5처럼 한 칸씩 커지는 규칙이 있어요. 블록은 모두 1 + 2 + 3 + 4 + 5 = 15개예요."
+ },
+ {
+  "id": "cx_design_mirror",
+  "design": "mirror",
+  "facility": "math",
+  "title": "좌우가 같은 벽",
+  "body": "가운데 선을 따라 접었을 때 양쪽이 꼭 맞으면 대칭이에요. 나비 날개와 데칼코마니도 대칭이에요."
+ },
+ {
   "id": "cx_s1_living",
   "topic": "s1_living",
   "facility": "science",

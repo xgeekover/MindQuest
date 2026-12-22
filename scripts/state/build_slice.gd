@@ -159,3 +159,50 @@ func fly_left() -> float:
 
 func set_fly_left(v: float) -> void:
 	_w()["fly_left"] = clampf(v, 0.0, 3600.0)
+
+
+# ---------------------------------------------------------------- Q5: 설계 과제 {"design": {"now": id, "done": [id]}}
+
+func _design() -> Dictionary:
+	var d = _doc().get("design")
+	return d if typeof(d) == TYPE_DICTIONARY else {}
+
+
+## 지금 고른 설계 과제 id(없으면 "")
+func design_now() -> String:
+	var v = _design().get("now", "")
+	return String(v) if typeof(v) == TYPE_STRING else ""
+
+
+func set_design_now(id: String) -> void:
+	var b := _w()
+	if typeof(b.get("design")) != TYPE_DICTIONARY:
+		b["design"] = {}
+	b["design"]["now"] = id
+
+
+## 끝낸 설계 과제 id(복사본, 글자가 아닌 값은 버림)
+func design_done() -> Array:
+	var out: Array = []
+	var v = _design().get("done")
+	if typeof(v) == TYPE_ARRAY:
+		for e in v:
+			if typeof(e) == TYPE_STRING and not out.has(e):
+				out.append(String(e))
+	return out
+
+
+## 처음 끝냈으면 true
+func mark_design_done(id: String) -> bool:
+	var done := design_done()
+	if done.has(id):
+		return false
+	var b := _w()
+	if typeof(b.get("design")) != TYPE_DICTIONARY:
+		b["design"] = {}
+	# 원래 배열이 있으면 덧붙이기만 한다(새 버전이 넣은 다른 값도 지우지 않음)
+	if typeof(b["design"].get("done")) == TYPE_ARRAY:
+		b["design"]["done"].append(id)
+	else:
+		b["design"]["done"] = [id]
+	return true

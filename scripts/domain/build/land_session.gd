@@ -30,6 +30,8 @@ var history: Array = []   # [{"cells": [[p, old, new]], "bag": {id: 변화}}]
 var _since_save := 0.0
 var _record: Dictionary = {}   # 기록 중인 한 칸(되돌리기용)
 var _quiet := false            # 되돌리기·나무 자라기 중에는 기록하지 않음
+## Q5: 마지막에 놓은(칠한) 블록 자리(설계 과제 확인용, 저장 안 함). 없으면 null.
+var last_placed = null
 
 
 ## 땅 열기. types = 블록 표, starter = 처음 가방 {id: 개수}.
@@ -168,6 +170,7 @@ func place(p: Vector3i, id: String) -> Dictionary:
 	if r["ok"]:
 		_bag_delta(id, -1)
 		_got(r)
+		last_placed = p
 	_end()
 	return r
 
@@ -213,6 +216,7 @@ func paint(p: Vector3i, id: String) -> Dictionary:
 	_bag_delta(id, -1)
 	_bag_delta(old_id, 1)
 	build.note_got({old_id: 1})
+	last_placed = p
 	_end()
 	return {"ok": true, "reason": "", "got": {old_id: 1}}
 
@@ -237,6 +241,7 @@ func fill(a: Vector3i, b: Vector3i, id: String) -> Dictionary:
 					n += 1
 					_bag_delta(id, -1)
 					_got(r)
+					last_placed = Vector3i(x, y, z)
 				elif r["reason"] == "empty_bag":
 					reason = "empty_bag"
 					break
@@ -264,6 +269,7 @@ func undo(keep_clear: Array = []) -> bool:
 	if not can_undo():
 		undo_reason = "nothing"
 		return false
+	last_placed = null   # Q5: 되돌린 뒤에는 설계 과제가 옛 모양을 세지 않게
 	var rec: Dictionary = history.back()
 	var cells: Array = rec["cells"]
 	for e in cells:

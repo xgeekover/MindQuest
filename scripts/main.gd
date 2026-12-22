@@ -443,6 +443,8 @@ func open_menu(id: String) -> void:
 			var pj := ProjectPanel.new()
 			pj.host = self
 			open_modal(pj)
+		"design_tasks":
+			open_modal(DesignTasksPanel.new())   # Q5
 		"codex":
 			open_modal(CodexPanel.new())
 		"achievements":
