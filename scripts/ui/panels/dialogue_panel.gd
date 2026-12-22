@@ -20,6 +20,12 @@ var _page := 0
 var _tutorial := false
 var _line := ""
 var _prepared_id := ""
+## Y4: 화면 아래 띠 + 큰 얼굴 + 한 글자씩 나오는 말(움직임 줄이기면 바로 전체)
+const FACE_PX := 150
+const TYPE_CPS := 40.0        # 1초에 나오는 글자 수
+const TYPE_MAX_SECS := 2.0
+var _speech_label: Label
+var _type_tween: Tween
 
 
 func _ready() -> void:
@@ -28,7 +34,8 @@ func _ready() -> void:
 			_npc = n
 	title_text = "%s · %s" % [_npc.get("name", ""), _npc.get("role", "")]
 	accent = Color(String(_npc.get("color", "#888888")))
-	panel_size = Vector2(980, 380)
+	panel_size = Vector2(1120, 300)
+	dock_bottom = true
 	_tutorial = npc_id == "npc_mimi" and not Game.tutorial_done()
 	# 친밀도 하트에 맞는 대사(E2). 하트가 없거나 대사 묶음이 없으면 기본 대사.
 	var lines: Array = TownLife.dialogue_lines(npc_id, Game.band())
@@ -39,9 +46,10 @@ func _ready() -> void:
 func _build() -> void:
 	var text: String = TUTORIAL[_page] if _tutorial else _line
 	# X4: 주민 얼굴 + 이름표 + 말풍선(최신 캐주얼 게임처럼 읽기 쉽게, 화면은 베끼지 않음)
-	var sp := GameCard.speech(_npc, text, accent if accent.a > 0.0 else UiTheme.c("primary"))
+	var sp := GameCard.speech(_npc, text, accent if accent.a > 0.0 else UiTheme.c("primary"), FACE_PX)
 	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(sp)
+	_start_typing(sp)
 	if not _tutorial:
 		_add_project_rows()
 		_add_bond_rows()
@@ -70,6 +78,39 @@ func _build() -> void:
 			_page = 0
 			rebuild()))
 	row.add_child(UiTheme.ghost_button("고마워!", close))
+
+
+## Y4: 말을 한 글자씩 보여 준다. 말풍선을 누르면 바로 다 보인다. "다음" 버튼은 언제든 다음 쪽으로 간다.
+func _start_typing(sp: Control) -> void:
+	_speech_label = sp.find_child("SpeechText", true, false) as Label
+	if _type_tween and _type_tween.is_valid():
+		_type_tween.kill()
+	if _speech_label == null:
+		return
+	var bubble := sp.find_child("Bubble", true, false) as Control
+	if bubble:
+		bubble.mouse_filter = Control.MOUSE_FILTER_STOP
+		bubble.gui_input.connect(func(ev: InputEvent):
+			if ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed:
+				finish_typing())
+	if Settings.reduce_motion or _speech_label.text.length() <= 1:
+		_speech_label.visible_ratio = 1.0
+		return
+	_speech_label.visible_ratio = 0.0
+	var secs := minf(_speech_label.text.length() / TYPE_CPS, TYPE_MAX_SECS)
+	_type_tween = create_tween()
+	_type_tween.tween_property(_speech_label, "visible_ratio", 1.0, secs)
+
+
+func is_typing() -> bool:
+	return _speech_label != null and is_instance_valid(_speech_label) and _speech_label.visible_ratio < 1.0
+
+
+func finish_typing() -> void:
+	if _type_tween and _type_tween.is_valid():
+		_type_tween.kill()
+	if _speech_label and is_instance_valid(_speech_label):
+		_speech_label.visible_ratio = 1.0
 
 
 ## 친밀도 하트와 이 주민의 오늘 부탁(E2). 하트는 내려가지 않는다.

@@ -37,9 +37,12 @@ func _build() -> void:
 		var t := UiTheme.label(stage_title, 0, "ink_soft")
 		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(t)
+	# Y4: 별 그림 세 개(퀴즈 결과와 같은 모양). 글 별 줄은 기록·읽기용으로 숨겨 둔다.
+	v.add_child(QuizPanel.result_stars(int(s.get("stars", 0))))
 	var stars := UiTheme.label(UiTheme.stars_text(int(s.get("stars", 0))), 40, "accent", "title")
 	stars.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stars.name = "Stars"
+	stars.visible = false
 	v.add_child(stars)
 	v.add_child(_line(bool(s.get("goal", false)), "큰 등불 켜기"))
 	v.add_child(_line(bool(s.get("shards", false)), "빛 조각 %d/%d (별은 %d개부터)" % [int(s.get("shards_got", 0)), int(s.get("shards_total", 0)), int(s.get("shards_need", 0))]))

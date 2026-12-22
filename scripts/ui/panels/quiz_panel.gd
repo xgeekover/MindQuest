@@ -197,9 +197,7 @@ func _build_result() -> void:
 	var head := UiTheme.title("%d문제 중 %d개 맞혔어요!" % [total, correct], 44)
 	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(head)
-	var stars := UiTheme.label(UiTheme.stars_text(int(s.get("stars", 0))), 30, "accent", "title")
-	stars.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(stars)
+	v.add_child(result_stars(int(s.get("stars", 0))))
 	# X4: 보상·소식을 칩으로(경험치·코인 그림, 만점·새 별·새 도감 카드)
 	var chips := GameCard.rewards(int(s.get("bonus_exp", 0)), int(s.get("bonus_coins", 0)))
 	chips.alignment = FlowContainer.ALIGNMENT_CENTER
@@ -221,6 +219,32 @@ func _build_result() -> void:
 	row.add_child(UiTheme.color_button("한 번 더", _color, _again, 2))
 	row.add_child(UiTheme.ghost_button("시설로 돌아가기", close, 2))
 	Audio.play_sfx("levelup" if s.get("perfect", false) else "coin")
+
+
+## Y4: 결과 별 세 개(얻은 별은 채운 노란 별, 못 얻은 별은 빈 별). 글 "★★☆"는 말풍선 도움말에.
+## 움직임 줄이기가 꺼져 있으면 하나씩 나타난다.
+static func result_stars(n: int, total: int = 3, px: int = 76) -> HBoxContainer:
+	var row := UiTheme.hbox(14)
+	row.name = "ResultStars"
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.tooltip_text = UiTheme.stars_text(n, total)
+	row.set_meta("stars", n)
+	var on_c := UiTheme.c("accent") if not Settings.high_contrast else UiTheme.c("primary")
+	var off_c := UiTheme.c("border")
+	for i in total:
+		var got := i < n
+		var spx := px if i == 1 else int(px * 0.82)   # 가운데 별을 조금 크게
+		var tr := UiTheme.icon_rect("star_fill" if got else "star", spx, "ink")
+		tr.texture = UiIcons.texture("star_fill" if got else "star", spx, on_c if got else off_c)
+		tr.name = "Star%d_%s" % [i, "on" if got else "off"]
+		tr.size_flags_vertical = Control.SIZE_SHRINK_END
+		if not Settings.reduce_motion:
+			tr.modulate.a = 0.0
+			var tw := tr.create_tween()
+			tw.tween_interval(0.15 + i * 0.25)
+			tw.tween_property(tr, "modulate:a", 1.0, 0.2)
+		row.add_child(tr)
+	return row
 
 
 func _again() -> void:

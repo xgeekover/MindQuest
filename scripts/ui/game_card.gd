@@ -179,7 +179,7 @@ static func appear(cards: Array) -> void:
 
 
 ## 대화 말풍선: 왼쪽에 주민 얼굴(둥근 틀), 오른쪽에 이름표와 말풍선. 돌려줌: 전체 줄(HBox)
-static func speech(npc: Dictionary, text: String, color: Color) -> HBoxContainer:
+static func speech(npc: Dictionary, text: String, color: Color, face_px: int = 116) -> HBoxContainer:
 	var hc := Settings.high_contrast
 	var row := UiTheme.hbox(16)
 	row.name = "Speech"
@@ -188,9 +188,9 @@ static func speech(npc: Dictionary, text: String, color: Color) -> HBoxContainer
 	face.add_theme_stylebox_override("panel", fsb)
 	face.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	if not npc.is_empty():
-		face.add_child(ItemIcon.for_npc(npc, 116))
+		face.add_child(ItemIcon.for_npc(npc, face_px))
 	else:
-		face.add_child(ItemIcon.for_art("chat", 116, color))
+		face.add_child(ItemIcon.for_art("chat", face_px, color))
 	row.add_child(face)
 	var col := UiTheme.vbox(6)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL

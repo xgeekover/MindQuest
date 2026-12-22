@@ -12,6 +12,11 @@ var accent := Color(0, 0, 0, 0)     # 제목 줄 색(시설 색 등). 투명이�
 ## 큰 창(가방·상점)은 열려 있는 동안 뒤의 3D 화면을 한 장으로 멈춰 둔다(드로우콜 R-15).
 ## 창 안에서 바꾼 것이 마을에 바로 보여야 하는 창(장식·설정 등)은 false로 둔다.
 var freeze_world := false
+## Y4: 화면 아래 띠로 띄우는 창(대화·이야기). 뒤 마을이 더 보이게 어둡게 하는 정도도 줄인다.
+## 아래 DOCK_GAP만큼은 비워 둔다(창이 열렸을 때 알림이 뜨는 띠, ToastLayer).
+var dock_bottom := false
+const DOCK_GAP := 58
+const DOCK_SIDE := 40
 var body: VBoxContainer
 var frame: PanelContainer
 var _title_label: Label
@@ -25,18 +30,35 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var dim := ColorRect.new()
-	dim.color = UiTheme.c("dim")
+	dim.color = _dim_color()
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(dim)
 	_dim = dim
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(center)
 	frame = UiTheme.panel(18)
 	frame.custom_minimum_size = panel_size
-	center.add_child(frame)
+	if dock_bottom:
+		var dock := VBoxContainer.new()
+		dock.name = "Dock"
+		dock.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		dock.offset_left = DOCK_SIDE
+		dock.offset_right = -DOCK_SIDE
+		dock.offset_top = 16
+		dock.offset_bottom = -DOCK_GAP
+		dock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(dock)
+		var top_space := Control.new()
+		top_space.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		top_space.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		dock.add_child(top_space)
+		frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		dock.add_child(frame)
+	else:
+		var center := CenterContainer.new()
+		center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(center)
+		center.add_child(frame)
 	var outer := UiTheme.vbox(12)
 	frame.add_child(outer)
 	var header := UiTheme.hbox(12)
@@ -59,7 +81,7 @@ func _ready() -> void:
 	outer.add_child(body)
 	_build()
 	if not Settings.reduce_motion:
-		frame.pivot_offset = panel_size / 2.0
+		frame.pivot_offset = Vector2(panel_size.x / 2.0, panel_size.y) if dock_bottom else panel_size / 2.0
 		frame.scale = Vector2(0.94, 0.94)
 		modulate.a = 0.0
 		var tw := create_tween().set_parallel(true)
@@ -67,6 +89,13 @@ func _ready() -> void:
 		tw.tween_property(self, "modulate:a", 1.0, 0.15)
 	Audio.play_sfx("open")
 	_focus_first.call_deferred()
+
+
+func _dim_color() -> Color:
+	var d := UiTheme.c("dim")
+	if dock_bottom and not Settings.high_contrast:
+		d.a *= 0.4
+	return d
 
 
 func _header_extra(_header: HBoxContainer) -> void:
@@ -92,7 +121,7 @@ func restyle_frame() -> void:
 	frame.add_theme_stylebox_override("panel", fresh.get_theme_stylebox("panel"))
 	fresh.free()
 	if _dim:
-		_dim.color = UiTheme.c("dim")
+		_dim.color = _dim_color()
 	if _title_label:
 		_title_label.add_theme_color_override("font_color", UiTheme.c("ink"))
 		_title_label.add_theme_font_size_override("font_size", 32 + (UiTheme.body_size() - 20))

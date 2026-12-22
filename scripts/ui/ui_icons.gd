@@ -20,6 +20,7 @@ const ICONS := {
 	"close": "<path d='M6 6l12 12M18 6L6 18'/>",
 	"check": "<path d='M5 12.5l4.5 4.5L19 7'/>",
 	"star": "<path d='M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.8z'/>",
+	"star_fill": "<path fill='COLOR' d='M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.8z'/>",
 	"coin": "<circle cx='12' cy='12' r='8'/><path d='M12 8v8M9.5 10.5h5M9.5 13.5h5'/>",
 	"heart": "<path d='M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z'/>",
 	"lock": "<path d='M6 11h12v9H6z'/><path d='M8.5 11V8a3.5 3.5 0 0 1 7 0v3'/>",
@@ -76,7 +77,8 @@ static func texture(icon_name: String, px: int = 24, color: Color = Color.BLACK)
 	var key := "%s|%d|%s" % [icon_name, px, color.to_html(true)]
 	if _cache.has(key):
 		return _cache[key]
-	var svg := (_HEAD % ("#" + color.to_html(false))) + String(ICONS[icon_name]) + _TAIL
+	var hex := "#" + color.to_html(false)
+	var svg := (_HEAD % hex) + String(ICONS[icon_name]).replace("COLOR", hex) + _TAIL
 	var img := Image.new()
 	var err := img.load_svg_from_string(svg, float(px) / 24.0)
 	if err != OK or img.is_empty():
