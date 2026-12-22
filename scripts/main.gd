@@ -566,6 +566,7 @@ func _on_stage_changed(facility_id: String, stage: int) -> void:
 ## 글자 크기·고대비가 바뀌면 테마를 다시 만들고 화면을 새로 그린다.
 func _on_settings_changed() -> void:
 	ui_root.theme = UiTheme.build()
+	MeshKit.rescale_labels(get_tree())   # Q4: 월드 글자도 큰 글자 설정을 따른다
 	hud.rebuild()
 	if current_screen and current_screen.has_method("rebuild"):
 		current_screen.rebuild()

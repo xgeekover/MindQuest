@@ -768,6 +768,9 @@ func _build_ui() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.theme = UiTheme.build()
 	ui.add_child(root)
+	# Q4: 큰 글자 설정을 섬 HUD에도(바뀌면 테마·글자 크기를 다시 맞춘다)
+	_ui_root = root
+	EventBus.settings_changed.connect(_on_ui_settings)
 	_title = _outlined(30)
 	_title.name = "IslandTitle"
 	_title.position = Vector2(24, 18)
@@ -821,6 +824,18 @@ func _build_ui() -> void:
 	cv.add_child(_btn("작게", func(): rig.zoom_by(4.0)))
 
 
+var _ui_root: Control
+
+
+func _on_ui_settings() -> void:
+	if _ui_root == null or not is_instance_valid(_ui_root):
+		return
+	_ui_root.theme = UiTheme.build()
+	for l in [_title, _info, _msg]:
+		if l != null:
+			l.add_theme_font_size_override("font_size", int(round(float(l.get_meta("base_font", 26)) * MeshKit.label_scale())))
+
+
 func _btn(text: String, cb: Callable) -> Button:
 	var b := UiTheme.ghost_button(text, cb, -2)
 	b.custom_minimum_size = Vector2(200, 52)
@@ -830,7 +845,8 @@ func _btn(text: String, cb: Callable) -> Button:
 
 func _outlined(size: int) -> Label:
 	var l := Label.new()
-	l.add_theme_font_size_override("font_size", size)
+	l.set_meta("base_font", size)
+	l.add_theme_font_size_override("font_size", int(round(size * MeshKit.label_scale())))
 	l.add_theme_color_override("font_color", Color("#2b2b3a"))
 	l.add_theme_color_override("font_outline_color", Color.WHITE)
 	l.add_theme_constant_override("outline_size", 8)

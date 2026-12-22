@@ -40,7 +40,7 @@ func _ready() -> void:
 		# V1: 머리 모양·옷·피부를 이름에서 고르게 섞는다(docs/visual/02 §9)
 		_model = AvatarBuilder.build(BlockAvatarBuilder.npc_avatar(seed_i, "#" + color.to_html(false)))
 	add_child(_model)
-	var tag := MeshKit.text3d(String(npc.get("name", "")), 40, Color.WHITE, Color("#2b2b3a"))
+	var tag := MeshKit.name_tag(String(npc.get("name", "")), 40, Color.WHITE, Color("#2b2b3a"))   # Q4: 알약 바탕
 	tag.position = Vector3(0, 2.05, 0)
 	tag.add_to_group(TownWorld.NEAR_LABEL)   # V3: 가까이 갔을 때만 이름이 보인다
 	add_child(tag)
