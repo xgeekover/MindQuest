@@ -52,7 +52,7 @@ func _ready() -> void:
 	header.add_child(_title_label)
 	_header_extra(header)
 	if closable:
-		_close_btn = UiTheme.ghost_button("닫기", request_close)
+		_close_btn = UiTheme.quiet_button("닫기", request_close, 0, "close")
 		header.add_child(_close_btn)
 	body = UiTheme.vbox(12)
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -98,7 +98,7 @@ func restyle_frame() -> void:
 		_title_label.add_theme_font_size_override("font_size", 32 + (UiTheme.body_size() - 20))
 	if _close_btn and _header:
 		var idx := _close_btn.get_index()
-		var nb := UiTheme.ghost_button("닫기", request_close)
+		var nb := UiTheme.quiet_button("닫기", request_close, 0, "close")
 		_header.add_child(nb)
 		_header.move_child(nb, idx)
 		_close_btn.queue_free()
@@ -123,7 +123,9 @@ func _focus_first() -> void:
 
 func _find_focusable(n: Node) -> Control:
 	for ch in n.get_children():
-		if ch is BaseButton and (ch as Control).visible and not (ch as BaseButton).disabled:
+		# 포커스를 받지 않는 단추(색 고르기처럼 FOCUS_NONE)는 건너뛴다(예전에는 grab_focus 경고가 남았다).
+		if ch is BaseButton and (ch as Control).visible and not (ch as BaseButton).disabled \
+				and (ch as Control).focus_mode != Control.FOCUS_NONE:
 			return ch
 		var deeper := _find_focusable(ch)
 		if deeper:

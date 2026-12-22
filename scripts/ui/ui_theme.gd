@@ -12,12 +12,17 @@ const NORMAL := {
 	"primary": Color("#3B6FE0"), "primary_ink": Color("#FFFFFF"), "success": Color("#2E9B57"),
 	"warn": Color("#D9822B"), "border": Color("#D8CBB4"), "accent": Color("#FFB400"), "dim": Color(0, 0, 0, 0.45),
 	"disabled": Color("#BDB6A8"),
+	# Y1 디자인 바탕: 보조 버튼은 테두리 대신 연한 채움, 선은 더 부드럽게, 위험은 빨강.
+	"primary_soft": Color("#E4ECFF"), "primary_deep": Color("#244EA8"), "line": Color("#E9DEC9"),
+	"surface": Color("#FFFDF8"), "danger": Color("#C93C3C"), "shadow": Color(0.25, 0.17, 0.05, 0.22),
 }
 const CONTRAST := {
 	"bg": Color("#000000"), "bg2": Color("#1A1A1A"), "ink": Color("#FFFFFF"), "ink_soft": Color("#E0E0E0"),
 	"primary": Color("#FFD400"), "primary_ink": Color("#000000"), "success": Color("#6CFF9A"),
 	"warn": Color("#FFB36B"), "border": Color("#FFFFFF"), "accent": Color("#FFD400"), "dim": Color(0, 0, 0, 0.8),
 	"disabled": Color("#666666"),
+	"primary_soft": Color("#000000"), "primary_deep": Color("#FFD400"), "line": Color("#FFFFFF"),
+	"surface": Color("#000000"), "danger": Color("#FF7A7A"), "shadow": Color(0, 0, 0, 0),
 }
 
 static var _fonts := {}
@@ -69,6 +74,28 @@ static func box(bg: Color, border: Color, radius: int = 14, bw: int = -1, pad: i
 	return sb
 
 
+## Y1: 장난감 버튼처럼 아래쪽만 두꺼운 "턱"이 있는 상자(위·옆 테두리 없음). 눌리면 턱이 얇아지고 글자가 내려간다.
+static func lip_box(bg: Color, lip: Color, radius: int = 16, lip_px: int = 4, pad_h: int = 18, pressed: bool = false) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = lip
+	sb.set_border_width_all(0)
+	var lp := 1 if pressed else lip_px
+	sb.border_width_bottom = lp
+	sb.set_corner_radius_all(radius)
+	sb.content_margin_left = pad_h
+	sb.content_margin_right = pad_h
+	sb.content_margin_top = 8 + (lip_px - lp)
+	sb.content_margin_bottom = 8 + lp   # 눌려도 전체 높이는 같다(위 + 아래 = 16 + 턱)
+	sb.anti_aliasing = true
+	return sb
+
+
+## 고대비에서는 예전처럼 테두리가 또렷한 모양을 쓴다(Y1은 보통 화면만 바꿈).
+static func _contrast() -> bool:
+	return Settings.high_contrast
+
+
 static func build() -> Theme:
 	var t := Theme.new()
 	var p := palette()
@@ -90,6 +117,14 @@ static func build() -> Theme:
 	var btn_p := box(p["primary"].darkened(0.18), p["primary"].darkened(0.35), 14)
 	var btn_d := box(p["disabled"], p["disabled"].darkened(0.2), 14)
 	var btn_f := box(Color(0, 0, 0, 0), p["accent"], 16, 4, 12)
+	if not _contrast():
+		# Y1: 주 버튼은 채운 색 + 아래 턱. 마우스를 올리면 조금 밝게, 누르면 턱이 줄며 눌린 느낌.
+		var lip: Color = p["primary"].darkened(0.32)
+		btn = lip_box(p["primary"], lip)
+		btn_h = lip_box(p["primary"].lightened(0.08), lip)
+		btn_p = lip_box(p["primary"].darkened(0.08), lip, 16, 4, 18, true)
+		btn_d = lip_box(p["disabled"], p["disabled"].darkened(0.18))
+		btn_f = box(Color(0, 0, 0, 0), p["accent"], 18, 4, 12)
 	t.set_stylebox("normal", "Button", btn)
 	t.set_stylebox("hover", "Button", btn_h)
 	t.set_stylebox("pressed", "Button", btn_p)
@@ -104,9 +139,7 @@ static func build() -> Theme:
 	t.set_color("font_disabled_color", "Button", p["ink_soft"])
 	t.set_font("font", "Button", font("bold"))
 
-	var panel := box(p["bg"], p["border"], 20, -1, 20)
-	panel.shadow_color = Color(0, 0, 0, 0.25)
-	panel.shadow_size = 8
+	var panel := _panel_box(20)
 	t.set_stylebox("panel", "PanelContainer", panel)
 	t.set_stylebox("panel", "Panel", panel)
 
@@ -136,14 +169,24 @@ static func build() -> Theme:
 	# 기본 체크 아이콘은 12px 정도라 아이가 알아보기 어렵다. 글꼴 글리프(✓)는 기본 글꼴에
 	# 없으므로 쓰지 않고, 글자 크기에 맞춘 큰 체크 상자를 코드로 그린다.
 	var icon_px := int(round(body_size() * 1.35))
-	t.set_icon("checked", "CheckBox", check_icon(true, icon_px, p))
-	t.set_icon("unchecked", "CheckBox", check_icon(false, icon_px, p))
-	t.set_icon("checked_disabled", "CheckBox", check_icon(true, icon_px, p))
-	t.set_icon("unchecked_disabled", "CheckBox", check_icon(false, icon_px, p))
+	if _contrast():
+		t.set_icon("checked", "CheckBox", check_icon(true, icon_px, p))
+		t.set_icon("unchecked", "CheckBox", check_icon(false, icon_px, p))
+		t.set_icon("checked_disabled", "CheckBox", check_icon(true, icon_px, p))
+		t.set_icon("unchecked_disabled", "CheckBox", check_icon(false, icon_px, p))
+	else:
+		# Y1: 켜고 끄는 상자는 휴대폰처럼 밀어 켜는 스위치 모양(켜짐 = 파란 막대 + 오른쪽 동그라미).
+		t.set_icon("checked", "CheckBox", switch_icon(true, icon_px, p))
+		t.set_icon("unchecked", "CheckBox", switch_icon(false, icon_px, p))
+		t.set_icon("checked_disabled", "CheckBox", switch_icon(true, icon_px, p, true))
+		t.set_icon("unchecked_disabled", "CheckBox", switch_icon(false, icon_px, p, true))
 	t.set_constant("h_separation", "CheckBox", 12)
 
 	var bar_bg := box(p["bg2"], p["border"], 8, -1, 0)
 	var bar_fg := box(p["success"], p["success"], 8, 0, 0)
+	if not _contrast():
+		bar_bg = box(p["line"], p["line"], 10, 0, 0)
+		bar_fg = box(p["success"], p["success"], 10, 0, 0)
 	t.set_stylebox("background", "ProgressBar", bar_bg)
 	t.set_stylebox("fill", "ProgressBar", bar_fg)
 	t.set_color("font_color", "ProgressBar", p["ink"])
@@ -152,6 +195,14 @@ static func build() -> Theme:
 	t.set_stylebox("slider", "HSlider", box(p["bg2"], p["border"], 6, -1, 4))
 	t.set_stylebox("grabber_area", "HSlider", grab)
 	t.set_stylebox("grabber_area_highlight", "HSlider", grab)
+	if not _contrast():
+		# Y1: 굵은 막대와 큰 동그라미 손잡이(아이 손가락·마우스로 잡기 쉽게).
+		t.set_stylebox("slider", "HSlider", box(p["line"], p["line"], 8, 0, 6))
+		t.set_stylebox("grabber_area", "HSlider", box(p["primary"], p["primary"], 8, 0, 6))
+		t.set_stylebox("grabber_area_highlight", "HSlider", box(p["primary"].lightened(0.08), p["primary"], 8, 0, 6))
+		var gpx := int(round(body_size() * 1.3))
+		t.set_icon("grabber", "HSlider", knob_icon(gpx, p, false))
+		t.set_icon("grabber_highlight", "HSlider", knob_icon(gpx, p, true))
 
 	var tab_sel := box(p["primary"], p["primary"], 12, 0, 10)
 	var tab_un := box(p["bg2"], p["border"], 12, -1, 10)
@@ -216,14 +267,65 @@ static func button(text: String, callback: Callable = Callable(), size_delta: in
 static func ghost_button(text: String, callback: Callable = Callable(), size_delta: int = 0) -> Button:
 	var b := button(text, callback, size_delta)
 	var p := palette()
-	var n := box(p["bg"], p["primary"], 14)
-	var h := box(p["bg2"], p["accent"], 14, border_width() + 1)
-	b.add_theme_stylebox_override("normal", n)
-	b.add_theme_stylebox_override("hover", h)
-	b.add_theme_stylebox_override("pressed", h)
+	if _contrast():
+		var n := box(p["bg"], p["primary"], 14)
+		var h := box(p["bg2"], p["accent"], 14, border_width() + 1)
+		b.add_theme_stylebox_override("normal", n)
+		b.add_theme_stylebox_override("hover", h)
+		b.add_theme_stylebox_override("pressed", h)
+		for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+			b.add_theme_color_override(k, p["ink"])
+		return b
+	# Y1: 파란 테두리 대신 연한 파랑 채움 + 얇은 턱. 눌러 둔(고른) 버튼은 노란 테두리로 표시한다.
+	var soft: Color = p["primary_soft"]
+	var lip := soft.darkened(0.14)
+	b.add_theme_stylebox_override("normal", lip_box(soft, lip, 16, 3))
+	b.add_theme_stylebox_override("hover", lip_box(soft.darkened(0.05), lip, 16, 3))
+	var sel := lip_box(soft.darkened(0.08), lip, 16, 3, 18, true)
+	sel.border_color = p["accent"]
+	sel.set_border_width_all(3)
+	b.add_theme_stylebox_override("pressed", sel)
+	b.add_theme_stylebox_override("hover_pressed", sel)
+	b.add_theme_stylebox_override("disabled", lip_box(p["bg2"], p["line"], 16, 3))
 	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
-		b.add_theme_color_override(k, p["ink"])
+		b.add_theme_color_override(k, p["primary_deep"])
 	return b
+
+
+## Y1: 조용한 버튼(글자만, 마우스를 올리면 연한 바탕). 닫기·더 보기처럼 자주 있지만 덜 중요한 것.
+static func quiet_button(text: String, callback: Callable = Callable(), size_delta: int = 0, icon_name: String = "") -> Button:
+	if _contrast():
+		var gb := ghost_button(text, callback, size_delta)
+		set_icon(gb, icon_name)
+		return gb
+	var b := button(text, callback, size_delta)
+	var p := palette()
+	var empty := StyleBoxFlat.new()
+	empty.bg_color = Color(0, 0, 0, 0)
+	empty.set_corner_radius_all(14)
+	empty.content_margin_left = 14
+	empty.content_margin_right = 14
+	var hv := empty.duplicate() as StyleBoxFlat
+	hv.bg_color = p["primary_soft"]
+	b.add_theme_stylebox_override("normal", empty)
+	b.add_theme_stylebox_override("hover", hv)
+	b.add_theme_stylebox_override("pressed", hv)
+	b.add_theme_stylebox_override("hover_pressed", hv)
+	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(k, p["primary_deep"])
+	set_icon(b, icon_name)
+	return b
+
+
+## 버튼 글자 앞에 아이콘을 붙인다(글자 크기에 맞춘 크기·글자색). 이름이 없으면 그대로.
+static func set_icon(b: Button, icon_name: String) -> void:
+	if icon_name == "" or not UiIcons.has(icon_name):
+		return
+	var fs := b.get_theme_font_size("font_size") if b.has_theme_font_size_override("font_size") else body_size()
+	var col := b.get_theme_color("font_color") if b.has_theme_color_override("font_color") else c("primary_ink")
+	b.icon = UiIcons.texture(icon_name, int(round(fs * 1.15)), col)
+	b.add_theme_constant_override("h_separation", 8)
+	b.set_meta("icon_name", icon_name)
 
 
 ## 색을 지정한 버튼(시설 색 등). 고대비에서는 기본 강조색을 쓴다.
@@ -231,9 +333,9 @@ static func color_button(text: String, color: Color, callback: Callable = Callab
 	var b := button(text, callback, size_delta)
 	if Settings.high_contrast:
 		return b
-	var n := box(color, color.darkened(0.3), 14)
-	var h := box(color.lightened(0.15), c("accent"), 14, border_width() + 1)
-	var pr := box(color.darkened(0.15), color.darkened(0.35), 14)
+	var n := lip_box(color, color.darkened(0.32))
+	var h := lip_box(color.lightened(0.1), color.darkened(0.32))
+	var pr := lip_box(color.darkened(0.08), color.darkened(0.32), 16, 4, 18, true)
 	b.add_theme_stylebox_override("normal", n)
 	b.add_theme_stylebox_override("hover", h)
 	b.add_theme_stylebox_override("pressed", pr)
@@ -245,17 +347,73 @@ static func color_button(text: String, color: Color, callback: Callable = Callab
 
 static func panel(pad: int = 20) -> PanelContainer:
 	var pc := PanelContainer.new()
-	var sb := box(c("bg"), c("border"), 20, -1, pad)
-	sb.shadow_color = Color(0, 0, 0, 0.25)
-	sb.shadow_size = 8
-	pc.add_theme_stylebox_override("panel", sb)
+	pc.add_theme_stylebox_override("panel", _panel_box(pad))
 	return pc
+
+
+## 창 틀: 크림 바탕, 부드러운 선, 아래로 진 그림자(Y1). 고대비는 예전 테두리.
+static func _panel_box(pad: int) -> StyleBoxFlat:
+	if _contrast():
+		var old := box(c("bg"), c("border"), 20, -1, pad)
+		old.shadow_color = Color(0, 0, 0, 0.25)
+		old.shadow_size = 8
+		return old
+	var sb := box(c("bg"), c("line"), 22, 2, pad)
+	sb.shadow_color = c("shadow")
+	sb.shadow_size = 16
+	sb.shadow_offset = Vector2(0, 5)
+	return sb
 
 
 static func card(bg_key: String = "bg2", pad: int = 12) -> PanelContainer:
 	var pc := PanelContainer.new()
-	pc.add_theme_stylebox_override("panel", box(c(bg_key), c("border"), 14, -1, pad))
+	if _contrast():
+		pc.add_theme_stylebox_override("panel", box(c(bg_key), c("border"), 14, -1, pad))
+	else:
+		# Y1: 카드는 테두리를 옅게, 아래 턱을 살짝(같은 줄의 카드가 하나씩 떠 보이게).
+		var sb := box(c(bg_key), c("line"), 16, 0, pad)
+		sb.border_width_bottom = 3
+		sb.border_color = c(bg_key).darkened(0.08)
+		pc.add_theme_stylebox_override("panel", sb)
 	return pc
+
+
+## Y1: 묶음 제목(아이콘 + 굵은 글 + 옅은 줄). 설정·가방처럼 긴 창에서 어디가 어느 묶음인지 보이게.
+static func section(text: String, icon_name: String = "", size_delta: int = 2) -> HBoxContainer:
+	var row := hbox(8)
+	row.name = "Section"
+	if icon_name != "" and UiIcons.has(icon_name):
+		var tr := TextureRect.new()
+		var px := int(round((body_size() + size_delta) * 1.15))
+		tr.texture = UiIcons.texture(icon_name, px, c("primary_deep"))
+		tr.custom_minimum_size = Vector2(px, px)
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		tr.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(tr)
+	var l := label(text, size_delta, "ink", "bold")
+	row.add_child(l)
+	var line := ColorRect.new()
+	line.color = c("line")
+	line.custom_minimum_size = Vector2(0, 2)
+	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(line)
+	return row
+
+
+## Y1: 탭 단추(고른 탭은 채운 파랑, 나머지는 글자만). 고른 상태는 toggle로 둔다.
+static func tab_button(text: String, icon_name: String, selected: bool, callback: Callable = Callable(), size_delta: int = 0) -> Button:
+	var b := button(text, callback, size_delta) if selected else quiet_button(text, callback, size_delta)
+	b.toggle_mode = true
+	b.set_pressed_no_signal(selected)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	if selected and not _contrast():
+		var p := palette()
+		var lip: Color = p["primary"].darkened(0.32)
+		b.add_theme_stylebox_override("pressed", lip_box(p["primary"], lip))
+		b.add_theme_stylebox_override("hover_pressed", lip_box(p["primary"].lightened(0.08), lip))
+	set_icon(b, icon_name)
+	return b
 
 
 static func vbox(sep: int = 10) -> VBoxContainer:
@@ -367,4 +525,55 @@ static func check_icon(on: bool, px: int, p: Dictionary) -> ImageTexture:
 					var t := clampf((q - a).dot(b - a) / (b - a).length_squared(), 0.0, 1.0)
 					if q.distance_to(a + (b - a) * t) <= th / 2.0:
 						img.set_pixel(x, y, ink)
+	return ImageTexture.create_from_image(img)
+
+
+## Y1: 밀어 켜는 스위치 그림(가로 = 세로 × 1.9). 켜짐: 파란 막대 + 오른쪽 흰 동그라미, 꺼짐: 회색 막대 + 왼쪽.
+static func switch_icon(on: bool, px: int, p: Dictionary, disabled: bool = false) -> ImageTexture:
+	px = maxi(px, 16)
+	var w := int(round(px * 1.9))
+	var img := Image.create(w, px, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var track: Color = p["primary"] if on else Color("#C9C2B4")
+	if disabled:
+		track = track.lerp(Color("#E6E0D4"), 0.6)
+	var r := px / 2.0
+	var pad := maxf(2.0, px * 0.12)
+	var kr := r - pad
+	var kc := Vector2(w - r if on else r, r)
+	for y in px:
+		for x in w:
+			var q := Vector2(x + 0.5, y + 0.5)
+			var cx := clampf(q.x, r, w - r)
+			var dt := q.distance_to(Vector2(cx, r))
+			var a := clampf(r - dt + 0.5, 0.0, 1.0)
+			if a <= 0.0:
+				continue
+			var col := track
+			var dk := q.distance_to(kc)
+			var ka := clampf(kr - dk + 0.5, 0.0, 1.0)
+			if ka > 0.0:
+				col = col.lerp(Color.WHITE, ka)
+			col.a = a
+			img.set_pixel(x, y, col)
+	return ImageTexture.create_from_image(img)
+
+
+## Y1: 슬라이더 손잡이(흰 동그라미 + 파란 테두리). highlight면 테두리가 노랑.
+static func knob_icon(px: int, p: Dictionary, highlight: bool) -> ImageTexture:
+	px = maxi(px, 16)
+	var img := Image.create(px, px, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var r := px / 2.0
+	var ring := maxf(2.5, px * 0.14)
+	var edge: Color = p["accent"] if highlight else p["primary"]
+	for y in px:
+		for x in px:
+			var d := Vector2(x + 0.5, y + 0.5).distance_to(Vector2(r, r))
+			var a := clampf(r - d + 0.5, 0.0, 1.0)
+			if a <= 0.0:
+				continue
+			var col := edge if d > r - ring else Color.WHITE
+			col.a = a
+			img.set_pixel(x, y, col)
 	return ImageTexture.create_from_image(img)
