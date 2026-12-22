@@ -39,3 +39,8 @@
 | `tools/spikes/visual/visual_perf.gd` | 같은 장면을 그대로/줄여서 그릴 때 삼각형 수·드로우콜 측정 |
 
 실행 방법은 각 파일 첫 줄 주석에 있다. 그림은 `screens/v0/`, 측정값은 `screens/v0/perf_v0.json`.
+
+## Y. 그래픽·디자인 품질 올리기(2026-12-22 계획)
+
+- 계획: [PLAN_Y.md](PLAN_Y.md)(G0·G1·Y1~Y6, 가정 A1~A7, 개발 채널 지침 17항목 반영). 지금 화면·시험 렌더는 `screens/y0/`(한눈에 보기 `y0_overview.jpg`).
+- 찍는 도구: `tools/capture_y0.gd`(지금 화면 18장), `tools/capture_y0_spike.gd`(빛·하늘·안개 시험 렌더, 게임 코드는 그대로, `gentle`을 주면 약한 값만).
