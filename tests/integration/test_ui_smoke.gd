@@ -80,35 +80,42 @@ func _find_line_edit(node: Node) -> LineEdit:
 func test_01_title_slots_create() -> void:
 	ok(main.current_screen is TitleScreen, "처음은 타이틀 화면")
 	ok(not main.hud.visible, "타이틀에서는 HUD 숨김")
+	var clicks := 0
 	_press(main.current_screen, "시작하기", false)
+	clicks += 1
 	await _frames(2)
-	ok(main.current_screen is SlotScreen, "시작하기 → 슬롯 화면")
-	main.current_screen.slot_chosen.emit(1, false)
-	await _frames(2)
-	ok(main.current_screen is CreateScreen, "빈 슬롯 → 캐릭터 만들기")
+	# Q4: 저장 칸이 모두 비었으면 칸 고르기를 건너뛰고 바로 만들기
+	ok(main.current_screen is CreateScreen, "처음 실행: 시작하기 → 바로 캐릭터 만들기")
 	var cs: CreateScreen = main.current_screen
+	eq(cs.slot, 1, "1번 칸")
 	var le := _find_line_edit(cs)
 	ok(le != null, "별명 입력칸")
+	ok(le != null and le.text != "" and le.placeholder_text == "", "추천 별명이 미리 채워짐(회색 예시 글 없음)")
+	ok(le != null and NicknamePolicy.validate(le.text) == "", "추천 별명은 그대로 써도 됨")
 	if le:
 		le.text = "나쁜말"
 		le.text_changed.emit(le.text)
 	le.text = "하늘"
 	le.text_changed.emit(le.text)
 	await _frames(1)
-	# 단계 진행: 다음 → 학년 → 다음 → 모습 → 완성
 	_press(cs, "다음", false)
+	clicks += 1
 	await _frames(2)
-	_press(cs, "1~2학년", false)
-	await _frames(1)
-	_press(cs, "다음", false)
+	ok(cs.find_child("GradeCards", true, false) != null, "학년 카드")
+	ok(_find_button(cs, "6학년", false) != null, "1~6학년")
+	_press(cs, "1학년", false)
+	clicks += 1
 	await _frames(3)
 	var done := _find_button(cs, "마을로 출발!")
-	ok(done != null, "모습 단계의 시작 버튼")
+	ok(done != null, "학년 카드를 누르면 바로 모습 단계")
 	if done:
 		done.pressed.emit()
+		clicks += 1
 	await _frames(3)
+	ok(clicks <= 4, "제목에서 마을까지 %d번 누름(움직이기 클릭을 더해 5번 이하)" % clicks)
 	ok(Game.has_profile(), "프로필 생성")
 	eq(Game.nickname(), "하늘")
+	eq(Game.grade(), 1)
 	eq(Game.band(), 1)
 	ok(main.in_town and main.hud.visible, "마을 입장, HUD 보임")
 
@@ -171,7 +178,7 @@ func test_04_tutorial_dialogue() -> void:
 		_press(d, "다음")
 		guard += 1
 		await _frames(1)
-	eq(guard, 7, "튜토리얼 8쪽")
+	eq(guard, 2, "튜토리얼 3쪽(Q4)")
 	_press(d, "알겠어!")
 	await _frames(3)
 	ok(Game.tutorial_done(), "튜토리얼 완료")

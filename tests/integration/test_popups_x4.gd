@@ -196,13 +196,13 @@ func test_05_tutorial_page_dots() -> void:
 	d.npc_id = "npc_mimi"
 	await _open(d)
 	d._tutorial = true
-	d._page = 2
+	d._page = 1
 	d.rebuild()
 	await _frames(3)
 	var dots := _named(d, "PageDots")
 	ok(dots.size() == 1, "안내: 쪽 점")
 	if dots.size() == 1:
-		ok(_texts(dots[0]).contains("3 / %d" % DialoguePanel.TUTORIAL.size()), "쪽 글 3 / n")
+		ok(_texts(dots[0]).contains("2 / %d" % DialoguePanel.TUTORIAL.size()), "쪽 글 2 / n")
 	ok(_buttons(d).contains("다음"), "다음 버튼")
 	_no_squeezed_labels(d, "안내")
 
