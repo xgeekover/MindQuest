@@ -94,6 +94,9 @@ func _build_result() -> void:
 	var q: Dictionary = r.get("question", {})
 	v.add_child(UiTheme.label("문제: %s" % q.get("prompt", ""), -2, "ink_soft"))
 	v.add_child(UiTheme.label("정답: %s" % r.get("answer_text", ""), 4, "ink", "bold"))
+	var why := AnswerCompare.why_wrong_label(q, r.get("given"), good)
+	if why != null:
+		v.add_child(why)
 	if String(r.get("explanation", "")) != "":
 		v.add_child(UiTheme.label("해설: %s" % r["explanation"], 0, "ink"))
 	var left := int(r.get("total", 0)) - int(r.get("cleared", 0))

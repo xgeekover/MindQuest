@@ -8,6 +8,32 @@ const MARK_RIGHT := "✓"
 const MARK_WRONG := "✗"
 
 
+## Q3: 고른 오답 보기의 "왜 아닌지" 한 문장. why_wrong 열쇠는 섞기 전 원래 번호(0부터)라서 perm으로 되돌린다.
+## 맞았거나, 고르기 문항이 아니거나, 문장이 없으면 "".
+static func why_wrong_text(q: Dictionary, given, correct: bool) -> String:
+	if correct or given == null or String(q.get("type", "")) != "choice":
+		return ""
+	var ww = q.get("why_wrong")
+	if typeof(ww) != TYPE_DICTIONARY:
+		return ""
+	var pick := Learning.original_pick(q, given)
+	if pick < 0:
+		return ""
+	var t = ww.get(str(pick), "")
+	return String(t) if typeof(t) == TYPE_STRING else ""
+
+
+## 피드백 카드에 붙이는 "왜 아닐까요?" 줄. 없으면 null.
+static func why_wrong_label(q: Dictionary, given, correct: bool, size_step: int = 0) -> Label:
+	var t := why_wrong_text(q, given, correct)
+	if t == "":
+		return null
+	var l := UiTheme.label("%s 왜 아닐까요? %s" % [MARK_WRONG, t], size_step, "ink", "bold")
+	l.name = "WhyWrong"
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return l
+
+
 static func make(q: Dictionary, given, correct: bool, answer_text: String) -> AnswerCompare:
 	var a := AnswerCompare.new()
 	a.name = "AnswerCompare"

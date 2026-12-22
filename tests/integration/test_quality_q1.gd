@@ -169,3 +169,31 @@ func test_feedback_and_result_screen() -> void:
 	ok(not rj.contains("다음 난이도"), "어려운 말(다음 난이도) 없음")
 	main.close_all_modals()
 	await _frames(2)
+
+
+## Q3b: 고르기 문항을 틀리면 고른 보기의 "왜 아닐까요?" 줄이 나오고, 그 문장은 고른 보기의 것이다.
+func test_feedback_shows_why_wrong() -> void:
+	var qp := QuizPanel.new()
+	qp.facility_id = "science"
+	qp.topic_id = "s1_living"
+	main.open_modal(qp)
+	await _frames(4)
+	var guard := 0
+	while String(qp._q.get("type", "")) != "choice" and guard < 12 and qp._phase == "question":
+		guard += 1
+		qp._on_card_submitted(Oracle.right(qp._q), 0, 1000)
+		await _frames(2)
+		qp._next()
+		await _frames(2)
+	ok(String(qp._q.get("type", "")) == "choice", "고르기 문항을 만남")
+	var q: Dictionary = qp._q.duplicate(true)
+	var pick = Oracle.wrong(q)
+	qp._on_card_submitted(pick, 0, 1000)
+	await _frames(3)
+	var why := qp.find_child("WhyWrong", true, false) as Label
+	ok(why != null, "왜 아닐까요 줄")
+	if why != null:
+		var orig := Learning.original_pick(q, pick)
+		ok(why.text.contains(String(q["why_wrong"][str(orig)])), "고른 보기의 문장")
+	main.close_all_modals()
+	await _frames(2)
