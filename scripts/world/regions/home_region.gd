@@ -417,6 +417,8 @@ func undo_block() -> void:
 ## Q5: 설계 과제 확인. 마지막에 놓은 블록이 있는 모양(같은 블록으로 이어진 덩어리)을 센다.
 ## 맞으면 끝낸 과제로 적고, 처음이면 도감 카드를 준다. 결과 {"ok", "text"}
 func check_design() -> Dictionary:
+	if Game.read_only or session.read_only:
+		return {"ok": false, "text": "보기만 하는 땅이에요."}
 	var id := session.build.design_now()
 	var land := session.land
 	var r := DesignTasks.judge(id, func(p: Vector3i) -> int: return land.get_block(p), session.last_placed)

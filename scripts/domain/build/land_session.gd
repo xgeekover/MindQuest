@@ -269,6 +269,7 @@ func undo(keep_clear: Array = []) -> bool:
 	if not can_undo():
 		undo_reason = "nothing"
 		return false
+	last_placed = null   # Q5: 되돌린 뒤에는 설계 과제가 옛 모양을 세지 않게
 	var rec: Dictionary = history.back()
 	var cells: Array = rec["cells"]
 	for e in cells:

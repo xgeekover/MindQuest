@@ -117,6 +117,15 @@ func test_stairs5() -> void:
 	blocks.erase(Vector3i(2, 2, 0))
 	r = _judge("stairs5", Vector3i(4, 4, 0))
 	ok(not bool(r["ok"]) and String(r["text"]).contains("1, 2, 2, 4, 5"), "규칙이 깨짐: " + String(r["text"]))
+	# 폭이 넓은 계단(z 방향으로 오르고 x 방향으로 5칸, 6칸 넓이)도 통과(리뷰)
+	for wide in [5, 6]:
+		blocks = {}
+		for z in 5:
+			for y in z + 1:
+				for x in wide:
+					blocks[Vector3i(x, y, z)] = K
+		r = _judge("stairs5", Vector3i(0, 0, 0))
+		ok(bool(r["ok"]), "폭 %d 계단: %s" % [wide, String(r["text"])])
 
 
 func test_mirror() -> void:
@@ -135,6 +144,14 @@ func test_mirror() -> void:
 	blocks[Vector3i(2, 1, 0)] = K
 	r = _judge("mirror", Vector3i(4, 2, 0))
 	ok(not bool(r["ok"]) and String(r["text"]).contains("문"), "문이 없음: " + String(r["text"]))
+	# 양 끝 열 아래가 빈 것은 문이 아니다(리뷰)
+	blocks = {}
+	for x in 5:
+		for y in 3:
+			if not ((x == 0 or x == 4) and y < 2):
+				blocks[Vector3i(x, y, 0)] = K
+	r = _judge("mirror", Vector3i(2, 2, 0))
+	ok(not bool(r["ok"]) and String(r["text"]).contains("문"), "끝 열 구멍은 문이 아님: " + String(r["text"]))
 	# z 방향 벽도 된다
 	blocks = {}
 	for z in 5:
@@ -166,6 +183,10 @@ func test_slice_design_state() -> void:
 	eq(b.design_now(), "", "사전이 아니면 없음으로")
 	ok(b.mark_design_done("area12"), "망가진 값 위에도 다시 적음")
 	eq(b.design_done(), ["area12"], "다시 적힘")
+	Game.state.doc["build"]["design"]["done"].append({"new": 1})
+	ok(b.mark_design_done("box24"), "새로 끝냄")
+	eq((Game.state.doc["build"]["design"]["done"] as Array).size(), 3, "새 버전 값도 지우지 않고 덧붙임")
+	eq(b.design_done(), ["area12", "box24"], "읽을 때는 글자만")
 	Game.state.doc["build"]["design"]["later"] = {"x": 1}
 	b.set_design_now("mirror")
 	ok((Game.state.doc["build"]["design"] as Dictionary).has("later"), "모르는 하위 키는 지우지 않음")
@@ -173,7 +194,7 @@ func test_slice_design_state() -> void:
 	Game.unload()
 	ok(Game.load_profile(1), "다시 읽기")
 	eq(Game.state.build.design_now(), "mirror", "저장 뒤 고른 과제")
-	eq(Game.state.build.design_done(), ["area12"], "저장 뒤 끝낸 과제")
+	eq(Game.state.build.design_done(), ["area12", "box24"], "저장 뒤 끝낸 과제")
 	Game.unload()
 	Game.repository.delete_slot(1)
 	Game.repository = old_repo

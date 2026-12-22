@@ -46,10 +46,13 @@ func _card(t: Dictionary, now: String, done: Array) -> Control:
 		head.add_child(UiTheme.label("끝냈어요", -2, "success", "bold"))
 	if id == now:
 		head.add_child(UiTheme.label("지금 과제", -2, "primary", "bold"))
-		head.add_child(UiTheme.ghost_button("그만하기", choose.bind(""), -4))
+		var stop := UiTheme.ghost_button("그만하기", choose.bind(""), -4)
+		stop.disabled = Game.read_only
+		head.add_child(stop)
 	else:
 		var b := UiTheme.button("이걸로 하기", choose.bind(id), -4)
 		b.name = "Choose"
+		b.disabled = Game.read_only   # 보기만 하는 세이브는 고치지 않는다
 		head.add_child(b)
 	v.add_child(head)
 	var g := UiTheme.label(String(t["goal"]), -2, "ink")
@@ -63,7 +66,7 @@ func _card(t: Dictionary, now: String, done: Array) -> Control:
 
 ## 과제 고르기("" = 그만하기)
 func choose(id: String) -> void:
-	if id != "" and DesignTasks.task(id).is_empty():
+	if Game.read_only or (id != "" and DesignTasks.task(id).is_empty()):
 		return
 	Game.state.build.set_design_now(id)
 	Game.mark_dirty()

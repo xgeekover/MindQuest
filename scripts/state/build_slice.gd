@@ -200,6 +200,9 @@ func mark_design_done(id: String) -> bool:
 	var b := _w()
 	if typeof(b.get("design")) != TYPE_DICTIONARY:
 		b["design"] = {}
-	done.append(id)
-	b["design"]["done"] = done
+	# 원래 배열이 있으면 덧붙이기만 한다(새 버전이 넣은 다른 값도 지우지 않음)
+	if typeof(b["design"].get("done")) == TYPE_ARRAY:
+		b["design"]["done"].append(id)
+	else:
+		b["design"]["done"] = [id]
 	return true

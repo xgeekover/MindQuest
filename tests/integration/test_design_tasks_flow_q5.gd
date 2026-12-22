@@ -107,6 +107,13 @@ func test_02_check_in_land() -> void:
 		for x in 2:
 			for z in 2:
 				ok(bool(h.session.place(Vector3i(30 + x, y, 30 + z), "white")["ok"]), "놓기")
+	ok(bool(h.session.place(Vector3i(40, 0, 40), "white")["ok"]), "하나 더 놓기")
+	ok(h.session.undo(), "되돌리기")
+	eq(h.session.last_placed, null, "되돌리면 마지막 자리를 비움")
+	ok(bool(h.session.place(Vector3i(31, 5, 31), "white")["ok"]), "탑 위에 놓기")
+	ok(h.session.undo(), "되돌리기")
+	ok(not bool(h.check_design()["ok"]), "되돌린 뒤에는 다시 놓아야 셈")
+	h.session.last_placed = Vector3i(31, 4, 31)
 	eq(h.session.last_placed, Vector3i(31, 4, 31), "마지막에 놓은 자리")
 	var r: Dictionary = h.check_design()
 	ok(bool(r["ok"]), String(r["text"]))

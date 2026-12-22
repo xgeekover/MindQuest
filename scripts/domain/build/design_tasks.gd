@@ -163,11 +163,21 @@ static func _judge_box(cells: Array, b: Dictionary) -> Dictionary:
 	return {"ok": true, "text": "가로 %d × 세로 %d × 높이 %d = 24칸! 직육면체 상자예요." % [s.x, s.z, s.y]}
 
 
-## 계단: 긴 쪽(x 또는 z)으로 다섯 줄, 줄마다 바닥부터 꽉 찬 높이가 1, 2, 3, 4, 5(거꾸로도 됨)
+## 계단: x 또는 z 방향으로 다섯 줄, 줄마다 바닥부터 꽉 찬 높이가 1, 2, 3, 4, 5(거꾸로도 됨).
+## 폭이 넓은 계단도 되게 두 방향을 다 보고, 하나라도 맞으면 통과. 둘 다 틀리면 긴 쪽 방향의 안내를 보인다.
 static func _judge_stairs(cells: Array, b: Dictionary) -> Dictionary:
 	var s: Vector3i = b["size"]
+	var first := s.x >= s.z
+	var r := _stairs_along(cells, b, first)
+	if bool(r["ok"]):
+		return r
+	var r2 := _stairs_along(cells, b, not first)
+	return r2 if bool(r2["ok"]) else r
+
+
+static func _stairs_along(cells: Array, b: Dictionary, along_x: bool) -> Dictionary:
+	var s: Vector3i = b["size"]
 	var lo: Vector3i = b["lo"]
-	var along_x := s.x >= s.z
 	var length := s.x if along_x else s.z
 	var width := s.z if along_x else s.x
 	if length != 5:
@@ -217,10 +227,11 @@ static func _judge_mirror(cells: Array, b: Dictionary) -> Dictionary:
 		for i in w / 2:
 			if at.call(i, y) != at.call(w - 1 - i, y):
 				return {"ok": false, "text": "아래에서 %d번째 줄의 왼쪽과 오른쪽이 달라요." % (y + 1)}
+	# 문: 양 끝 열이 아닌 곳에 아래 2칸이 비고, 바로 위(문틀)는 막혀 있어야 한다
 	var door := false
-	for i in w:
-		if not at.call(i, 0) and not at.call(i, 1):
+	for i in range(1, w - 1):
+		if not at.call(i, 0) and not at.call(i, 1) and at.call(i, 2):
 			door = true
 	if not door:
-		return {"ok": false, "text": "좌우는 같아요. 아래에 2칸 높이 문 구멍을 내 봐요."}
+		return {"ok": false, "text": "좌우는 같아요. 양 끝이 아닌 곳 아래에 2칸 높이 문을 내고 문 위는 막아 봐요."}
 	return {"ok": true, "text": "가운데를 접으면 꼭 맞는 대칭 벽이에요. 문도 있어요!"}
