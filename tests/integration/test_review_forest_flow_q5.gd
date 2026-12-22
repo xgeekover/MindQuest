@@ -64,6 +64,8 @@ func test_map_to_forest_and_back() -> void:
 	await _wait_idle()
 	await _frames(2)
 	var amap := host.current as AdventureMapRegion
+	var sign := amap.find_child("StageSign0", true, false)
+	ok(sign != null and sign.get_node_or_null("Pill") != null, "Q6: 모험 지도 이름표는 알약 모양")
 	ok(amap != null, "모험 지도")
 	var fb := amap.ui.find_child("ReviewForestButton", true, false) as Button
 	ok(fb != null and fb.text.begins_with("오늘의 복습 숲"), "복습 숲 단추")

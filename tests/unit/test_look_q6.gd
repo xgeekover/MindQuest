@@ -88,3 +88,4 @@ func test_empty_art_and_lock() -> void:
 	var t := EmptyArt.lock_icon()
 	ok(t != null and t.get_width() == 28, "자물쇠 그림 28px")
 	ok(EmptyArt.lock_icon() == t, "한 번 만들어 둠")
+

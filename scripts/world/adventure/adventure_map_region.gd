@@ -165,7 +165,9 @@ func _build_scene() -> void:
 			var lamp := _block_lamp(0.62, p + Vector3(0, 2.4, 0))
 			add_child(lamp)
 			_lamps[String(st["id"])] = lamp
-		var sign := MeshKit.text3d("%d. %s" % [i + 1, String(st.get("title", st["id"]))], 30, Color("#3b2f5c"), Color("#fffdf5"))
+		# Q6: 마을 이름표와 같은 알약 모양(어두운 반투명 바탕 + 흰 글자)
+		var sign := MeshKit.name_tag("%d. %s" % [i + 1, String(st.get("title", st["id"]))], 30)
+		sign.name = "StageSign%d" % i
 		sign.position = p + Vector3(0, 3.3, 0)
 		add_child(sign)
 	cam = Camera3D.new()

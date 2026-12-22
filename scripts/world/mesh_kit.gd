@@ -31,7 +31,7 @@ static func _inst(mesh: Mesh, color: Color, pos: Vector3, emission: float = 0.0)
 
 
 ## Q6: 섬 아래 넓은 바다 판(섬이 빈 하늘에 떠 보이지 않게). 그림자는 만들지 않는다.
-const SEA := Color("#7cc6ea")
+const SEA := Color("#5aaee0")
 
 
 static func sea_plane(center: Vector3, size: float = 600.0) -> MeshInstance3D:
