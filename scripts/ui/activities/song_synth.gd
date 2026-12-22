@@ -55,15 +55,18 @@ static func clip(parts: Array, gap_sec: float = 0.6) -> AudioStreamWAV:
 		var part = parts[pi]
 		if typeof(part) != TYPE_DICTIONARY:
 			continue
-		var step := clampf(float(part.get("step", STEP_SEC)), 0.08, 2.0)
-		for n in Array(part.get("notes", [])):
+		var step := clampf(_f(part.get("step", STEP_SEC), STEP_SEC), 0.08, 2.0)
+		var notes = part.get("notes", [])
+		if typeof(notes) != TYPE_ARRAY:
+			continue
+		for n in notes:
 			var nm := ""
 			var beats := 1.0
 			var gain := 1.0
 			if typeof(n) == TYPE_ARRAY:
 				nm = str(n[0]) if n.size() > 0 else ""
-				beats = clampf(float(n[1]), 0.25, 8.0) if n.size() > 1 else 1.0
-				gain = clampf(float(n[2]), 0.0, 1.0) if n.size() > 2 else 1.0
+				beats = clampf(_f(n[1], 1.0), 0.25, 8.0) if n.size() > 1 else 1.0
+				gain = clampf(_f(n[2], 1.0), 0.0, 1.0) if n.size() > 2 else 1.0
 			else:
 				nm = str(n)
 			_append_tone(data, float(NOTES.get(nm, 0.0)), step * beats, gain)
@@ -75,6 +78,11 @@ static func clip(parts: Array, gap_sec: float = 0.6) -> AudioStreamWAV:
 	wav.stereo = false
 	wav.data = data
 	return wav
+
+
+## 숫자가 아니면 기본값(Q7 fuzz: 망가진 문항 소리 값)
+static func _f(v, d: float) -> float:
+	return float(v) if typeof(v) in [TYPE_INT, TYPE_FLOAT] else d
 
 
 static func _append_tone(data: PackedByteArray, freq: float, sec: float, gain: float) -> void:

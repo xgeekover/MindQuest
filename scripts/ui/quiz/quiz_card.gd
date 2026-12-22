@@ -86,7 +86,8 @@ func _build() -> void:
 	prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	prompt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	prompt_row.add_child(prompt)
-	var vis: Dictionary = q.get("visual", {})
+	var vraw = q.get("visual", {})
+	var vis: Dictionary = vraw if typeof(vraw) == TYPE_DICTIONARY else {}   # Q7 fuzz: 사전이 아니면 그림 없음
 	if not vis.is_empty():
 		var vc := CenterContainer.new()
 		add_child(vc)

@@ -441,8 +441,8 @@ func _review(q: Dictionary, correct: bool, assisted: bool) -> Dictionary:
 func original_pick(q: Dictionary, answer) -> int:
 	match String(q.get("type", "")):
 		"choice":
-			if answer == null:
-				return -1
+			if not typeof(answer) in [TYPE_INT, TYPE_FLOAT]:
+				return -1   # Q7 fuzz: 번호가 아닌 답
 			var i := int(answer)
 			var perm: Array = q.get("perm", [])
 			if i >= 0 and i < perm.size():

@@ -73,9 +73,13 @@ static func validate_common(data) -> Array:
 		for key in ["nickname", "band", "level", "exp", "coins"]:
 			if not p.has(key):
 				errors.append("profile.%s missing" % key)
-		if p.has("coins") and int(p["coins"]) < 0:
+		# Q7 fuzz: 숫자가 아닌 값은 int()가 엔진 오류를 내므로 먼저 형을 본다
+		for key in ["coins", "band"]:
+			if p.has(key) and not typeof(p[key]) in [TYPE_INT, TYPE_FLOAT]:
+				errors.append("profile.%s not a number" % key)
+		if p.has("coins") and typeof(p["coins"]) in [TYPE_INT, TYPE_FLOAT] and int(p["coins"]) < 0:
 			errors.append("profile.coins negative")
-		if p.has("band") and not int(p["band"]) in [1, 2, 3]:
+		if p.has("band") and typeof(p["band"]) in [TYPE_INT, TYPE_FLOAT] and not int(p["band"]) in [1, 2, 3]:
 			errors.append("profile.band out of range")
 	return errors
 
