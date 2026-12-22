@@ -32,8 +32,13 @@ const GALLERY_POS := Vector3(24.5, 0, -4.2)
 ## 모험 모드 A4: 모험 문(수학 탑과 디지털 센터 사이 가장자리, 초록 숲 입구와 마주 보는 자리).
 ## Adventure.enabled()일 때만 짓는다(2.1.0부터 배포 빌드에도 있다).
 const ADV_GATE_POS := Vector3(12, 0, -24)
+## M1(docs/maker/PLAN_MAKER.md §3.1): 모험 섬 공방 문. 도서관 서쪽 바깥 길(다른 입구와 같은 거리).
+const MAKER_GATE_POS := Vector3(-12, 0, 24)
 var adv_gate: RegionGate
 var _adv_closed: Node3D
+## M1: 공방 문과 닫힘 밧줄
+var maker_gate: RegionGate
+var _maker_closed: Node3D
 ## A5: 보스와 친구가 되면 모험 문 옆에 작은 친구 모형이 선다(세계마다 하나, docs/adventure/01 §7.4 "마을 장식")
 var _adv_friends: Node3D
 var _adv_friend_key := "-"
@@ -66,6 +71,7 @@ func _ready() -> void:
 		_roads.append(region_gate_pos(String(r["id"])))
 	if Adventure.enabled():
 		_roads.append(ADV_GATE_POS)
+		_roads.append(MAKER_GATE_POS)
 	_build_ground()
 	for i in PLOT_COUNT:
 		var a := TAU * (float(i) + 0.5) / float(PLOT_COUNT) + deg_to_rad(8)
@@ -608,6 +614,8 @@ func _near_region_gate(p: Vector3, dist: float) -> bool:
 			return true
 	if Adventure.enabled() and ADV_GATE_POS.distance_to(p) < dist:   # A4 모험 문
 		return true
+	if Adventure.enabled() and MAKER_GATE_POS.distance_to(p) < dist:   # M1 공방 문
+		return true
 	return false
 
 
@@ -657,6 +665,7 @@ func _build_region_gates() -> void:
 		region_gates[rid] = {"gate": gate, "closed": closed}
 	if Adventure.enabled():
 		_build_adventure_gate()
+		_build_maker_gate()
 
 
 ## 모험 문(A4): 보라 기둥과 구름 지붕. 닫혀 있으면 밧줄과 "배움터 1단계" 팻말.
@@ -697,6 +706,46 @@ func _build_adventure_gate() -> void:
 	adv_gate.add_child(_adv_closed)
 
 
+## 모험 섬 공방 문(M1): 블록으로 지은 작은 공방(청록 벽·주황 지붕·망치 간판). 닫혀 있으면 밧줄과 "첫 등불" 팻말.
+## 다른 회사의 건물·로고를 본뜨지 않은 새 모양이다(07_ORIGINALITY_GUIDE).
+func _build_maker_gate() -> void:
+	var pos := MAKER_GATE_POS
+	var n := Node3D.new()
+	n.add_child(MeshKit.box(Vector3(3.6, 0.06, 3.0), Color("#e6d7b8"), Vector3(0, 0.03, -0.4)))
+	for sx in [-1.7, 1.7]:
+		n.add_child(MeshKit.box(Vector3(0.36, 3.0, 0.36), Color("#2f8f86"), Vector3(sx, 1.5, 0)))
+		n.add_child(MeshKit.box(Vector3(0.5, 0.5, 0.5), Color("#ffb74d"), Vector3(sx, 3.2, 0)))
+	n.add_child(MeshKit.box(Vector3(4.0, 0.34, 0.44), Color("#2f8f86"), Vector3(0, 2.85, 0)))
+	n.add_child(MeshKit.box(Vector3(2.6, 0.7, 0.12), Color("#fff8e1"), Vector3(0, 2.3, 0.24)))
+	# 지붕 위 블록 세 개(만들기 놀이 표시)
+	for k in 3:
+		n.add_child(MeshKit.box(Vector3(0.55, 0.55, 0.55), [Color("#ef5350"), Color("#ffca28"), Color("#42a5f5")][k], Vector3(-0.7 + 0.7 * k, 3.35, 0)))
+	maker_gate = RegionGate.new()
+	maker_gate.setup("to_maker", MakerRegion.ID, "from_town", "모험 섬 공방 들어가기")
+	maker_gate.locked_label = "모험 섬 공방 (닫힘)"
+	maker_gate.lock_check = Maker.lock_reason
+	maker_gate.custom_model = BlockKit.bake_blocks(n)
+	maker_gate.position = pos
+	maker_gate.rotation.y = atan2(pos.x, pos.z)
+	add_child(maker_gate)
+	for sx in [-1.7, 1.7]:
+		MeshKit.static_box(maker_gate, Vector3(0.4, 3.0, 0.4), Vector3(sx, 1.5, 0))
+	var name_sign := MeshKit.text3d("섬 공방", 40, Color("#1f4f4a"), Color("#fff8e1"))
+	name_sign.position = Vector3(0, 2.3, 0.4)
+	maker_gate.add_child(name_sign)
+	_maker_closed = Node3D.new()
+	var rope := Node3D.new()
+	rope.add_child(MeshKit.box(Vector3(3.0, 0.08, 0.08), Color("#a1887f"), Vector3(0, 0.9, 0)))
+	rope.add_child(MeshKit.box(Vector3(3.0, 0.08, 0.08), Color("#a1887f"), Vector3(0, 0.5, 0)))
+	_maker_closed.add_child(BlockKit.bake_blocks(rope))
+	var lock_sign := MeshKit.text3d("섬에서 첫 등불을 켜면 열려요", 26, Color.WHITE, Color("#2f6f69"))
+	lock_sign.add_to_group(NEAR_LABEL)
+	lock_sign.position = Vector3(0, 1.35, 0.1)
+	_maker_closed.add_child(lock_sign)
+	_maker_closed.visible = not Maker.is_open()
+	maker_gate.add_child(_maker_closed)
+
+
 ## 친구가 된 보스 모형(모험 문 옆에 나란히. 문 뒤에 두면 기둥에 가리고, 문의 x축으로 늘어놓으면 화면 깊이 방향이라 서로 겹친다). 바뀐 것이 없으면 그대로 둔다.
 func _refresh_adv_friends() -> void:
 	if adv_gate == null:
@@ -732,6 +781,8 @@ func refresh_region_gates() -> void:
 		(region_gates[rid]["closed"] as Node3D).visible = not Explore.is_open(rid)
 	if _adv_closed:
 		_adv_closed.visible = not Adventure.any_world_open()
+	if _maker_closed:
+		_maker_closed.visible = not Maker.is_open()
 	_refresh_adv_friends()
 	# 입구 앞에 서 있는 동안 길이 열리면 아래 안내 글이 "(닫힘)"으로 남지 않게 다시 보낸다.
 	if player:

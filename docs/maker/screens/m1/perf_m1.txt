@@ -1,0 +1,2 @@
+town q1  226.8 ms/frame  draw 158  prims 150866
+maker_edit q1  112.1 ms/frame  draw 97  prims 20484

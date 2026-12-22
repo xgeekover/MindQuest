@@ -42,3 +42,8 @@ func creation_store() -> CreationStore:
 ## 내 땅 사진 저장소(W6). 파일을 쓰지 않는 저장소는 null.
 func photo_store() -> PhotoStore:
 	return null
+
+
+## 공방 섬 저장소(M1). 파일을 쓰지 않는 저장소는 null.
+func maker_store() -> MakerStore:
+	return null

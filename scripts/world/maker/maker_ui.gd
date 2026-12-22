@@ -1,0 +1,338 @@
+class_name MakerUi
+extends CanvasLayer
+## 모험 섬 공방 화면(M1, docs/maker/PLAN_MAKER.md §3.2~§3.4). 지역(MakerRegion)이 가진 화면 층.
+## - 목록: 내 섬(제목·크기·완성), 열기·지우기(두 번 확인), 새 섬 만들기, 마을로.
+## - 새 섬: 크기·시작 땅·과목·제목 낱말(꾸밈말·장소·끝말). 자유 입력 없음(§6.3).
+## - 만드는 판: 위 제목·저장·목록으로·마을로, 아래 도구 띠(놓기·빼기·채우기·비우기·되돌리기)와 보기 단추, 오른쪽 블록 판.
+## Y1~Y4 디자인 바탕(UiTheme)을 그대로 쓴다.
+
+var region: MakerRegion
+var root: Control
+## 새 섬 고르기 값
+var new_size := 0
+var new_ground := MakerCatalog.GROUND_FLAT
+var new_subject := 3
+var new_title: Array = [0, 0, 0]
+var _confirm_delete := ""
+var _msg: Label
+var _title_label: Label
+var _tool_btns := {}
+var _block_btns := {}
+var _undo_btn: Button
+var _list_note: Label
+var _new_preview: Label
+
+
+func _ready() -> void:
+	layer = 6
+	name = "MakerUi"
+
+
+func _reset() -> Control:
+	if root:
+		remove_child(root)
+		root.queue_free()
+	root = Control.new()
+	root.name = "MakerRoot"
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.theme = UiTheme.build()
+	add_child(root)
+	_tool_btns.clear()
+	_block_btns.clear()
+	_msg = null
+	_title_label = null
+	_undo_btn = null
+	return root
+
+
+func _center_panel(w: float) -> VBoxContainer:
+	var pc := UiTheme.panel(22)
+	pc.anchor_left = 0.5
+	pc.anchor_right = 0.5
+	pc.anchor_top = 0.5
+	pc.anchor_bottom = 0.5
+	pc.offset_left = -w * 0.5
+	pc.offset_right = w * 0.5
+	pc.offset_top = -320
+	pc.offset_bottom = 320
+	pc.grow_vertical = Control.GROW_DIRECTION_BOTH
+	root.add_child(pc)
+	var v := UiTheme.vbox(12)
+	pc.add_child(v)
+	return v
+
+
+# ================================================================ 목록
+
+func show_list() -> void:
+	_reset()
+	var v := _center_panel(760)
+	v.name = "MakerList"
+	var head := UiTheme.hbox(12)
+	head.add_child(UiTheme.title("모험 섬 공방", 34))
+	head.add_child(UiTheme.spacer())
+	head.add_child(UiTheme.pill("내 섬 %d/%d" % [Maker.count(), MakerCatalog.MAX_MAPS], "primary"))
+	v.add_child(head)
+	v.add_child(UiTheme.label("탐험에서 얻은 블록으로 나만의 탐험 섬을 만들어요.", 0, "ink_soft"))
+	var rows := UiTheme.vbox(8)
+	rows.name = "MakerRows"
+	var list: Array = Maker.list()
+	if list.is_empty():
+		rows.add_child(UiTheme.label("아직 만든 섬이 없어요. 새 섬을 만들어 보세요!", 2))
+	for e in list:
+		rows.add_child(_row(e))
+	v.add_child(UiTheme.scroll(rows, 330))
+	_list_note = UiTheme.label("", 0, "ink_soft")
+	_list_note.name = "MakerListNote"
+	_list_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(_list_note)
+	var foot := UiTheme.hbox(12)
+	var mk := UiTheme.button("새 섬 만들기", func(): region.show_new(), 2)
+	mk.name = "NewIsland"
+	mk.disabled = not Maker.can_create()
+	foot.add_child(mk)
+	foot.add_child(UiTheme.spacer())
+	var back := UiTheme.ghost_button("마을로", func(): region.go_town())
+	back.name = "GoTown"
+	foot.add_child(back)
+	v.add_child(foot)
+	if not Maker.can_create() and Maker.count() >= MakerCatalog.MAX_MAPS:
+		_list_note.text = "섬은 %d개까지 만들 수 있어요. 하나를 지우면 새로 만들 수 있어요." % MakerCatalog.MAX_MAPS
+
+
+func _row(e: Dictionary) -> Control:
+	var id := String(e.get("id", ""))
+	var card := UiTheme.card("bg2", 10)
+	card.name = "Row_" + id
+	var h := UiTheme.hbox(10)
+	card.add_child(h)
+	var broken: bool = Maker.is_broken(id)
+	var info := UiTheme.vbox(2)
+	info.add_child(UiTheme.label("열 수 없는 섬" if broken else Maker.title_of(e), 2, "ink", "bold"))
+	var size_i := MakerCatalog.size_index(int(e.get("size", 32)))
+	var sub := "%s · %s" % [MakerCatalog.SIZE_NAMES[maxi(size_i, 0)], MakerCatalog.SUBJECT_NAMES[clampi(int(e.get("subject", 3)), 0, 3)]]
+	if bool(e.get("cleared", false)):
+		sub += " · 완성"
+	info.add_child(UiTheme.label(sub, -2, "ink_soft"))
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(info)
+	if _confirm_delete == id:
+		h.add_child(UiTheme.label("정말 지울까요?", 0, "danger"))
+		var yes := UiTheme.color_button("지우기", UiTheme.c("danger"), func():
+			_confirm_delete = ""
+			Maker.delete_map(id)
+			show_list())
+		yes.name = "ConfirmDelete"
+		h.add_child(yes)
+		h.add_child(UiTheme.ghost_button("그만두기", func():
+			_confirm_delete = ""
+			show_list()))
+		return card
+	if not broken:
+		var open := UiTheme.button("열기", func():
+			var why := region.open_map(id)
+			if why != "" and _list_note:
+				_list_note.text = why)
+		open.name = "Open_" + id
+		h.add_child(open)
+	var del := UiTheme.ghost_button("지우기", func():
+		_confirm_delete = id
+		show_list())
+	del.name = "Delete_" + id
+	h.add_child(del)
+	return card
+
+
+# ================================================================ 새 섬
+
+func show_new() -> void:
+	_reset()
+	var v := _center_panel(820)
+	v.name = "MakerNew"
+	v.add_child(UiTheme.title("새 섬 만들기", 32))
+	v.add_child(_choice("크기", MakerCatalog.SIZE_NAMES, new_size, func(i):
+		new_size = i
+		show_new()))
+	v.add_child(_choice("시작 땅", MakerCatalog.GROUND_NAMES, new_ground, func(i):
+		new_ground = i
+		show_new()))
+	v.add_child(_choice("과목", MakerCatalog.SUBJECT_NAMES, new_subject, func(i):
+		new_subject = i
+		show_new()))
+	v.add_child(UiTheme.label("섬 이름: 낱말 세 개를 골라요", 0, "ink", "bold"))
+	var names := HFlowContainer.new()
+	names.add_theme_constant_override("h_separation", 10)
+	var lists := [MakerCatalog.WORDS_A, MakerCatalog.WORDS_B, MakerCatalog.WORDS_C]
+	for k in 3:
+		var ob := OptionButton.new()
+		ob.name = "Word%d" % k
+		ob.custom_minimum_size = Vector2(200, UiTheme.min_button_height())
+		for w in lists[k]:
+			ob.add_item(String(w))
+		ob.select(int(new_title[k]))
+		ob.item_selected.connect(func(i):
+			new_title[k] = i
+			_refresh_preview())
+		names.add_child(ob)
+	var rnd := UiTheme.ghost_button("아무거나", func():
+		new_title = [randi() % MakerCatalog.WORDS_A.size(), randi() % MakerCatalog.WORDS_B.size(), randi() % MakerCatalog.WORDS_C.size()]
+		show_new())
+	names.add_child(rnd)
+	v.add_child(names)
+	_new_preview = UiTheme.label("", 4, "primary_deep", "title")
+	_new_preview.name = "TitlePreview"
+	v.add_child(_new_preview)
+	_refresh_preview()
+	_list_note = UiTheme.label("", 0, "danger")
+	v.add_child(_list_note)
+	var foot := UiTheme.hbox(12)
+	var mk := UiTheme.button("만들기", func():
+		var why := region.create_and_open(new_size, new_ground, new_subject, new_title)
+		if why != "" and _list_note:
+			_list_note.text = why, 2)
+	mk.name = "CreateIsland"
+	foot.add_child(mk)
+	foot.add_child(UiTheme.spacer())
+	foot.add_child(UiTheme.ghost_button("목록으로", func(): region.show_list()))
+	v.add_child(foot)
+
+
+func _refresh_preview() -> void:
+	if _new_preview:
+		_new_preview.text = MakerCatalog.title_text(new_title)
+
+
+func _choice(caption: String, names: Array, selected: int, pick: Callable) -> Control:
+	var v := UiTheme.vbox(4)
+	v.add_child(UiTheme.label(caption, 0, "ink", "bold"))
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 8)
+	row.add_theme_constant_override("v_separation", 8)
+	for i in names.size():
+		var b := UiTheme.ghost_button(String(names[i]), pick.bind(i))
+		b.toggle_mode = true
+		b.button_pressed = i == selected
+		b.name = "%s_%d" % [caption, i]
+		row.add_child(b)
+	v.add_child(row)
+	return v
+
+
+# ================================================================ 만드는 판
+
+func show_edit() -> void:
+	_reset()
+	var top := UiTheme.panel(10)
+	top.name = "MakerTop"
+	top.position = Vector2(16, 12)
+	root.add_child(top)
+	var th := UiTheme.hbox(10)
+	top.add_child(th)
+	_title_label = UiTheme.label("", 2, "ink", "bold")
+	th.add_child(_title_label)
+	var sv := UiTheme.button("저장", func(): region.save())
+	sv.name = "SaveIsland"
+	th.add_child(sv)
+	th.add_child(UiTheme.ghost_button("목록으로", func(): region.show_list()))
+	var tw := UiTheme.ghost_button("마을로", func(): region.go_town())
+	tw.name = "GoTown"
+	th.add_child(tw)
+	# 오른쪽 블록 판
+	var side := UiTheme.panel(10)
+	side.name = "MakerBlocks"
+	side.anchor_left = 1.0
+	side.anchor_right = 1.0
+	side.offset_left = -318
+	side.offset_right = -12
+	side.offset_top = 12
+	side.offset_bottom = 430
+	root.add_child(side)
+	var sv2 := UiTheme.vbox(6)
+	side.add_child(sv2)
+	sv2.add_child(UiTheme.label("블록", 0, "ink", "bold"))
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	for id in Maker.palette():
+		var d: Dictionary = region.types.def(String(id))
+		var b := UiTheme.color_button(String(d.get("name", id)), Color(String(d.get("color", "#cccccc"))),
+			region.choose_block.bind(String(id)), -6)
+		b.custom_minimum_size = Vector2(124, 44)
+		b.clip_text = true
+		b.toggle_mode = true
+		b.name = "Block_" + String(id)
+		_block_btns[String(id)] = b
+		grid.add_child(b)
+	sv2.add_child(UiTheme.scroll(grid, 360))
+	# 아래 도구 띠
+	var bar := UiTheme.panel(10)
+	bar.name = "MakerTools"
+	bar.anchor_top = 1.0
+	bar.anchor_bottom = 1.0
+	bar.anchor_left = 0.5
+	bar.anchor_right = 0.5
+	bar.offset_left = -620
+	bar.offset_right = 620
+	bar.offset_top = -96
+	bar.offset_bottom = -10
+	root.add_child(bar)
+	var bh := UiTheme.hbox(8)
+	bh.alignment = BoxContainer.ALIGNMENT_CENTER
+	bar.add_child(bh)
+	for t in [["place", "놓기"], ["dig", "빼기"], ["fill", "채우기"], ["clear", "비우기"]]:
+		var b := UiTheme.ghost_button(String(t[1]), region.set_tool.bind(String(t[0])))
+		b.toggle_mode = true
+		b.name = "Tool_" + String(t[0])
+		_tool_btns[String(t[0])] = b
+		bh.add_child(b)
+	_undo_btn = UiTheme.ghost_button("되돌리기", func(): region.undo())
+	_undo_btn.name = "Undo"
+	bh.add_child(_undo_btn)
+	bh.add_child(VSeparator.new())
+	for c in [["◀", func(): region.pan(-1, 0)], ["▲", func(): region.pan(0, -1)], ["▼", func(): region.pan(0, 1)], ["▶", func(): region.pan(1, 0)],
+			["↺", func(): region.rig.rotate_by(-90)], ["↻", func(): region.rig.rotate_by(90)],
+			["+", func(): region.rig.zoom_by(-3)], ["−", func(): region.rig.zoom_by(3)]]:
+		var b := UiTheme.ghost_button(String(c[0]), c[1])
+		b.custom_minimum_size.x = 52
+		bh.add_child(b)
+	var whole := UiTheme.ghost_button("전체 보기", func(): region.toggle_whole())
+	whole.name = "WholeView"
+	bh.add_child(whole)
+	# 알림 글
+	_msg = Label.new()
+	_msg.name = "MakerMessage"
+	_msg.add_theme_font_size_override("font_size", 24)
+	_msg.add_theme_color_override("font_color", Color("#2b2b3a"))
+	_msg.add_theme_color_override("font_outline_color", Color.WHITE)
+	_msg.add_theme_constant_override("outline_size", 8)
+	_msg.anchor_left = 0.5
+	_msg.anchor_right = 0.5
+	_msg.anchor_top = 1.0
+	_msg.anchor_bottom = 1.0
+	_msg.offset_left = -480
+	_msg.offset_right = 480
+	_msg.offset_top = -150
+	_msg.offset_bottom = -104
+	_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_msg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(_msg)
+	refresh()
+
+
+func refresh() -> void:
+	if region == null or region.screen != "edit":
+		return
+	if _title_label and region.map:
+		_title_label.text = "%s · %s%s" % [MakerCatalog.title_text(region.map.title),
+			MakerCatalog.SIZE_NAMES[maxi(MakerCatalog.size_index(region.map.size), 0)], " · 저장 안 함" if region.dirty else ""]
+	for k in _tool_btns.keys():
+		(_tool_btns[k] as Button).set_pressed_no_signal(k == region.tool)
+	for k in _block_btns.keys():
+		(_block_btns[k] as Button).set_pressed_no_signal(k == region.block_id)
+	if _undo_btn:
+		_undo_btn.disabled = not region.can_undo()
+	if _msg:
+		_msg.text = region.message
