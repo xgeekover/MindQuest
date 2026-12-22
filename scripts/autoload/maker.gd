@@ -63,6 +63,36 @@ func palette() -> Array:
 	return MakerCatalog.palette(types(), unlocked)
 
 
+## 이 거리를 쓸 수 있나(A6). 프로필이 없으면 처음부터 쓰는 거리만.
+func piece_open(k: int, n: int = 0) -> bool:
+	if not Game.has_profile():
+		return MakerCatalog.piece_open(k, n, [], [], false)
+	var b := Game.state.build
+	var has_portal := b.is_unlocked("portal") or b.count("portal") > 0 or not b.portals().is_empty()
+	return MakerCatalog.piece_open(k, n, Game.state.adventure.cleared_ids(), Game.state.adventure.bosses(), has_portal)
+
+
+# ================================================================ 내 땅에서 떠 오기
+
+## 내 땅을 읽을 수 있나(땅을 연 적이 있고, 폴더가 이 세이브의 땅인지)
+func land_available() -> bool:
+	if not Game.has_profile() or not Game.state.build.has_land():
+		return false
+	var store: LandStore = Game.repository.land_store() if Game.repository != null and Game.repository.has_method("land_store") else null
+	if store == null:
+		return false
+	return String(store.meta(Game.slot).get("land_id", "")) == Game.state.build.land_id()
+
+
+## 내 땅(읽기만)에서 섬 크기만큼 떠 온다. 가운데는 내 땅에서 마지막으로 서 있던 곳.
+func map_from_land(sz: int) -> MakerMap:
+	var store: LandStore = Game.repository.land_store()
+	var land := LandData.new(types())
+	land.loader = store.loader_for(Game.slot)
+	var lp: Vector3i = Game.state.build.last_pos()
+	return MakerMap.from_land(land, Vector2i(lp.x, lp.z), sz, types())
+
+
 # ================================================================ 만들기·열기·저장·지우기
 
 ## 새 섬을 만들고 파일로 저장한다. {"ok", "id", "map", "message"}
@@ -78,7 +108,14 @@ func create(size_i: int, ground: int, subject: int, title: Array) -> Dictionary:
 			or subject < 0 or subject >= MakerCatalog.SUBJECTS.size() or not MakerCatalog.valid_title(title):
 		no["message"] = "섬 모양을 다시 골라 주세요."
 		return no
-	var m := MakerMap.blank(int(MakerCatalog.SIZES[size_i]), ground, types())
+	var m: MakerMap
+	if ground == MakerCatalog.GROUND_LAND:
+		if not land_available():
+			no["message"] = "내 땅을 아직 열지 않았거나 읽을 수 없어요."
+			return no
+		m = map_from_land(int(MakerCatalog.SIZES[size_i]))
+	else:
+		m = MakerMap.blank(int(MakerCatalog.SIZES[size_i]), ground, types())
 	m.subject = subject
 	m.title = [int(title[0]), int(title[1]), int(title[2])]
 	var id := Game.state.maker.next_id()

@@ -17,7 +17,8 @@ const FOG_Y := 0.6
 const GROUND_SEA := 0
 const GROUND_FLAT := 1
 const GROUND_HILLS := 2
-const GROUND_NAMES := ["빈 바다", "평평한 풀밭", "언덕 섬"]
+const GROUND_LAND := 3
+const GROUND_NAMES := ["빈 바다", "평평한 풀밭", "언덕 섬", "내 땅에서 떠 오기"]
 
 ## 과목(번호 = 파일 값). 흐림이 문제는 노는 아이의 학년군으로 나오고, 만든 아이는 과목만 고른다(A7).
 const SUBJECTS := ["math", "digital", "science", "mix"]
@@ -110,3 +111,92 @@ static func block_ok(types: BlockTypes, num: int) -> bool:
 	if not types.has(num) or types.placeable[num] != 1:
 		return false
 	return not NO_BLOCKS.has(types.id_of(num))
+
+
+## 거리 이름(화면용, 번호 = 종류)
+const PIECE_NAMES := ["", "시작 자리", "도착 깃발", "등불", "흐림이", "큰 흐림이", "상자", "표지판",
+	"가시 덤불", "안개 공 길", "사라지는 구름 발판", "보스 문", "순간이동 문"]
+## 종류별 한 섬 최대(§4). 함정(가시·안개 공·구름)은 셋을 합쳐 TRAP_MAX.
+const PIECE_MAX := {1: 1, 2: 1, 3: 4, 4: 24, 5: 4, 6: 6, 7: 8, 8: 40, 9: 40, 10: 40, 11: 1, 12: 6}
+const TRAP_MAX := 40
+const TRAPS := [8, 9, 10]
+## 흐림이 모습(번호 = n의 아래 두 비트): 섬 1·2·3. 큰 흐림이는 같은 모습의 문지기.
+const ENEMY_KINDS := ["hurimi", "hurimi_dots", "hurimi_leaf"]
+const GATE_KINDS := ["hurimi_big", "hurimi_dots_big", "hurimi_leaf_big"]
+const ENEMY_LOOK_NAMES := ["숫자 흐림이", "깜빡 흐림이", "잎새 흐림이"]
+## 흐림이 길 최대 길이(칸)
+const PATH_MAX := 11
+## 시작 자리 둘레 이 칸 안에는 흐림이·함정을 놓지 않는다(들어오자마자 맞지 않게)
+const START_CLEAR := 3
+
+## 표지판 문장(번호 = n). 끝에 더하기만 한다.
+const SIGNS := [
+	"이쪽으로 가요!", "점프해서 건너요!", "조심조심 걸어요.", "흐림이 문제를 풀어 봐요.", "등불을 켜요!",
+	"보물 상자가 있어요.", "거의 다 왔어요!", "길이 두 갈래예요.", "위로 올라가요.", "아래로 내려가요.",
+	"물을 건너요.", "다리를 건너요.", "천천히 가도 괜찮아요.", "잘하고 있어요!", "숨은 길을 찾아봐요.",
+	"여기서 쉬어 가요.", "도착 깃발이 보여요!", "뒤를 돌아봐요.", "구름 위를 걸어요.", "가시를 피해요!",
+	"친구와 함께 가요.", "높이 높이!", "미로를 빠져나가요.", "다시 해 봐도 돼요.", "멋진 경치예요!",
+	"블록 성에 온 것을 환영해요.", "오른쪽을 봐요.", "왼쪽을 봐요.", "문제를 맞히면 길이 열려요.", "끝까지 가 봐요!",
+]
+
+## 땅 모양 틀(§3.3). 누른 칸을 바닥 가운데로 짓는다.
+const STAMPS := ["hill", "pond", "stairs", "bridge"]
+const STAMP_NAMES := ["언덕", "연못", "계단", "다리"]
+
+
+static func is_trap(k: int) -> bool:
+	return TRAPS.has(k)
+
+
+static func enemy_look(n: int) -> int:
+	return clampi(n & 3, 0, ENEMY_KINDS.size() - 1)
+
+
+## 큰 흐림이 방향: 0 = 남북으로 두 칸(z, z+1), 1 = 동서로 두 칸(x, x+1)
+static func gate_axis(n: int) -> int:
+	return (n >> 2) & 1
+
+
+## 이 거리를 쓸 수 있나(A6: 탐험에서 얻은 것만). cleared = 깬 스테이지 id, bosses = 친구가 된 보스의 세계 id.
+## 받은 섬을 놀 때는 보지 않는다(내가 아직 못 얻은 거리도 놀 수 있음).
+static func piece_open(k: int, n: int, cleared: Array, bosses: Array, has_portal: bool) -> bool:
+	var w := enemy_look(n) + 1
+	match k:
+		P_START, P_GOAL, P_LAMP, P_CHEST, P_SIGN:
+			return true
+		P_ENEMY:
+			return cleared.has("w%d_s1" % w)
+		P_GATE:
+			return cleared.has("w%d_s3" % w)
+		P_THORN:
+			return bosses.has("w1")
+		P_FOG_BALL:
+			return bosses.has("w2")
+		P_CLOUD:
+			return cleared.has("w2_s1")
+		P_BOSS_DOOR:
+			return bosses.has("w%d" % clampi(n + 1, 1, 3))
+		P_PORTAL:
+			return has_portal
+	return false
+
+
+## 닫힌 거리의 여는 방법(화면 안내)
+static func piece_hint(k: int, n: int) -> String:
+	var isl: String = ["셈셈 들판", "반짝 회로 동굴", "새싹 탐구 숲"][enemy_look(n)]
+	match k:
+		P_ENEMY:
+			return "%s 섬에서 첫 등불을 켜면 쓸 수 있어요." % isl
+		P_GATE:
+			return "%s 섬에서 세 번째 등불을 켜면 쓸 수 있어요." % isl
+		P_THORN:
+			return "셈셈 들판 보스와 친구가 되면 쓸 수 있어요."
+		P_FOG_BALL:
+			return "반짝 회로 동굴 보스와 친구가 되면 쓸 수 있어요."
+		P_CLOUD:
+			return "반짝 회로 동굴 섬에서 첫 등불을 켜면 쓸 수 있어요."
+		P_BOSS_DOOR:
+			return "그 섬 보스와 친구가 되면 쓸 수 있어요."
+		P_PORTAL:
+			return "내 땅에서 순간이동 문을 얻으면 쓸 수 있어요."
+	return ""

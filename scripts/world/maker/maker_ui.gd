@@ -21,6 +21,9 @@ var _block_btns := {}
 var _undo_btn: Button
 var _list_note: Label
 var _new_preview: Label
+var _piece_btns := {}
+var _stamp_btns := {}
+var _sign_pick: OptionButton
 
 
 func _ready() -> void:
@@ -40,6 +43,9 @@ func _reset() -> Control:
 	add_child(root)
 	_tool_btns.clear()
 	_block_btns.clear()
+	_piece_btns.clear()
+	_stamp_btns.clear()
+	_sign_pick = null
 	_msg = null
 	_title_label = null
 	_undo_btn = null
@@ -154,9 +160,11 @@ func show_new() -> void:
 	v.add_child(_choice("크기", MakerCatalog.SIZE_NAMES, new_size, func(i):
 		new_size = i
 		show_new()))
+	if new_ground == MakerCatalog.GROUND_LAND and not Maker.land_available():
+		new_ground = MakerCatalog.GROUND_FLAT
 	v.add_child(_choice("시작 땅", MakerCatalog.GROUND_NAMES, new_ground, func(i):
 		new_ground = i
-		show_new()))
+		show_new(), [] if Maker.land_available() else [MakerCatalog.GROUND_LAND]))
 	v.add_child(_choice("과목", MakerCatalog.SUBJECT_NAMES, new_subject, func(i):
 		new_subject = i
 		show_new()))
@@ -203,7 +211,7 @@ func _refresh_preview() -> void:
 		_new_preview.text = MakerCatalog.title_text(new_title)
 
 
-func _choice(caption: String, names: Array, selected: int, pick: Callable) -> Control:
+func _choice(caption: String, names: Array, selected: int, pick: Callable, off: Array = []) -> Control:
 	var v := UiTheme.vbox(4)
 	v.add_child(UiTheme.label(caption, 0, "ink", "bold"))
 	var row := HFlowContainer.new()
@@ -213,6 +221,7 @@ func _choice(caption: String, names: Array, selected: int, pick: Callable) -> Co
 		var b := UiTheme.ghost_button(String(names[i]), pick.bind(i))
 		b.toggle_mode = true
 		b.button_pressed = i == selected
+		b.disabled = off.has(i)
 		b.name = "%s_%d" % [caption, i]
 		row.add_child(b)
 	v.add_child(row)
@@ -250,22 +259,40 @@ func show_edit() -> void:
 	root.add_child(side)
 	var sv2 := UiTheme.vbox(6)
 	side.add_child(sv2)
-	sv2.add_child(UiTheme.label("블록", 0, "ink", "bold"))
+	var tabs := UiTheme.hbox(4)
+	for t in [["blocks", "블록"], ["pieces", "거리"], ["stamps", "땅 틀"]]:
+		var tb := UiTheme.tab_button(String(t[1]), "", region.side_tab == String(t[0]), region.set_side_tab.bind(String(t[0])), -4)
+		tb.name = "Tab_" + String(t[0])
+		tabs.add_child(tb)
+	sv2.add_child(tabs)
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 6)
 	grid.add_theme_constant_override("v_separation", 6)
-	for id in Maker.palette():
-		var d: Dictionary = region.types.def(String(id))
-		var b := UiTheme.color_button(String(d.get("name", id)), Color(String(d.get("color", "#cccccc"))),
-			region.choose_block.bind(String(id)), -6)
-		b.custom_minimum_size = Vector2(124, 44)
-		b.clip_text = true
-		b.toggle_mode = true
-		b.name = "Block_" + String(id)
-		_block_btns[String(id)] = b
-		grid.add_child(b)
-	sv2.add_child(UiTheme.scroll(grid, 360))
+	match region.side_tab:
+		"pieces":
+			_build_piece_tab(grid, sv2)
+		"stamps":
+			for i in MakerCatalog.STAMPS.size():
+				var st := String(MakerCatalog.STAMPS[i])
+				var b := UiTheme.ghost_button(String(MakerCatalog.STAMP_NAMES[i]), region.choose_stamp.bind(st), -4)
+				b.custom_minimum_size = Vector2(124, 44)
+				b.toggle_mode = true
+				b.name = "Stamp_" + st
+				_stamp_btns[st] = b
+				grid.add_child(b)
+		_:
+			for id in Maker.palette():
+				var d: Dictionary = region.types.def(String(id))
+				var b := UiTheme.color_button(String(d.get("name", id)), Color(String(d.get("color", "#cccccc"))),
+					region.choose_block.bind(String(id)), -6)
+				b.custom_minimum_size = Vector2(124, 44)
+				b.clip_text = true
+				b.toggle_mode = true
+				b.name = "Block_" + String(id)
+				_block_btns[String(id)] = b
+				grid.add_child(b)
+	sv2.add_child(UiTheme.scroll(grid, 300))
 	# 아래 도구 띠
 	var bar := UiTheme.panel(10)
 	bar.name = "MakerTools"
@@ -322,6 +349,53 @@ func show_edit() -> void:
 	refresh()
 
 
+## 거리 판: 종류 단추(닫힌 것은 흐리게, 누르면 여는 방법), 흐림이 모습 셋, 큰 흐림이 방향, 표지판 문장, 거리 빼기
+func _build_piece_tab(grid: GridContainer, box: VBoxContainer) -> void:
+	for k in [MakerCatalog.P_START, MakerCatalog.P_GOAL, MakerCatalog.P_LAMP, MakerCatalog.P_ENEMY, MakerCatalog.P_GATE,
+			MakerCatalog.P_CHEST, MakerCatalog.P_SIGN]:
+		var b := UiTheme.ghost_button(String(MakerCatalog.PIECE_NAMES[k]), region.choose_piece.bind(k, -1), -6)
+		b.custom_minimum_size = Vector2(124, 44)
+		b.clip_text = true
+		b.toggle_mode = true
+		b.name = "Piece_%d" % k
+		if not Maker.piece_open(k, 0):
+			b.modulate = Color(1, 1, 1, 0.45)
+		_piece_btns[k] = b
+		grid.add_child(b)
+	var un := UiTheme.ghost_button("거리 빼기", func(): region.set_tool("unpiece"), -6)
+	un.custom_minimum_size = Vector2(124, 44)
+	un.toggle_mode = true
+	un.name = "Tool_unpiece"
+	_tool_btns["unpiece"] = un
+	grid.add_child(un)
+	if region.piece_kind in [MakerCatalog.P_ENEMY, MakerCatalog.P_GATE]:
+		var looks := UiTheme.hbox(4)
+		for i in MakerCatalog.ENEMY_LOOK_NAMES.size():
+			var lb := UiTheme.ghost_button(String(MakerCatalog.ENEMY_LOOK_NAMES[i]).replace(" 흐림이", ""),
+				region.choose_piece.bind(region.piece_kind, (region.piece_n & 4) | i), -8)
+			lb.toggle_mode = true
+			lb.button_pressed = MakerCatalog.enemy_look(region.piece_n) == i
+			lb.name = "Look_%d" % i
+			if not Maker.piece_open(region.piece_kind, i):
+				lb.modulate = Color(1, 1, 1, 0.45)
+			looks.add_child(lb)
+		box.add_child(looks)
+		if region.piece_kind == MakerCatalog.P_GATE:
+			var turn := UiTheme.ghost_button("방향: %s" % ("동서" if MakerCatalog.gate_axis(region.piece_n) == 1 else "남북"), func():
+				region.turn_gate()
+				show_edit(), -6)
+			turn.name = "GateTurn"
+			box.add_child(turn)
+	if region.piece_kind == MakerCatalog.P_SIGN:
+		_sign_pick = OptionButton.new()
+		_sign_pick.name = "SignPick"
+		for t in MakerCatalog.SIGNS:
+			_sign_pick.add_item(String(t))
+		_sign_pick.select(clampi(region.piece_n, 0, MakerCatalog.SIGNS.size() - 1))
+		_sign_pick.item_selected.connect(func(i): region.choose_piece(MakerCatalog.P_SIGN, i))
+		box.add_child(_sign_pick)
+
+
 func refresh() -> void:
 	if region == null or region.screen != "edit":
 		return
@@ -331,7 +405,11 @@ func refresh() -> void:
 	for k in _tool_btns.keys():
 		(_tool_btns[k] as Button).set_pressed_no_signal(k == region.tool)
 	for k in _block_btns.keys():
-		(_block_btns[k] as Button).set_pressed_no_signal(k == region.block_id)
+		(_block_btns[k] as Button).set_pressed_no_signal(k == region.block_id and region.tool in ["place", "fill"])
+	for k in _piece_btns.keys():
+		(_piece_btns[k] as Button).set_pressed_no_signal(k == region.piece_kind and region.tool == "piece")
+	for k in _stamp_btns.keys():
+		(_stamp_btns[k] as Button).set_pressed_no_signal(k == region.stamp and region.tool == "stamp")
 	if _undo_btn:
 		_undo_btn.disabled = not region.can_undo()
 	if _msg:
