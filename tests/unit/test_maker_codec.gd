@@ -134,7 +134,7 @@ func test_05_rejects() -> void:
 	b2[3] = 25   # 높이
 	cases["height"] = _rewrap(b2)
 	b2 = body.duplicate()
-	b2[4] = 3    # 시작 땅
+	b2[4] = 4    # 시작 땅(0~3)
 	cases["meta"] = _rewrap(b2)
 	b2 = body.duplicate()
 	b2[6] = 40   # 제목 낱말

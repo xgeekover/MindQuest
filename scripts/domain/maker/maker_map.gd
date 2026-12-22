@@ -138,6 +138,62 @@ static func _pond(m: MakerMap, c: Vector2i, r: int, types: BlockTypes) -> void:
 				m.set_block(p, sand)
 
 
+## 땅 모양 틀(§3.3)이 바꿀 칸 {칸: 블록 번호}. at = 누른 땅 바로 위 칸, dir = 계단·다리가 뻗는 쪽(땅 위 네 방향 하나).
+## 판 밖 칸도 돌려주므로 쓰는 쪽에서 잘라 낸다.
+static func stamp_cells(kind: String, at: Vector3i, dir: Vector3i, types: BlockTypes) -> Dictionary:
+	var out := {}
+	var grass := types.num_of("grass")
+	var dirt := types.num_of("dirt")
+	match kind:
+		"hill":
+			for z in range(-3, 4):
+				for x in range(-3, 4):
+					var d := Vector2(x, z).length()
+					if d <= 3.3:
+						out[at + Vector3i(x, 0, z)] = grass
+					if d <= 2.1:
+						out[at + Vector3i(x, 0, z)] = dirt
+						out[at + Vector3i(x, 1, z)] = grass
+		"pond":
+			var water := types.num_of("water")
+			var sand := types.num_of("sand")
+			for z in range(-3, 4):
+				for x in range(-3, 4):
+					var d := Vector2(x, z).length()
+					var g := at + Vector3i(x, -1, z)
+					if d <= 2.3:
+						out[g] = water
+						out[g + Vector3i.UP] = 0
+					elif d <= 3.3:
+						out[g] = sand
+		"stairs":
+			var plank := types.num_of("plank")
+			for i in 4:
+				for h in i + 1:
+					out[at + dir * i + Vector3i(0, h, 0)] = plank
+		"bridge":
+			var board := types.num_of("plank")
+			for i in 7:
+				out[at + dir * i + Vector3i.DOWN] = board
+	return out
+
+
+## 내 땅에서 떠 오기(§3.2): center(x, z)를 가운데로 크기만큼 복사한다. 섬 0층 = 내 땅 −2층(흙), 1층 = −1층(잔디),
+## 2층부터 = 내 땅 0층부터(놓은 블록). 공방에서 안 쓰는 블록(순간이동 문·묘목 등)은 빈 칸으로. 내 땅은 바꾸지 않는다.
+static func from_land(land: LandData, center: Vector2i, sz: int, types: BlockTypes) -> MakerMap:
+	var m := MakerMap.new(sz)
+	m.ground = MakerCatalog.GROUND_LAND
+	var x0 := center.x - sz / 2
+	var z0 := center.y - sz / 2
+	for y in MakerCatalog.HEIGHT:
+		for z in sz:
+			for x in sz:
+				var v := land.get_block(Vector3i(x0 + x, y - 2, z0 + z))
+				if v != 0 and MakerCatalog.block_ok(types, v):
+					m.cells[x + z * sz + y * sz * sz] = v
+	return m
+
+
 ## 블록 땅으로 짓는다(그리기·걷기·광선용). 섬 칸만 놓고, 그 밖은 처음 땅 그대로(안개 바다가 덮음).
 func to_land(types: BlockTypes) -> LandData:
 	var land := LandData.new(types)

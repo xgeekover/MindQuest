@@ -22,12 +22,21 @@ var focus: Node3D
 var ui: MakerUi
 ## "list" · "new" · "edit"
 var screen := "list"
-var tool := "place"            # place · dig · fill · clear
+var tool := "place"            # place · dig · fill · clear · piece · unpiece · stamp
+## M2 거리: 고른 종류·번호(흐림이 모습·큰 흐림이 방향·표지판 문장), 흐림이 길 첫 칸
+var piece_kind := MakerCatalog.P_START
+var piece_n := 0
+var path_a = null
+## M2 땅 모양 틀
+var stamp := "hill"
+## 오른쪽 판: blocks · pieces · stamps
+var side_tab := "blocks"
+var _pieces_node: Node3D
 var block_id := "grass"
 var fill_a = null              # 채우기 상자 첫 칸(Vector3i) 또는 null
 var dirty := false
 var message := ""
-var _undo: Array = []          # [{Vector3i: 옛 블록 번호}]
+var _undo: Array = []          # [{"cells": {Vector3i: 옛 블록 번호}, "pieces": 옛 거리 목록 또는 null}]
 var _input_on := true
 var _sun: DirectionalLight3D
 var _fog: MeshInstance3D
@@ -168,12 +177,14 @@ func _open(id: String, m: MakerMap) -> void:
 	view.setup(land, 1)
 	add_child(view)
 	_build_frame()
+	_rebuild_pieces()
 	_fog.position = Vector3(m.size * 0.5, MakerCatalog.FOG_Y, m.size * 0.5)
 	center_view()
 	rig.zoom = clampf(float(m.size) * 0.55, CameraRig.ZOOM_DEFAULT, CameraRig.ZOOM_MAX)   # 섬 크기에 맞춰 처음엔 넓게
 	view.rebuild_now()
 	tool = "place"
 	fill_a = null
+	path_a = null
 	_corner.visible = false
 	_undo.clear()
 	dirty = false
@@ -194,6 +205,10 @@ func _close_map() -> void:
 		remove_child(_frame)
 		_frame.queue_free()
 		_frame = null
+	if _pieces_node:
+		remove_child(_pieces_node)
+		_pieces_node.queue_free()
+		_pieces_node = null
 	land = null
 	map = null
 	map_id = ""
@@ -258,40 +273,122 @@ func toggle_whole() -> void:
 
 # ================================================================ 도구
 
+const TOOL_TEXT := {"place": "누른 곳 옆에 블록을 놓아요.", "dig": "누른 블록을 빼요.",
+	"fill": "상자의 한쪽 끝을 누르고, 반대쪽 끝을 눌러 채워요.", "clear": "상자의 한쪽 끝을 누르고, 반대쪽 끝을 눌러 비워요.",
+	"piece": "누른 땅 위에 거리를 놓아요.", "unpiece": "뺄 거리가 서 있는 칸을 눌러요.", "stamp": "누른 곳에 땅 모양을 찍어요."}
+
+
 func set_tool(t: String) -> void:
-	if not t in ["place", "dig", "fill", "clear"]:
+	if not TOOL_TEXT.has(t):
 		return
 	tool = t
 	fill_a = null
+	path_a = null
 	_corner.visible = false
-	message = {"place": "누른 곳 옆에 블록을 놓아요.", "dig": "누른 블록을 빼요.",
-		"fill": "상자의 한쪽 끝을 누르고, 반대쪽 끝을 눌러 채워요.", "clear": "상자의 한쪽 끝을 누르고, 반대쪽 끝을 눌러 비워요."}[t]
+	message = TOOL_TEXT[t]
+	if t in ["place", "fill"] and side_tab != "blocks":
+		side_tab = "blocks"
+		ui.show_edit()
+		return
 	ui.refresh()
 
 
 func choose_block(id: String) -> void:
 	if Maker.palette().has(id):
 		block_id = id
+		if not tool in ["place", "fill"]:
+			tool = "place"
+			message = TOOL_TEXT["place"]
 		ui.refresh()
 
 
+func set_side_tab(t: String) -> void:
+	if t in ["blocks", "pieces", "stamps"]:
+		side_tab = t
+		ui.show_edit()
+
+
+## 거리 고르기(닫힌 거리는 여는 방법을 알려 주고 고르지 않는다)
+func choose_piece(k: int, n: int = -1) -> void:
+	var nn := piece_n if n < 0 else n
+	if k != piece_kind and n < 0:
+		nn = 0
+	if not Maker.piece_open(k, nn):
+		_say(false, MakerCatalog.piece_hint(k, nn))
+		return
+	var rebuild := k != piece_kind or ((piece_n & 3) != (nn & 3) and k in [MakerCatalog.P_ENEMY, MakerCatalog.P_GATE])
+	piece_kind = k
+	piece_n = nn
+	tool = "piece"
+	path_a = null
+	_corner.visible = false
+	message = "%s: %s" % [MakerCatalog.PIECE_NAMES[k], "길의 한쪽 끝을 누르고, 다른 끝을 눌러요." if k == MakerCatalog.P_ENEMY else TOOL_TEXT["piece"]]
+	if rebuild and side_tab == "pieces":
+		ui.show_edit()
+	else:
+		ui.refresh()
+
+
+## 큰 흐림이 방향 바꾸기(남북 ↔ 동서)
+func turn_gate() -> void:
+	piece_n = piece_n ^ 4
+	ui.refresh()
+
+
+func choose_stamp(st: String) -> void:
+	if MakerCatalog.STAMPS.has(st):
+		stamp = st
+		tool = "stamp"
+		message = TOOL_TEXT["stamp"]
+		ui.refresh()
+
+
+func _begin() -> Dictionary:
+	return {"cells": {}, "pieces": map.pieces.duplicate(true)}
+
+
 func _record(rec: Dictionary) -> void:
-	if rec.is_empty():
+	if rec.get("pieces") != null and rec["pieces"] == map.pieces:
+		rec["pieces"] = null
+	if (rec["cells"] as Dictionary).is_empty() and rec.get("pieces") == null:
 		return
 	_undo.append(rec)
 	while _undo.size() > MakerCatalog.UNDO_MAX:
 		_undo.pop_front()
 	dirty = true
+	if rec.get("pieces") != null:
+		_rebuild_pieces()
 
 
-func _set_cell(p: Vector3i, num: int, rec: Dictionary) -> void:
+## 거리가 차지한 칸(흐림이 길 포함)과 그 받침 칸 {"occ": {칸: true}, "sup": {칸: true}}
+func _guard() -> Dictionary:
+	var occ := {}
+	var sup := {}
+	for p in map.pieces:
+		var k := int(p.get("k", 0))
+		var cells: Array = MakerRules.path_cells(p) if k in [MakerCatalog.P_ENEMY, MakerCatalog.P_FOG_BALL] else MakerRules.cells_of(p)
+		for c in cells:
+			occ[c] = true
+			sup[c + Vector3i.DOWN] = true
+	return {"occ": occ, "sup": sup}
+
+
+## 블록 하나 바꾸기. 거리 칸에 블록을 넣거나 거리 받침을 빼는 것은 건너뛴다(false).
+func _set_cell(p: Vector3i, num: int, rec: Dictionary, guard: Dictionary = {}) -> bool:
 	var old := map.get_block(p)
 	if old == num:
-		return
-	if not rec.has(p):
-		rec[p] = old
+		return true
+	if not guard.is_empty():
+		if num != 0 and guard["occ"].has(p):
+			return false
+		if num == 0 and guard["sup"].has(p):
+			return false
+	var cells: Dictionary = rec["cells"]
+	if not cells.has(p):
+		cells[p] = old
 	map.set_block(p, num)
 	land.set_block(p, num)
+	return true
 
 
 ## 블록 하나 놓기. {"ok", "message"}
@@ -303,8 +400,9 @@ func place_at(p: Vector3i) -> Dictionary:
 	var num := types.num_of(block_id)
 	if num == 0 or not Maker.palette().has(block_id):
 		return _say(false, "놓을 블록을 골라 주세요.")
-	var rec := {}
-	_set_cell(p, num, rec)
+	var rec := _begin()
+	if not _set_cell(p, num, rec, _guard()):
+		return _say(false, "여기에는 거리가 서 있어요.")
 	_record(rec)
 	return _say(true, "")
 
@@ -314,8 +412,9 @@ func dig_at(p: Vector3i) -> Dictionary:
 		return _say(false, "섬 판 밖의 땅은 뺄 수 없어요.")
 	if map.get_block(p) == 0:
 		return _say(false, "뺄 블록이 없어요.")
-	var rec := {}
-	_set_cell(p, 0, rec)
+	var rec := _begin()
+	if not _set_cell(p, 0, rec, _guard()):
+		return _say(false, "위에 거리가 서 있어요. 거리를 먼저 빼요.")
 	_record(rec)
 	return _say(true, "")
 
@@ -332,13 +431,19 @@ func fill_box(a: Vector3i, b: Vector3i, clear: bool) -> Dictionary:
 	var num := 0 if clear else types.num_of(block_id)
 	if not clear and (num == 0 or not Maker.palette().has(block_id)):
 		return _say(false, "채울 블록을 골라 주세요.")
-	var rec := {}
+	var rec := _begin()
+	var guard := _guard()
+	var skipped := 0
 	for y in range(maxi(mini(a.y, b.y), 0), mini(maxi(a.y, b.y), MakerCatalog.HEIGHT - 1) + 1):
 		for z in range(maxi(mini(a.z, b.z), 0), mini(maxi(a.z, b.z), map.size - 1) + 1):
 			for x in range(maxi(mini(a.x, b.x), 0), mini(maxi(a.x, b.x), map.size - 1) + 1):
-				_set_cell(Vector3i(x, y, z), num, rec)
+				if not _set_cell(Vector3i(x, y, z), num, rec, guard):
+					skipped += 1
 	_record(rec)
-	return _say(true, "%d칸을 %s." % [rec.size(), "비웠어요" if clear else "채웠어요"])
+	var text := "%d칸을 %s." % [(rec["cells"] as Dictionary).size(), "비웠어요" if clear else "채웠어요"]
+	if skipped > 0:
+		text += " 거리가 있는 칸은 그대로 두었어요."
+	return _say(true, text)
 
 
 func can_undo() -> bool:
@@ -349,9 +454,13 @@ func undo() -> bool:
 	if _undo.is_empty() or map == null:
 		return false
 	var rec: Dictionary = _undo.pop_back()
-	for p in rec.keys():
-		map.set_block(p, int(rec[p]))
-		land.set_block(p, int(rec[p]))
+	var cells: Dictionary = rec["cells"]
+	for p in cells.keys():
+		map.set_block(p, int(cells[p]))
+		land.set_block(p, int(cells[p]))
+	if rec.get("pieces") != null:
+		map.pieces = (rec["pieces"] as Array).duplicate(true)
+		_rebuild_pieces()
 	dirty = true
 	_say(true, "되돌렸어요.")
 	return true
@@ -363,6 +472,102 @@ func _say(ok: bool, text: String) -> Dictionary:
 	if ui:
 		ui.refresh()
 	return {"ok": ok, "message": text}
+
+
+# ================================================================ 거리(M2)
+
+## 거리 하나 놓기. 하나뿐인 거리(시작·도착·보스 문)는 옛 것을 옮긴다. {"ok", "message"}
+func place_piece(p: Dictionary) -> Dictionary:
+	if map == null:
+		return _say(false, "")
+	var k := int(p.get("k", 0))
+	if not Maker.piece_open(k, int(p.get("n", 0))):
+		return _say(false, MakerCatalog.piece_hint(k, int(p.get("n", 0))))
+	var skip := -1
+	if int(MakerCatalog.PIECE_MAX.get(k, 1)) == 1:
+		for i in map.pieces.size():
+			if int(map.pieces[i].get("k", 0)) == k:
+				skip = i
+	# 파일에서 읽은 거리와 같은 모양으로 맞춘다(k, a, b, n 모두 정수)
+	var a := MakerRules.v3(p.get("a"))
+	p = {"k": k, "a": MakerRules.arr(a), "b": MakerRules.arr(MakerRules.v3(p.get("b", p.get("a")))), "n": int(p.get("n", 0))}
+	var why := MakerRules.check(map, types, p, skip)
+	if why != "":
+		return _say(false, why)
+	var rec := _begin()
+	if skip >= 0:
+		map.pieces[skip] = p
+	else:
+		map.pieces.append(p)
+	_record(rec)
+	return _say(true, "%s%s 놓았어요." % [MakerCatalog.PIECE_NAMES[k], Josa.eul(MakerCatalog.PIECE_NAMES[k])])
+
+
+## 이 칸에 선 거리를 뺀다(흐림이는 길 어디를 눌러도).
+func remove_piece_at(c: Vector3i) -> Dictionary:
+	if map == null:
+		return _say(false, "")
+	var idx := -1
+	for i in map.pieces.size():
+		var q: Dictionary = map.pieces[i]
+		var cells: Array = MakerRules.path_cells(q) if int(q.get("k", 0)) in [MakerCatalog.P_ENEMY, MakerCatalog.P_FOG_BALL] else MakerRules.cells_of(q)
+		if cells.has(c):
+			idx = i
+			break
+	if idx < 0:
+		return _say(false, "여기에는 거리가 없어요.")
+	var rec := _begin()
+	var k := int(map.pieces[idx].get("k", 0))
+	map.pieces.remove_at(idx)
+	_record(rec)
+	return _say(true, "%s%s 뺐어요." % [MakerCatalog.PIECE_NAMES[k], Josa.eul(MakerCatalog.PIECE_NAMES[k])])
+
+
+func _rebuild_pieces() -> void:
+	if _pieces_node:
+		remove_child(_pieces_node)
+		_pieces_node.queue_free()
+	_pieces_node = Node3D.new()
+	_pieces_node.name = "MakerPieces"
+	add_child(_pieces_node)
+	if map == null:
+		return
+	for p in map.pieces:
+		_pieces_node.add_child(MakerProps.build(p))
+
+
+func piece_count() -> int:
+	return map.pieces.size() if map else 0
+
+
+# ================================================================ 땅 모양 틀(M2)
+
+## 화면에서 오른쪽에 가까운 땅 방향(계단·다리가 뻗는 쪽)
+func screen_right_axis() -> Vector3i:
+	var bs := rig.camera.global_transform.basis if rig.camera else Basis.IDENTITY
+	var r := Vector3(bs.x.x, 0, bs.x.z)
+	if absf(r.x) >= absf(r.z):
+		return Vector3i(signi(int(signf(r.x))), 0, 0)
+	return Vector3i(0, 0, signi(int(signf(r.z))))
+
+
+## 누른 칸(at = 놓을 자리, 땅 위 첫 칸)에 땅 모양을 찍는다.
+func apply_stamp(at: Vector3i, kind: String = "", dir: Vector3i = Vector3i(1, 0, 0)) -> Dictionary:
+	if map == null or not map.in_board(at):
+		return _say(false, "섬 판 안을 눌러 주세요.")
+	var st := kind if kind != "" else stamp
+	var cells := MakerMap.stamp_cells(st, at, dir, types)
+	var rec := _begin()
+	var guard := _guard()
+	var skipped := 0
+	for c in cells.keys():
+		if map.in_board(c) and not _set_cell(c, int(cells[c]), rec, guard):
+			skipped += 1
+	_record(rec)
+	if (rec["cells"] as Dictionary).is_empty():
+		return _say(false, "바뀐 칸이 없어요.")
+	return _say(true, "%s%s 찍었어요.%s" % [MakerCatalog.STAMP_NAMES[MakerCatalog.STAMPS.find(st)], Josa.eul(MakerCatalog.STAMP_NAMES[MakerCatalog.STAMPS.find(st)]),
+		" 거리가 있는 칸은 그대로 두었어요." if skipped > 0 else ""])
 
 
 ## 지금 섬을 저장한다. 성공하면 "".
@@ -405,7 +610,7 @@ func target_for(r: Dictionary, t: String):
 	if not r.get("hit", false):
 		return null
 	var c: Vector3i = r["cell"]
-	if t in ["place", "fill"]:
+	if t in ["place", "fill", "piece", "unpiece", "stamp"]:
 		return c + Vector3i(r["normal"])
 	return c
 
@@ -418,6 +623,27 @@ func click(screen_pos: Vector2, right: bool) -> void:
 		_say(false, "섬 판 위를 눌러 주세요.")
 		return
 	match t:
+		"piece":
+			if piece_kind == MakerCatalog.P_ENEMY:
+				if path_a == null:
+					if not MakerRules.standable(map, types, p):
+						_say(false, "설 수 있는 땅 위에 놓아요.")
+						return
+					path_a = p
+					_corner.position = Vector3(p) + Vector3(0.5, 0.5, 0.5)
+					_corner.visible = true
+					_say(true, "이제 흐림이가 걸어갈 길의 다른 끝을 눌러요. 같은 칸을 누르면 제자리에 서 있어요.")
+				else:
+					var a: Vector3i = path_a
+					path_a = null
+					_corner.visible = false
+					place_piece({"k": piece_kind, "a": MakerRules.arr(a), "b": MakerRules.arr(p), "n": piece_n})
+			else:
+				place_piece({"k": piece_kind, "a": MakerRules.arr(p), "b": MakerRules.arr(p), "n": piece_n})
+		"unpiece":
+			remove_piece_at(p)
+		"stamp":
+			apply_stamp(p, "", screen_right_axis())
 		"place":
 			place_at(p)
 		"dig":
@@ -446,7 +672,7 @@ func _hover(screen_pos: Vector2) -> void:
 		_ghost.visible = false
 		return
 	_ghost.position = Vector3(p) + Vector3(0.5, 0.5, 0.5)
-	_ghost_mat.albedo_color = Color(1.0, 0.4, 0.35, 0.4) if tool in ["dig", "clear"] else Color(0.4, 1.0, 0.55, 0.4)
+	_ghost_mat.albedo_color = Color(1.0, 0.4, 0.35, 0.4) if tool in ["dig", "clear", "unpiece"] else Color(0.4, 1.0, 0.55, 0.4)
 	_ghost.visible = true
 
 
