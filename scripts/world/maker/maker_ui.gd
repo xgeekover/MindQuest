@@ -135,6 +135,13 @@ func _row(e: Dictionary) -> Control:
 			_confirm_delete = ""
 			show_list()))
 		return card
+	if not broken and bool(e.get("cleared", false)):
+		var pl := UiTheme.color_button("놀기", UiTheme.c("success"), func():
+			var why := region.play_map(id)
+			if why != "" and _list_note:
+				_list_note.text = why)
+		pl.name = "Play_" + id
+		h.add_child(pl)
 	if not broken:
 		var open := UiTheme.button("열기", func():
 			var why := region.open_map(id)
@@ -243,6 +250,16 @@ func show_edit() -> void:
 	var sv := UiTheme.button("저장", func(): region.save())
 	sv.name = "SaveIsland"
 	th.add_child(sv)
+	var tr := UiTheme.ghost_button("해 보기", func():
+		if MakerRules.start_cell(region.map) == null:
+			region.test_here()
+		else:
+			region.start_play("test"))
+	tr.name = "TryIsland"
+	th.add_child(tr)
+	var cl := UiTheme.color_button("완성하기", UiTheme.c("success"), func(): region.complete())
+	cl.name = "CompleteIsland"
+	th.add_child(cl)
 	th.add_child(UiTheme.ghost_button("목록으로", func(): region.show_list()))
 	var tw := UiTheme.ghost_button("마을로", func(): region.go_town())
 	tw.name = "GoTown"
@@ -400,8 +417,9 @@ func refresh() -> void:
 	if region == null or region.screen != "edit":
 		return
 	if _title_label and region.map:
-		_title_label.text = "%s · %s%s" % [MakerCatalog.title_text(region.map.title),
-			MakerCatalog.SIZE_NAMES[maxi(MakerCatalog.size_index(region.map.size), 0)], " · 저장 안 함" if region.dirty else ""]
+		_title_label.text = "%s · %s%s%s" % [MakerCatalog.title_text(region.map.title),
+			MakerCatalog.SIZE_NAMES[maxi(MakerCatalog.size_index(region.map.size), 0)], " · 완성" if region.map.cleared else "",
+			" · 저장 안 함" if region.dirty else ""]
 	for k in _tool_btns.keys():
 		(_tool_btns[k] as Button).set_pressed_no_signal(k == region.tool)
 	for k in _block_btns.keys():

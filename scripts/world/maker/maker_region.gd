@@ -32,6 +32,12 @@ var stamp := "hill"
 ## 오른쪽 판: blocks · pieces · stamps
 var side_tab := "blocks"
 var _pieces_node: Node3D
+## M3 놀이 판(해 보기·완성하기·놀기)과 그 전 화면
+var play: MakerPlay
+var play_mode := ""
+var play_result: Dictionary = {}
+var _play_from := "edit"
+var _warn_node: Node3D
 var block_id := "grass"
 var fill_a = null              # 채우기 상자 첫 칸(Vector3i) 또는 null
 var dirty := false
@@ -117,6 +123,8 @@ func get_rig() -> CameraRig:
 func set_input_enabled(on: bool) -> void:
 	_input_on = on
 	super.set_input_enabled(on)
+	if play:
+		play.set_input_enabled(on)
 
 
 func on_enter(gate: String = "") -> void:
@@ -126,6 +134,8 @@ func on_enter(gate: String = "") -> void:
 
 
 func on_exit() -> void:
+	if play:
+		stop_play()
 	if screen == "edit":
 		save_if_dirty()
 	if ui:
@@ -136,7 +146,9 @@ func on_exit() -> void:
 # ================================================================ 화면 바꾸기
 
 func show_list() -> void:
-	if screen == "edit":
+	if play:
+		stop_play(false)
+	if map != null:
 		save_if_dirty()
 		_close_map()
 	screen = "list"
@@ -214,6 +226,7 @@ func _close_map() -> void:
 	map_id = ""
 	_ghost.visible = false
 	_corner.visible = false
+	_clear_warn()
 	_undo.clear()
 	dirty = false
 
@@ -355,9 +368,18 @@ func _record(rec: Dictionary) -> void:
 	_undo.append(rec)
 	while _undo.size() > MakerCatalog.UNDO_MAX:
 		_undo.pop_front()
-	dirty = true
+	_changed()
 	if rec.get("pieces") != null:
 		_rebuild_pieces()
+
+
+## 섬이 바뀌었다: 저장 안 함 표시, 완성 표시를 끈다(다시 깨야 나눌 수 있음, §5.3), 못 가는 곳 표시를 지운다.
+func _changed() -> void:
+	dirty = true
+	if map and map.cleared:
+		map.cleared = false
+		message = "섬을 고쳐서 완성 표시가 꺼졌어요. 다시 '완성하기'로 깨 보세요."
+	_clear_warn()
 
 
 ## 거리가 차지한 칸(흐림이 길 포함)과 그 받침 칸 {"occ": {칸: true}, "sup": {칸: true}}
@@ -461,7 +483,7 @@ func undo() -> bool:
 	if rec.get("pieces") != null:
 		map.pieces = (rec["pieces"] as Array).duplicate(true)
 		_rebuild_pieces()
-	dirty = true
+	_changed()
 	_say(true, "되돌렸어요.")
 	return true
 
@@ -568,6 +590,127 @@ func apply_stamp(at: Vector3i, kind: String = "", dir: Vector3i = Vector3i(1, 0,
 		return _say(false, "바뀐 칸이 없어요.")
 	return _say(true, "%s%s 찍었어요.%s" % [MakerCatalog.STAMP_NAMES[MakerCatalog.STAMPS.find(st)], Josa.eul(MakerCatalog.STAMP_NAMES[MakerCatalog.STAMPS.find(st)]),
 		" 거리가 있는 칸은 그대로 두었어요." if skipped > 0 else ""])
+
+
+# ================================================================ 놀이 판(M3)
+
+## 해 보기(test)·완성하기(clear)·놀기(play). 완성하기·놀기는 먼저 도달 검사를 한다. 시작했으면 "".
+func start_play(mode: String, start_at = null) -> String:
+	if map == null or play != null:
+		return "지금은 시작할 수 없어요."
+	if mode in ["clear", "play"]:
+		var an := MakerReach.analyze(map, types)
+		if not an["ok"]:
+			_show_warn(an["unreach"])
+			_say(false, String(an["problems"][0]))
+			return String(an["problems"][0])
+	_play_from = screen
+	play_mode = mode
+	play_result = {}
+	_ghost.visible = false
+	_corner.visible = false
+	fill_a = null
+	path_a = null
+	ui.visible = false
+	play = MakerPlay.new().setup(self, map, mode, start_at)
+	play.finished.connect(_on_play_finished)
+	play.quit_requested.connect(func(): stop_play())
+	add_child(play)
+	screen = "play"
+	return ""
+
+
+## 해 보기를 화면 가운데 땅에서(시작 자리가 없을 때 쓰기 좋음)
+func test_here() -> String:
+	var c := Vector3i(int(focus.position.x), 0, int(focus.position.z))
+	if map == null or not map.in_board(Vector3i(c.x, 0, c.z)):
+		return start_play("test")
+	return start_play("test", Vector3i(c.x, land.top_y(c.x, c.z, MakerCatalog.HEIGHT) + 1, c.z))
+
+
+func stop_play(back: bool = true) -> void:
+	if play == null:
+		return
+	remove_child(play)
+	play.queue_free()
+	play = null
+	if rig.camera:
+		rig.camera.current = true
+	ui.visible = true
+	screen = _play_from if _play_from in ["edit", "list"] else "edit"
+	if not back:
+		return
+	if screen == "list":
+		show_list()
+	else:
+		ui.show_edit()
+
+
+func restart_play() -> void:
+	var mode := play_mode
+	var from := _play_from
+	stop_play(false)
+	_play_from = from
+	screen = from
+	start_play(mode)
+
+
+func _on_play_finished(res: Dictionary) -> void:
+	play_result = res
+	var stars := "별 %d/%d" % [int(res["stars"]), int(res["chests"])] if int(res["chests"]) > 0 else ""
+	match play_mode:
+		"test":
+			play.say("도착했어요! 섬을 다 만들었으면 '완성하기'로 처음부터 깨 보세요. %s" % stars, 8.0)
+		"clear":
+			map.cleared = true
+			var err := save()
+			play.say("완성! 이제 이 섬은 놀 수 있는 섬이에요. %s" % stars if err == "" else err, 8.0)
+		_:
+			play.say("섬을 끝까지 갔어요! %s" % stars, 8.0)
+
+
+## 완성하기: 도달 검사 → 처음부터 깨기
+func complete() -> String:
+	return start_play("clear")
+
+
+## 목록에서 완성 섬 놀기
+func play_map(id: String) -> String:
+	var e: Dictionary = Maker.entry(id)
+	if not bool(e.get("cleared", false)):
+		return "아직 완성하지 않은 섬이에요."
+	var why := open_map(id)
+	if why != "":
+		return why
+	_play_from = "list"
+	screen = "list"
+	return start_play("play")
+
+
+func _show_warn(cells: Array) -> void:
+	_clear_warn()
+	_warn_node = Node3D.new()
+	_warn_node.name = "MakerWarn"
+	var m := StandardMaterial3D.new()
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color(1.0, 0.25, 0.2, 0.5)
+	for c in cells:
+		var mi := _cube(1.1, m)
+		mi.position = Vector3(c) + Vector3(0.5, 0.55, 0.5)
+		_warn_node.add_child(mi)
+	add_child(_warn_node)
+
+
+func _clear_warn() -> void:
+	if _warn_node:
+		remove_child(_warn_node)
+		_warn_node.queue_free()
+		_warn_node = null
+
+
+func warn_count() -> int:
+	return _warn_node.get_child_count() if _warn_node else 0
 
 
 ## 지금 섬을 저장한다. 성공하면 "".
