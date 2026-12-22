@@ -129,8 +129,9 @@ func _smoke_test() -> void:
 	for n in Audio.SFX + Audio.MUSIC:
 		if not Audio.has_stream(n):
 			problems.append("audio missing " + n)
+	# R1(3.5.0): 마을 건물은 core 6곳 + 영어 회관처럼 마을에 서는 시설 수와 같아야 한다.
 	var sites := world.find_children("*", "FacilitySite", true, false).size()
-	if sites != 6:
+	if sites != Content.town_facilities().size() or sites < 6:
 		problems.append("facility sites %d" % sites)
 	if not (current_screen is TitleScreen):
 		problems.append("title screen not shown")
