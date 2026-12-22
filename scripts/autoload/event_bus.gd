@@ -24,6 +24,8 @@ signal saved(ok: bool)
 signal saving
 signal save_recovered(slot: int)
 signal toast(text: String, kind: String)
+## Q7(재검토 2회차): 퀴즈를 푸는 동안 알림을 모아 두었다가(true) 결과 화면·창 닫기에서 차례로 보인다(false)
+signal toast_hold(on: bool)
 signal settings_changed
 signal interact_target_changed(info: Dictionary)
 signal open_facility(facility_id: String)

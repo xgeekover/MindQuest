@@ -76,6 +76,12 @@ func _build(q: Dictionary, given, correct: bool, answer_text: String) -> void:
 		add_child(right)
 
 
+## 보기 칸 최소 너비: 짧으면 180, 9~16자면 360, 그보다 길면 560(1280 창 카드 안에서 한 줄에 하나)
+static func chip_width(text: String) -> int:
+	var n := text.length()
+	return 180 if n <= 8 else (360 if n <= 16 else 560)
+
+
 func _chip(text: String, is_right: bool, is_given: bool) -> PanelContainer:
 	var pc := PanelContainer.new()
 	var bg := UiTheme.c("surface")
@@ -94,7 +100,8 @@ func _chip(text: String, is_right: bool, is_given: bool) -> PanelContainer:
 	pc.add_theme_stylebox_override("panel", UiTheme.box(bg, border, 14, bw, 10))
 	var l := UiTheme.label(mark + text, 4, "ink", "bold" if (is_right or is_given) else "body")
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size = Vector2(180, 0)
+	# Q7(재검토 2회차): 긴 보기는 넓게(한 줄에 하나) 그려 낱말 중간에서 줄이 바뀌지 않게
+	l.custom_minimum_size = Vector2(chip_width(text), 0)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	pc.add_child(l)
 	pc.set_meta("is_right", is_right)

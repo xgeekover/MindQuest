@@ -345,6 +345,7 @@ func submit(answer, hints_used: int = 0, ms: int = 0, assisted: int = -1) -> Dic
 			session.erase("extra_q")
 			(session["questions"] as Array).insert(int(session["index"]) + 1, nx)
 			result["retry_next"] = true
+			result["retry_kind"] = String(nx.get("retry_kind", "similar"))
 	session["results"].append(result)
 	session["index"] = int(session["index"]) + 1
 	EventBus.answer_checked.emit(result)
@@ -358,19 +359,31 @@ func _retry_for(q: Dictionary) -> Dictionary:
 	var used := {}
 	for x in session["questions"]:
 		used[String(x.get("id", ""))] = true
+	var kind := "similar"
 	if MathGenerator.supports(topic) and String(q.get("id", "")).begins_with("gen:"):
+		# 같은 꼴 + 같은 기능(받아올림 여부 등) + 다른 답(앞 정답을 베껴 맞히지 않게)
 		var want := ReviewRules.form_of(q)
-		for i in 40:
+		for i in 80:
 			var g := MathGenerator.generate(topic, int(q.get("difficulty", 1)), rng)
-			if not g.is_empty() and ReviewRules.form_of(g) == want and String(g.get("prompt", "")) != String(q.get("prompt", "")) and not used.has(String(g.get("id", ""))):
-				out = prepare_question(g)
-				break
+			if g.is_empty() or ReviewRules.form_of(g) != want or String(g.get("prompt", "")) == String(q.get("prompt", "")) or used.has(String(g.get("id", ""))):
+				continue
+			if not MathGenerator.same_skill(q, g) or MathGenerator.answer_text(g) == MathGenerator.answer_text(q):
+				continue
+			out = prepare_question(g)
+			break
+	elif not String(q.get("id", "")).begins_with("gen:"):
+		# 은행 문항: 같은 지식을 묻는(글이 많이 겹치는) 문항을 먼저
+		var sim := QuestionPicker.most_similar(q, Content.questions_for(topic), used)
+		if not sim.is_empty():
+			out = prepare_question(sim)
 	if out.is_empty():
+		kind = "topic"
 		var lv := int(Game.topic_progress(topic).get("level", 1)) if Game.has_profile() else 1
 		var qs := _build(topic, lv, 1, used, true)
 		out = {} if qs.is_empty() else qs[0]
 	if not out.is_empty():
 		out["extra"] = true
+		out["retry_kind"] = kind
 	return out
 
 
