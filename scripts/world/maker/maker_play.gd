@@ -60,6 +60,8 @@ var _ui: CanvasLayer
 var _msg: Label
 var _info: Label
 var _msg_left := 0.0
+## Q5: 판 설정 덮어쓰기(복습 숲: id·복습 열쇠·채우기 주제)
+var stage_override := {}
 
 
 ## 섬 과목의 주제(학년군별). 수학·디지털·과학은 그 섬 세 스테이지 주제, 섞기는 셋 모두.
@@ -186,8 +188,11 @@ func _ready() -> void:
 	else:
 		still.free()
 	var band := Game.band() if Game.has_profile() else 1
-	Adventure.start_stage({"id": RUN_ID, "band": band, "topics": topics_for(map.subject, band), "enemies": stage_enemies},
-		Adventure.assist_on())
+	var stage := {"id": RUN_ID, "band": band, "topics": topics_for(map.subject, band), "enemies": stage_enemies}
+	stage.merge(stage_override, true)
+	if Array(stage.get("topics", [])).is_empty():
+		stage["topics"] = topics_for(map.subject, band)
+	Adventure.start_stage(stage, Adventure.assist_on())
 	player = LandPlayer.new()
 	player.land = land
 	player.bounds_center = region.global_position

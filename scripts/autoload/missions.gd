@@ -29,7 +29,13 @@ func ensure_daily() -> void:
 	var ms := Game.state.missions
 	if ms.daily_day() == today() and not ms.daily().is_empty():
 		return
-	var picked := DailyMissions.pick(today(), Content.daily_pool(), DAILY_COUNT)
+	# Q5: 복습이 있는 날에만 나오는 미션(when_review)은 뽑기에서 빼고, 복습할 문항이 있으면 하나 더 붙인다.
+	var pool: Array = Content.daily_pool().filter(func(m): return not bool(m.get("when_review", false)))
+	var picked := DailyMissions.pick(today(), pool, DAILY_COUNT)
+	if Learning.due_today_count() > 0:
+		for m in Content.daily_pool():
+			if bool(m.get("when_review", false)):
+				picked.append(m)
 	var daily := {}
 	for mission in picked:
 		daily[mission["id"]] = {"base": _metric(mission), "claimed": false}

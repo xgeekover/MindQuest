@@ -274,6 +274,8 @@ func start_stage(stage: Dictionary, assist: bool = false) -> AdventureRun:
 	topics = Content.filter_for_grade(topics, Game.grade() if Game.has_profile() else 0)
 	run = AdventureRun.new(String(stage.get("id", "")), band, topics, stage.get("spawn", Vector2.ZERO), assist)
 	run.shards_placed = int(stage.get("shards_placed", 0))
+	var rk = stage.get("review_keys", [])
+	run.review_keys = rk.duplicate() if typeof(rk) == TYPE_ARRAY else []
 	for e in stage.get("enemies", []):
 		run.add_enemy(String(e["id"]), String(e.get("role", EncounterRules.NORMAL)))
 	_pending.clear()
@@ -321,7 +323,17 @@ func next_question(enemy_id: String) -> Dictionary:
 		st["topic"] = topic
 	var base_level := int(Game.topic_progress(topic).get("level", 1)) if Game.has_profile() else 1
 	var level := maxi(1, base_level - int(plan["level_drop"]))
-	var q := Learning.ask_one(topic, run.used_qids, level)
+	var q := {}
+	# Q5 복습 숲: 복습 항목이 남았으면 그것부터(같은 상자 규칙으로 기록된다)
+	if not st.has("review_tried"):
+		var rq := _next_review_question()
+		if not rq.is_empty():
+			q = rq["q"]
+			topic = String(rq["topic"])
+			st["topic"] = topic
+			st["review_tried"] = true
+	if q.is_empty():
+		q = Learning.ask_one(topic, run.used_qids, level)
 	if q.is_empty():
 		for t in run.topics:
 			if String(t) != topic:
@@ -360,6 +372,24 @@ func _pick_wrong_choice(q: Dictionary) -> int:
 	return int(wrong[rng.randi_range(0, wrong.size() - 1)])
 
 
+## Q5: 복습 숲 판의 다음 복습 문항 {q, topic}. 낼 수 없는 항목은 건너뛴다. 없으면 {}.
+func _next_review_question() -> Dictionary:
+	if run == null or not Game.has_profile():
+		return {}
+	var items: Dictionary = Game.state.review.items()
+	var used := {}
+	for id in run.used_qids:
+		used[String(id)] = true
+	while not run.review_keys.is_empty():
+		var key := String(run.review_keys.pop_front())
+		if not items.has(key):
+			continue
+		var q := Learning.review_question(key, items[key], used)
+		if not q.is_empty():
+			return {"q": q, "topic": String(items[key].get("t", ""))}
+	return {}
+
+
 ## 흐림이 문제의 답. 돌려주는 값: Learning 채점 결과 + {outcome, choices, shards, reveal, enemy}
 ## 힌트 깃털을 쓴 문제는 힌트를 써도 보상이 줄지 않는다(힌트 수 0으로 채점).
 ## ms(응답 시간)는 답 기록에만 남고 보상·별·만남 규칙에는 쓰지 않는다(CP-12).
@@ -385,6 +415,8 @@ func answer(enemy_id: String, given, hints_shown: int = 0, ms: int = 0) -> Dicti
 	if EncounterRules.is_friend(st):
 		if Game.has_profile() and is_content_stage(run.stage_id):
 			Game.add_stat("adv_friends")
+		if Game.has_profile() and run.stage_id == ReviewForest.RUN_ID:
+			Game.add_stat("forest_friends")   # Q5 오늘의 미션 "복습 숲 반짝이 3마리"
 		EventBus.adventure_enemy_cleared.emit(run.stage_id, enemy_id)
 	if Game.has_profile():
 		Game.save_now()

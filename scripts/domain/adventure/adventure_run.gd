@@ -26,6 +26,7 @@ var used_qids: Array = []     # 이번 판에 낸 문제(같은 판에서 다시
 var topic_turn := 0
 var restarts := 0             # 하트가 다 떨어져 등불 기둥에서 다시 한 횟수
 var goal_lit := false
+var review_keys: Array = []   # Q5 복습 숲: 흐림이에게 먼저 낼 복습 항목 열쇠(차례대로)
 
 
 func _init(id: String = "", band_: int = 1, topic_list: Array = [], start: Vector2 = Vector2.ZERO, assist_: bool = false) -> void:
