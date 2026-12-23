@@ -1,0 +1,260 @@
+class_name SnowStage
+extends SubViewportContainer
+## 3.8.1 눈꽃 마을 놀이 창의 3D 무대(눈사람 꾸미기·눈 결정 만들기·고드름 실로폰).
+## 하늘·눈 바닥·눈 쌓인 소나무·내리는 눈이 있는 작은 3D 세상을 창 안에 띄운다(FigureStage와 같은 방식).
+## - pivot 아래에 모형을 둔다. 마우스로 끌면 돌아가고(draggable), 거의 움직이지 않고 떼면 clicked를 보낸다.
+## - spin_mode: "spin" 천천히 한 바퀴씩, "sway" 좌우로 살짝, "none" 멈춤. 움직임 줄이기가 켜져 있으면 저절로 움직이지 않고
+##   내리는 눈·반짝이 터짐도 없다.
+## 외부 모델·텍스처 파일 없이 코드로 만든다.
+
+signal clicked(pos: Vector2)
+
+var vp: SubViewport
+var world: Node3D
+var pivot: Node3D
+var cam: Camera3D
+var sun: DirectionalLight3D
+var night := false
+var draggable := true
+var spin_mode := "spin"
+var spin_speed := 0.35
+var _drag := false
+var _press := Vector2.ZERO
+var _moved := 0.0
+var _t := 0.0
+var _snow: CPUParticles3D
+var _base_yaw := 0.0
+
+
+func _init(p_night := false, decor := true) -> void:
+	night = p_night
+	stretch = true
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	vp = SubViewport.new()
+	vp.own_world_3d = true
+	vp.size = Vector2i(640, 480)
+	vp.msaa_3d = Viewport.MSAA_4X
+	add_child(vp)
+	world = Node3D.new()
+	world.name = "World"
+	vp.add_child(world)
+	_build_env()
+	if decor:
+		_build_ground()
+	pivot = Node3D.new()
+	pivot.name = "Pivot"
+	world.add_child(pivot)
+	cam = Camera3D.new()
+	world.add_child(cam)
+	set_view(Vector3(0, 1.0, 0), 5.0, 1.6)
+	if not Settings.reduce_motion:
+		_build_snowfall()
+	gui_input.connect(_on_input)
+
+
+func _build_env() -> void:
+	var env := WorldEnvironment.new()
+	var e := Environment.new()
+	var sky := Sky.new()
+	var sm := ProceduralSkyMaterial.new()
+	if night:
+		sm.sky_top_color = Color("#0e2a52")
+		sm.sky_horizon_color = Color("#3f6f9e")
+		sm.ground_horizon_color = Color("#3f6f9e")
+		sm.ground_bottom_color = Color("#1c3a5e")
+	else:
+		sm.sky_top_color = Color("#4f8fcf")
+		sm.sky_horizon_color = Color("#cfe4f5")
+		sm.ground_horizon_color = Color("#cfe4f5")
+		sm.ground_bottom_color = Color("#cfe0ee")
+	sm.sun_angle_max = 0.0
+	sky.sky_material = sm
+	e.background_mode = Environment.BG_SKY
+	e.sky = sky
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color("#9fc3e8") if night else Color("#dcecfa")
+	e.ambient_light_energy = 0.55 if night else 0.75
+	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	e.glow_enabled = true
+	e.glow_intensity = 0.6
+	e.glow_bloom = 0.05
+	env.environment = e
+	world.add_child(env)
+	sun = DirectionalLight3D.new()
+	sun.rotation = Vector3(deg_to_rad(-48), deg_to_rad(35), 0)
+	sun.light_energy = 0.55 if night else 1.0
+	sun.light_color = Color("#cfe2ff") if night else Color("#fff6e8")
+	sun.shadow_enabled = true
+	world.add_child(sun)
+	# 뒤쪽 테두리 빛: 얼음·눈 가장자리가 반짝이게
+	var rim := DirectionalLight3D.new()
+	rim.rotation = Vector3(deg_to_rad(-20), deg_to_rad(200), 0)
+	rim.light_energy = 0.45 if night else 0.35
+	rim.light_color = Color("#a8d8ff")
+	world.add_child(rim)
+
+
+func _build_ground() -> void:
+	var g := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 9.0
+	cyl.bottom_radius = 9.0
+	cyl.height = 0.1
+	cyl.radial_segments = 40
+	g.mesh = cyl
+	g.material_override = MeshKit.mat(Color("#dfe9f3") if night else Color("#f4f8fc"), 0.0, 0.9)
+	g.position.y = -0.05
+	world.add_child(g)
+	# 둥근 눈 더미와 눈 쌓인 소나무(뒤쪽). 한 메시로 구워 그리기 호출을 줄인다.
+	var decor := Node3D.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 381
+	for k in 7:
+		var a := lerpf(-2.4, -0.7, float(k) / 6.0)
+		var r := rng.randf_range(4.8, 6.5)
+		var mound := MeshKit.sphere(rng.randf_range(0.5, 0.9), Color("#f7fbff"), Vector3(cos(a) * r, -0.15, sin(a) * r), 0.0, 14)
+		mound.scale = Vector3(1.6, 0.55, 1.2)
+		decor.add_child(mound)
+	for p in [Vector3(-4.2, 0, -4.6), Vector3(3.6, 0, -5.4), Vector3(-1.2, 0, -7.2), Vector3(5.6, 0, -2.6), Vector3(-6.0, 0, -1.8)]:
+		_pine(decor, p, rng.randf_range(0.8, 1.15))
+	var baked := MeshKit.bake(decor)
+	baked.name = "Decor"
+	world.add_child(baked)
+
+
+## 눈 쌓인 소나무(층층 원뿔 + 흰 눈 모자)
+static func _pine(n: Node3D, p: Vector3, sc: float) -> void:
+	n.add_child(MeshKit.cylinder(0.14 * sc, 0.8 * sc, Color("#6d4c41"), p + Vector3(0, 0.4 * sc, 0), -1.0, 8))
+	for k in 3:
+		var r := (1.1 - 0.28 * k) * sc
+		var y := (0.75 + 0.7 * k) * sc
+		n.add_child(MeshKit.cone(r, 1.05 * sc, Color("#2e6b4f"), p + Vector3(0, y + 0.52 * sc, 0), 10))
+		n.add_child(MeshKit.cone(r * 0.6, 0.48 * sc, Color("#ffffff"), p + Vector3(0, y + 0.92 * sc, 0), 10))
+
+
+func _build_snowfall() -> void:
+	_snow = CPUParticles3D.new()
+	_snow.name = "Snowfall"
+	_snow.amount = 140
+	_snow.lifetime = 7.0
+	_snow.preprocess = 7.0
+	_snow.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	_snow.emission_box_extents = Vector3(6.0, 0.1, 4.0)
+	_snow.position = Vector3(0, 4.6, -0.5)
+	_snow.direction = Vector3(0.2, -1, 0)
+	_snow.spread = 12.0
+	_snow.gravity = Vector3(0, -0.35, 0)
+	_snow.initial_velocity_min = 0.35
+	_snow.initial_velocity_max = 0.7
+	_snow.scale_amount_min = 0.6
+	_snow.scale_amount_max = 1.3
+	# 둥근 눈송이(작은 구)
+	var q := SphereMesh.new()
+	q.radius = 0.028
+	q.height = 0.056
+	q.radial_segments = 6
+	q.rings = 3
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color(1, 1, 1, 0.92)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	q.material = m
+	_snow.mesh = q
+	world.add_child(_snow)
+
+
+## 카메라: target을 바라보며 distance만큼 떨어지고 height만큼 위에서 본다.
+func set_view(target: Vector3, distance: float, height: float, fov := 35.0) -> void:
+	cam.fov = fov
+	var p := target + Vector3(0, height, distance)
+	cam.look_at_from_position(p, target, Vector3.UP)
+
+
+## pivot 아래 모형을 바꾼다(앞 모형은 지운다).
+func set_model(m: Node3D) -> void:
+	for ch in pivot.get_children():
+		pivot.remove_child(ch)
+		ch.queue_free()
+	if m:
+		pivot.add_child(m)
+
+
+## 처음 바라보는 각도(흔들기 가운데)
+func set_yaw(y: float) -> void:
+	_base_yaw = y
+	pivot.rotation.y = y
+
+
+func model() -> Node3D:
+	return pivot.get_child(0) if pivot.get_child_count() > 0 else null
+
+
+## 3D 자리 → 이 무대 위 화면 자리(클릭 판정용)
+func screen_of(p: Vector3) -> Vector2:
+	var s := cam.unproject_position(p)
+	var k := Vector2(size.x / maxf(1.0, float(vp.size.x)), size.y / maxf(1.0, float(vp.size.y)))
+	return s * k
+
+
+## 반짝이 한 번 터뜨리기(완성·두드림). 움직임 줄이기면 하지 않는다.
+func burst(at: Vector3, color := Color("#e8f7ff"), count := 26) -> void:
+	if Settings.reduce_motion:
+		return
+	var p := CPUParticles3D.new()
+	p.one_shot = true
+	p.emitting = false
+	p.amount = count
+	p.lifetime = 0.9
+	p.explosiveness = 0.95
+	p.direction = Vector3(0, 1, 0)
+	p.spread = 180.0
+	p.initial_velocity_min = 0.6
+	p.initial_velocity_max = 1.6
+	p.gravity = Vector3(0, -1.2, 0)
+	p.scale_amount_min = 0.5
+	p.scale_amount_max = 1.2
+	var q := QuadMesh.new()
+	q.size = Vector2(0.07, 0.07)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.albedo_color = color
+	m.emission_enabled = true
+	m.emission = color
+	m.emission_energy_multiplier = 2.0
+	q.material = m
+	p.mesh = q
+	p.position = at
+	world.add_child(p)
+	p.emitting = true
+	get_tree().create_timer(1.4).timeout.connect(p.queue_free)
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	if _drag or Settings.reduce_motion:
+		return
+	match spin_mode:
+		"spin":
+			pivot.rotation.y = wrapf(pivot.rotation.y + delta * spin_speed, -PI, PI)
+		"sway":
+			pivot.rotation.y = _base_yaw + sin(_t * 0.6) * 0.45
+
+
+func _on_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_drag = true
+			_press = event.position
+			_moved = 0.0
+		else:
+			_drag = false
+			if _moved < 8.0:
+				clicked.emit(event.position)
+		accept_event()
+	elif event is InputEventMouseMotion and _drag:
+		_moved += event.relative.length()
+		if draggable and _moved >= 8.0:
+			pivot.rotation.y = wrapf(pivot.rotation.y + event.relative.x * 0.01, -PI, PI)
+			_base_yaw = pivot.rotation.y - sin(_t * 0.6) * 0.45
+		accept_event()

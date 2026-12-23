@@ -9,63 +9,14 @@ const COLORS := ["#e3f2fd", "#d6ecfb", "#c9e6f9", "#bde0f7", "#b0d9f5", "#a3d3f3
 
 var player: MusicBoxPlayer
 var playing_name := ""
-var _row: Row
 var _stopping := false
 
 
-## 고드름 줄(그리기 + 누르기). lit[i] > 0이면 빛난다.
-class Row extends Control:
-	signal hit(index: int)
-	var lit: Array = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-
-	func _ready() -> void:
-		mouse_filter = Control.MOUSE_FILTER_STOP
-
-	func rect_of(i: int) -> Rect2:
-		var n := NOTES.size()
-		var w := size.x / float(n)
-		var long := size.y - 80.0
-		var h := long * (1.0 - 0.07 * float(i))
-		return Rect2(w * float(i) + w * 0.2, 40.0, w * 0.6, h)
-
-	func index_at(p: Vector2) -> int:
-		for i in NOTES.size():
-			var r := rect_of(i)
-			if p.x >= r.position.x - 6.0 and p.x <= r.end.x + 6.0 and p.y >= 0.0 and p.y <= r.end.y + 8.0:
-				return i
-		return -1
-
-	func _gui_input(event: InputEvent) -> void:
-		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-			var i := index_at(event.position)
-			if i >= 0:
-				hit.emit(i)
-			accept_event()
-
-	func _process(delta: float) -> void:
-		var changed := false
-		for i in lit.size():
-			if lit[i] > 0.0:
-				lit[i] = maxf(0.0, lit[i] - delta * 2.5)
-				changed = true
-		if changed:
-			queue_redraw()
-
-	func _draw() -> void:
-		draw_rect(Rect2(0, 0, size.x, 34.0), Color("#6d4c41"))
-		draw_rect(Rect2(0, 26.0, size.x, 14.0), Color("#fbfdff"))
-		for i in NOTES.size():
-			var r := rect_of(i)
-			var col := Color(COLORS[i]).lerp(Color("#ffca28"), float(lit[i]))
-			var pts := PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), Vector2(r.get_center().x, r.end.y)])
-			draw_colored_polygon(pts, col)
-			pts.append(r.position)
-			draw_polyline(pts, Color("#5b8db8"), 2.0)
-			var f := get_theme_default_font()
-			var nm := String(NOTES[i])
-			var fs := 22
-			var tw := f.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-			draw_string(f, Vector2(r.get_center().x - tw * 0.5, r.end.y + 28.0), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiTheme.c("ink"))
+## 3.8.1: 고드름은 3D 무대(SnowStage, 눈 내리는 저녁) 위 IcicleRig로 보여 준다.
+## 고드름을 누르면 나무 채가 톡 치고, 고드름이 흔들리며 환하게 빛나고 반짝이가 튄다.
+## 창을 다시 그려도 무대는 떼어 두었다가 다시 붙인다(연주 중 빛이 끊기지 않게).
+var stage: SnowStage
+var rig: IcicleRig
 
 
 func _ready() -> void:
@@ -91,11 +42,19 @@ func close() -> void:
 
 func _build() -> void:
 	body.add_child(UiTheme.label(_tip(), -2, "ink_soft"))
-	_row = Row.new()
-	_row.name = "Icicles"
-	_row.custom_minimum_size = Vector2(1100, 330)
-	_row.hit.connect(strike)
-	body.add_child(_row)
+	if stage == null:
+		stage = SnowStage.new(true)
+		stage.name = "Icicles"
+		stage.draggable = false
+		stage.spin_mode = "none"
+		stage.custom_minimum_size = Vector2(1100, 360)
+		stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		stage.set_view(Vector3(0, 1.62, 0), 4.7, 0.35, 40.0)
+		rig = IcicleRig.new()
+		stage.pivot.add_child(rig)
+		_add_lamp()
+		stage.clicked.connect(_on_stage_click)
+	body.add_child(stage)
 	var songs := UiTheme.hbox(10)
 	songs.name = "Songs"
 	body.add_child(songs)
@@ -122,6 +81,38 @@ func _build() -> void:
 	act.add_child(UiTheme.ghost_button("닫기", close, 0))
 
 
+func rebuild() -> void:
+	if stage and stage.get_parent():
+		stage.get_parent().remove_child(stage)
+	super.rebuild()
+
+
+func _exit_tree() -> void:
+	if stage and not stage.is_inside_tree() and is_instance_valid(stage):
+		stage.queue_free()
+
+
+## 역 등불(따뜻한 빛): 차가운 얼음 옆에 노란 빛이 돌아 더 반짝여 보인다
+func _add_lamp() -> void:
+	var lx := float(IcicleRig.COUNT) * IcicleRig.SPACING * 0.5 + 1.5
+	var post := MeshKit.cylinder(0.06, 2.6, Color("#37474f"), Vector3(lx, 1.3, -0.6), -1.0, 8)
+	stage.world.add_child(post)
+	var bulb := MeshKit.sphere(0.16, Color("#ffd27a"), Vector3(lx, 2.7, -0.6), 3.0, 12)
+	stage.world.add_child(bulb)
+	var light := OmniLight3D.new()
+	light.position = Vector3(lx - 0.6, 2.5, 0.6)
+	light.light_color = Color("#ffcf8a")
+	light.light_energy = 1.6
+	light.omni_range = 7.0
+	stage.world.add_child(light)
+
+
+func _on_stage_click(p: Vector2) -> void:
+	var i := rig.index_at(stage, p)
+	if i >= 0:
+		strike(i)
+
+
 func _tip() -> String:
 	match Game.band() if Game.has_profile() else 1:
 		1: return "고드름을 눌러 보세요. 긴 고드름은 낮은 소리, 짧은 고드름은 높은 소리가 나요."
@@ -134,9 +125,7 @@ func strike(i: int) -> void:
 	if i < 0 or i >= NOTES.size():
 		return
 	player.strike(String(NOTES[i]))
-	if _row:
-		_row.lit[i] = 1.0
-		_row.queue_redraw()
+	_light(i)
 
 
 func play_example(id: String) -> void:
@@ -176,12 +165,20 @@ func _start(nm: String, rows: Array, grid: Array, steps: int, step_sec: float) -
 	player.play(rows, grid, steps, step_sec)
 
 
+## 고드름 하나가 울린다: 빛·흔들림·반짝이
+func _light(i: int) -> void:
+	if rig == null:
+		return
+	rig.strike(i)
+	if stage and stage.is_inside_tree():
+		stage.burst(rig.tip_of(i), Color("#e8f7ff"), 14)
+
+
 func _on_step(step: int) -> void:
-	if _row == null:
+	if rig == null:
 		return
 	for r in player.rows.size():
 		if r < player.grid.size() and step < Array(player.grid[r]).size() and player.grid[r][step]:
 			var i := NOTES.find(String(player.rows[r]))
 			if i >= 0:
-				_row.lit[i] = 1.0
-	_row.queue_redraw()
+				_light(i)

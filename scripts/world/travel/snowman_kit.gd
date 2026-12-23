@@ -47,6 +47,13 @@ static func build(design: Dictionary) -> Node3D:
 	var nose := MeshKit.cone(head_r * 0.13, head_r * 0.7, Color("#ff8a3d"), Vector3(0, head_y, head_r * 1.15), 8)
 	nose.rotation_degrees.x = 90
 	root.add_child(nose)
+	# 3.8.1: 숯 조각으로 웃는 입
+	for k in 5:
+		var a := deg_to_rad(-40.0 + 20.0 * float(k))
+		var mx := sin(a) * head_r * 0.42
+		var my := head_y - head_r * 0.28 - cos(a) * head_r * 0.08 + head_r * 0.08
+		var mz := sqrt(maxf(0.0, head_r * head_r - mx * mx - pow(my - head_y, 2))) * 0.97
+		root.add_child(MeshKit.sphere(head_r * 0.065, Color("#2b2b3a"), Vector3(mx, my, mz), 0.0, 6))
 	# 나뭇가지 팔(가운데 눈덩이 옆)
 	var mid_y: float = centers[1]
 	var mid_r: float = radii[1]
@@ -54,6 +61,12 @@ static func build(design: Dictionary) -> Node3D:
 		var arm := MeshKit.cylinder(0.04, mid_r * 1.5, Color("#6d4c41"), Vector3(side * mid_r * 1.45, mid_y + mid_r * 0.25, 0), -1.0, 6)
 		arm.rotation_degrees.z = -side * 60.0
 		root.add_child(arm)
+		# 3.8.1: 나뭇가지 끝의 잔가지 두 개
+		var tip := Vector3(side * mid_r * (1.45 + 0.65), mid_y + mid_r * 0.25 + mid_r * 0.375, 0)
+		for f in [-1.0, 1.0]:
+			var tw := MeshKit.cylinder(0.025, mid_r * 0.45, Color("#5d4037"), tip + Vector3(side * mid_r * 0.08, mid_r * 0.12, f * 0.04), -1.0, 5)
+			tw.rotation_degrees.z = -side * (60.0 + 35.0 * f)
+			root.add_child(tw)
 	# 단추(가운데 눈덩이 앞). 산 단추가 없으면 숯 단추.
 	var btn := item_part(String(d["buttons"]))
 	var btn_col: Color = btn.get("color", Color("#2b2b3a"))

@@ -66,11 +66,25 @@ static func icicle_frame() -> Node3D:
 		n.add_child(MeshKit.box(Vector3(0.18, 2.6, 0.18), wood, Vector3(x, 1.3, 0)))
 	n.add_child(MeshKit.box(Vector3(3.8, 0.22, 0.3), wood, Vector3(0, 2.55, 0)))
 	n.add_child(MeshKit.box(Vector3(3.9, 0.12, 0.4), Color.WHITE, Vector3(0, 2.72, 0)))
+	# 3.8.1: 실로폰 창과 같은 모양(얼음 마디 + 뾰족한 끝, 들보 위 울퉁불퉁 눈)
+	for k in 13:
+		var sn := MeshKit.sphere(0.16, Color("#fbfdff"), Vector3(-1.8 + 0.3 * float(k), 2.8, 0), 0.0, 8)
+		sn.scale = Vector3(1.3, 0.7, 1.2)
+		n.add_child(sn)
 	for i in 8:
 		var h := 1.5 * (1.0 - 0.07 * float(i))
-		var ic := MeshKit.cone(0.13, h, Color(IciclePanel.COLORS[i]).darkened(0.05), Vector3(-1.4 + 0.4 * float(i), 2.44 - h * 0.5, 0), 6)
-		ic.rotation_degrees.x = 180.0   # 끝이 아래로
-		n.add_child(ic)
+		var col := Color(IciclePanel.COLORS[i]).darkened(0.05)
+		var x := -1.4 + 0.4 * float(i)
+		var body := h * 0.75
+		var r_top := 0.15
+		var y := 2.44
+		for k in 3:
+			var sh := body / 3.0
+			var r_bot := r_top * 0.8
+			n.add_child(MeshKit.cylinder(r_bot, sh, col, Vector3(x, y - sh * 0.5, 0), r_top, 7))
+			y -= sh
+			r_top = r_bot
+		n.add_child(MeshKit.cylinder(0.005, h - body, col, Vector3(x, y - (h - body) * 0.5, 0), r_top, 7))
 	return n
 
 
