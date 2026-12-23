@@ -129,3 +129,33 @@ static func warmth(town_id: String) -> Dictionary:
 	for s in stages:
 		sum += int(s)
 	return {"index": idx, "name": String(WARMTH_NAMES[idx]), "sum": sum, "max": stages.size() * 3}
+
+
+# ================================================================ S5 처음 온 날·눈사람·축제 표시
+
+## 다른 마을에서 한 일을 한 번 적는다(towns.<마을>.seen.<key>) + 퀘스트 깃발 "<마을>_<key>".
+## 처음 적을 때만 true. 퀘스트를 다시 판정한다.
+static func mark(town_id: String, key: String) -> bool:
+	if not Game.has_profile() or Game.read_only or Game.state.towns.seen(town_id, key):
+		return false
+	Game.state.towns.set_seen(town_id, key)
+	Game.state.quests.set_flag("%s_%s" % [town_id, key])
+	Game.mark_dirty()
+	Quests.refresh()
+	EventBus.quests_changed.emit()
+	return true
+
+
+## 눈꽃 축제가 열렸는지(한 번 열리면 계속, PLAN_S §4.4).
+static func festival_open(town_id: String) -> bool:
+	if not Game.has_profile():
+		return false
+	return Game.state.towns.seen(town_id, "festival") or int(warmth(town_id)["index"]) >= 3
+
+
+## 그 마을 안내를 맡은 사람(people 중 story가 있는 첫 사람). 없으면 "".
+static func guide_of(town_id: String) -> String:
+	for p in Content.town(town_id).get("people", []):
+		if typeof(p.get("story")) == TYPE_DICTIONARY:
+			return String(p.get("id", ""))
+	return ""

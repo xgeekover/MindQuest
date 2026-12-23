@@ -189,6 +189,7 @@ func _place() -> void:
 	Game.state.towns.set_snowman(town_id, design)
 	Game.add_stat("snowmen")
 	Game.mark_dirty()
+	TownTravel.mark(town_id, "snowman")
 	Game.save_now()
 	EventBus.toast.emit("광장에 눈사람을 세웠어요!", "info")
 	EventBus.snowman_changed.emit(town_id)

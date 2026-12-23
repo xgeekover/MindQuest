@@ -420,8 +420,9 @@ QUEST_KINDS = {"main", "facility", "resident", "adventure"}   # adventure: 모�
 QUEST_REGIONS = {"town", "adv_map"}   # E3 시점 지역 + 모험 지도(A4). 새 지역이 생기면 여기에 더한다.
 QUEST_MAX_COINS = 150             # 퀘스트 하나의 코인 보상 상한(ADR-014: 학습이 가장 큰 수입원)
 QUEST_MAX_STEPS = 20
-SYSTEM_FLAGS = {"ch1_done", "adv_open"}   # Quests가 1장 진행을 옮겨 적는 깃발(+ mission_done:<메인 미션 id>),
+SYSTEM_FLAGS = {"ch1_done", "adv_open", "snow_town_arrived", "snow_town_snowman", "snow_town_festival"}   # Quests가 1장 진행을 옮겨 적는 깃발(+ mission_done:<메인 미션 id>),
                                         # adv_open: 첫 모험 세계가 열리면 Adventure가 켠다(A4)
+                                        # <마을>_arrived·_snowman·_festival: 다른 마을에서 TownTravel.mark가 켠다(S5)
 
 
 def action_vocab():
@@ -1660,10 +1661,10 @@ def check_build(data, update):
 
 
 def check_audio():
-    """W1(ADR-021): 장면별 배경음악 6곡(S2 눈꽃 마을 포함)과 효과음 11개가 있는지, 곡 크기 합계 예산(15MB) 안인지."""
+    """W1(ADR-021): 장면별 배경음악 7곡(S2 눈꽃 마을·S5 눈꽃 축제 포함)과 효과음 11개가 있는지, 곡 크기 합계 예산(15MB) 안인지."""
     base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "audio")
     # 퀴즈·공부는 곡 없음, 처음·마을은 공개 곡(CC0)(Joon 2026-12-19). audio.gd MUSIC_FILES와 같아야 함
-    music = ["title_jrpg_piano", "town_wintery_loop", "explore", "boss", "build", "snow"]
+    music = ["title_jrpg_piano", "town_wintery_loop", "explore", "boss", "build", "snow", "snow_festival"]
     sfx = ["click", "correct", "wrong", "levelup", "coin", "restore", "open", "close", "step", "achievement", "pop"]
     total = 0
     for m in music:

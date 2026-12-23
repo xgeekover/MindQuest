@@ -5,7 +5,8 @@
  "requires": [
   "core",
   "town_life",
-  "character"
+  "character",
+  "quest_world"
  ],
  "files": {
   "towns": [
@@ -28,6 +29,12 @@
   ],
   "items": [
    "items.json"
+  ],
+  "quests": [
+   "quests.json"
+  ],
+  "achievements": [
+   "achievements.json"
   ]
  }
 }

@@ -28,6 +28,8 @@ static var _blank_count := 0
 var _queue: Array = []
 var _busy := false
 var _inflight := {}   # 지금 그리는 키(같은 그림을 두 번 그리지 않게)
+## 빈 그림이 한 번 나온 키(3.8.0: 화면이 바뀌는 순간에 찍으면 빈 그림이 나올 수 있어 한 번만 다시 찍는다)
+var _retried := {}
 
 
 static func studio(tree: SceneTree) -> ItemThumbStudio:
@@ -116,10 +118,24 @@ func _pump() -> void:
 		if tex:
 			_cache[String(q[0])] = tex
 			thumb_ready.emit(String(q[0]), tex)
+		elif not _retried.has(String(q[0])) and _model_exists(q[1]):
+			_retried[String(q[0])] = true
+			for i in 10:
+				await get_tree().process_frame
+			_queue.append(q)
 		else:
 			_failed[String(q[0])] = true
 			thumb_failed.emit(String(q[0]))
 	_busy = false
+
+
+## 그릴 모델이 있는 물건인가(없는 종류는 다시 찍지 않는다)
+func _model_exists(it: Dictionary) -> bool:
+	var m := _model(it)
+	if m == null:
+		return false
+	m.free()
+	return true
 
 
 func _model(it: Dictionary) -> Node3D:

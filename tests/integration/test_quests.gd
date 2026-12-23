@@ -163,7 +163,14 @@ func _drive(cond: Dictionary) -> bool:
 			else:
 				EventBus.region_changed.emit(String(cond["region"]))
 		"facility_stage":
-			return _raise_stage(String(cond["facility"]), int(cond.get("stage", 1)))
+			return _raise_stage(String(cond.get("id", cond.get("facility", ""))), int(cond.get("n", cond.get("stage", 1))))
+		"flag":
+			# S5: 다른 마을에서 한 일 깃발(<마을>_<열쇠>)은 TownTravel.mark가 켠다
+			var fname := String(cond["name"])
+			if not fname.begins_with("snow_town_"):
+				return false
+			TownTravel.mark("snow_town", fname.trim_prefix("snow_town_"))
+			return Game.state.quests.flag(fname)
 		"td_level":
 			_raise_td(int(cond["n"]))
 		"hearts":
@@ -215,7 +222,7 @@ func test_01_new_profile_has_no_quests() -> void:
 	eq(Quests.available_ids(), [], "복구 전에는 받을 퀘스트 없음")
 	eq(Quests.tracked_id(), "")
 	eq(Game.state.quests.flag("ch1_done"), false)
-	eq(Content.quests().size(), 23, "퀘스트 23개 실림(E3 19 + E6 도구 3 + A4 모험 1)")
+	eq(Content.quests().size(), 25, "퀘스트 25개 실림(E3 19 + E6 도구 3 + A4 모험 1 + S5 눈꽃 마을 2)")
 	eq(Quests.npc_mark("npc_math"), "")
 
 
@@ -417,8 +424,10 @@ func _autoplay(band: int) -> void:
 func _open_requires(cond: Dictionary) -> bool:
 	match String(cond.get("type", "")):
 		"facility_stage":
-			if Progression.facility_stage(String(cond["facility"])) < int(cond.get("stage", 1)):
-				return _raise_stage(String(cond["facility"]), int(cond.get("stage", 1)))
+			var fid := String(cond.get("id", cond.get("facility", "")))
+			var need := int(cond.get("n", cond.get("stage", 1)))
+			if Progression.facility_stage(fid) < need:
+				return _raise_stage(fid, need)
 		"hearts":
 			if TownLife.hearts(String(cond["npc"])) < int(cond["n"]):
 				var npc := Content.npc(String(cond["npc"]))

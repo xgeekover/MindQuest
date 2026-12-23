@@ -33,6 +33,8 @@ var sites := {}
 var _warmth := -1
 ## S4 놀이 자리 kind -> SnowPlaySpot
 var plays := {}
+## S5 눈꽃 축제 장식(축제가 열리면 만든다)
+var festival: Node3D
 var _sun: DirectionalLight3D
 var _snow: CPUParticles3D
 
@@ -267,6 +269,9 @@ static func clear_spot(p: Vector3, gap: float) -> bool:
 		return false
 	if p.distance_to(SNOWMAN_POS) < 2.6 + gap or p.distance_to(ICICLE_POS) < 3.0 + gap:
 		return false
+	for sc in festival_spots():
+		if p.distance_to(sc["pos"]) < 1.8 + gap:
+			return false
 	return true
 
 
@@ -300,10 +305,84 @@ func refresh_progress(tell: bool) -> void:
 	for fid in sites.keys():
 		(sites[fid] as SnowSite).set_stage(Progression.facility_stage(fid) if Game.has_profile() else 0)
 	var w := TownTravel.warmth(ID)
-	stove.set_level(int(w["index"]))
+	stove.set_level(maxi(int(w["index"]), 3 if TownTravel.festival_open(ID) else 0))
 	if tell and _warmth >= 0 and int(w["index"]) > _warmth:
 		EventBus.toast.emit("눈꽃 마을이 %s이 되었어요!" % w["name"], "level")
 	_warmth = int(w["index"])
+	if TownTravel.festival_open(ID):
+		if festival == null:
+			festival = build_festival()
+			add_child(festival)
+		# 처음 열린 순간: 기록·업적 통계·축제 곡·안내 곰 이야기(한 번만)
+		if TownTravel.mark(ID, "festival"):
+			Game.add_stat("snow_festivals")
+			Audio.play_scene(Audio.scene_for_region(ID))
+			EventBus.toast.emit("눈꽃 축제가 열렸어요!", "level")
+			EventBus.town_story.emit.call_deferred(ID, TownTravel.guide_of(ID), "festival")
+
+
+## S5 눈꽃 축제 장식: 광장 둘레 색 등불 줄, 얼음 조각 셋(눈 결정·기차·곰, 새로 만든 모양), 친구가 된 흐림이.
+func build_festival() -> Node3D:
+	var root := Node3D.new()
+	root.name = "Festival"
+	var n := Node3D.new()
+	var cols := [Color("#ff8a65"), Color("#ffd54f"), Color("#81d4fa"), Color("#ce93d8"), Color("#a5d6a7")]
+	var ring := PLAZA_R + 0.4
+	for k in 20:
+		var a := TAU * float(k) / 20.0
+		var p := Vector3(sin(a), 0, cos(a)) * ring + Vector3(0, 2.55 - 0.18 * absf(sin(a * 2.0)), 0)
+		n.add_child(MeshKit.box(Vector3(0.26, 0.32, 0.26), cols[k % cols.size()], p, 0.9))
+		var a2 := TAU * float(k + 1) / 20.0
+		var p2 := Vector3(sin(a2), 0, cos(a2)) * ring + Vector3(0, 2.55 - 0.18 * absf(sin(a2 * 2.0)), 0)
+		var cord := MeshKit.box(Vector3(0.04, 0.04, p.distance_to(p2)), Color("#5d4037"), (p + p2) * 0.5 + Vector3(0, 0.2, 0))
+		cord.look_at_from_position(cord.position, p2 + Vector3(0, 0.2, 0), Vector3.UP)
+		n.add_child(cord)
+	var ice := Color("#b3e5fc")
+	for sc in festival_spots():
+		var c: Vector3 = sc["pos"]
+		n.add_child(MeshKit.box(Vector3(1.6, 0.4, 1.6), Color("#e1f5fe"), c + Vector3(0, 0.2, 0)))
+		match String(sc["kind"]):
+			"flake":
+				for k in 3:
+					var arm := MeshKit.box(Vector3(2.0, 0.22, 0.22), ice, c + Vector3(0, 1.55, 0), 0.25)
+					arm.rotation.z = PI / 3.0 * float(k)
+					n.add_child(arm)
+				n.add_child(MeshKit.box(Vector3(0.3, 0.6, 0.3), ice, c + Vector3(0, 0.7, 0), 0.25))
+			"train":
+				n.add_child(MeshKit.box(Vector3(1.3, 0.7, 0.8), ice, c + Vector3(0, 0.75, 0), 0.25))
+				n.add_child(MeshKit.box(Vector3(0.5, 0.6, 0.8), ice, c + Vector3(-0.4, 1.4, 0), 0.25))
+				n.add_child(MeshKit.cylinder(0.14, 0.5, ice, c + Vector3(0.4, 1.35, 0), -1.0, 8, 0.25))
+				for wx in [-0.4, 0.4]:
+					n.add_child(MeshKit.cylinder(0.2, 0.9, Color("#81d4fa"), c + Vector3(wx, 0.5, 0), -1.0, 10))
+			_:
+				n.add_child(MeshKit.sphere(0.6, ice, c + Vector3(0, 0.95, 0), 0.25, 12))
+				n.add_child(MeshKit.sphere(0.42, ice, c + Vector3(0, 1.85, 0), 0.25, 12))
+				for ex in [-0.28, 0.28]:
+					n.add_child(MeshKit.sphere(0.14, ice, c + Vector3(ex, 2.22, 0), 0.25, 8))
+		MeshKit.static_box(root, Vector3(1.4, 2.0, 1.4), c + Vector3(0, 1.0, 0))
+	root.add_child(BlockKit.bake_blocks(n))
+	# 친구가 된 흐림이(모험 모드의 흐림이 모습, 노란 친구 색)
+	var cloud_holder := Node3D.new()
+	cloud_holder.name = "Hurimi"
+	cloud_holder.position = HURIMI_POS
+	cloud_holder.rotation.y = PI / 4.0
+	cloud_holder.scale = Vector3.ONE * 1.5
+	var cloud := AdvEnemy.new().setup("snow_friend", EncounterRules.NORMAL, Vector2(0, 0.4))
+	cloud_holder.add_child(cloud)
+	cloud.apply_status(EncounterRules.FRIEND, false)
+	root.add_child(cloud_holder)
+	var tag := MeshKit.name_tag("흐림이", 34, Color.WHITE, Color("#a0711c"))
+	tag.position = HURIMI_POS + Vector3(0, 2.6, 0)
+	root.add_child(tag)
+	return root
+
+
+const HURIMI_POS := Vector3(3.0, 0, 3.8)
+
+
+static func festival_spots() -> Array:
+	return [{"kind": "flake", "pos": Vector3(6.5, 0, 5.5)}, {"kind": "train", "pos": Vector3(-2.2, 0, 8.4)},
+		{"kind": "bear", "pos": Vector3(-8.4, 0, 2.2)}]
 
 
 func _build_people() -> void:

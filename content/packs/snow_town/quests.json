@@ -1,0 +1,198 @@
+[
+ {
+  "id": "q_daon_snow1",
+  "kind": "resident",
+  "giver": "npc_daon",
+  "title": "눈꽃 마을로 간 편지",
+  "band": [
+   1,
+   2,
+   3
+  ],
+  "desc": "눈꽃 마을에 보낼 편지가 있어요. 기차를 타고 직접 가 볼까요?",
+  "requires": [
+   {
+    "type": "all",
+    "of": [
+     {
+      "type": "facility_stage",
+      "id": "math",
+      "n": 1
+     },
+     {
+      "type": "facility_stage",
+      "id": "digital",
+      "n": 1
+     },
+     {
+      "type": "facility_stage",
+      "id": "science",
+      "n": 1
+     },
+     {
+      "type": "facility_stage",
+      "id": "library",
+      "n": 1
+     },
+     {
+      "type": "facility_stage",
+      "id": "museum",
+      "n": 1
+     },
+     {
+      "type": "facility_stage",
+      "id": "workshop",
+      "n": 1
+     }
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "id": "s1",
+    "text": "마을 기차역에서 기차를 타고 눈꽃 마을에 가 봐요.",
+    "cond": {
+     "type": "flag",
+     "name": "snow_town_arrived"
+    }
+   },
+   {
+    "id": "s2",
+    "text": "눈꽃 마을 배움터 한 곳에 불을 켜요(1단계).",
+    "cond": {
+     "type": "any",
+     "of": [
+      {
+       "type": "facility_stage",
+       "id": "snow_science",
+       "n": 1
+      },
+      {
+       "type": "facility_stage",
+       "id": "snow_math",
+       "n": 1
+      },
+      {
+       "type": "facility_stage",
+       "id": "snow_customs",
+       "n": 1
+      },
+      {
+       "type": "facility_stage",
+       "id": "snow_story",
+       "n": 1
+      }
+     ]
+    }
+   },
+   {
+    "id": "s3",
+    "text": "얼음 수학 공방에서 눈 결정을 만들어요.",
+    "cond": {
+     "type": "creation",
+     "activity": "act_snowflake"
+    }
+   },
+   {
+    "id": "s4",
+    "text": "다온에게 눈꽃 마을 이야기를 들려줘요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_daon"
+    }
+   }
+  ],
+  "rewards": [
+   {
+    "type": "give_coins",
+    "amount": 60
+   },
+   {
+    "type": "give_exp",
+    "amount": 80
+   },
+   {
+    "type": "set_flag",
+    "name": "done_q_daon_snow1"
+   }
+  ],
+  "intro": [
+   "기차가 다시 달린대! 눈꽃 마을에 편지를 전해 주고 싶은데, 같이 가 줄래?",
+   "거기 사는 곰 포근이가 마을이 꽁꽁 얼었다고 걱정하더라."
+  ],
+  "outro": [
+   "난로에 불이 켜졌다니 다행이다! 포근이가 무척 기뻐했겠어.",
+   "눈 결정 그림도 멋지다. 편지에 같이 넣어 보낼게!"
+  ]
+ },
+ {
+  "id": "q_daon_snow2",
+  "kind": "resident",
+  "giver": "npc_daon",
+  "title": "눈꽃 축제 초대장",
+  "band": [
+   1,
+   2,
+   3
+  ],
+  "desc": "눈꽃 마을 사람들이 축제를 열고 싶대요. 마을을 따뜻하게 해 줘요.",
+  "requires": [
+   {
+    "type": "flag",
+    "name": "done_q_daon_snow1"
+   }
+  ],
+  "steps": [
+   {
+    "id": "s1",
+    "text": "눈꽃 마을 광장에 눈사람을 세워요.",
+    "cond": {
+     "type": "flag",
+     "name": "snow_town_snowman"
+    }
+   },
+   {
+    "id": "s2",
+    "text": "눈꽃 마을 배움터 네 곳을 모두 밝혀 눈꽃 축제를 열어요.",
+    "cond": {
+     "type": "flag",
+     "name": "snow_town_festival"
+    }
+   },
+   {
+    "id": "s3",
+    "text": "다온에게 축제 소식을 전해요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_daon"
+    }
+   }
+  ],
+  "rewards": [
+   {
+    "type": "give_coins",
+    "amount": 100
+   },
+   {
+    "type": "give_exp",
+    "amount": 120
+   },
+   {
+    "type": "give_item",
+    "id": "sm_scarf_green"
+   },
+   {
+    "type": "set_flag",
+    "name": "done_q_daon_snow2"
+   }
+  ],
+  "intro": [
+   "눈꽃 마을에서 축제 초대장이 왔어! 그런데 마을이 따뜻해져야 열 수 있대.",
+   "광장에 눈사람도 하나 세워 주면 좋겠대."
+  ],
+  "outro": [
+   "눈꽃 축제라니, 정말 멋지다! 흐림이도 친구가 됐다며?",
+   "포근이가 고맙다고 초록 목도리를 보냈어. 눈사람에게 둘러 줘!"
+  ]
+ }
+]
