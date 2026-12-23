@@ -78,3 +78,4 @@
 - 시험: `tests/unit/test_cloud_c1.gd`·`test_cloud_c3.gd`, `tests/integration/test_cloud_c1.gd`(열고 타고 올라가고 내려가기)·`test_cloud_c4.gd`(꾸미기 창·이야기·축제·퀘스트).
 - 촬영 도구 `tools/capture_c.gd`. 걷는 화면 그리기 111~156, 열기구 장면 15~43(예산 200 안).
 - 3D 무대 구름 테마는 흰 하늘이 블록에 비쳐 색이 바래서, 하늘 반사·빛 번짐을 끄고 선형 톤(노출 0.9)으로 낮췄다(눈·사막 테마는 그대로).
+- 마무리(3.10.0): 버전·README·RELEASE_NOTES, 교사 검수 목록 docs/review/교사_검수_목록_3.10.0.xlsx(tools/make_review_list_3100.py, 확인할 점 10), 배포 빌드 실행 점검(Linux, 시설 21·문항 2576·지역 29) PASS.
