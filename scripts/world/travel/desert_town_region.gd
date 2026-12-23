@@ -326,9 +326,14 @@ func _build_sites() -> void:
 	EventBus.facility_stage_changed.connect(_on_stage_changed)
 
 
-## D3 놀이 자리(DesertPlaySpot이 있으면 짓는다)
+## D3 놀이 자리: 광장 모래 병 선반, 못가 물길, 역 옆 물항아리. 모두 광장 쪽을 본다.
 func _build_plays() -> void:
-	pass
+	for kd in ["bottle", "waterway", "jars"]:
+		var sp := DesertPlaySpot.new()
+		var pos: Vector3 = {"bottle": BOTTLE_POS, "waterway": WATERWAY_POS, "jars": JARS_POS}[kd]
+		sp.setup(kd, pos, atan2(-pos.x, -pos.z) if kd != "jars" else 0.0)
+		add_child(sp)
+		plays[kd] = sp
 
 
 func _on_stage_changed(fid: String, _stage: int) -> void:
@@ -350,14 +355,104 @@ func refresh_progress(tell: bool) -> void:
 	_on_festival_check()
 
 
-## D4: 축제(build_festival이 있으면 연다)
+## D4 오아시스 축제: 물길 등급 3(배움터 넷 모두 1단계 이상·합 8 이상)이면 열리고, 한 번 열리면 계속.
 func _on_festival_check() -> void:
-	pass
+	if not TownTravel.festival_open(ID):
+		return
+	if festival == null:
+		festival = build_festival()
+		add_child(festival)
+	# 처음 열린 순간: 기록·업적 통계·축제 곡·안내 낙타 이야기(한 번만)
+	if TownTravel.mark(ID, "festival"):
+		Game.add_stat("desert_festivals")
+		Audio.play_scene(Audio.scene_for_region(ID))
+		EventBus.toast.emit("오아시스 축제가 열렸어요!", "level")
+		EventBus.town_story.emit.call_deferred(ID, TownTravel.guide_of(ID), "festival")
+
+
+const BARAM_POS := Vector3(3.0, 0, 3.8)
 
 
 static func festival_spots() -> Array:
 	return [{"kind": "camel", "pos": Vector3(6.5, 0, 5.5)}, {"kind": "lantern", "pos": Vector3(-2.2, 0, 8.4)},
 		{"kind": "hourglass", "pos": Vector3(-8.4, 0, 2.2)}]
+
+
+## D4 축제 장식: 광장 둘레 색 천 깃발 줄, 모래 조각 셋(낙타·등불·모래시계, 새로 만든 모양), 친구가 된 바람이.
+func build_festival() -> Node3D:
+	var root := Node3D.new()
+	root.name = "Festival"
+	var n := Node3D.new()
+	var cols := [Color("#ef5350"), Color("#ffb300"), Color("#26a69a"), Color("#ab47bc"), Color("#42a5f5")]
+	var ring := PLAZA_R + 0.4
+	for k in 24:
+		var a := TAU * float(k) / 24.0
+		var p := Vector3(sin(a), 0, cos(a)) * ring + Vector3(0, 2.6 - 0.2 * absf(sin(a * 2.0)), 0)
+		var flag := MeshKit.prism(Vector3(0.34, 0.38, 0.04), cols[k % cols.size()], p)
+		flag.rotation.y = -a
+		flag.rotation.z = PI
+		n.add_child(flag)
+		var a2 := TAU * float(k + 1) / 24.0
+		var p2 := Vector3(sin(a2), 0, cos(a2)) * ring + Vector3(0, 2.6 - 0.2 * absf(sin(a2 * 2.0)), 0)
+		var cord := MeshKit.box(Vector3(0.04, 0.04, p.distance_to(p2)), Color("#5d4037"), (p + p2) * 0.5 + Vector3(0, 0.2, 0))
+		cord.look_at_from_position(cord.position, p2 + Vector3(0, 0.2, 0), Vector3.UP)
+		n.add_child(cord)
+	var sand := Color("#e8c48a")
+	for sc in festival_spots():
+		var c: Vector3 = sc["pos"]
+		n.add_child(MeshKit.box(Vector3(1.7, 0.35, 1.7), Color("#c9a06a"), c + Vector3(0, 0.18, 0)))
+		match String(sc["kind"]):
+			"camel":
+				var cam := SnowResident.camel_model()
+				cam.position = c + Vector3(0, 0.35, 0)
+				cam.rotation.y = -PI / 4.0
+				n.add_child(cam)
+			"lantern":
+				n.add_child(MeshKit.box(Vector3(0.9, 1.1, 0.9), sand, c + Vector3(0, 0.9, 0)))
+				n.add_child(MeshKit.box(Vector3(0.6, 0.7, 0.95), Color("#ffcc80"), c + Vector3(0, 0.95, 0), 0.9))
+				n.add_child(MeshKit.cone(0.75, 0.6, sand.darkened(0.08), c + Vector3(0, 1.75, 0), 8))
+				n.add_child(MeshKit.sphere(0.12, Color("#ffb300"), c + Vector3(0, 2.1, 0), 0.6, 8))
+			_:
+				n.add_child(MeshKit.box(Vector3(1.0, 0.15, 1.0), Color("#8d6e63"), c + Vector3(0, 0.42, 0)))
+				n.add_child(MeshKit.box(Vector3(1.0, 0.15, 1.0), Color("#8d6e63"), c + Vector3(0, 2.0, 0)))
+				n.add_child(MeshKit.cone(0.45, 0.7, sand, c + Vector3(0, 0.85, 0), 10))
+				var top := MeshKit.cone(0.45, 0.7, Color("#fff3e0"), c + Vector3(0, 1.57, 0), 10)
+				top.rotation.x = PI
+				n.add_child(top)
+				for k in 4:
+					var a := TAU * float(k) / 4.0 + PI / 4.0
+					n.add_child(MeshKit.box(Vector3(0.08, 1.5, 0.08), Color("#6d4c41"), c + Vector3(cos(a) * 0.5, 1.2, sin(a) * 0.5)))
+		MeshKit.static_box(root, Vector3(1.5, 2.0, 1.5), c + Vector3(0, 1.0, 0))
+	root.add_child(BlockKit.bake_blocks(n))
+	var baram := baram_model()
+	baram.name = "Baram"
+	baram.position = BARAM_POS
+	baram.rotation.y = PI / 4.0
+	root.add_child(baram)
+	var tag := MeshKit.name_tag("바람이", 34, Color.WHITE, Color("#2e7d73"))
+	tag.position = BARAM_POS + Vector3(0, 2.7, 0)
+	root.add_child(tag)
+	return root
+
+
+## 친구가 된 바람 아이 바람이(새로 만든 모양): 겹겹 바람 고리 몸 + 둥근 얼굴 + 작은 망토.
+static func baram_model() -> Node3D:
+	var n := Node3D.new()
+	var wind := Color("#b2ebf2")
+	for k in 4:
+		var r := 0.55 - 0.09 * float(k)
+		var ring := MeshKit.cylinder(r, 0.16, wind.darkened(0.05 * float(k)), Vector3(0.06 * sin(float(k) * 1.7), 0.35 + 0.28 * float(k), 0), r * 0.85, 14)
+		n.add_child(ring)
+	n.add_child(MeshKit.sphere(0.42, Color("#e0f7fa"), Vector3(0, 1.75, 0), 0.0, 14))
+	for ex in [-0.15, 0.15]:
+		n.add_child(MeshKit.box(Vector3(0.08, 0.12, 0.04), Color("#2b2b3a"), Vector3(ex, 1.8, 0.4)))
+	n.add_child(MeshKit.box(Vector3(0.16, 0.04, 0.04), Color("#e57373"), Vector3(0, 1.64, 0.41)))
+	for side in [-1.0, 1.0]:
+		var swirl := MeshKit.box(Vector3(0.5, 0.06, 0.12), Color("#80deea"), Vector3(side * 0.55, 1.95, 0))
+		swirl.rotation.z = side * 0.5
+		n.add_child(swirl)
+	n.add_child(MeshKit.box(Vector3(0.7, 0.5, 0.06), Color("#26a69a"), Vector3(0, 1.35, -0.42)))
+	return BlockKit.bake_blocks(n)
 
 
 func _build_people() -> void:

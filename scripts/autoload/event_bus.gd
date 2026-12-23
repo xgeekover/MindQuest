@@ -96,6 +96,8 @@ signal open_station(town_id: String)
 signal open_town_play(town_id: String, kind: String)
 ## S4: 다른 마을 광장에 눈사람을 새로 세웠다
 signal snowman_changed(town_id: String)
+## D3: 사막 마을 놀이 결과가 바뀜(모래 병을 선반에 놓음 등). kind = "bottle"·"waterway"
+signal town_play_changed(town_id: String, kind: String)
 ## S5: 다른 마을 사람의 이야기(처음 온 날·축제)를 들려준다
 signal town_story(town_id: String, person_id: String, key: String)
 ## S2: 다른 마을 사람(towns.json people)과 이야기.

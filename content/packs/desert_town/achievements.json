@@ -1,0 +1,29 @@
+[
+ {
+  "id": "ach_desert_trip",
+  "name": "사막 마을 손님",
+  "desc": "기차를 타고 사막 마을에 갔어요.",
+  "kind": "stat",
+  "stat": "desert_visits",
+  "goal": 1,
+  "coins": 10
+ },
+ {
+  "id": "ach_sand_bottle",
+  "name": "색모래 장인",
+  "desc": "여덟 칸을 모두 채운 모래 병을 선반에 놓았어요.",
+  "kind": "stat",
+  "stat": "sand_bottles",
+  "goal": 1,
+  "coins": 10
+ },
+ {
+  "id": "ach_desert_festival",
+  "name": "오아시스 축제의 주인공",
+  "desc": "사막 마을을 모두 밝혀 오아시스 축제를 열었어요.",
+  "kind": "stat",
+  "stat": "desert_festivals",
+  "goal": 1,
+  "coins": 30
+ }
+]

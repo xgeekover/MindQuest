@@ -16,12 +16,14 @@ var _stopping := false
 ## 고드름을 누르면 나무 채가 톡 치고, 고드름이 흔들리며 환하게 빛나고 반짝이가 튄다.
 ## 창을 다시 그려도 무대는 떼어 두었다가 다시 붙인다(연주 중 빛이 끊기지 않게).
 var stage: SnowStage
-var rig: IcicleRig
+## IcicleRig 또는 같은 함수(strike·tip_of·index_at)를 가진 틀(D3 JarRig)
+var rig: Node3D
 
 
 func _ready() -> void:
-	title_text = "고드름 실로폰"
-	accent = Color("#4FC3F7")
+	if title_text == "":   # D3 물항아리 연주(JarPanel)는 _init에서 제 이름을 정한다
+		title_text = "고드름 실로폰"
+		accent = Color("#4FC3F7")
 	panel_size = Vector2(1180, 660)
 	player = MusicBoxPlayer.new()
 	add_child(player)
@@ -43,16 +45,7 @@ func close() -> void:
 func _build() -> void:
 	body.add_child(UiTheme.label(_tip(), -2, "ink_soft"))
 	if stage == null:
-		stage = SnowStage.new(true)
-		stage.name = "Icicles"
-		stage.draggable = false
-		stage.spin_mode = "none"
-		stage.custom_minimum_size = Vector2(1100, 360)
-		stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		stage.set_view(Vector3(0, 1.62, 0), 4.7, 0.35, 40.0)
-		rig = IcicleRig.new()
-		stage.pivot.add_child(rig)
-		_add_lamp()
+		_create_stage()
 		stage.clicked.connect(_on_stage_click)
 	body.add_child(stage)
 	var songs := UiTheme.hbox(10)
@@ -79,6 +72,25 @@ func _build() -> void:
 	if playing_name != "":
 		act.add_child(UiTheme.ghost_button("멈추기", func(): player.stop(), 0))
 	act.add_child(UiTheme.ghost_button("닫기", close, 0))
+
+
+## 무대와 틀을 만든다(D3 JarPanel이 사막 무대·물항아리 틀로 바꾼다).
+func _create_stage() -> void:
+	stage = SnowStage.new(true)
+	stage.name = "Icicles"
+	stage.draggable = false
+	stage.spin_mode = "none"
+	stage.custom_minimum_size = Vector2(1100, 360)
+	stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	stage.set_view(Vector3(0, 1.62, 0), 4.7, 0.35, 40.0)
+	rig = IcicleRig.new()
+	stage.pivot.add_child(rig)
+	_add_lamp()
+
+
+## 울릴 때 튀는 반짝이 색
+func _spark_color() -> Color:
+	return Color("#e8f7ff")
 
 
 func rebuild() -> void:
@@ -108,7 +120,7 @@ func _add_lamp() -> void:
 
 
 func _on_stage_click(p: Vector2) -> void:
-	var i := rig.index_at(stage, p)
+	var i: int = rig.index_at(stage, p)
 	if i >= 0:
 		strike(i)
 
@@ -171,7 +183,7 @@ func _light(i: int) -> void:
 		return
 	rig.strike(i)
 	if stage and stage.is_inside_tree():
-		stage.burst(rig.tip_of(i), Color("#e8f7ff"), 14)
+		stage.burst(rig.tip_of(i), _spark_color(), 14)
 
 
 func _on_step(step: int) -> void:

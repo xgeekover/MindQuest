@@ -5,6 +5,7 @@ extends SubViewportContainer
 ## - pivot 아래에 모형을 둔다. 마우스로 끌면 돌아가고(draggable), 거의 움직이지 않고 떼면 clicked를 보낸다.
 ## - spin_mode: "spin" 천천히 한 바퀴씩, "sway" 좌우로 살짝, "none" 멈춤. 움직임 줄이기가 켜져 있으면 저절로 움직이지 않고
 ##   내리는 눈·반짝이 터짐도 없다.
+## - stage_theme "desert"(3.9.0 사막 마을 놀이): 따뜻한 하늘, 모래 바닥, 모래 언덕·선인장, 내리는 눈 없음.
 ## 외부 모델·텍스처 파일 없이 코드로 만든다.
 
 signal clicked(pos: Vector2)
@@ -15,6 +16,7 @@ var pivot: Node3D
 var cam: Camera3D
 var sun: DirectionalLight3D
 var night := false
+var stage_theme := "snow"
 var draggable := true
 var spin_mode := "spin"
 var spin_speed := 0.35
@@ -26,8 +28,9 @@ var _snow: CPUParticles3D
 var _base_yaw := 0.0
 
 
-func _init(p_night := false, decor := true) -> void:
+func _init(p_night := false, decor := true, p_theme := "snow") -> void:
 	night = p_night
+	stage_theme = p_theme
 	stretch = true
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	vp = SubViewport.new()
@@ -40,14 +43,17 @@ func _init(p_night := false, decor := true) -> void:
 	vp.add_child(world)
 	_build_env()
 	if decor:
-		_build_ground()
+		if stage_theme == "desert":
+			_build_sand()
+		else:
+			_build_ground()
 	pivot = Node3D.new()
 	pivot.name = "Pivot"
 	world.add_child(pivot)
 	cam = Camera3D.new()
 	world.add_child(cam)
 	set_view(Vector3(0, 1.0, 0), 5.0, 1.6)
-	if not Settings.reduce_motion:
+	if not Settings.reduce_motion and stage_theme != "desert":
 		_build_snowfall()
 	gui_input.connect(_on_input)
 
@@ -57,7 +63,13 @@ func _build_env() -> void:
 	var e := Environment.new()
 	var sky := Sky.new()
 	var sm := ProceduralSkyMaterial.new()
-	if night:
+	var desert := stage_theme == "desert"
+	if desert:
+		sm.sky_top_color = Color("#3f8fd0")
+		sm.sky_horizon_color = Color("#f6d39b")
+		sm.ground_horizon_color = Color("#f6d39b")
+		sm.ground_bottom_color = Color("#e8c48a")
+	elif night:
 		sm.sky_top_color = Color("#0e2a52")
 		sm.sky_horizon_color = Color("#3f6f9e")
 		sm.ground_horizon_color = Color("#3f6f9e")
@@ -72,25 +84,25 @@ func _build_env() -> void:
 	e.background_mode = Environment.BG_SKY
 	e.sky = sky
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color("#9fc3e8") if night else Color("#dcecfa")
-	e.ambient_light_energy = 0.55 if night else 0.75
+	e.ambient_light_color = Color("#ffe6c4") if desert else (Color("#9fc3e8") if night else Color("#dcecfa"))
+	e.ambient_light_energy = 0.42 if desert else (0.55 if night else 0.75)
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	e.glow_enabled = true
-	e.glow_intensity = 0.6
+	e.glow_intensity = 0.25 if desert else 0.6   # 모래·유리가 하얗게 바래지 않게
 	e.glow_bloom = 0.05
 	env.environment = e
 	world.add_child(env)
 	sun = DirectionalLight3D.new()
 	sun.rotation = Vector3(deg_to_rad(-48), deg_to_rad(35), 0)
-	sun.light_energy = 0.55 if night else 1.0
-	sun.light_color = Color("#cfe2ff") if night else Color("#fff6e8")
+	sun.light_energy = 0.9 if desert else (0.55 if night else 1.0)
+	sun.light_color = Color("#fff0d4") if desert else (Color("#cfe2ff") if night else Color("#fff6e8"))
 	sun.shadow_enabled = true
 	world.add_child(sun)
 	# 뒤쪽 테두리 빛: 얼음·눈 가장자리가 반짝이게
 	var rim := DirectionalLight3D.new()
 	rim.rotation = Vector3(deg_to_rad(-20), deg_to_rad(200), 0)
 	rim.light_energy = 0.45 if night else 0.35
-	rim.light_color = Color("#a8d8ff")
+	rim.light_color = Color("#ffd8a0") if desert else Color("#a8d8ff")
 	world.add_child(rim)
 
 
@@ -117,6 +129,38 @@ func _build_ground() -> void:
 		decor.add_child(mound)
 	for p in [Vector3(-4.2, 0, -4.6), Vector3(3.6, 0, -5.4), Vector3(-1.2, 0, -7.2), Vector3(5.6, 0, -2.6), Vector3(-6.0, 0, -1.8)]:
 		_pine(decor, p, rng.randf_range(0.8, 1.15))
+	var baked := MeshKit.bake(decor)
+	baked.name = "Decor"
+	world.add_child(baked)
+
+
+## 3.9.0 사막 바닥: 모래 원판, 뒤쪽 모래 언덕과 선인장·바위(한 메시로 굽기)
+func _build_sand() -> void:
+	var g := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 9.0
+	cyl.bottom_radius = 9.0
+	cyl.height = 0.1
+	cyl.radial_segments = 40
+	g.mesh = cyl
+	g.material_override = MeshKit.mat(Color("#e3c08a"), 0.0, 0.95)
+	g.position.y = -0.05
+	world.add_child(g)
+	var decor := Node3D.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 390
+	for k in 6:
+		var a := lerpf(-2.5, -0.6, float(k) / 5.0)
+		var r := rng.randf_range(5.6, 7.4)
+		var dune := MeshKit.sphere(rng.randf_range(1.0, 1.6), Color("#e9c88f").darkened(rng.randf_range(0.0, 0.06)), Vector3(cos(a) * r, -0.3, sin(a) * r), 0.0, 14)
+		dune.scale = Vector3(1.8, 0.5, 1.1)
+		decor.add_child(dune)
+	for p in [Vector3(-4.8, 0, -5.0), Vector3(4.2, 0, -5.6), Vector3(7.0, 0, -4.2)]:
+		TrainRideRegion.cactus(decor, p, rng.randf_range(0.8, 1.1))
+	for p in [Vector3(-6.2, 0, -3.4), Vector3(1.6, 0, -6.6)]:
+		var rock := MeshKit.box(Vector3(0.9, 0.5, 0.7), Color("#c8915a"), p + Vector3(0, 0.22, 0))
+		rock.rotation.y = rng.randf() * TAU
+		decor.add_child(rock)
 	var baked := MeshKit.bake(decor)
 	baked.name = "Decor"
 	world.add_child(baked)

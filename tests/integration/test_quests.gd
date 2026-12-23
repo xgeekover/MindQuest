@@ -165,12 +165,13 @@ func _drive(cond: Dictionary) -> bool:
 		"facility_stage":
 			return _raise_stage(String(cond.get("id", cond.get("facility", ""))), int(cond.get("n", cond.get("stage", 1))))
 		"flag":
-			# S5: 다른 마을에서 한 일 깃발(<마을>_<열쇠>)은 TownTravel.mark가 켠다
+			# S5·D4: 다른 마을에서 한 일 깃발(<마을>_<열쇠>)은 TownTravel.mark가 켠다
 			var fname := String(cond["name"])
-			if not fname.begins_with("snow_town_"):
-				return false
-			TownTravel.mark("snow_town", fname.trim_prefix("snow_town_"))
-			return Game.state.quests.flag(fname)
+			for tw in ["snow_town", "desert_town"]:
+				if fname.begins_with(tw + "_"):
+					TownTravel.mark(tw, fname.trim_prefix(tw + "_"))
+					return Game.state.quests.flag(fname)
+			return false
 		"td_level":
 			_raise_td(int(cond["n"]))
 		"hearts":
@@ -222,7 +223,7 @@ func test_01_new_profile_has_no_quests() -> void:
 	eq(Quests.available_ids(), [], "복구 전에는 받을 퀘스트 없음")
 	eq(Quests.tracked_id(), "")
 	eq(Game.state.quests.flag("ch1_done"), false)
-	eq(Content.quests().size(), 25, "퀘스트 25개 실림(E3 19 + E6 도구 3 + A4 모험 1 + S5 눈꽃 마을 2)")
+	eq(Content.quests().size(), 27, "퀘스트 27개 실림(E3 19 + E6 도구 3 + A4 모험 1 + S5 눈꽃 마을 2 + D4 사막 마을 2)")
 	eq(Quests.npc_mark("npc_math"), "")
 
 
