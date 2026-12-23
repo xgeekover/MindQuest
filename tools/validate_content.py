@@ -1651,10 +1651,10 @@ def check_build(data, update):
 
 
 def check_audio():
-    """W1(ADR-021): 장면별 배경음악 5곡과 효과음 11개가 있는지, 곡 크기 합계 예산(15MB) 안인지."""
+    """W1(ADR-021): 장면별 배경음악 6곡(S2 눈꽃 마을 포함)과 효과음 11개가 있는지, 곡 크기 합계 예산(15MB) 안인지."""
     base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "audio")
     # 퀴즈·공부는 곡 없음, 처음·마을은 공개 곡(CC0)(Joon 2026-12-19). audio.gd MUSIC_FILES와 같아야 함
-    music = ["title_jrpg_piano", "town_wintery_loop", "explore", "boss", "build"]
+    music = ["title_jrpg_piano", "town_wintery_loop", "explore", "boss", "build", "snow"]
     sfx = ["click", "correct", "wrong", "levelup", "coin", "restore", "open", "close", "step", "achievement", "pop"]
     total = 0
     for m in music:
