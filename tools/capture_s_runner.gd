@@ -1,6 +1,6 @@
 extends Node
 ## tools/capture_s.gd가 부른다. 임시 저장소(user://capture_s)를 쓰고 끝나면 지운다. 드로우콜을 <출력폴더>/s_stats.json에 남긴다.
-## 인자 "--only=ride"처럼 주면 그 부분만 찍는다(ride·snow·play·fest·return).
+## 인자 "--only=ride"처럼 주면 그 부분만 찍는다(ride·snow·play·fest·a11y·return).
 
 const Review := preload("res://tools/capture_review_runner.gd")
 
@@ -205,6 +205,45 @@ func run() -> void:
 		await _wait(40)
 		await rv._shot("s28_festival_plaza_back", 20)
 		fr.rig.yaw_deg = 45.0
+	# ---------------------------------------- S6 고대비·큰 글자(1~2학년 단추 크기 점검)
+	if only == "" or only == "a11y":
+		var ar: SnowTownRegion = main.regions.current
+		main.close_all_modals()
+		Settings.high_contrast = true
+		Settings.font_scale_index = 2
+		EventBus.settings_changed.emit()
+		await _wait(20)
+		await rv._shot("s30_snow_hc_big", 20)
+		ar.plays["snowman"].interact()
+		await _wait(20)
+		await rv._shot("s31_snowman_hc_big", 10)
+		main.close_all_modals()
+		await _wait(4)
+		ar.plays["icicle"].interact()
+		await _wait(10)
+		await rv._shot("s32_icicle_hc_big", 10)
+		main.close_all_modals()
+		await _wait(4)
+		ar.station.interact()
+		await _wait(10)
+		await rv._shot("s33_travel_hc_big", 10)
+		main.close_all_modals()
+		await _wait(4)
+		ar.residents["sn_t_math"].interact()
+		await _wait(30)
+		await rv._shot("s34_teacher_hc_big", 10)
+		main.close_all_modals()
+		await _wait(4)
+		var h2 := MinigameHost.new()
+		h2.minigame_id = "act_snowflake"
+		main.open_modal(h2)
+		await _wait(10)
+		await rv._shot("s35_snowflake_hc_big", 10)
+		main.close_all_modals()
+		Settings.high_contrast = false
+		Settings.font_scale_index = 1
+		EventBus.settings_changed.emit()
+		await _wait(6)
 	# ---------------------------------------- 돌아오는 기차
 	main.regions.current.station.interact()
 	await _wait(10)

@@ -65,7 +65,7 @@ class Row extends Control:
 			var nm := String(NOTES[i])
 			var fs := 22
 			var tw := f.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-			draw_string(f, Vector2(r.get_center().x - tw * 0.5, r.end.y + 28.0), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("#2b3a67"))
+			draw_string(f, Vector2(r.get_center().x - tw * 0.5, r.end.y + 28.0), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiTheme.c("ink"))
 
 
 func _ready() -> void:

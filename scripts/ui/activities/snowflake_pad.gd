@@ -79,7 +79,11 @@ func _build() -> void:
 	m.add_child(row)
 	var tools := UiTheme.vbox(8)
 	tools.custom_minimum_size = Vector2(220, 0)
-	row.add_child(tools)
+	# 큰 글자에서도 "완성!"이 잘리지 않게 도구 칸은 위아래로 굴려 볼 수 있다
+	var tools_sc := UiTheme.scroll(tools, 200)
+	tools_sc.custom_minimum_size = Vector2(240, 200)
+	tools_sc.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	row.add_child(tools_sc)
 	tools.add_child(UiTheme.label("눈 결정을 그려요!", 0, "ink", "bold"))
 	var tip := UiTheme.label(_tip(), -4, "ink_soft")
 	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -106,7 +110,6 @@ func _build() -> void:
 	_count_lbl = UiTheme.label("", -2, "ink_soft")
 	_count_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tools.add_child(_count_lbl)
-	tools.add_child(UiTheme.spacer(0, 0, false))
 	_done_btn = UiTheme.button("완성!", _complete, 4)
 	tools.add_child(_done_btn)
 	canvas = SymCanvas.new()
