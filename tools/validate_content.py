@@ -971,7 +971,8 @@ def check_knowledge(data, topics):
         if not s.get("refs") and not s.get("note"):
             err("출처 %s: 참고 자료도 메모도 없음" % s["id"])
     used_src = set()
-    reg_facs = {f["id"]: f for f in data["facilities"] if f.get("region")}
+    town_regions = {t.get("region") for t in data.get("towns", [])}   # S: 다른 마을 배움터는 탐험 학습소가 아님(check_towns)
+    reg_facs = {f["id"]: f for f in data["facilities"] if f.get("region") and f.get("region") not in town_regions}
     reg_topics = set()
     for f in reg_facs.values():
         if f.get("core"):
@@ -1704,6 +1705,30 @@ def check_towns(data):
             err("마을 %s: 해금 조건 type은 open·core_stage" % tid)
     if not has_home:
         err("마을 목록: 처음 마을(region town, unlock open)이 없음")
+    # 다른 마을의 배움터: core 아님(ADR-008), 그 마을 사람 중 선생님(people.facility)이 하나씩, 자리는 마을 안
+    regions = {t.get("region"): t for t in towns}
+    for f in data["facilities"]:
+        r = f.get("region")
+        if r not in regions or r == "town":
+            continue
+        if f.get("core"):
+            err("%s: 다른 마을 배움터는 core가 아니어야 함(ADR-008)" % f["id"])
+        if PACK_REVIEW.get(f.get("_pack")) not in REVIEW_VALUES:
+            err("%s: 다른 마을 배움터 팩에 교사 검수 상태(review) 필요" % f["id"])
+        pos = f.get("pos")
+        if not (isinstance(pos, list) and len(pos) == 2 and (pos[0] ** 2 + pos[1] ** 2) ** 0.5 <= 22):
+            err("%s: 자리 pos [x,z]는 마을 가운데에서 22m 안" % f["id"])
+        teachers = [p for p in regions[r].get("people", []) if p.get("facility") == f["id"]]
+        if len(teachers) != 1:
+            err("%s: 이 배움터 선생님(people.facility)이 한 명이어야 함(지금 %d)" % (f["id"], len(teachers)))
+    for t in towns:
+        for p in t.get("people", []):
+            check_text(p["id"] + ".name", p.get("name"), 12)
+            for b in ("1", "2", "3"):
+                for line in p.get("lines", {}).get(b, []):
+                    check_text(p["id"] + ".line", line, 80)
+            if not all(p.get("lines", {}).get(b) for b in ("1", "2", "3")):
+                err("마을 사람 %s: 학년군 1·2·3 말 필요" % p["id"])
     return (len(towns), len([t for t in towns if t.get("region") != "town"]))
 
 

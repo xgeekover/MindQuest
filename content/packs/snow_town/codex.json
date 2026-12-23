@@ -1,0 +1,86 @@
+[
+ {
+  "id": "cx_sn_s1_winter",
+  "topic": "sn_s1_winter",
+  "facility": "snow_science",
+  "title": "겨울 날씨와 옷차림",
+  "body": "옷을 여러 겹 겹쳐 입으면 옷 사이 공기가 따뜻함을 지켜 줘요. 꽁꽁 언 길에서는 주머니에서 손을 빼고 천천히 걸어요."
+ },
+ {
+  "id": "cx_sn_s2_water",
+  "topic": "sn_s2_water",
+  "facility": "snow_science",
+  "title": "물의 상태 변화",
+  "body": "물은 얼음(고체), 물(액체), 수증기(기체)로 모습을 바꿔요. 물이 얼면 부피는 늘어나지만 무게는 그대로예요."
+ },
+ {
+  "id": "cx_sn_s3_weather",
+  "topic": "sn_s3_weather",
+  "facility": "snow_science",
+  "title": "날씨와 우리 생활",
+  "body": "수증기가 차가워져 응결하면 이슬, 안개, 구름이 생겨요. 구름 속 얼음 알갱이가 녹지 않고 떨어지면 눈, 녹아서 떨어지면 비예요."
+ },
+ {
+  "id": "cx_sn_m1_pattern",
+  "topic": "sn_m1_pattern",
+  "facility": "snow_math",
+  "title": "눈송이 무늬 규칙",
+  "body": "모양이나 수가 똑같이 되풀이되는 한 묶음을 찾으면 다음에 올 것을 알 수 있어요. 수는 얼마씩 커지거나 작아지는지 살펴보아요."
+ },
+ {
+  "id": "cx_sn_m2_move",
+  "topic": "sn_m2_move",
+  "facility": "snow_math",
+  "title": "도형 밀기·뒤집기·돌리기",
+  "body": "밀기는 자리만 바뀌고, 뒤집기는 위아래나 좌우가 바뀌어요. 시계 방향으로 90° 돌리면 위쪽이 오른쪽으로 가요."
+ },
+ {
+  "id": "cx_sn_m3_symmetry",
+  "topic": "sn_m3_symmetry",
+  "facility": "snow_math",
+  "title": "합동과 대칭",
+  "body": "모양과 크기가 같아 포개면 완전히 겹치는 두 도형은 합동이에요. 접어서 겹치면 선대칭도형, 180° 돌려서 겹치면 점대칭도형이에요."
+ },
+ {
+  "id": "cx_sn_c1_play",
+  "topic": "sn_c1_play",
+  "facility": "snow_customs",
+  "title": "겨울 놀이",
+  "body": "썰매, 팽이치기, 연날리기, 제기차기, 윷놀이는 겨울에 즐기던 놀이예요. 얼음 두께와 옷차림을 살피고 친구가 다치지 않게 놀아야 해요."
+ },
+ {
+  "id": "cx_sn_c2_customs",
+  "topic": "sn_c2_customs",
+  "facility": "snow_customs",
+  "title": "겨울 세시 풍속",
+  "body": "동지에는 팥죽, 설날에는 떡국과 세배, 정월 대보름에는 부럼과 오곡밥이 있었어요. 풍속마다 건강과 풍년을 바라는 마음이 담겨 있어요."
+ },
+ {
+  "id": "cx_sn_c3_winterlife",
+  "topic": "sn_c3_winterlife",
+  "facility": "snow_customs",
+  "title": "조상의 겨울나기",
+  "body": "조상들은 온돌로 방을 데우고 김장과 석빙고로 음식과 얼음을 지켰어요. 솜옷과 누비옷은 공기를 가둬 몸을 따뜻하게 했어요."
+ },
+ {
+  "id": "cx_sn_l1_mimetic",
+  "topic": "sn_l1_mimetic",
+  "facility": "snow_story",
+  "title": "흉내 내는 말",
+  "body": "'뽀드득', '타닥타닥'처럼 귀에 들리는 소리를 흉내 낸 말이 있어요. '소복소복', '덜덜'처럼 모양이나 움직임을 흉내 낸 말도 있어요."
+ },
+ {
+  "id": "cx_sn_l2_poem",
+  "topic": "sn_l2_poem",
+  "facility": "snow_story",
+  "title": "감각적 표현과 동시",
+  "body": "보고, 듣고, 냄새 맡고, 맛보고, 만진 느낌을 살리면 장면이 생생해져요. '솜처럼 하얀 눈'처럼 닮은 것에 빗대어 말할 수도 있어요."
+ },
+ {
+  "id": "cx_sn_l3_story",
+  "topic": "sn_l3_story",
+  "facility": "snow_story",
+  "title": "이야기의 구성 요소",
+  "body": "이야기는 인물(누가), 사건(무슨 일), 배경(언제·어디에서)으로 이루어져요. 사건은 발단, 전개, 절정, 결말 차례로 흘러가요."
+ }
+]

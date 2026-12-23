@@ -80,3 +80,52 @@ static func parse_route(gate: String) -> Dictionary:
 	if Content.town(parts[0]).is_empty() or Content.town(parts[1]).is_empty():
 		return {}
 	return {"from": parts[0], "to": parts[1]}
+
+
+# ================================================================ S3 온기 등급(마인드 타운 밖 마을)
+
+## 온기 등급 이름(0 꽁꽁 언 마을 · 1 녹기 시작한 마을 · 2 따뜻한 마을 · 3 눈꽃 축제 마을)
+const WARMTH_NAMES := ["꽁꽁 언 마을", "녹기 시작한 마을", "따뜻한 마을", "눈꽃 축제 마을"]
+
+
+## 그 마을에 서는 배움터(시설 region이 그 마을 지역).
+static func town_facilities(town_id: String) -> Array:
+	var reg := region_of(town_id)
+	var out: Array = []
+	if reg == "" or reg == "town":
+		return out
+	for f in Content.facilities():
+		if String(f.get("region", "")) == reg:
+			out.append(f)
+	return out
+
+
+## 순수 규칙: 배움터 단계 목록 → 온기 등급 0~3.
+## 합 0이면 0, 1~3이면 1, 4 이상이면 2, 모든 배움터가 1단계 이상이고 합이 8 이상이면 3.
+static func warmth_index_for(stages: Array) -> int:
+	if stages.is_empty():
+		return 0
+	var sum := 0
+	var all_lit := true
+	for s in stages:
+		sum += int(s)
+		if int(s) < 1:
+			all_lit = false
+	if all_lit and sum >= 8:
+		return 3
+	if sum >= 4:
+		return 2
+	if sum >= 1:
+		return 1
+	return 0
+
+
+static func warmth(town_id: String) -> Dictionary:
+	var stages: Array = []
+	for f in town_facilities(town_id):
+		stages.append(Progression.facility_stage(String(f["id"])) if Game.has_profile() else 0)
+	var idx := warmth_index_for(stages)
+	var sum := 0
+	for s in stages:
+		sum += int(s)
+	return {"index": idx, "name": String(WARMTH_NAMES[idx]), "sum": sum, "max": stages.size() * 3}
