@@ -92,6 +92,10 @@ signal marker_found(region_id: String, marker_id: String)
 signal open_marker(region_id: String, marker_id: String)
 ## S1: 기차역에서 "어디로 갈까요?" 창을 연다(지금 마을 id).
 signal open_station(town_id: String)
+## S4: 다른 마을 놀이 창 열기(kind: "snowman" 눈사람 꾸미기, "icicle" 고드름 실로폰)
+signal open_town_play(town_id: String, kind: String)
+## S4: 다른 마을 광장에 눈사람을 새로 세웠다
+signal snowman_changed(town_id: String)
 ## S2: 다른 마을 사람(towns.json people)과 이야기.
 signal talk_to_resident(town_id: String, person_id: String)
 ## 모험 모드(A2): 흐림이가 반짝이가 됨, 스테이지 끝(별 수)

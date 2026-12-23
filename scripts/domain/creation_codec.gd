@@ -11,7 +11,7 @@ extends RefCounted
 const VERSION := 1
 const KINDS := ["paint", "music", "flipbook", "figure"]
 ## 활동 id → 창작물 종류
-const ACTIVITY_KIND := {"act_paint": "paint", "act_music": "music", "act_flipbook": "flipbook", "act_figure": "figure"}
+const ACTIVITY_KIND := {"act_paint": "paint", "act_music": "music", "act_flipbook": "flipbook", "act_figure": "figure", "act_snowflake": "paint"}
 const KIND_NAMES := {"paint": "그림", "music": "노래", "flipbook": "플립북", "figure": "블록 친구"}
 const MAX_BYTES := 65536
 const SCALE := 1000

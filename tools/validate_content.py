@@ -823,7 +823,9 @@ def check_projects(data, topics, items):
     return len(projects), "·".join("%d" % band_seen[b] for b in (1, 2, 3)), "/".join(reviews) or "-"
 
 
-ITEM_KINDS = {"hat", "outfit", "hair", "pet", "decor", "furniture", "floor", "accessory", "shoes", "tool", "pattern"}
+ITEM_KINDS = {"hat", "outfit", "hair", "pet", "decor", "furniture", "floor", "accessory", "shoes", "tool", "pattern", "snowman"}
+# S4 눈사람 소품. scripts/domain/snowman_rules.gd SLOTS·scripts/world/travel/snowman_kit.gd가 그릴 줄 아는 모델과 같다.
+SNOWMAN_MODELS = {"hat_knit": "hat", "hat_bucket": "hat", "hat_flower": "hat", "scarf": "scarf", "buttons": "buttons"}
 HOME_KINDS = {"furniture", "floor", "decor"}
 DISPLAY_KINDS = {"paint", "music", "flipbook"}
 # scripts/world/home_kit.gd가 그릴 줄 아는 모델(E5). 새 모델을 더하면 여기에도 넣는다.
@@ -850,6 +852,12 @@ def check_studio(data, items):
             locked += 1
             if not it.get("desc"):
                 err("아이템 %s: 배움 조건이 있으면 desc로 여는 방법을 알려야 함" % iid)
+        if kind == "snowman":
+            model = it.get("params", {}).get("model")
+            if model not in SNOWMAN_MODELS:
+                err("아이템 %s: 모르는 눈사람 소품 모델 %s" % (iid, model))
+            if it.get("price", 0) <= 0:
+                err("아이템 %s: 눈사람 소품은 코인 가격이 있어야 함" % iid)
         h = it.get("home")
         if kind not in HOME_KINDS:
             if h is not None:
