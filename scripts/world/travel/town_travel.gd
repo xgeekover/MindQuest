@@ -32,6 +32,7 @@ static func core_stages() -> Array:
 
 
 ## 순수 규칙: 여는 조건과 배움터 단계 목록으로 닫힌 이유를 돌려준다. ""이면 열림.
+## "town_stage"(D1)는 stages에 그 마을(unlock.town) 배움터 단계를 넘긴다.
 static func lock_reason_for(unlock: Dictionary, stages: Array) -> String:
 	match String(unlock.get("type", "open")):
 		"open":
@@ -45,6 +46,16 @@ static func lock_reason_for(unlock: Dictionary, stages: Array) -> String:
 			if stages.size() > 0 and lit >= stages.size():
 				return ""
 			return "여섯 배움터를 모두 %d단계로 밝히면 기차가 달려요. (지금 %d곳)" % [n, lit]
+		"town_stage":
+			var n2 := int(unlock.get("n", 1))
+			var lit2 := 0
+			for s in stages:
+				if int(s) >= n2:
+					lit2 += 1
+			if stages.size() > 0 and lit2 >= stages.size():
+				return ""
+			var tname := String(Content.town(String(unlock.get("town", ""))).get("name", "앞 마을"))
+			return "%s 배움터 %d곳을 모두 %d단계로 밝히면 갈 수 있어요. (지금 %d곳)" % [tname, stages.size(), n2, lit2]
 	return "아직 갈 수 없어요."
 
 
@@ -52,7 +63,18 @@ static func lock_reason(town_id: String) -> String:
 	var t := Content.town(town_id)
 	if t.is_empty():
 		return "아직 갈 수 없어요."
-	return lock_reason_for(t.get("unlock", {}), core_stages())
+	var u: Dictionary = t.get("unlock", {})
+	if String(u.get("type", "")) == "town_stage":
+		return lock_reason_for(u, town_stages(String(u.get("town", ""))))
+	return lock_reason_for(u, core_stages())
+
+
+## 그 마을 배움터 단계 목록(D1). 프로필이 없으면 모두 0.
+static func town_stages(town_id: String) -> Array:
+	var out: Array = []
+	for f in town_facilities(town_id):
+		out.append(Progression.facility_stage(String(f["id"])) if Game.has_profile() else 0)
+	return out
 
 
 static func is_open(town_id: String) -> bool:
@@ -85,7 +107,15 @@ static func parse_route(gate: String) -> Dictionary:
 # ================================================================ S3 온기 등급(마인드 타운 밖 마을)
 
 ## 온기 등급 이름(0 꽁꽁 언 마을 · 1 녹기 시작한 마을 · 2 따뜻한 마을 · 3 눈꽃 축제 마을)
+## 마을마다 towns.json "grades"(이름 네 개)로 바꿀 수 있다(D1 사막 마을: 물길 등급).
 const WARMTH_NAMES := ["꽁꽁 언 마을", "녹기 시작한 마을", "따뜻한 마을", "눈꽃 축제 마을"]
+
+
+static func grade_names(town_id: String) -> Array:
+	var g = Content.town(town_id).get("grades", [])
+	if typeof(g) == TYPE_ARRAY and (g as Array).size() == 4:
+		return g
+	return WARMTH_NAMES
 
 
 ## 그 마을에 서는 배움터(시설 region이 그 마을 지역).
@@ -121,14 +151,12 @@ static func warmth_index_for(stages: Array) -> int:
 
 
 static func warmth(town_id: String) -> Dictionary:
-	var stages: Array = []
-	for f in town_facilities(town_id):
-		stages.append(Progression.facility_stage(String(f["id"])) if Game.has_profile() else 0)
+	var stages := town_stages(town_id)
 	var idx := warmth_index_for(stages)
 	var sum := 0
 	for s in stages:
 		sum += int(s)
-	return {"index": idx, "name": String(WARMTH_NAMES[idx]), "sum": sum, "max": stages.size() * 3}
+	return {"index": idx, "name": String(grade_names(town_id)[idx]), "sum": sum, "max": stages.size() * 3}
 
 
 # ================================================================ S5 처음 온 날·눈사람·축제 표시

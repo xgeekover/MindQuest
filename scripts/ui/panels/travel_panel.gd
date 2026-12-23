@@ -9,7 +9,8 @@ var from_town := "town"
 
 
 func _ready() -> void:
-	panel_size = Vector2(980, 470)
+	# D1: 마을이 셋 이상이면 카드가 나란히 들어가게 넓힌다
+	panel_size = Vector2(980, 470) if Content.towns().size() <= 2 else Vector2(1240, 500)
 	title_text = "기차역 · 어디로 갈까요?"
 	accent = Color("#5c7fb8")
 	super._ready()
@@ -35,17 +36,18 @@ func _town_card(t: Dictionary) -> Control:
 	card.add_child(v)
 	var band := ColorRect.new()
 	band.custom_minimum_size = Vector2(0, 54)
-	band.color = Color("#cfe3f5") if String(t.get("theme", "")) == "snow" else Color("#b5dd8c")
+	var th := String(t.get("theme", ""))
+	band.color = {"snow": Color("#cfe3f5"), "desert": Color("#f2d49b")}.get(th, Color("#b5dd8c"))
 	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(band)
-	var mark := UiTheme.label("눈꽃 무늬 마을" if String(t.get("theme", "")) == "snow" else "풀밭 마을", -2, "ink", "bold")
+	var mark := UiTheme.label({"snow": "눈꽃 무늬 마을", "desert": "모래 언덕 마을"}.get(th, "풀밭 마을"), -2, "ink", "bold")
 	mark.add_theme_color_override("font_color", Color("#1f2a44"))   # 띠는 늘 밝은 색이라 고대비에서도 진한 글자
 	mark.position = Vector2(12, 12)
 	band.add_child(mark)
 	v.add_child(UiTheme.title(String(t.get("name", tid)), 30))
 	var desc := UiTheme.label(String(t.get("desc", "")), -1, "ink")
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc.custom_minimum_size = Vector2(280, 0)
+	desc.custom_minimum_size = Vector2(260, 0)
 	v.add_child(desc)
 	v.add_child(UiTheme.spacer(0, 4, true))
 	var here := tid == from_town
@@ -63,7 +65,7 @@ func _town_card(t: Dictionary) -> Control:
 	var st := UiTheme.label(status, -1, key, "bold")
 	st.name = "Status"
 	st.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	st.custom_minimum_size = Vector2(280, 0)
+	st.custom_minimum_size = Vector2(260, 0)
 	v.add_child(st)
 	var b := UiTheme.button("기차 타기", _go.bind(tid), 0)
 	b.name = "Ride"

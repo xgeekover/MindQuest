@@ -12,7 +12,8 @@
   "english",
   "adventure",
   "build",
-  "snow_town"
+  "snow_town",
+  "desert_town"
  ],
  "optional": [
   "knowledge_world"

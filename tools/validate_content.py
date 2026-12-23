@@ -17,7 +17,7 @@ BASELINE = os.environ.get("MQ_BASELINE") or os.path.join(ROOT, "tools", "questio
 KINDS = ["facilities", "questions", "codex", "items", "achievements", "missions", "npcs", "minigames",
          "bonds", "requests", "upgrades", "town_props", "quests", "projects", "pets", "regions", "sources",
          "adv_worlds", "adv_stages", "adv_enemies", "build_blocks", "build_shop", "adv_islands", "towns"]
-TOWN_THEMES = ("meadow", "snow")
+TOWN_THEMES = ("meadow", "snow", "desert")
 SCRIPT_DIRS = ("res://scripts/ui/minigames/", "res://scripts/ui/activities/")
 # CP-03: 무작위 보상(확률형) 금지. CP-05: 연속 접속·스트릭 보상 금지. 콘텐츠 키 이름으로 막는다.
 PROB_KEYS = re.compile(r"(chance|probab|odds|drop_rate|droprate|random_reward|gacha|loot|lottery|weight_table)", re.I)
@@ -420,7 +420,7 @@ QUEST_KINDS = {"main", "facility", "resident", "adventure"}   # adventure: 모�
 QUEST_REGIONS = {"town", "adv_map"}   # E3 시점 지역 + 모험 지도(A4). 새 지역이 생기면 여기에 더한다.
 QUEST_MAX_COINS = 150             # 퀘스트 하나의 코인 보상 상한(ADR-014: 학습이 가장 큰 수입원)
 QUEST_MAX_STEPS = 20
-SYSTEM_FLAGS = {"ch1_done", "adv_open", "snow_town_arrived", "snow_town_snowman", "snow_town_festival"}   # Quests가 1장 진행을 옮겨 적는 깃발(+ mission_done:<메인 미션 id>),
+SYSTEM_FLAGS = {"ch1_done", "adv_open", "snow_town_arrived", "snow_town_snowman", "snow_town_festival", "desert_town_arrived", "desert_town_bottle", "desert_town_waterway", "desert_town_festival"}   # Quests가 1장 진행을 옮겨 적는 깃발(+ mission_done:<메인 미션 id>),
                                         # adv_open: 첫 모험 세계가 열리면 Adventure가 켠다(A4)
                                         # <마을>_arrived·_snowman·_festival: 다른 마을에서 TownTravel.mark가 켠다(S5)
 
@@ -1664,7 +1664,7 @@ def check_audio():
     """W1(ADR-021): 장면별 배경음악 7곡(S2 눈꽃 마을·S5 눈꽃 축제 포함)과 효과음 11개가 있는지, 곡 크기 합계 예산(15MB) 안인지."""
     base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "audio")
     # 퀴즈·공부는 곡 없음, 처음·마을은 공개 곡(CC0)(Joon 2026-12-19). audio.gd MUSIC_FILES와 같아야 함
-    music = ["title_jrpg_piano", "town_wintery_loop", "explore", "boss", "build", "snow", "snow_festival"]
+    music = ["title_jrpg_piano", "town_wintery_loop", "explore", "boss", "build", "snow", "snow_festival", "desert", "desert_festival"]
     sfx = ["click", "correct", "wrong", "levelup", "coin", "restore", "open", "close", "step", "achievement", "pop"]
     total = 0
     for m in music:
@@ -1710,8 +1710,17 @@ def check_towns(data):
         elif u.get("type") == "core_stage":
             if not (isinstance(u.get("n"), int) and 1 <= u["n"] <= 3):
                 err("마을 %s: core_stage n은 1~3" % tid)
+        elif u.get("type") == "town_stage":
+            ids = {x["id"] for x in towns}
+            if u.get("town") not in ids or u.get("town") == tid:
+                err("마을 %s: town_stage town은 다른 마을 id" % tid)
+            if not (isinstance(u.get("n"), int) and 1 <= u["n"] <= 3):
+                err("마을 %s: town_stage n은 1~3" % tid)
         else:
-            err("마을 %s: 해금 조건 type은 open·core_stage" % tid)
+            err("마을 %s: 해금 조건 type은 open·core_stage·town_stage" % tid)
+        g = t.get("grades")
+        if g is not None and not (isinstance(g, list) and len(g) == 4 and all(isinstance(x, str) and 0 < len(x) <= 14 for x in g)):
+            err("마을 %s: grades는 이름 네 개(14자 이하)" % tid)
     if not has_home:
         err("마을 목록: 처음 마을(region town, unlock open)이 없음")
     # 다른 마을의 배움터: core 아님(ADR-008), 그 마을 사람 중 선생님(people.facility)이 하나씩, 자리는 마을 안

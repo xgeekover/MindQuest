@@ -30,10 +30,10 @@ func _w(rel: String, v) -> void:
 func test_real_manifest_matches_110_content() -> void:
 	var reg := ContentRegistry.new().load_all()
 	eq(reg.errors.size(), 0, "실제 콘텐츠 오류 없음 %s" % str(reg.errors))
-	eq(reg.packs, ["core", "town_life", "quest_world", "projects", "studio", "character", "knowledge_world", "english", "adventure", "build", "snow_town"], "E2 town_life, E3 quest_world, E4 projects, E5 studio, E6 character, E7 knowledge_world, R1 english, A4 adventure, W2 build, S1 snow_town 팩 추가")
-	eq(reg.data["facilities"].size(), 13, "E7 지역 학습소 2곳 + R1 영어 회관 + S3 눈꽃 마을 배움터 4곳(town_life 등은 시설을 더하지 않음)")
+	eq(reg.packs, ["core", "town_life", "quest_world", "projects", "studio", "character", "knowledge_world", "english", "adventure", "build", "snow_town", "desert_town"], "E2 town_life, E3 quest_world, E4 projects, E5 studio, E6 character, E7 knowledge_world, R1 english, A4 adventure, W2 build, S1 snow_town, D1 desert_town 팩 추가")
+	eq(reg.data["facilities"].size(), 17, "E7 지역 학습소 2곳 + R1 영어 회관 + S3 눈꽃 마을 배움터 4곳 + D1 사막 마을 배움터 4곳(town_life 등은 시설을 더하지 않음)")
 	ok(reg.data["requests"].size() >= 9, "주민 부탁 템플릿")
-	eq(reg.data["questions"].size(), 1304 + 160 + 12 + 220 + 160 + 240, "E7 지역 문항 160개 + Q3 듣기 문항 12개 + R2 국어·과학·역사 220개 + R1 영어 160개 + S3 눈꽃 마을 240개")
+	eq(reg.data["questions"].size(), 1304 + 160 + 12 + 220 + 160 + 240 + 240, "E7 지역 문항 160개 + Q3 듣기 문항 12개 + R2 국어·과학·역사 220개 + R1 영어 160개 + S3 눈꽃 마을 240개 + D1 사막 마을 240개")
 	eq(reg.data["regions"].size(), 2)
 	eq(reg.data["sources"].size(), 7)
 	eq(reg.data["missions"]["main"].size(), 10)

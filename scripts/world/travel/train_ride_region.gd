@@ -137,7 +137,12 @@ func _theme_at(x: float) -> String:
 
 
 static func ground_color(theme: String) -> Color:
-	return Color("#eef3f8") if theme == "snow" else Color("#8fc25a")
+	match theme:
+		"snow":
+			return Color("#eef3f8")
+		"desert":
+			return Color("#ecd09a")
+	return Color("#8fc25a")
 
 
 func _build_world() -> void:
@@ -214,13 +219,36 @@ func _build_trees(n: Node3D, lo: float, hi: float) -> void:
 			var tz: float = rng.randf_range(17.0, 40.0) if side > 0.0 else -rng.randf_range(6.5, 38.0)
 			var sc := rng.randf_range(0.9, 1.5)
 			var b := blend_at(tx)
-			var snow_tree := (to_theme == "snow" and rng.randf() < b) or (from_theme == "snow" and rng.randf() >= b)
-			if snow_tree:
+			# 이 자리의 풍경: 도착 마을 쪽일수록 도착 마을 나무
+			var th := to_theme if rng.randf() < b else from_theme
+			if th == "snow":
 				_pine(n, Vector3(tx, 0, tz), sc)
+			elif th == "desert":
+				if rng.randf() < 0.6:
+					cactus(n, Vector3(tx, 0, tz), sc)
+				else:
+					var rk := MeshKit.box(Vector3(1.4, 0.8, 1.1) * sc, Color("#c8915a"), Vector3(tx, 0.3 * sc, tz))
+					rk.rotation.y = rng.randf() * TAU
+					n.add_child(rk)
 			else:
 				var leaf := Color("#4caf50").lerp(Color("#2e7d32"), rng.randf())
 				n.add_child(MeshKit.tree(Vector3(tx, 0, tz), sc, leaf))
 		x += 4.5
+
+
+## D1 선인장: 줄기 하나에 팔 둘(블록, 새로 그린 모양).
+static func cactus(n: Node3D, p: Vector3, sc: float) -> void:
+	var g := Color("#5d9b4a")
+	n.add_child(MeshKit.cylinder(0.32 * sc, 2.4 * sc, g, p + Vector3(0, 1.2 * sc, 0), -1.0, 8))
+	n.add_child(MeshKit.sphere(0.32 * sc, g, p + Vector3(0, 2.4 * sc, 0), 0.0, 8))
+	for side in [-1.0, 1.0]:
+		var h := (1.0 if side < 0.0 else 1.4) * sc
+		n.add_child(MeshKit.cylinder(0.2 * sc, 0.5 * sc, g, p + Vector3(side * 0.45 * sc, h, 0), -1.0, 8))
+		var arm := MeshKit.cylinder(0.2 * sc, 0.4 * sc, g, p + Vector3(side * 0.55 * sc, h, 0), -1.0, 8)
+		arm.rotation.z = PI / 2.0
+		n.add_child(arm)
+		n.add_child(MeshKit.cylinder(0.2 * sc, 0.8 * sc, g, p + Vector3(side * 0.75 * sc, h + 0.4 * sc, 0), -1.0, 8))
+		n.add_child(MeshKit.sphere(0.2 * sc, g, p + Vector3(side * 0.75 * sc, h + 0.8 * sc, 0), 0.0, 8))
 
 
 ## 눈 쌓인 소나무: 층층 원뿔 + 흰 눈 모자.
