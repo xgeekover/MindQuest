@@ -148,6 +148,11 @@ func run() -> void:
 		await rv._shot("c15_mongsil_talk", 10)
 		main.close_all_modals()
 		await _wait(6)
+		# 3.10.1 확인용: 구름 이야기 극장 이름표와 별빛 선생님 이름표(두 각도)
+		await _look(Vector3(-8.0, 0, -0.5), 230.0)
+		await rv._shot("c16_story_theater", 20)
+		await _look(Vector3(-8.0, 0, -0.5), 290.0)
+		await rv._shot("c17_story_theater2", 20)
 	if _want("decor"):
 		Progression.grant_coins(300)
 		await _look(Vector3(5.0, 0, -6.0), 160.0)
