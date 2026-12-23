@@ -1,14 +1,27 @@
 {
  "version": 1,
- "review": "",
- "_doc": "눈꽃 마을(S, docs/expansion/PLAN_S.md) 팩. 마을 목록(towns)과 두 번째 마을. 마을 사이는 기차로 오간다(ADR-026). 눈꽃 마을 배움터는 core가 아니라 마인드 타운 등급에 세지 않는다(ADR-008).",
+ "review": "ai_reviewed",
+ "_doc": "눈꽃 마을(S, docs/expansion/PLAN_S.md) 팩. 마을 목록(towns)·두 번째 마을 사람·배움터 4곳(주제 12, 문항 240)·도감. 마을 사이는 기차로 오간다(ADR-026). 눈꽃 마을 배움터는 core가 아니라 마인드 타운 등급·'모든 시설' 미션에 세지 않고, 눈꽃 마을의 온기 등급에 센다(ADR-008). review: ai_reviewed = AI 작성·AI 독립 검토(실제 교사 검수 아님).",
  "requires": [
   "core",
-  "town_life"
+  "town_life",
+  "character"
  ],
  "files": {
   "towns": [
    "towns.json"
+  ],
+  "facilities": [
+   "facilities.json"
+  ],
+  "questions": [
+   "questions/snow_science.json",
+   "questions/snow_math.json",
+   "questions/snow_customs.json",
+   "questions/snow_story.json"
+  ],
+  "codex": [
+   "codex.json"
   ]
  }
 }

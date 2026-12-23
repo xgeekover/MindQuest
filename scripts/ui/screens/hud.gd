@@ -59,6 +59,8 @@ func _ready() -> void:
 	EventBus.coins_changed.connect(func(_t, _d): refresh())
 	EventBus.leveled_up.connect(func(_l): refresh())
 	EventBus.town_grade_changed.connect(func(_g): refresh())
+	EventBus.region_changed.connect(func(_r): refresh())
+	EventBus.facility_stage_changed.connect(func(_f, _s): refresh())
 	EventBus.mission_updated.connect(refresh)
 	EventBus.profile_loaded.connect(refresh)
 	EventBus.interact_target_changed.connect(_on_target)
@@ -307,6 +309,10 @@ func refresh() -> void:
 	_coin_label.text = "코인 %d" % Game.coins()
 	var g := Progression.town_grade()
 	_grade_label.text = "마을 등급: %s" % g["name"]
+	# S3: 다른 마을에 있으면 그 마을의 온기 등급을 보여 준다(마인드 타운 등급은 그대로 남아 있다)
+	var tw := Content.town_for_region(Game.state.world.region())
+	if not tw.is_empty() and String(tw.get("region", "")) != "town":
+		_grade_label.text = "%s: %s" % [tw.get("name", ""), TownTravel.warmth(String(tw["id"]))["name"]]
 	var m := Missions.current_main()
 	_goal_label.text = "목표: %s" % m.get("title", "모든 미션 완료! 자유롭게 탐험해요") if not m.is_empty() else "목표: 모든 미션 완료! 자유롭게 탐험해요"
 	# Q2: 오늘 복습할 문제가 있으면 목표 띠에 함께(시설에서 퀴즈를 열면 앞에 나온다)

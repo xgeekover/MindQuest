@@ -25,6 +25,9 @@ var rig: CameraRig
 var station: StationGate
 var stove: StoveTower
 var residents := {}
+## S3 배움터 id -> SnowSite
+var sites := {}
+var _warmth := -1
 var _sun: DirectionalLight3D
 var _snow: CPUParticles3D
 
@@ -39,6 +42,7 @@ func _ready() -> void:
 	_build_ground()
 	_build_plaza()
 	_build_scenery()
+	_build_sites()
 	_build_people()
 	station = StationGate.new()
 	station.setup(ID, "snow")
@@ -79,6 +83,7 @@ func get_rig() -> CameraRig:
 func on_enter(gate: String = "") -> void:
 	super.on_enter(gate)
 	station.refresh()
+	refresh_progress(false)
 	Audio.step_sound = "snow_step"
 	if player:
 		player.rotation.y = 0.0   # 광장 쪽(+z)을 본다
@@ -257,6 +262,32 @@ static func clear_spot(p: Vector3, gap: float) -> bool:
 	return true
 
 
+## S3: 배움터 네 곳(facilities.json의 region snow_town). 단계가 오르면 건물이 녹고 난로 탑이 밝아진다.
+func _build_sites() -> void:
+	for f in TownTravel.town_facilities(ID):
+		var site := SnowSite.new()
+		site.setup(f)
+		add_child(site)
+		sites[String(f["id"])] = site
+	EventBus.facility_stage_changed.connect(_on_stage_changed)
+
+
+func _on_stage_changed(fid: String, _stage: int) -> void:
+	if sites.has(fid):
+		refresh_progress(true)
+
+
+## 배움터 단계와 온기 등급을 다시 그린다. tell이면 등급이 오를 때 알림을 띄운다.
+func refresh_progress(tell: bool) -> void:
+	for fid in sites.keys():
+		(sites[fid] as SnowSite).set_stage(Progression.facility_stage(fid) if Game.has_profile() else 0)
+	var w := TownTravel.warmth(ID)
+	stove.set_level(int(w["index"]))
+	if tell and _warmth >= 0 and int(w["index"]) > _warmth:
+		EventBus.toast.emit("눈꽃 마을이 %s이 되었어요!" % w["name"], "level")
+	_warmth = int(w["index"])
+
+
 func _build_people() -> void:
 	for pd in Content.town(ID).get("people", []):
 		var r := SnowResident.new()
@@ -316,6 +347,10 @@ func minimap_points() -> Array:
 	var pts: Array = []
 	pts.append({"id": "plaza", "pos": Vector2.ZERO, "icon": "plaza", "color": Color("#ff8a65"), "label": "큰 난로 탑"})
 	pts.append({"id": "pond", "pos": Vector2(POND.x, POND.z), "icon": "marker", "color": Color("#81d4fa"), "label": "얼음 연못"})
+	for f in TownTravel.town_facilities(ID):
+		var fp: Array = f.get("pos", [0, 0])
+		pts.append({"id": String(f["id"]), "pos": Vector2(float(fp[0]), float(fp[1])), "icon": "facility",
+			"color": Color(String(f.get("color", "#888888"))), "label": String(f["name"])})
 	var sp := STATION_POS + Vector3(0, 0, 3.0)
 	pts.append({"id": "station", "pos": Vector2(sp.x, sp.z), "icon": "gate", "color": Color("#5c7fb8"), "label": "기차역"})
 	return pts
@@ -323,4 +358,4 @@ func minimap_points() -> Array:
 
 func minimap_info() -> Dictionary:
 	return {"title": String(Content.town(ID).get("name", "눈꽃 마을")), "bounds": MAP_BOUNDS, "tex": _map_base(),
-		"bg": Color("#cfd8e3"), "span": 34.0, "points": minimap_points(), "legend": "● 큰 난로 탑   ▲ 기차역   ◆ 얼음 연못"}
+		"bg": Color("#cfd8e3"), "span": 34.0, "points": minimap_points(), "legend": "● 배움터·큰 난로 탑   ▲ 기차역   ◆ 얼음 연못"}
