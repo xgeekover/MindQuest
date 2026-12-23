@@ -64,23 +64,15 @@ func test_no_duplicate_prompts_in_bank() -> void:
 			seen[key] = true
 
 
-## 마을 지도: 영어 회관이 보이고, 그 이름이 탐험 입구 이름과 겹치지 않는다.
-func test_map_shows_english_hall_without_overlap() -> void:
-	var tree: SceneTree = Engine.get_main_loop()
-	var mv := MapPanel.MapView.new()
-	tree.root.add_child(mv)
-	var eng: Label = null
-	var gates: Array = []
-	for c in mv.get_children():
-		if c is Label:
-			if (c as Label).text == "영어 회관":
-				eng = c
-			elif (c as Label).text.contains(" 길"):
-				gates.append(c)
-	ok(eng != null, "지도에 영어 회관 이름")
-	eq(gates.size(), 2, "탐험 입구 이름 2개")
-	if eng:
-		ok(eng.position.y >= 0.0, "이름이 지도 안에 있음")
-		for g in gates:
-			ok(not MapPanel.MapView.text_rect(eng).intersects(MapPanel.MapView.text_rect(g)), "영어 회관 이름이 %s와 겹치지 않음" % (g as Label).text)
-	mv.queue_free()
+## 마을 지도: 영어 회관이 보인다(N1부터 이름표 겹침은 test_minimap_n1이 지도 전체로 본다).
+func test_map_shows_english_hall() -> void:
+	var town := TownRegion.new()   # 나무에 붙이지 않음: 마을을 짓지 않고 지도 자료만 본다
+	var info := town.minimap_info()
+	var names: Array = info["points"].map(func(p): return String(p.get("label", "")))
+	ok(names.has("영어 회관"), "지도에 영어 회관 이름")
+	eq(names.filter(func(n): return String(n).contains(" 길")).size(), 2, "탐험 입구 이름 2개")
+	var b: Rect2 = info["bounds"]
+	for p in info["points"]:
+		ok(b.has_point(p["pos"]), "지도 범위 안: %s" % p.get("id"))
+	town.town.free()
+	town.free()

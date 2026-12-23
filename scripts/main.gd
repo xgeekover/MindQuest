@@ -10,6 +10,7 @@ var ui_root: Control
 var screen_holder: Control
 var modal_holder: Control
 var hud: Hud
+var minimap: MinimapHud   # N1: 오른쪽 아래 작은 지도
 var toasts: ToastLayer
 var current_screen: Control
 ## 큰 창이 열려 있는 동안 뒤의 3D 화면을 대신 보여 주는 정지 화면(드로우콜 R-15).
@@ -88,6 +89,11 @@ func _ready() -> void:
 	hud_holder.add_child(hud)
 	hud.menu_requested.connect(open_menu)
 	hud.camera_requested.connect(_on_camera_requested)
+	minimap = MinimapHud.new()
+	minimap.visible = false
+	minimap.source = func(): return regions.current if regions else null
+	minimap.expand_requested.connect(open_region_map)
+	hud_holder.add_child(minimap)
 	toasts = ToastLayer.new()
 	toast_holder.add_child(toasts)
 	EventBus.open_facility.connect(_on_open_facility)
@@ -231,6 +237,7 @@ func show_title() -> void:
 		Game.unload()
 	in_town = false
 	hud.visible = false
+	_update_minimap()
 	world.refresh_all()
 	world.set_input_enabled(false)
 	world.player.global_position = TownWorld.SPAWN
@@ -292,6 +299,7 @@ func enter_town() -> void:
 	world.set_input_enabled(true)
 	hud.visible = _hud_wanted()
 	hud.refresh()
+	_update_minimap()
 	Audio.play_scene("town")
 	if not Game.tutorial_done():
 		EventBus.toast.emit("안내 로봇 미미가 기다려요! 느낌표(!)가 있는 미미를 클릭해 보세요.", "info")
@@ -409,6 +417,7 @@ func _hud_wanted() -> bool:
 func _on_region_changed(_id: String) -> void:
 	if in_town:
 		hud.visible = top_modal() == null and _hud_wanted()
+	_update_minimap()
 
 
 func _update_modal_state() -> void:
@@ -420,8 +429,28 @@ func _update_modal_state() -> void:
 	# 창이 열려 있는 동안 HUD는 어두운 막 뒤에 가려져 쓸 수 없다. 그리지 않는다(드로우콜 R-15).
 	if in_town:
 		hud.visible = not open and _hud_wanted()
+	_update_minimap()
 	if not _wants_frozen_world():
 		_unfreeze_world()
+
+
+## N1: 작은 지도는 지도를 주는 지역(마을·숲·바닷가·탐험 섬)에서, 창이 없을 때만 보인다(창 뒤에 그리지 않음, R-15).
+func _update_minimap() -> void:
+	if minimap == null:
+		return
+	var on := in_town and top_modal() == null and regions != null and not regions.busy and minimap.available()
+	minimap.visible = on
+	if on:
+		minimap.refresh_now()
+
+
+## N1: 작은 지도의 "확대" → 지금 지역 전체 지도(마을이면 가방의 마을 지도와 같은 창).
+func open_region_map() -> void:
+	if not in_town or top_modal() or regions == null or regions.current == null:
+		return
+	var p: RegionMapPanel = MapPanel.new() if regions.current is TownRegion else RegionMapPanel.new()
+	p.region = regions.current
+	open_modal(p)
 
 
 func open_menu(id: String) -> void:
