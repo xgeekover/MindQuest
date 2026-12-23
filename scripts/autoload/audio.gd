@@ -23,15 +23,16 @@ const SYNTH := {
 ## 걷기 소리 두 가지(높낮이를 번갈아): 발 하나씩 다르게 들린다
 const STEP_PITCH := [1.0, 0.86]
 ## 장면 이름. 곡이 있는 장면은 MUSIC_FILES에, 곡 없이 조용한 장면은 SILENT_SCENES에 있다.
-const MUSIC := ["title", "town", "explore", "boss", "build"]
+const MUSIC := ["title", "town", "explore", "boss", "build", "snow"]
 ## 퀴즈·공부는 배경음악을 빼고 조용히(Joon 2026-12-19 "퀴즈/공부는 배경음악을 빼도 될 것 같아").
 ## 문제 창이 떠 있는 동안 앞 곡이 줄어 멈췄다가, 창이 닫히면 멈춘 자리에서 이어진다.
 const SILENT_SCENES := ["quiz"]
 const MUSIC_DIR := "res://assets/audio/music/%s.ogg"
 ## 장면 → 곡 파일 이름(확장자 빼고)
 ## 처음 화면·마을은 공개 곡(CC0, Joon 2026-12-19): 처음 = JRPG Piano(Joth), 마을 = Wintery loop(Emma_MA).
+## 눈꽃 마을(S2)은 tools/gen_music.py가 만든 곡 "snow".
 ## 출처는 THIRD_PARTY_NOTICES.md. 짓기·탐험·보스는 tools/gen_music.py가 만든 곡.
-const MUSIC_FILES := {"title": "title_jrpg_piano", "town": "town_wintery_loop", "explore": "explore", "boss": "boss", "build": "build"}
+const MUSIC_FILES := {"title": "title_jrpg_piano", "town": "town_wintery_loop", "explore": "explore", "boss": "boss", "build": "build", "snow": "snow"}
 const FADE_SCENE := 1.5
 const FADE_OVERLAY := 0.8
 ## 2.2.0까지 쓰던 이름 → 장면(옛 호출을 위한 것)
@@ -46,6 +47,8 @@ var _overlays: Array = [] # [{scene, owner_id}] 위에 얹은 장면(마지막�
 var _fade := FADE_SCENE
 var _closed := false  # 종료 절차가 시작되면 새 소리를 내지 않는다.
 var _step_i := 0
+## S2: 걷기 소리 이름. 눈꽃 마을에서는 "snow_step"(뽀드득), 나머지는 "step".
+var step_sound := "step"
 
 
 func _ready() -> void:
@@ -57,6 +60,7 @@ func _ready() -> void:
 			_streams[n] = load(path)
 	for n in SYNTH.keys():
 		_streams[n] = SongSynth.synth(SYNTH[n][0], float(SYNTH[n][1]))
+	_streams["snow_step"] = crunch()
 	for i in 6:
 		var p := AudioStreamPlayer.new()
 		p.bus = "SFX"
@@ -95,8 +99,10 @@ func _set_bus(bus_name: String, linear: float) -> void:
 
 ## 지역 id → 장면. 마을·시험 빈 지역 = 마을, 내 집 = 짓기, 보스 방 = 보스, 그 밖(숲·바닷가·모험 지도·스테이지) = 탐험.
 static func scene_for_region(region_id: String) -> String:
-	if region_id == "town" or region_id == "test_empty" or region_id == "" or region_id == "train_ride" or region_id == "snow_town":
+	if region_id == "town" or region_id == "test_empty" or region_id == "" or region_id == "train_ride":
 		return "town"
+	if region_id == "snow_town":   # S2: 눈꽃 마을 왈츠(tools/gen_music.py "snow")
+		return "snow"
 	if region_id == "home":
 		return "build"
 	if region_id.ends_with("_boss"):
@@ -153,7 +159,31 @@ func play_sfx(sound: String, pitch: float = 1.0) -> void:
 ## Q6: 걷기 소리. 두 가지 높이를 번갈아 낸다.
 func play_step() -> void:
 	_step_i = (_step_i + 1) % STEP_PITCH.size()
-	play_sfx("step", float(STEP_PITCH[_step_i]))
+	play_sfx(step_sound if _streams.has(step_sound) else "step", float(STEP_PITCH[_step_i]))
+
+
+## S2: 눈 밟는 "뽀드득" 소리. 씨앗을 고정한 짧은 잡음을 몇 번 끊어 만든다(파일 없음).
+static func crunch() -> AudioStreamWAV:
+	var rate := 22050
+	var n := int(rate * 0.16)
+	var data := PackedByteArray()
+	data.resize(n * 2)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2026122
+	var prev := 0.0
+	for i in n:
+		var t := float(i) / float(rate)
+		var env := minf(1.0, t / 0.004) * maxf(0.0, 1.0 - t / 0.16)
+		var grain := 1.0 if int(t * 90.0) % 3 != 2 else 0.25   # 잘게 끊기는 뽀드득
+		var x := rng.randf_range(-1.0, 1.0)
+		prev = prev * 0.55 + x * 0.45   # 거친 고음을 조금 줄인다
+		data.encode_s16(i * 2, int(clampf(prev * env * grain * 0.55, -1.0, 1.0) * 32767.0))
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = rate
+	wav.stereo = false
+	wav.data = data
+	return wav
 
 
 ## 바탕 장면을 바꾼다(지역·처음 화면). 위에 얹은 장면이 있으면 그것이 끝난 뒤에 들린다.

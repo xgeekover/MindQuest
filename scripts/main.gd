@@ -107,6 +107,7 @@ func _ready() -> void:
 	EventBus.region_travel_requested.connect(_on_travel)
 	EventBus.open_marker.connect(_on_open_marker)
 	EventBus.open_station.connect(_on_open_station)
+	EventBus.talk_to_resident.connect(_on_talk_resident)
 	EventBus.settings_changed.connect(_on_settings_changed)
 	EventBus.save_recovered.connect(func(s): EventBus.toast.emit("슬롯 %d 저장 파일에 문제가 있어 백업에서 되살렸어요." % s, "info"))
 	EventBus.leveled_up.connect(func(l): EventBus.toast.emit("레벨 업! 레벨 %d 달성!" % l, "level"))
@@ -535,6 +536,16 @@ func _on_open_station(town_id: String) -> void:
 		return
 	var p := TravelPanel.new()
 	p.from_town = town_id
+	open_modal(p)
+
+
+## S2: 다른 마을 사람과 이야기.
+func _on_talk_resident(town_id: String, person_id: String) -> void:
+	if not in_town or top_modal():
+		return
+	var p := ResidentPanel.new()
+	p.town_id = town_id
+	p.person_id = person_id
 	open_modal(p)
 
 

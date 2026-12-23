@@ -4,6 +4,7 @@
 python3 tools/gen_music.py            -> assets/audio/music/*.wav (ffmpeg가 있으면 .ogg도) + 효과음 assets/audio/*.wav
 python3 tools/gen_music.py --no-sfx   -> 배경음악만
 python3 tools/gen_music.py --sfx-only -> 효과음만
+python3 tools/gen_music.py --only=snow --no-sfx -> 그 곡만(다른 곡 파일은 그대로)
 
 - 분위기(Joon 2026-12-19 OD-W10): 탐험·보스 = B 마림바·우쿨렐레, 처음·마을·퀴즈·짓기 = C 칼림바·플루트.
 - 레트로(네모파·8비트) 소리 없음. 부드러운 배음 합성 + 잔향.
@@ -223,6 +224,11 @@ SONGS = {
                  sections={"A": ([(64, "min"), (60, "maj"), (67, "maj"), (62, "maj"), (64, "min"), (60, "maj"), (62, "maj"), (59, "sus4")], 51),
                            "B": ([(60, "maj7"), (62, "maj"), (67, "maj"), (64, "min7"), (60, "maj7"), (62, "maj"), (59, "min"), (59, "sus4")], 52)},
                  rhythm=[[0.5, 0.5, 0.5, 0.5, 1, 1], [1, 0.5, 0.5, 1, 1], [0.5, 0.5, 1, 2], [1, 1, 0.5, 0.5, 1]]),
+    # S2 눈꽃 마을: 칼림바·플루트, 3박 왈츠, 포근한 겨울 저녁(새로 지은 곡)
+    "snow": dict(mood="C", key=64, bpm=88, beats=3, form="AABA", rms=-21, comp_step=1.0,
+                 sections={"A": ([(64, "maj7"), (61, "min7"), (57, "maj7"), (59, "sus4"), (64, "maj7"), (61, "min7"), (57, "maj7"), (59, "sus2")], 61),
+                           "B": ([(57, "maj7"), (59, "maj"), (56, "min7"), (61, "min"), (57, "maj7"), (59, "maj"), (61, "min7"), (59, "sus4")], 62)},
+                 rhythm=[[1, 1, 1], [2, 1], [1, 2], [1.5, 0.5, 1]]),
     "build": dict(mood="C", key=70, bpm=96, beats=3, form="AABAAB", rms=-21, comp_step=1.0,
                   sections={"A": ([(70, "maj"), (67, "min"), (63, "maj"), (65, "maj"), (70, "maj"), (62, "min"), (63, "maj7"), (65, "sus2")], 41),
                             "B": ([(63, "maj7"), (65, "maj"), (62, "min7"), (67, "min"), (63, "maj7"), (65, "maj"), (60, "min7"), (65, "sus4")], 42)},
@@ -416,7 +422,10 @@ def main():
         return
     os.makedirs(OUT_MUSIC, exist_ok=True)
     have_ffmpeg = shutil.which("ffmpeg") is not None
+    only = [a.split("=", 1)[1] for a in sys.argv if a.startswith("--only=")]
     for name in SONGS:
+        if only and name not in only:
+            continue
         if name in UNUSED and "--all" not in sys.argv:
             continue
         st = compose(name)

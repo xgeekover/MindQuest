@@ -64,5 +64,5 @@ func test_ride_curves() -> void:
 func test_snow_ground_kinds() -> void:
 	eq(SnowTownRegion.ground_kind(Vector2.ZERO), "plaza")
 	eq(SnowTownRegion.ground_kind(Vector2(0, -12)), "path", "광장에서 역까지 눈길")
-	eq(SnowTownRegion.ground_kind(Vector2(12, -8)), "snow")
+	eq(SnowTownRegion.ground_kind(Vector2(-12, 18)), "snow")
 	eq(SnowTownRegion.ground_kind(Vector2(40, 0)), "", "마을 밖")

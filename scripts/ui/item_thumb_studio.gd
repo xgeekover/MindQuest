@@ -132,7 +132,12 @@ func _model(it: Dictionary) -> Node3D:
 			var col := Color(String(npc.get("color", "#888888")))
 			if String(npc.get("kind", "person")) == "robot":
 				return AvatarBuilder.robot_npc(col)
-			return AvatarBuilder.build(BlockAvatarBuilder.npc_avatar(absi(hash(String(npc["id"]))), "#" + col.to_html(false)))
+			if String(npc.get("kind", "person")) == "bear":   # S2 눈꽃 마을 포근이
+				return SnowResident.bear_model()
+			var av_n := AvatarBuilder.build(BlockAvatarBuilder.npc_avatar(absi(hash(String(npc["id"]))), "#" + col.to_html(false)))
+			if bool(npc.get("winter_hat", false)):   # S2 눈꽃 마을 사람은 털모자(SnowResident와 같은 모습)
+				av_n.add_child(SnowResident.winter_hat(col))
+			return av_n
 		"hat", "accessory", "shoes", "pattern":
 			var av := _base_avatar()
 			av[String(it["kind"])] = String(it["id"])
@@ -187,8 +192,10 @@ func _render(it: Dictionary) -> Texture2D:
 		box = AABB(Vector3(-0.42, box.position.y, -0.42), Vector3(0.84, box.size.y, 0.84))
 	elif kind == "shoes":
 		box = AABB(Vector3(-0.36, -0.02, -0.3), Vector3(0.72, 0.42, 0.6))   # 발 부분만
+	elif kind == "_npc" and String(it["npc"].get("kind", "person")) == "bear":
+		box = AABB(Vector3(-0.55, 1.0, -0.55), Vector3(1.1, 1.3, 1.1))   # 곰 머리와 털모자
 	elif kind == "_npc" and String(it["npc"].get("kind", "person")) != "robot":
-		box = AABB(Vector3(-0.5, 0.85, -0.5), Vector3(1.0, 1.05, 1.0))   # 머리와 어깨
+		box = AABB(Vector3(-0.5, 0.85, -0.5), Vector3(1.0, 1.25 if bool(it["npc"].get("winter_hat", false)) else 1.05, 1.0))   # 머리와 어깨
 	elif kind == "_look" and String(it.get("frame", "")) == "head":
 		box = AABB(Vector3(-0.46, 1.0, -0.46), Vector3(0.92, 0.92, 0.92))
 	elif kind == "_look" and String(it.get("frame", "")) == "upper":

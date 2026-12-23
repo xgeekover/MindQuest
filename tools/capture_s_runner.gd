@@ -111,6 +111,21 @@ func run() -> void:
 	await _wait(30)
 	if only == "" or only == "snow":
 		await rv._shot("s10_snow_arrive", 20)
+		var sr: SnowTownRegion = main.regions.current
+		sr.player.global_position = sr.to_global(Vector3(3.5, 0, 9.0))
+		await _wait(40)
+		await rv._shot("s10b_snow_plaza", 20)
+		sr.player.global_position = sr.to_global(Vector3(-4.0, 0, 4.0))
+		main.world.rig.yaw_deg = 45.0
+		sr.rig.yaw_deg = 225.0
+		await _wait(40)
+		await rv._shot("s10c_snow_plaza_back", 20)
+		sr.rig.yaw_deg = 45.0
+		sr.residents["sn_pogeun"].interact()
+		await _wait(10)
+		await rv._shot("s10d_snow_talk", 10)
+		main.close_all_modals()
+		await _wait(6)
 		main.open_region_map()
 		await _wait(8)
 		await rv._shot("s11_snow_map")

@@ -36,7 +36,7 @@ func _settle(seconds: float) -> void:
 func test_region_to_scene() -> void:
 	var want := {"town": "town", "test_empty": "town", "home": "build", "forest": "explore", "seashore": "explore",
 		"adv_map": "explore", "w1_s1": "explore", "w3_s3": "explore", "adv_test": "explore",
-		"w1_boss": "boss", "w2_boss": "boss", "adv_a3_boss": "boss"}
+		"w1_boss": "boss", "w2_boss": "boss", "adv_a3_boss": "boss", "train_ride": "town", "snow_town": "snow"}
 	for rid in want:
 		eq(Audio.scene_for_region(rid), want[rid], "지역 %s" % rid)
 
