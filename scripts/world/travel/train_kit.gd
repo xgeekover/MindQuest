@@ -144,7 +144,7 @@ static func build_track(length: float, theme: String = "meadow") -> Node3D:
 	var root := Node3D.new()
 	root.name = "Track"
 	var n := Node3D.new()
-	var bed := Color("#b9a98f") if theme != "snow" else Color("#d7dde6")
+	var bed: Color = {"snow": Color("#d7dde6"), "desert": Color("#e2c98f")}.get(theme, Color("#b9a98f"))
 	n.add_child(MeshKit.box(Vector3(length, 0.08, 2.6), bed, Vector3(0, 0.04, 0)))
 	for sz in [-0.72, 0.72]:
 		n.add_child(MeshKit.box(Vector3(length, 0.12, 0.12), Color("#8a8f99"), Vector3(0, 0.26, sz)))
@@ -162,23 +162,28 @@ static func build_track(length: float, theme: String = "meadow") -> Node3D:
 
 
 ## 역: 승강장(선로 +z 쪽)·지붕 있는 쉼터·의자·가로등·이름판. 선로 가운데가 원점, 승강장 길이 방향은 +x.
-## theme "snow"면 지붕과 승강장에 눈이 덮인다. 이름판 글은 따로(Label3D) 붙인다.
+## theme "snow"면 지붕과 승강장에 눈이 덮인다. "desert"(D1)면 모래색 승강장에 청록 천 지붕. 이름판 글은 따로(Label3D) 붙인다.
 static func build_station(theme: String = "meadow", length: float = 16.0) -> Node3D:
 	var snow := theme == "snow"
+	var desert := theme == "desert"
 	var n := Node3D.new()
-	var plat := Color("#e8dcc4") if not snow else Color("#eef3f8")
+	var plat := Color("#eef3f8") if snow else (Color("#f0d9a8") if desert else Color("#e8dcc4"))
 	var edge := Color("#f6c445")
 	var zc := PLATFORM_EDGE + PLATFORM_DEPTH * 0.5
 	n.add_child(MeshKit.box(Vector3(length, PLATFORM_Y, PLATFORM_DEPTH), plat, Vector3(0, PLATFORM_Y * 0.5, zc)))
 	n.add_child(MeshKit.box(Vector3(length, 0.04, 0.25), edge, Vector3(0, PLATFORM_Y + 0.02, PLATFORM_EDGE + 0.2)))
 	# 쉼터: 기둥 네 개 + 지붕
 	var post := Color("#8d6e63")
-	var roof := Color("#e0574f") if not snow else Color("#5c7fb8")
+	var roof := Color("#5c7fb8") if snow else (Color("#26a69a") if desert else Color("#e0574f"))
 	for px in [-3.0, 3.0]:
 		for pz in [zc - 0.6, zc + 1.3]:
 			n.add_child(MeshKit.box(Vector3(0.22, 2.7, 0.22), post, Vector3(px, PLATFORM_Y + 1.35, pz)))
 	n.add_child(MeshKit.box(Vector3(7.4, 0.22, 3.2), roof, Vector3(0, PLATFORM_Y + 2.8, zc + 0.35)))
 	n.add_child(MeshKit.box(Vector3(6.6, 0.22, 2.4), roof.darkened(0.08), Vector3(0, PLATFORM_Y + 3.0, zc + 0.35)))
+	if desert:
+		# 천 지붕 끝 줄무늬 술
+		for k in 8:
+			n.add_child(MeshKit.box(Vector3(0.5, 0.3, 0.06), Color("#fff3e0") if k % 2 == 0 else Color("#ef6c00"), Vector3(-3.3 + float(k) * 0.94, PLATFORM_Y + 2.56, zc - 1.26)))
 	if snow:
 		n.add_child(MeshKit.box(Vector3(7.5, 0.16, 3.3), Color("#ffffff"), Vector3(0, PLATFORM_Y + 3.2, zc + 0.35)))
 		for k in 7:

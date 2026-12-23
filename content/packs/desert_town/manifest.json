@@ -1,0 +1,29 @@
+{
+ "version": 1,
+ "review": "ai_reviewed",
+ "_doc": "사막 마을(D, docs/expansion/PLAN_D.md) 팩. 세 번째 마을 사람·배움터 4곳(주제 12, 문항 240)·도감·퀘스트·업적. 눈꽃 마을 배움터 네 곳을 모두 1단계로 밝히면 기차로 갈 수 있다(ADR-026 보탬). 사막 마을 배움터는 core가 아니라 마인드 타운 등급에 세지 않고, 사막 마을의 물길 등급에 센다(ADR-008). review: ai_reviewed = AI 작성·AI 독립 검토(실제 교사 검수 아님).",
+ "requires": [
+  "core",
+  "town_life",
+  "character",
+  "quest_world",
+  "snow_town"
+ ],
+ "files": {
+  "towns": [
+   "towns.json"
+  ],
+  "facilities": [
+   "facilities.json"
+  ],
+  "questions": [
+   "questions/desert_science.json",
+   "questions/desert_math.json",
+   "questions/desert_trade.json",
+   "questions/desert_story.json"
+  ],
+  "codex": [
+   "codex.json"
+  ]
+ }
+}

@@ -66,6 +66,8 @@ func _ready() -> void:
 		regions.register(TrainRideRegion.ID, func(): return TrainRideRegion.new(), false)
 		if not Content.town(SnowTownRegion.ID).is_empty():
 			regions.register(SnowTownRegion.ID, func(): return SnowTownRegion.new(), false)
+		if not Content.town(DesertTownRegion.ID).is_empty():
+			regions.register(DesertTownRegion.ID, func(): return DesertTownRegion.new(), false)
 	EventBus.region_changed.connect(_on_region_changed)
 	ui = CanvasLayer.new()
 	ui.layer = 5

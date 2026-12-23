@@ -20,7 +20,10 @@ static func find_person(p_town_id: String, p_person_id: String) -> Dictionary:
 
 func _ready() -> void:
 	_person = find_person(town_id, person_id).duplicate()
-	_person["winter_hat"] = String(_person.get("kind", "person")) == "person"   # 얼굴 그림도 털모자를 쓴 모습
+	var is_person := String(_person.get("kind", "person")) == "person"
+	var desert := String(Content.town(town_id).get("theme", "")) == "desert"
+	_person["winter_hat"] = is_person and not desert   # 얼굴 그림도 털모자를 쓴 모습
+	_person["sun_hat"] = is_person and desert          # D2 사막 마을: 햇볕 모자
 	title_text = "%s · %s" % [_person.get("name", ""), _person.get("role", "")]
 	accent = Color(String(_person.get("color", "#888888")))
 	panel_size = Vector2(1120, 300)

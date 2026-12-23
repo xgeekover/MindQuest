@@ -1,0 +1,86 @@
+[
+ {
+  "id": "cx_ds_s1_animals",
+  "topic": "ds_s1_animals",
+  "facility": "desert_science",
+  "title": "동물과 사는 곳",
+  "body": "동물은 저마다 살기 알맞은 곳에서 살아요. 낙타는 사막, 고래는 바다, 다람쥐는 숲에 살고 모든 동물은 물이 있어야 살 수 있어요."
+ },
+ {
+  "id": "cx_ds_s2_adapt",
+  "topic": "ds_s2_adapt",
+  "facility": "desert_science",
+  "title": "환경에 적응한 동물",
+  "body": "동물의 생김새와 생활 방식은 사는 곳에 알맞게 되어 있어요. 사막여우는 큰 귀로 열을 내보내고, 낙타는 넓적한 발로 모래 위를 걸어요."
+ },
+ {
+  "id": "cx_ds_s3_heat",
+  "topic": "ds_s3_heat",
+  "facility": "desert_science",
+  "title": "온도와 열의 이동",
+  "body": "열은 온도가 높은 곳에서 낮은 곳으로 이동해요. 고체에서는 전도로, 액체와 기체에서는 대류로 열이 옮겨 가요."
+ },
+ {
+  "id": "cx_ds_m1_length",
+  "topic": "ds_m1_length",
+  "facility": "desert_math",
+  "title": "길이 재기",
+  "body": "길이는 자로 재고 cm나 m로 나타내요. 1 m는 100 cm이고, 같은 단위끼리는 수를 비교하거나 더하고 빼요."
+ },
+ {
+  "id": "cx_ds_m2_volume",
+  "topic": "ds_m2_volume",
+  "facility": "desert_math",
+  "title": "들이와 무게",
+  "body": "들이는 L와 mL, 무게는 kg과 g으로 나타내요. 1 L는 1000 mL, 1 kg은 1000 g이에요."
+ },
+ {
+  "id": "cx_ds_m3_average",
+  "topic": "ds_m3_average",
+  "facility": "desert_math",
+  "title": "평균과 가능성",
+  "body": "평균은 자료의 값을 모두 더해 자료의 개수로 나눈 값이에요. 가능성은 불가능하다 0부터 확실하다 1까지의 수로 나타내요."
+ },
+ {
+  "id": "cx_ds_c1_water",
+  "topic": "ds_c1_water",
+  "facility": "desert_trade",
+  "title": "물의 소중함",
+  "body": "물은 마시고 씻고 식물을 기르는 데 꼭 필요해요. 컵에 받아 양치하고 다 쓴 수도꼭지는 잠가 물을 아껴요."
+ },
+ {
+  "id": "cx_ds_c2_env",
+  "topic": "ds_c2_env",
+  "facility": "desert_trade",
+  "title": "자연환경과 생활 모습",
+  "body": "사람들은 날씨와 땅에 맞추어 옷, 집, 하는 일을 정해요. 덥고 건조한 곳은 벽이 두꺼운 집, 눈이 많은 곳은 가파른 지붕이 어울려요."
+ },
+ {
+  "id": "cx_ds_c3_earth",
+  "topic": "ds_c3_earth",
+  "facility": "desert_trade",
+  "title": "사막화와 지구촌 환경",
+  "body": "사막화는 풀이 자라던 땅이 메말라 사막처럼 변하는 일이에요. 나무와 풀을 심고 여러 나라가 힘을 모으면 막을 수 있어요."
+ },
+ {
+  "id": "cx_ds_l1_modifier",
+  "topic": "ds_l1_modifier",
+  "facility": "desert_story",
+  "title": "꾸며 주는 말",
+  "body": "꾸며 주는 말은 다른 말 앞에서 모양, 색깔, 크기를 알려 줘요. '빨간 꽃'의 '빨간', '천천히 걸어요'의 '천천히'가 꾸며 주는 말이에요."
+ },
+ {
+  "id": "cx_ds_l2_feeling",
+  "topic": "ds_l2_feeling",
+  "facility": "desert_story",
+  "title": "인물의 마음 짐작하기",
+  "body": "인물의 말, 표정, 행동을 살피면 마음을 짐작할 수 있어요. 일이 바뀌면 마음도 차례로 바뀔 수 있어요."
+ },
+ {
+  "id": "cx_ds_l3_explain",
+  "topic": "ds_l3_explain",
+  "facility": "desert_story",
+  "title": "설명하는 글의 짜임",
+  "body": "설명하는 글은 처음-가운데-끝으로 나뉘어요. 나열, 시간 순서, 비교와 대조, 원인과 결과 같은 짜임으로 내용을 정리해요."
+ }
+]
