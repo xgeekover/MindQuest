@@ -68,6 +68,9 @@ func _ready() -> void:
 			regions.register(SnowTownRegion.ID, func(): return SnowTownRegion.new(), false)
 		if not Content.town(DesertTownRegion.ID).is_empty():
 			regions.register(DesertTownRegion.ID, func(): return DesertTownRegion.new(), false)
+		if not Content.town(CloudTownRegion.ID).is_empty():   # C1: 열기구로 가는 구름 마을
+			regions.register(BalloonRideRegion.ID, func(): return BalloonRideRegion.new(), false)
+			regions.register(CloudTownRegion.ID, func(): return CloudTownRegion.new(), false)
 	EventBus.region_changed.connect(_on_region_changed)
 	ui = CanvasLayer.new()
 	ui.layer = 5
@@ -423,7 +426,7 @@ func close_all_modals() -> void:
 ## 모험 스테이지(StageRegion)에서는 마을 HUD를 숨긴다. 스테이지는 자기 화면 버튼을 쓴다.
 func _hud_wanted() -> bool:
 	return not (regions.current is StageRegion or regions.current is AdventureMapRegion or regions.current is IslandRegion \
-		or regions.current is IslandBossRegion or regions.current is MakerRegion or regions.current is TrainRideRegion)
+		or regions.current is IslandBossRegion or regions.current is MakerRegion or regions.current is TrainRideRegion or regions.current is BalloonRideRegion)
 
 
 func _on_region_changed(_id: String) -> void:
@@ -564,6 +567,11 @@ func _on_open_town_play(town_id: String, kind: String) -> void:
 		open_modal(w)
 	elif kind == "jars":
 		open_modal(JarPanel.new())
+	elif kind.begins_with("decor:"):   # C3 구름 마을 꾸미기 자리
+		var d := CloudDecorPanel.new()
+		d.town_id = town_id
+		d.index = clampi(int(kind.trim_prefix("decor:")), 0, CloudDecorRules.SLOTS - 1)
+		open_modal(d)
 
 
 ## S5: 다른 마을에 내리면 방문을 세고, 처음 온 날에는 안내 곰이 마을 이야기를 들려준다.

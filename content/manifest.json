@@ -13,7 +13,8 @@
   "adventure",
   "build",
   "snow_town",
-  "desert_town"
+  "desert_town",
+  "cloud_town"
  ],
  "optional": [
   "knowledge_world"

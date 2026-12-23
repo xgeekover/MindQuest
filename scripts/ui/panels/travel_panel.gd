@@ -10,8 +10,8 @@ var from_town := "town"
 
 func _ready() -> void:
 	# D1: 마을이 셋 이상이면 카드가 나란히 들어가게 넓힌다
-	panel_size = Vector2(980, 470) if Content.towns().size() <= 2 else Vector2(1240, 500)
-	title_text = "기차역 · 어디로 갈까요?"
+	panel_size = Vector2(980, 470) if Content.towns().size() <= 2 else Vector2(1240, 520)
+	title_text = "열기구 정류장 · 어디로 갈까요?" if TownTravel.travel_of(from_town) == "balloon" else "기차역 · 어디로 갈까요?"
 	accent = Color("#5c7fb8")
 	super._ready()
 
@@ -22,7 +22,7 @@ func _build() -> void:
 	body.add_child(row)
 	for t in Content.towns():
 		row.add_child(_town_card(t))
-	var tip := UiTheme.label("기차를 타면 창밖 풍경을 보며 이동해요. 마을마다 배움터와 진행은 따로 저장돼요.", -2, "ink_soft")
+	var tip := UiTheme.label("기차나 열기구를 타면 바깥 풍경을 보며 이동해요. 마을마다 배움터와 진행은 따로 저장돼요.", -2, "ink_soft")
 	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(tip)
 
@@ -37,17 +37,17 @@ func _town_card(t: Dictionary) -> Control:
 	var band := ColorRect.new()
 	band.custom_minimum_size = Vector2(0, 54)
 	var th := String(t.get("theme", ""))
-	band.color = {"snow": Color("#cfe3f5"), "desert": Color("#f2d49b")}.get(th, Color("#b5dd8c"))
+	band.color = {"snow": Color("#cfe3f5"), "desert": Color("#f2d49b"), "cloud": Color("#e3dcf7")}.get(th, Color("#b5dd8c"))
 	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(band)
-	var mark := UiTheme.label({"snow": "눈꽃 무늬 마을", "desert": "모래 언덕 마을"}.get(th, "풀밭 마을"), -2, "ink", "bold")
+	var mark := UiTheme.label({"snow": "눈꽃 무늬 마을", "desert": "모래 언덕 마을", "cloud": "하늘 위 마을"}.get(th, "풀밭 마을"), -2, "ink", "bold")
 	mark.add_theme_color_override("font_color", Color("#1f2a44"))   # 띠는 늘 밝은 색이라 고대비에서도 진한 글자
 	mark.position = Vector2(12, 12)
 	band.add_child(mark)
 	v.add_child(UiTheme.title(String(t.get("name", tid)), 30))
 	var desc := UiTheme.label(String(t.get("desc", "")), -1, "ink")
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc.custom_minimum_size = Vector2(260, 0)
+	desc.custom_minimum_size = Vector2(_card_w(), 0)
 	v.add_child(desc)
 	v.add_child(UiTheme.spacer(0, 4, true))
 	var here := tid == from_town
@@ -65,13 +65,20 @@ func _town_card(t: Dictionary) -> Control:
 	var st := UiTheme.label(status, -1, key, "bold")
 	st.name = "Status"
 	st.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	st.custom_minimum_size = Vector2(260, 0)
+	st.custom_minimum_size = Vector2(_card_w(), 0)
 	v.add_child(st)
-	var b := UiTheme.button("기차 타기", _go.bind(tid), 0)
+	# C1: 열기구 마을을 오갈 때는 열기구를 탄다
+	var by_balloon := TownTravel.ride_region(from_town, tid) == TownTravel.BALLOON_REGION
+	var b := UiTheme.button("열기구 타기" if by_balloon else "기차 타기", _go.bind(tid), 0)
 	b.name = "Ride"
 	b.disabled = here or reason != ""
 	v.add_child(b)
 	return card
+
+
+## 카드 글 최소 너비(마을이 넷이면 좁게)
+func _card_w() -> float:
+	return 260.0 if Content.towns().size() <= 3 else 220.0
 
 
 ## 이 마을로 떠난다. 창을 닫은 뒤(창이 열려 있으면 이동을 받지 않는다) 기차 장면 또는 바로 도착 마을로.
@@ -83,4 +90,4 @@ func _go(to_town: String) -> void:
 	if Settings.reduce_motion:
 		EventBus.region_travel_requested.emit(TownTravel.region_of(to_town), TownTravel.ARRIVE_GATE)
 	else:
-		EventBus.region_travel_requested.emit(TownTravel.RIDE_REGION, TownTravel.route_gate(from, to_town))
+		EventBus.region_travel_requested.emit(TownTravel.ride_region(from, to_town), TownTravel.route_gate(from, to_town))

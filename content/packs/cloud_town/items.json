@@ -1,0 +1,90 @@
+[
+ {
+  "id": "cd_bench",
+  "kind": "cloud_decor",
+  "name": "구름 벤치",
+  "price": 15,
+  "params": {
+   "model": "bench"
+  },
+  "level": 1,
+  "desc": "구름 마을 꾸미기 자리에 놓는 소품"
+ },
+ {
+  "id": "cd_star_lamp",
+  "kind": "cloud_decor",
+  "name": "별 가로등",
+  "price": 20,
+  "params": {
+   "model": "star_lamp"
+  },
+  "level": 1,
+  "desc": "구름 마을 꾸미기 자리에 놓는 소품"
+ },
+ {
+  "id": "cd_balloons",
+  "kind": "cloud_decor",
+  "name": "풍선 다발",
+  "price": 20,
+  "params": {
+   "model": "balloons"
+  },
+  "level": 1,
+  "desc": "구름 마을 꾸미기 자리에 놓는 소품"
+ },
+ {
+  "id": "cd_cotton_tree",
+  "kind": "cloud_decor",
+  "name": "구름 솜 나무",
+  "price": 25,
+  "params": {
+   "model": "cotton_tree"
+  },
+  "level": 1,
+  "desc": "구름 마을 꾸미기 자리에 놓는 소품"
+ },
+ {
+  "id": "cd_pinwheel",
+  "kind": "cloud_decor",
+  "name": "무지개 바람개비",
+  "price": 25,
+  "params": {
+   "model": "pinwheel"
+  },
+  "level": 1,
+  "desc": "구름 마을 꾸미기 자리에 놓는 소품"
+ },
+ {
+  "id": "cd_mini_rainbow",
+  "kind": "cloud_decor",
+  "name": "작은 무지개 문",
+  "price": 30,
+  "params": {
+   "model": "mini_rainbow"
+  },
+  "level": 1,
+  "desc": "구름 마을 꾸미기 자리에 놓는 소품"
+ },
+ {
+  "id": "cd_moon_swing",
+  "kind": "cloud_decor",
+  "name": "달 그네",
+  "price": 35,
+  "params": {
+   "model": "moon_swing"
+  },
+  "level": 1,
+  "desc": "구름 마을 꾸미기 자리에 놓는 소품"
+ },
+ {
+  "id": "cd_candy_cart",
+  "kind": "cloud_decor",
+  "name": "솜사탕 수레",
+  "price": 40,
+  "params": {
+   "model": "candy_cart"
+  },
+  "level": 1,
+  "desc": "구름 마을 꾸미기 자리에 놓는 소품"
+ }
+]

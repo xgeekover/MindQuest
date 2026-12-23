@@ -19,6 +19,9 @@ var _closed_sign: Label3D
 ## 닫힘 팻말을 담는 노드. 팻말 자체는 가까이 보이기 그룹이 켜고 끄므로 이 노드로 숨긴다.
 var _closed: Node3D
 var _steam: CPUParticles3D
+## C1: 구름 마을이 열리면 선로 건너편에 매어 둔 열기구(눌러도 같은 "어디로 갈까요?" 창)
+var _balloon: Node3D
+const BALLOON_POS := Vector3(-11.5, 0, -4.2)
 
 
 func setup(p_town_id: String, p_theme: String) -> void:
@@ -56,6 +59,7 @@ func _ready() -> void:
 func refresh() -> void:
 	var on := TownTravel.any_trip_open(town_id)
 	if _train != null and on == _active:
+		_refresh_balloon()
 		return
 	_active = on
 	if _train:
@@ -77,6 +81,23 @@ func refresh() -> void:
 		_train.add_child(_steam)
 	if _closed:
 		_closed.visible = not on
+	_refresh_balloon()
+
+
+func _refresh_balloon() -> void:
+	var want := town_id != "cloud_town" and not Content.town("cloud_town").is_empty() and TownTravel.is_open("cloud_town")
+	if want and _balloon == null:
+		_balloon = BalloonKit.build([], 0.7)["root"]
+		_balloon.name = "ParkedBalloon"
+		_balloon.position = BALLOON_POS
+		add_child(_balloon)
+	elif not want and _balloon != null:
+		_balloon.queue_free()
+		_balloon = null
+
+
+func has_balloon() -> bool:
+	return _balloon != null
 
 
 func is_active() -> bool:

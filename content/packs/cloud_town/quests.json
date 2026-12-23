@@ -1,0 +1,176 @@
+[
+ {
+  "id": "q_daon_cloud1",
+  "kind": "resident",
+  "giver": "npc_daon",
+  "title": "하늘 위로 가는 풍선 편지",
+  "band": [
+   1,
+   2,
+   3
+  ],
+  "desc": "구름 마을에 보낼 풍선 편지가 있어요. 열기구를 타고 하늘 위로 올라가 볼까요?",
+  "requires": [
+   {
+    "type": "all",
+    "of": [
+     {
+      "type": "facility_stage",
+      "id": "desert_science",
+      "n": 1
+     },
+     {
+      "type": "facility_stage",
+      "id": "desert_math",
+      "n": 1
+     },
+     {
+      "type": "facility_stage",
+      "id": "desert_trade",
+      "n": 1
+     },
+     {
+      "type": "facility_stage",
+      "id": "desert_story",
+      "n": 1
+     }
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "id": "s1",
+    "text": "기차역 옆 열기구를 타고 구름 마을에 가 봐요.",
+    "cond": {
+     "type": "flag",
+     "name": "cloud_town_arrived"
+    }
+   },
+   {
+    "id": "s2",
+    "text": "구름 마을 배움터 한 곳에 색을 되찾아 줘요(1단계).",
+    "cond": {
+     "type": "any",
+     "of": [
+      {
+       "type": "facility_stage",
+       "id": "cloud_science",
+       "n": 1
+      },
+      {
+       "type": "facility_stage",
+       "id": "cloud_math",
+       "n": 1
+      },
+      {
+       "type": "facility_stage",
+       "id": "cloud_post",
+       "n": 1
+      },
+      {
+       "type": "facility_stage",
+       "id": "cloud_story",
+       "n": 1
+      }
+     ]
+    }
+   },
+   {
+    "id": "s3",
+    "text": "꾸미기 자리에 구름 소품을 하나 놓아요.",
+    "cond": {
+     "type": "flag",
+     "name": "cloud_town_decor"
+    }
+   },
+   {
+    "id": "s4",
+    "text": "다온에게 구름 마을 이야기를 들려줘요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_daon"
+    }
+   }
+  ],
+  "rewards": [
+   {
+    "type": "give_coins",
+    "amount": 60
+   },
+   {
+    "type": "give_exp",
+    "amount": 80
+   },
+   {
+    "type": "set_flag",
+    "name": "done_q_daon_cloud1"
+   }
+  ],
+  "intro": [
+   "사막 마을 하늘 위에 구름 마을이 있대! 열기구를 타면 갈 수 있어.",
+   "거기 사는 구름 양 몽실이가 무지개 색을 잃어버려 속상하대."
+  ],
+  "outro": [
+   "배움터에 색이 돌아왔구나! 몽실이가 폴짝폴짝 뛰었겠다.",
+   "구름 소품으로 마을도 꾸몄다니, 나도 보고 싶어!"
+  ]
+ },
+ {
+  "id": "q_daon_cloud2",
+  "kind": "resident",
+  "giver": "npc_daon",
+  "title": "무지개 축제 초대장",
+  "band": [
+   1,
+   2,
+   3
+  ],
+  "desc": "구름 마을 사람들이 무지개 축제를 열고 싶대요. 무지개 다리에 일곱 색을 모두 찾아 줘요.",
+  "requires": [
+   {
+    "type": "flag",
+    "name": "done_q_daon_cloud1"
+   }
+  ],
+  "steps": [
+   {
+    "id": "s1",
+    "text": "구름 마을 배움터 네 곳을 모두 밝혀 무지개 축제를 열어요.",
+    "cond": {
+     "type": "flag",
+     "name": "cloud_town_festival"
+    }
+   },
+   {
+    "id": "s2",
+    "text": "다온에게 축제 소식을 전해요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_daon"
+    }
+   }
+  ],
+  "rewards": [
+   {
+    "type": "give_coins",
+    "amount": 100
+   },
+   {
+    "type": "give_exp",
+    "amount": 120
+   },
+   {
+    "type": "set_flag",
+    "name": "done_q_daon_cloud2"
+   }
+  ],
+  "intro": [
+   "구름 마을에서 축제 초대장이 왔어! 무지개 다리가 일곱 색이 되면 열 수 있대.",
+   "재채기를 한 꼬마 천둥구름도 미안하다며 기다리고 있대."
+  ],
+  "outro": [
+   "무지개 축제라니, 정말 멋지다! 우르릉이도 친구가 됐다며?",
+   "몽실이가 고맙다고 솜사탕처럼 폭신한 편지를 보냈어."
+  ]
+ }
+]
