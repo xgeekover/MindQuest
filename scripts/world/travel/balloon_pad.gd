@@ -19,8 +19,11 @@ func setup(p_town_id: String) -> void:
 
 func _ready() -> void:
 	var n := Node3D.new()
-	n.add_child(MeshKit.cylinder(4.2, 0.24, Color("#d1c4e9"), Vector3(0, 0.12, 0), -1.0, 28))
-	n.add_child(MeshKit.cylinder(3.4, 0.06, Color("#ede7f6"), Vector3(0, 0.27, 0), -1.0, 28))
+	# 3.10.1 보완: 판 안쪽(#ede7f6)이 마을 빛에서 흰색으로 넘쳐 보여서 한 단계 진한 연보라로, 테두리와 안쪽 띠로 판 모양이 보이게
+	n.add_child(MeshKit.cylinder(4.2, 0.24, Color("#a996d6"), Vector3(0, 0.12, 0), -1.0, 28))
+	n.add_child(MeshKit.cylinder(3.4, 0.06, Color("#d3c6ee"), Vector3(0, 0.27, 0), -1.0, 28))
+	n.add_child(MeshKit.cylinder(2.3, 0.07, Color("#c4b4e8"), Vector3(0, 0.275, 0), -1.0, 28))
+	n.add_child(MeshKit.cylinder(2.1, 0.08, Color("#d3c6ee"), Vector3(0, 0.28, 0), -1.0, 28))
 	for k in 8:
 		var a := TAU * float(k) / 8.0
 		n.add_child(MeshKit.box(Vector3(0.12, 1.2, 0.12), Color("#ffffff"), Vector3(cos(a) * 3.9, 0.6, sin(a) * 3.9)))
