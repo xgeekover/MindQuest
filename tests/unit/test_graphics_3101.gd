@@ -123,3 +123,35 @@ func test_stage_outline() -> void:
 	SnowStage.apply_outline(root)
 	ok(a.material_overlay == mat and b.material_overlay == mat, "안쪽 모형까지 윤곽선")
 	root.free()
+
+
+## 3.10.1 보완: 구름 꾸미기 무대 바닥과 열기구 정류장 판이 빛을 받아 흰색으로 넘치지 않게 한 단계 진한 색
+func test_cloud_floors_not_blown_out() -> void:
+	var st := SnowStage.new(false, true, "cloud")
+	var floor_col := Color.WHITE
+	for ch in st.world.get_children():
+		if ch is MeshInstance3D and (ch as MeshInstance3D).material_override is StandardMaterial3D:
+			floor_col = ((ch as MeshInstance3D).material_override as StandardMaterial3D).albedo_color
+	ok(floor_col.get_luminance() < 0.7, "구름 무대 바닥이 진한 파스텔: %s" % floor_col.to_html(false))
+	st.free()
+	var pad := BalloonPad.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(pad)
+	var bright := 0
+	var baked := 0
+	for mi in pad.get_child(0).find_children("*", "MeshInstance3D", true, false):   # 첫째 자식 = 구운 판(열기구 빼고)
+		var m := (mi as MeshInstance3D).mesh
+		if m is ArrayMesh and (m as ArrayMesh).get_surface_count() > 0:
+			var arr := (m as ArrayMesh).surface_get_arrays(0)
+			var cols: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+			var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var ns: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+			for i in cols.size():
+				# 판 윗면만(위를 보는 면, 높이 0.4 아래): 기둥·풍선은 빼고 센다
+				if ns[i].y < 0.9 or vs[i].y > 0.4:
+					continue
+				baked += 1
+				if cols[i].get_luminance() > 0.85:
+					bright += 1
+	ok(baked > 0, "정류장 판 윗면 색을 읽음")
+	ok(float(bright) / float(maxi(baked, 1)) < 0.2, "정류장 판 윗면이 흰색에 가깝지 않음(%d/%d)" % [bright, baked])
+	pad.free()

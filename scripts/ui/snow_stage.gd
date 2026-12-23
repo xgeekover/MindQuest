@@ -200,7 +200,9 @@ func _build_clouds() -> void:
 	cyl.height = 0.1
 	cyl.radial_segments = 40
 	g.mesh = cyl
-	g.material_override = MeshKit.mat(Color("#cdc4e3"), 0.0, 0.95)
+	# 3.10.1 보완: 이 무대 빛(해·둘레빛·주변광)에서는 밝은 바닥색이 하얗게 넘쳐 보여서(#cdc4e3 → 흰색),
+	# 바닥과 구름 덩이는 한 단계 진한 색으로 칠해 화면에서 연보라·분홍·하늘 파스텔로 보이게 한다.
+	g.material_override = MeshKit.mat(Color("#a59cbd"), 0.0, 0.95)
 	g.position.y = -0.05
 	world.add_child(g)
 	var decor := Node3D.new()
@@ -209,7 +211,7 @@ func _build_clouds() -> void:
 	for k in 9:
 		var a := lerpf(-2.6, -0.5, float(k) / 8.0)
 		var r := rng.randf_range(5.2, 7.2)
-		var puff := MeshKit.sphere(rng.randf_range(0.8, 1.4), [Color("#f4f0fb"), Color("#fbe6f1"), Color("#e4eefb")][k % 3], Vector3(cos(a) * r, -0.1, sin(a) * r), 0.0, 14)
+		var puff := MeshKit.sphere(rng.randf_range(0.8, 1.4), [Color("#c9c0dd"), Color("#d8c3d3"), Color("#bfc9df")][k % 3], Vector3(cos(a) * r, -0.1, sin(a) * r), 0.0, 14)
 		puff.scale = Vector3(1.5, 0.7, 1.1)
 		decor.add_child(puff)
 	# 멀리 작은 무지개 조각

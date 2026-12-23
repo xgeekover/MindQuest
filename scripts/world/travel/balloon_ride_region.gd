@@ -231,7 +231,7 @@ func _build_clouds() -> void:
 	pm.size = Vector2(420, 420)
 	sea.mesh = pm
 	var sm2 := StandardMaterial3D.new()
-	sm2.albedo_color = Color("#f2eef9")
+	sm2.albedo_color = Color("#d6cfe9")   # 3.10.1 보완: 흰색으로 넘치지 않는 연보라 구름 바다
 	sm2.cull_mode = BaseMaterial3D.CULL_BACK
 	sm2.roughness = 1.0
 	sm2.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
@@ -245,7 +245,7 @@ func _build_clouds() -> void:
 		var r2 := rng.randf_range(6.0, 120.0)
 		var s2 := rng.randf_range(3.0, 7.0)
 		bumps.append(Transform3D(Basis.IDENTITY.scaled(Vector3(s2 * 1.5, s2 * 0.45, s2 * 1.2)), Vector3(DRIFT * 0.5 + cos(a2) * r2, CLOUD_Y + 3.2, sin(a2) * r2)))
-		bc.append(Color("#ffffff").lerp(Color("#ebe5f6"), rng.randf()))
+		bc.append(Color("#ece7f7").lerp(Color("#dcd3ee"), rng.randf()))
 	var bm := MeshKit.multimesh(sm, bumps, bc)
 	bm.name = "CloudSeaBumps"
 	add_child(bm)
@@ -256,17 +256,19 @@ func _build_clouds() -> void:
 	for k in 9:
 		var a := TAU * float(k) / 9.0
 		var dp := top_pad + Vector3(cos(a) * 4.2, -0.6, sin(a) * 4.2)
-		var c := MeshKit.sphere(2.4, [Color("#ffffff"), Color("#f1ebfb"), Color("#fbe9f3")][k % 3], dp, 0.0, 14)
+		var c := MeshKit.sphere(2.4, [Color("#e6def5"), Color("#d9cdef"), Color("#efdbe9")][k % 3], dp, 0.0, 14)
 		c.scale = Vector3(1.4, 0.55, 1.2)
 		puffs.add_child(c)
-	var mid := MeshKit.sphere(4.0, Color("#ece6f7"), top_pad + Vector3(0, -0.9, 0), 0.0, 16)
+	var mid := MeshKit.sphere(4.0, Color("#d6cbea"), top_pad + Vector3(0, -0.9, 0), 0.0, 16)
 	mid.scale = Vector3(1.6, 0.35, 1.6)
 	puffs.add_child(mid)
 	# 3.10.1: 구름 판은 둥근 공 그대로 굽는다(납작한 판을 쌓은 것처럼 보이지 않게)
 	var round_puffs := MeshKit.bake(puffs)
 	round_puffs.name = "DeckPuffs"
 	add_child(round_puffs)
-	deck.add_child(MeshKit.cylinder(2.6, 0.12, Color("#d1c4e9"), top_pad + Vector3(0, -0.02, 0), -1.0, 24))
+	# 3.10.1 보완: 흰 구름 판이 하늘빛에 하얗게 넘쳐 보여서 연보라·분홍으로 한 단계 진하게, 가운데 판은 테두리를 둔다
+	deck.add_child(MeshKit.cylinder(2.9, 0.1, Color("#a996d6"), top_pad + Vector3(0, -0.04, 0), -1.0, 24))
+	deck.add_child(MeshKit.cylinder(2.6, 0.12, Color("#c9bbe8"), top_pad + Vector3(0, -0.02, 0), -1.0, 24))
 	for k in 6:
 		var a2 := TAU * float(k) / 6.0
 		deck.add_child(MeshKit.box(Vector3(0.12, 1.6, 0.12), Color("#ffffff"), top_pad + Vector3(cos(a2) * 3.0, 0.8, sin(a2) * 3.0)))
