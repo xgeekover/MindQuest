@@ -61,6 +61,11 @@ func _ready() -> void:
 			else:
 				regions.register(sid, func(): return StageRegion.new(Adventure.region_data(sid), false), false)
 		regions.register(MakerRegion.ID, func(): return MakerRegion.new(), false)   # M1 모험 섬 공방(맨 뒤에 더함)
+	# S1: 마을 사이 기차(마을 목록이 두 곳 이상일 때). 기차 타기 장면과 눈꽃 마을은 들어갈 때 짓는다.
+	if TownTravel.enabled():
+		regions.register(TrainRideRegion.ID, func(): return TrainRideRegion.new(), false)
+		if not Content.town(SnowTownRegion.ID).is_empty():
+			regions.register(SnowTownRegion.ID, func(): return SnowTownRegion.new(), false)
 	EventBus.region_changed.connect(_on_region_changed)
 	ui = CanvasLayer.new()
 	ui.layer = 5
@@ -101,6 +106,7 @@ func _ready() -> void:
 	EventBus.request_screen.connect(_on_request_screen)
 	EventBus.region_travel_requested.connect(_on_travel)
 	EventBus.open_marker.connect(_on_open_marker)
+	EventBus.open_station.connect(_on_open_station)
 	EventBus.settings_changed.connect(_on_settings_changed)
 	EventBus.save_recovered.connect(func(s): EventBus.toast.emit("슬롯 %d 저장 파일에 문제가 있어 백업에서 되살렸어요." % s, "info"))
 	EventBus.leveled_up.connect(func(l): EventBus.toast.emit("레벨 업! 레벨 %d 달성!" % l, "level"))
@@ -411,7 +417,7 @@ func close_all_modals() -> void:
 ## 모험 스테이지(StageRegion)에서는 마을 HUD를 숨긴다. 스테이지는 자기 화면 버튼을 쓴다.
 func _hud_wanted() -> bool:
 	return not (regions.current is StageRegion or regions.current is AdventureMapRegion or regions.current is IslandRegion \
-		or regions.current is IslandBossRegion or regions.current is MakerRegion)
+		or regions.current is IslandBossRegion or regions.current is MakerRegion or regions.current is TrainRideRegion)
 
 
 func _on_region_changed(_id: String) -> void:
@@ -521,6 +527,15 @@ func _on_travel(region_id: String, gate: String) -> void:
 	if not in_town or top_modal():
 		return
 	regions.switch_to(region_id, gate)
+
+
+## S1: 기차역 "어디로 갈까요?" 창.
+func _on_open_station(town_id: String) -> void:
+	if not in_town or top_modal():
+		return
+	var p := TravelPanel.new()
+	p.from_town = town_id
+	open_modal(p)
 
 
 func _on_open_marker(region_id: String, marker_id: String) -> void:

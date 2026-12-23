@@ -90,6 +90,8 @@ signal region_unlocked(region_id: String)
 signal marker_found(region_id: String, marker_id: String)
 ## 표식 카드를 열어 달라(지역의 표식을 눌렀을 때).
 signal open_marker(region_id: String, marker_id: String)
+## S1: 기차역에서 "어디로 갈까요?" 창을 연다(지금 마을 id).
+signal open_station(town_id: String)
 ## 모험 모드(A2): 흐림이가 반짝이가 됨, 스테이지 끝(별 수)
 signal adventure_enemy_cleared(stage_id: String, enemy_id: String)
 signal adventure_stage_cleared(stage_id: String, stars: int)

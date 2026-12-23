@@ -16,7 +16,8 @@ C = os.environ.get("MQ_CONTENT_DIR") or os.path.join(ROOT, "content")
 BASELINE = os.environ.get("MQ_BASELINE") or os.path.join(ROOT, "tools", "question_ids_baseline.json")
 KINDS = ["facilities", "questions", "codex", "items", "achievements", "missions", "npcs", "minigames",
          "bonds", "requests", "upgrades", "town_props", "quests", "projects", "pets", "regions", "sources",
-         "adv_worlds", "adv_stages", "adv_enemies", "build_blocks", "build_shop", "adv_islands"]
+         "adv_worlds", "adv_stages", "adv_enemies", "build_blocks", "build_shop", "adv_islands", "towns"]
+TOWN_THEMES = ("meadow", "snow")
 SCRIPT_DIRS = ("res://scripts/ui/minigames/", "res://scripts/ui/activities/")
 # CP-03: 무작위 보상(확률형) 금지. CP-05: 연속 접속·스트릭 보상 금지. 콘텐츠 키 이름으로 막는다.
 PROB_KEYS = re.compile(r"(chance|probab|odds|drop_rate|droprate|random_reward|gacha|loot|lottery|weight_table)", re.I)
@@ -1673,6 +1674,39 @@ def check_audio():
     return len(music), total
 
 
+def check_towns(data):
+    """마을 목록(S, ADR-026)을 검사한다. 반환: (마을 수, 기차로 갈 수 있는 마을 수)"""
+    towns = data.get("towns", [])
+    if not towns:
+        return (0, 0)
+    seen_order = set()
+    has_home = False
+    for t in towns:
+        tid = t["id"]
+        check_text(tid + ".name", t.get("name"), 12)
+        check_text(tid + ".desc", t.get("desc"), 60)
+        if t.get("theme") not in TOWN_THEMES:
+            err("마을 %s: 모르는 theme %s" % (tid, t.get("theme")))
+        if not isinstance(t.get("region"), str) or not t["region"]:
+            err("마을 %s: region 필요" % tid)
+        o = t.get("order")
+        if not isinstance(o, int) or o in seen_order:
+            err("마을 %s: order는 겹치지 않는 정수" % tid)
+        seen_order.add(o)
+        u = t.get("unlock", {})
+        if u.get("type") == "open":
+            if t.get("region") == "town":
+                has_home = True
+        elif u.get("type") == "core_stage":
+            if not (isinstance(u.get("n"), int) and 1 <= u["n"] <= 3):
+                err("마을 %s: core_stage n은 1~3" % tid)
+        else:
+            err("마을 %s: 해금 조건 type은 open·core_stage" % tid)
+    if not has_home:
+        err("마을 목록: 처음 마을(region town, unlock open)이 없음")
+    return (len(towns), len([t for t in towns if t.get("region") != "town"]))
+
+
 def main():
     build = "--build" in sys.argv
     if build:
@@ -1777,6 +1811,7 @@ def main():
     audio_counts = check_audio()
     build_counts = check_build(data, "--update-baseline" in sys.argv)
     island_counts = check_islands(data)
+    town_list_counts = check_towns(data)
     check_baseline(data["questions"], "--update-baseline" in sys.argv)
     print("팩 %d · 시설 %d(core %d) · 주제 %d(생성기 %d) · 문항 %d · 도감 %d · 아이템 %d · 미니게임/활동 %d" % (
         len(json.load(open(os.path.join(C, "manifest.json"), encoding="utf-8"))["load_order"]), len(facs), len(core), len(topics), len([t for t in topics if t in GEN_TOPICS]), total, len(codex), len(items), len(mgs)))
@@ -1790,6 +1825,7 @@ def main():
     print("배경음악: 장면 %d곡 · 합계 %.1fMB" % (audio_counts[0], audio_counts[1] / 1048576))
     print("블록 땅: 블록 종류 %d · 처음 가방 %d개 · 블록 가게 %d" % (build_counts + (len(data.get("build_shop", [])),)))
     print("3D 탐험 섬: 섬 %d · 구역 %d · 탐험 블록 %d · 보스 모양 블록 %d" % island_counts)
+    print("마을 목록: 마을 %d · 기차로 가는 마을 %d" % town_list_counts)
     for w in warnings:
         print("경고:", w)
     for e in errors:
