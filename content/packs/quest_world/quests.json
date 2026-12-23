@@ -1377,7 +1377,7 @@
   "steps": [
    {
     "id": "s1",
-    "text": "지식 도서관에 편지를 전해요.",
+    "text": "국어 도서관에 편지를 전해요.",
     "cond": {
      "type": "visit",
      "region": "town",

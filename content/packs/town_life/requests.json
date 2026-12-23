@@ -75,7 +75,7 @@
   "id": "req_daon_spelling",
   "npc": "npc_daon",
   "kind": "study",
-  "text": "다온이 편지 글을 같이 살펴봐 달래요. 지식 도서관에서 '{topic}' 학습을 정답 3개 이상으로 마쳐 주세요.",
+  "text": "다온이 편지 글을 같이 살펴봐 달래요. 국어 도서관에서 '{topic}' 학습을 정답 3개 이상으로 마쳐 주세요.",
   "min_td": 1,
   "cond_by_band": {
    "1": {

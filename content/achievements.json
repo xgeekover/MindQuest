@@ -192,8 +192,8 @@
  },
  {
   "id": "restore_library",
-  "name": "지식 도서관 완전 복구",
-  "desc": "지식 도서관을 3단계까지 복구했어요.",
+  "name": "국어 도서관 완전 복구",
+  "desc": "국어 도서관을 3단계까지 복구했어요.",
   "kind": "facility_stage",
   "goal": 3,
   "coins": 80,
