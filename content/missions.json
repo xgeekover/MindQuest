@@ -52,8 +52,8 @@
   },
   {
    "id": "main_library",
-   "title": "지식 도서관 문 열기",
-   "desc": "지식 도서관을 1단계로 복구해요.",
+   "title": "국어 도서관 문 열기",
+   "desc": "국어 도서관을 1단계로 복구해요.",
    "check": {
     "type": "facility_stage",
     "facility": "library",

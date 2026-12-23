@@ -184,3 +184,11 @@ func test_roll_grid_pages_and_keys() -> void:
 	g._gui_input(ev)
 	ok(g.grid_on[0][16], "Space로 음 놓기")
 	g.queue_free()
+
+
+func test_library_is_named_korean() -> void:
+	# 3.6.0(Joon 선택): 국어 주제가 모인 건물 이름을 과목이 드러나게 "국어 도서관"으로
+	eq(String(Content.facility("library")["name"]), "국어 도서관")
+	for m in Content.main_missions():
+		ok(not JSON.stringify(m).contains("지식 도서관"), "미션 %s" % m.get("id"))
+	ok(not JSON.stringify(Content.npc("npc_library")).contains("지식 도서관"), "사서 소개")

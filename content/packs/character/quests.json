@@ -21,7 +21,7 @@
   "steps": [
    {
     "id": "s1",
-    "text": "지식 도서관에 들러 길을 익혀요.",
+    "text": "국어 도서관에 들러 길을 익혀요.",
     "cond": {
      "type": "visit",
      "region": "town",

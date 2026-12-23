@@ -12,7 +12,7 @@ func _ready() -> void:
 
 func _build() -> void:
 	var pid := Character.current_pet()
-	var tip := "위쪽이 수학 아카데미, 아래쪽이 지식 도서관이에요. 빨간 점이 지금 내 자리예요."
+	var tip := "위쪽이 수학 아카데미, 아래쪽이 국어 도서관이에요. 빨간 점이 지금 내 자리예요."
 	if pid != "":
 		tip += " '펫과 와 본 곳'은 %s 함께 가 본 곳이에요." % Josa.wa(String(Content.item(pid).get("name", "펫")))
 	var t := UiTheme.label(tip, -2, "ink_soft")

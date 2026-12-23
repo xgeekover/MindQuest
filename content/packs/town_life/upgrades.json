@@ -129,7 +129,7 @@
   "id": "up_library_4",
   "facility": "library",
   "stage": 4,
-  "name": "지식 도서관 별관 '이야기 방'",
+  "name": "국어 도서관 별관 '이야기 방'",
   "desc": "배움터를 완전히 복구한 뒤, 마을 발전도가 4단계가 되면 생겨요.",
   "cond": {
    "type": "all",
@@ -150,7 +150,7 @@
   "id": "up_library_5",
   "facility": "library",
   "stage": 5,
-  "name": "지식 도서관 '종탑'",
+  "name": "국어 도서관 '종탑'",
   "desc": "별관이 생긴 뒤, 마을 발전도가 7단계가 되면 생겨요.",
   "cond": {
    "type": "all",

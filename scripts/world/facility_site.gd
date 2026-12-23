@@ -170,7 +170,7 @@ func _body_science(body: Node3D, base: Color, wall: Color, trim: Color, glass: C
 	_orn_top = 7.9
 
 
-## 지식 도서관: 가파른 박공지붕 + 높은 아치 창 + 굴뚝
+## 국어 도서관: 가파른 박공지붕 + 높은 아치 창 + 굴뚝
 func _body_library(body: Node3D, base: Color, wall: Color, trim: Color, glass: Color, glow: float) -> void:
 	body.add_child(MeshKit.box(Vector3(7.6, 3.8, 5.6), wall, Vector3(0, 2.3, -0.2)))
 	body.add_child(MeshKit.box(Vector3(7.8, 0.25, 5.8), trim, Vector3(0, 4.25, -0.2)))

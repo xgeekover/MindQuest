@@ -126,7 +126,7 @@
  {
   "id": "npc_library",
   "name": "글벗 사서",
-  "role": "지식 도서관 사서",
+  "role": "국어 도서관 사서",
   "kind": "person",
   "color": "#F2A93B",
   "pos": [
