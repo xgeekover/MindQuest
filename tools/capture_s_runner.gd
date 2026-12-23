@@ -179,8 +179,14 @@ func run() -> void:
 		var ip = main.top_modal()
 		ip.strike(0)
 		ip.strike(4)
-		await _wait(2)
-		await rv._shot("s24_icicle_panel", 4)
+		# 찍는 동안 화면 갱신이 느려 빛이 금방 사그라들므로, 친 직후 모습에서 잠깐 멈춰 찍는다
+		await _wait(3)
+		ip.rig.lit[0] = 1.0
+		ip.rig.lit[4] = 1.0
+		ip.rig._process(0.0)
+		ip.rig.set_process(false)
+		await rv._shot("s24_icicle_panel", 1)
+		ip.rig.set_process(true)
 		main.close_all_modals()
 		await _wait(6)
 		pr.player.global_position = pr.to_global(SnowTownRegion.ICICLE_POS + Vector3(1.5, 0, 4.0))

@@ -9,60 +9,10 @@ var design: Dictionary = {}
 var _msg := ""
 
 
-## 미리 보기(옆모습 2D). 크기와 소품 색만 그린다.
-class Preview extends Control:
-	var design: Dictionary = {}
-
-	func _draw() -> void:
-		var d := SnowmanRules.sanitize(design)
-		var sizes: Array = d["sizes"]
-		var unit := size.y / 6.2
-		var base := Vector2(size.x * 0.5, size.y - 18.0)
-		draw_rect(Rect2(0, size.y - 18.0, size.x, 18.0), Color("#e3f2fd"))
-		var y := base.y
-		var tilt := 0.0 if SnowmanRules.stands(sizes) else 18.0
-		var centers: Array = []
-		var radii: Array = []
-		for i in 3:
-			var r: float = SnowmanRules.RADIUS[int(sizes[i])] * unit * 1.6
-			var cy := y - r * 0.92
-			var cx := base.x + tilt * float(i) * float(i)
-			draw_circle(Vector2(cx, cy), r, Color("#fbfdff"))
-			draw_arc(Vector2(cx, cy), r, 0, TAU, 40, Color("#90a4ae"), 2.0)
-			centers.append(Vector2(cx, cy))
-			radii.append(r)
-			y = cy - r * 0.88
-		var head: Vector2 = centers[2]
-		var hr: float = radii[2]
-		for ex in [-0.32, 0.32]:
-			draw_circle(head + Vector2(ex * hr, -hr * 0.2), hr * 0.1, Color("#2b2b3a"))
-		draw_colored_polygon(PackedVector2Array([head + Vector2(-hr * 0.08, 0), head + Vector2(hr * 0.65, hr * 0.08), head + Vector2(-hr * 0.08, hr * 0.16)]), Color("#ff8a3d"))
-		var btn := SnowmanKit.item_part(String(d["buttons"]))
-		var mid: Vector2 = centers[1]
-		var mr: float = radii[1]
-		for k in 3:
-			draw_circle(mid + Vector2(0, -mr * 0.45 + mr * 0.42 * float(k)), mr * 0.08, btn.get("color", Color("#2b2b3a")))
-		var scarf := SnowmanKit.item_part(String(d["scarf"]))
-		if not scarf.is_empty():
-			var ny := (head.y + hr * 0.85 + mid.y - mr * 0.85) * 0.5
-			draw_rect(Rect2(head.x - hr * 0.95, ny - hr * 0.16, hr * 1.9, hr * 0.32), scarf["color"])
-			draw_rect(Rect2(head.x + hr * 0.3, ny, hr * 0.3, hr * 0.8), scarf["color"])
-		var hat := SnowmanKit.item_part(String(d["hat"]))
-		if not hat.is_empty():
-			var top := head.y - hr * 0.8
-			match String(hat["model"]):
-				"hat_bucket":
-					draw_rect(Rect2(head.x - hr * 0.55, top - hr * 0.7, hr * 1.1, hr * 0.8), hat["color"])
-				"hat_flower":
-					for k in 5:
-						draw_circle(Vector2(head.x - hr * 0.6 + hr * 0.3 * float(k), top + hr * 0.05), hr * 0.16, hat["color"] if k % 2 == 0 else Color("#f48fb1"))
-				_:
-					draw_circle(Vector2(head.x, top - hr * 0.05), hr * 0.62, hat["color"])
-					draw_rect(Rect2(head.x - hr * 0.8, top + hr * 0.1, hr * 1.6, hr * 0.26), Color(hat["color"]).lightened(0.35))
-					draw_circle(Vector2(head.x, top - hr * 0.7), hr * 0.2, Color.WHITE)
-
-
-var _preview: Preview
+## 3.8.1: 미리 보기는 3D 무대(SnowStage)에 실제 눈사람 모형(SnowmanKit, 광장에 서는 것과 같은 모양)을 세운다.
+## 끌면 돌아가고, 서지 못하는 크기면 비스듬히 기울어 흔들린다. 창을 다시 그려도 무대는 그대로 두고 모형만 바꾼다.
+var stage: SnowStage
+var _t := 0.0
 
 
 func _ready() -> void:
@@ -79,12 +29,18 @@ func _build() -> void:
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(row)
 	var left := UiTheme.vbox(10)
-	left.custom_minimum_size = Vector2(380, 0)
+	left.custom_minimum_size = Vector2(400, 0)
 	row.add_child(left)
-	_preview = Preview.new()
-	_preview.design = design
-	_preview.custom_minimum_size = Vector2(380, 440)
-	left.add_child(_preview)
+	if stage == null:
+		stage = SnowStage.new()
+		stage.name = "Stage"
+		stage.custom_minimum_size = Vector2(400, 440)
+		stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		stage.spin_mode = "sway"
+		stage.set_yaw(-0.3)
+	left.add_child(stage)
+	refresh_model()
+	left.add_child(UiTheme.label("끌어서 돌려 볼 수 있어요.", -6, "ink_soft"))
 	var why := SnowmanRules.why_not(design["sizes"])
 	var st := UiTheme.label(why if why != "" else "튼튼하게 섰어요!", -2, "warn" if why != "" else "success", "bold")
 	st.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -136,6 +92,44 @@ func _build() -> void:
 	go.disabled = not SnowmanRules.stands(design["sizes"])
 	act.add_child(go)
 	act.add_child(UiTheme.ghost_button("닫기", close, 2))
+
+
+## 창을 다시 그릴 때 3D 무대는 지우지 않고 떼어 두었다가 다시 붙인다(돌린 각도·내리는 눈 유지).
+func rebuild() -> void:
+	if stage and stage.get_parent():
+		stage.get_parent().remove_child(stage)
+	super.rebuild()
+
+
+func _exit_tree() -> void:
+	if stage and not stage.is_inside_tree() and is_instance_valid(stage):
+		stage.queue_free()
+
+
+## 지금 디자인으로 3D 눈사람을 다시 세운다. 서지 못하면 기울어진다.
+func refresh_model() -> void:
+	if stage == null:
+		return
+	var holder := Node3D.new()
+	holder.name = "Holder"
+	var m := SnowmanKit.build(design)
+	holder.add_child(m)
+	stage.set_model(holder)
+	# 눈사람 키에 맞춰 카메라를 당기거나 물린다(모자 몫 0.5 더함)
+	var h := SnowmanKit.height_of(SnowmanRules.sanitize(design)["sizes"]) + 0.5
+	stage.set_view(Vector3(0, h * 0.48, 0), h * 2.1 + 1.2, h * 0.18, 34.0)
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	var h := stage.model() if stage else null
+	if h == null:
+		return
+	if SnowmanRules.stands(design["sizes"]):
+		h.rotation.z = 0.0
+	else:
+		var w := 0.0 if Settings.reduce_motion else sin(_t * 5.0) * 0.05
+		h.rotation.z = -0.22 + w
 
 
 func _tip() -> String:

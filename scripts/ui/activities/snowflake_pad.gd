@@ -67,6 +67,10 @@ class SymCanvas extends PaintPad.Canvas:
 var canvas: SymCanvas
 var _done_btn: Button
 var _count_lbl: Label
+## 3.8.1: 그리는 대로 얼음 결정이 자라는 3D 무대(오른쪽). 저장 형식은 그대로 보통 그림이다.
+var stage: SnowStage
+var _sig := ""
+var _since := 0.0
 
 
 func _build() -> void:
@@ -118,9 +122,50 @@ func _build() -> void:
 	canvas.color = Color(COLORS[0])
 	canvas.width = 10.0 if band == 1 else 6.0
 	canvas.stroke_added.connect(_refresh)
+	canvas.size_flags_stretch_ratio = 1.0
 	row.add_child(canvas)
+	var right := UiTheme.vbox(6)
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	right.size_flags_stretch_ratio = 1.15
+	row.add_child(right)
+	stage = SnowStage.new(true)
+	stage.name = "Stage"
+	stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	stage.custom_minimum_size = Vector2(300, 300)
+	stage.spin_mode = "sway"
+	stage.set_view(Vector3(0, 1.75, 0), 5.2, 0.35, 40.0)
+	stage.pivot.position = Vector3(0, 1.75, 0)
+	right.add_child(stage)
+	right.add_child(UiTheme.label("그리는 대로 얼음 결정이 자라요. 끌어서 돌려 보세요.", -6, "ink_soft"))
 	_refresh()
+	rebuild_crystal()
 	say("한 곳에 그리면 여섯 곳에 똑같이 생겨요.")
+
+
+## 획이 바뀌었으면 3D 결정을 다시 만든다(그리는 동안은 0.12초마다).
+func _process(delta: float) -> void:
+	_since += delta
+	if canvas == null or stage == null or _since < 0.12:
+		return
+	if _signature() != _sig:
+		rebuild_crystal()
+
+
+func _signature() -> String:
+	var n := 0
+	for st in canvas.strokes:
+		n += (st["points"] as PackedVector2Array).size()
+	return "%d|%d|%s" % [canvas.strokes.size(), n, str(canvas.size)]
+
+
+func rebuild_crystal() -> void:
+	_since = 0.0
+	_sig = _signature()
+	var c := canvas.center()
+	var r := minf(canvas.coord_size().x, canvas.coord_size().y) * 0.46
+	stage.set_model(SnowflakeMesh.build(canvas.expanded(), c, r))
 
 
 func _tip() -> String:
@@ -163,6 +208,9 @@ func _refresh() -> void:
 func _complete() -> void:
 	if canvas.strokes.size() < MIN_STROKES:
 		return
+	if stage:
+		rebuild_crystal()
+		stage.burst(Vector3(0, 1.75, 0.2), Color("#e8f7ff"), 40)
 	show_feedback(true, "반짝이는 눈 결정이 완성됐어요!")
 	finish_creation()
 
