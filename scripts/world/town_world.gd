@@ -48,6 +48,10 @@ var _maker_closed: Node3D
 ## 마을 목록(Content.towns)이 두 곳 이상일 때만 짓는다.
 const STATION_POS := Vector3(-33.81, 0, 9.06)
 var station: StationGate
+## O1(docs/expansion/PLAN_O.md §3): 잠수함 항구. 과학 연구소 바깥, 바닷가 길 동쪽(마을 가장자리 쪽에 물웅덩이).
+## 잠수함으로 가는 마을(towns.json port "town")이 있을 때만 짓는다.
+const HARBOR_POS := Vector3(27.4, 0, 18.4)
+var harbor: SubmarineDock
 ## A5: 보스와 친구가 되면 모험 문 옆에 작은 친구 모형이 선다(세계마다 하나, docs/adventure/01 §7.4 "마을 장식")
 var _adv_friends: Node3D
 var _adv_friend_key := "-"
@@ -83,6 +87,8 @@ func _ready() -> void:
 		_roads.append(MAKER_GATE_POS)
 	if TownTravel.enabled():
 		_roads.append(STATION_POS - STATION_POS.normalized() * 5.2)
+	if harbor_enabled():
+		_roads.append(HARBOR_POS - HARBOR_POS.normalized() * 2.6)
 	_build_ground()
 	for i in PLOT_COUNT:
 		var a := TAU * (float(i) + 0.5) / float(PLOT_COUNT) + deg_to_rad(8)
@@ -101,6 +107,7 @@ func _ready() -> void:
 	_build_home_gate()
 	_build_region_gates()
 	_build_station()
+	_build_harbor()
 	gallery_board = GalleryBoard.new()
 	gallery_board.setup(GALLERY_POS)
 	add_child(gallery_board)
@@ -236,6 +243,8 @@ func _on_stage_changed(facility_id: String, stage: int) -> void:
 	_refresh_lamp()
 	if station:
 		station.refresh()
+	if harbor:
+		harbor.refresh()
 
 
 func _refresh_plots() -> void:
@@ -683,7 +692,32 @@ func _near_region_gate(p: Vector3, dist: float) -> bool:
 		return true
 	if near_station(p, dist - 2.0):   # S1 기차역(선로·승강장 네모 자리)
 		return true
+	if harbor_enabled() and HARBOR_POS.distance_to(p) < dist + 3.5:   # O1 잠수함 항구(물웅덩이·등대)
+		return true
 	return false
+
+
+## O1: 잠수함 항구를 짓는지(마인드 타운에서 잠수함으로 가는 마을이 있을 때).
+static func harbor_enabled() -> bool:
+	if not TownTravel.enabled():
+		return false
+	for t in Content.towns():
+		if String(t.get("port", "")) == "town":
+			return true
+	return false
+
+
+## O1: 잠수함 항구(SubmarineDock). +z(잔교 쪽)가 광장을 본다.
+func _build_harbor() -> void:
+	if not harbor_enabled():
+		return
+	harbor = SubmarineDock.new()
+	harbor.setup("town", "meadow")
+	harbor.near_group = NEAR_LABEL
+	harbor.position = HARBOR_POS
+	var to_center := -Vector3(HARBOR_POS.x, 0, HARBOR_POS.z).normalized()
+	harbor.rotation.y = atan2(to_center.x, to_center.z)
+	add_child(harbor)
 
 
 ## S1: 기차역 네모 자리(선로 30m·승강장) 안인지. 역이 없으면 늘 false.
@@ -877,6 +911,8 @@ func refresh_region_gates() -> void:
 		_maker_closed.visible = not Maker.is_open()
 	if station:
 		station.refresh()
+	if harbor:
+		harbor.refresh()
 	_refresh_adv_friends()
 	# 입구 앞에 서 있는 동안 길이 열리면 아래 안내 글이 "(닫힘)"으로 남지 않게 다시 보낸다.
 	if player:

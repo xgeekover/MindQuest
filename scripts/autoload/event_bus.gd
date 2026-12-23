@@ -92,6 +92,8 @@ signal marker_found(region_id: String, marker_id: String)
 signal open_marker(region_id: String, marker_id: String)
 ## S1: 기차역에서 "어디로 갈까요?" 창을 연다(지금 마을 id).
 signal open_station(town_id: String)
+## O1: 마인드 타운 잠수함 항구를 눌렀다(같은 "어디로 갈까요?" 창, 제목만 "잠수함 항구").
+signal open_harbor(town_id: String)
 ## S4: 다른 마을 놀이 창 열기(kind: "snowman" 눈사람 꾸미기, "icicle" 고드름 실로폰)
 signal open_town_play(town_id: String, kind: String)
 ## S4: 다른 마을 광장에 눈사람을 새로 세웠다

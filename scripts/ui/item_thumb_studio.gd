@@ -154,6 +154,8 @@ func _model(it: Dictionary) -> Node3D:
 				return SnowResident.camel_model()
 			if String(npc.get("kind", "person")) == "sheep":   # C2 구름 마을 몽실이
 				return SnowResident.sheep_model()
+			if String(npc.get("kind", "person")) == "turtle":   # O2 바닷속 마을 느릿이
+				return SnowResident.turtle_model()
 			var av_n := AvatarBuilder.build(BlockAvatarBuilder.npc_avatar(absi(hash(String(npc["id"]))), "#" + col.to_html(false)))
 			if bool(npc.get("winter_hat", false)):   # S2 눈꽃 마을 사람은 털모자(SnowResident와 같은 모습)
 				av_n.add_child(SnowResident.winter_hat(col))
@@ -161,6 +163,8 @@ func _model(it: Dictionary) -> Node3D:
 				av_n.add_child(SnowResident.sun_hat(col))
 			elif bool(npc.get("cloud_cap", false)):   # C2 구름 마을 사람은 구름 모자
 				av_n.add_child(SnowResident.cloud_cap(col))
+			elif bool(npc.get("sea_cap", false)):   # O2 바닷속 마을 사람은 수영모
+				av_n.add_child(SnowResident.sea_cap(col))
 			return av_n
 		"hat", "accessory", "shoes", "pattern":
 			var av := _base_avatar()
@@ -178,6 +182,8 @@ func _model(it: Dictionary) -> Node3D:
 			return MeshKit.decor_model(String(p.get("model", "")))
 		"cloud_decor":   # 3.10.1 구름 마을 꾸미기 소품(꾸미기 창 단추 그림, 기본 분홍)
 			return CloudDecorKit.build(String(p.get("model", "")), CloudDecorRules.color_of(0))
+		"sea_decor":   # 3.11.0 바닷속 마을 꾸미기 소품(기본 산호색)
+			return CloudDecorKit.build(String(p.get("model", "")), CloudDecorRules.color_of(0, CloudDecorRules.SEA_TOWN))
 		"furniture", "floor":
 			return HomeKit.model(it)
 	return null
@@ -222,10 +228,12 @@ func _render(it: Dictionary) -> Texture2D:
 		box = AABB(Vector3(-0.55, 1.0, -0.55), Vector3(1.1, 1.3, 1.1))   # 곰 머리와 털모자
 	elif kind == "_npc" and String(it["npc"].get("kind", "person")) == "sheep":
 		box = AABB(Vector3(-0.55, 0.85, 0.0), Vector3(1.1, 0.9, 1.0))   # C2 양 얼굴
+	elif kind == "_npc" and String(it["npc"].get("kind", "person")) == "turtle":
+		box = AABB(Vector3(-0.6, 0.2, 0.2), Vector3(1.2, 0.9, 1.0))   # O2 거북 얼굴
 	elif kind == "_npc" and String(it["npc"].get("kind", "person")) == "camel":
 		box = AABB(Vector3(-0.6, 1.55, 0.2), Vector3(1.2, 1.25, 1.4))   # D2 낙타 머리와 목
 	elif kind == "_npc" and String(it["npc"].get("kind", "person")) != "robot":
-		var hat := bool(it["npc"].get("winter_hat", false)) or bool(it["npc"].get("sun_hat", false)) or bool(it["npc"].get("cloud_cap", false))
+		var hat := bool(it["npc"].get("winter_hat", false)) or bool(it["npc"].get("sun_hat", false)) or bool(it["npc"].get("cloud_cap", false)) or bool(it["npc"].get("sea_cap", false))
 		box = AABB(Vector3(-0.5, 0.85, -0.5), Vector3(1.0, 1.25 if hat else 1.05, 1.0))   # 머리와 어깨
 	elif kind == "_look" and String(it.get("frame", "")) == "head":
 		box = AABB(Vector3(-0.46, 1.0, -0.46), Vector3(0.92, 0.92, 0.92))

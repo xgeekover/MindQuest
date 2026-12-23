@@ -4,6 +4,7 @@ extends ModalPanel
 ## 왼쪽은 3D 무대(SnowStage "cloud")에 마을에 설 모양 그대로(CloudDecorKit) 보여 주고, 끌면 돌려 볼 수 있다.
 ## 소품은 이 창에서 코인으로 한 번 사면 여러 자리에 놓을 수 있다(Progression.buy_item, 확률형 없음, ADR-005).
 ## "돌리기"는 한 번에 90°(직각)씩. 저장: towns.cloud_town.decor, 처음 놓으면 퀘스트 깃발 cloud_town_decor.
+## O3: 바닷속 마을(town_id "sea_town")도 이 창을 쓴다. 소품·색·무대(SnowStage "sea")·글만 마을에 맞춰 바뀐다.
 
 var town_id := "cloud_town"
 var index := 0
@@ -14,17 +15,21 @@ var _msg := ""
 
 func _ready() -> void:
 	var saved: Dictionary = Game.state.towns.decor(town_id).get(str(index), {}) if Game.has_profile() else {}
-	if not saved.is_empty() and CloudDecorCatalog.is_decor_id(String(saved["item"])):
+	if not saved.is_empty() and CloudDecorCatalog.is_decor_id(String(saved["item"]), town_id):
 		choice = saved.duplicate()
 	else:
-		for it in CloudDecorCatalog.items():
+		for it in CloudDecorCatalog.items(town_id):
 			if Game.has_profile() and Game.has_item(String(it["id"])):
 				choice["item"] = String(it["id"])
 				break
-	title_text = "구름 마을 꾸미기 · %d번 자리" % (index + 1)
-	accent = Color("#9575CD")
+	title_text = "%s 꾸미기 · %d번 자리" % [String(Content.town(town_id).get("name", "구름 마을")), index + 1]
+	accent = Color("#26A69A") if is_sea() else Color("#9575CD")
 	panel_size = Vector2(1180, 660)
 	super._ready()
+
+
+func is_sea() -> bool:
+	return town_id == CloudDecorRules.SEA_TOWN
 
 
 func occupied() -> bool:
@@ -39,7 +44,7 @@ func _build() -> void:
 	left.custom_minimum_size = Vector2(420, 0)
 	row.add_child(left)
 	if stage == null:
-		stage = SnowStage.new(false, true, "cloud")
+		stage = SnowStage.new(false, true, "sea" if is_sea() else "cloud")
 		stage.name = "Stage"
 		stage.custom_minimum_size = Vector2(420, 400)
 		stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -67,7 +72,7 @@ func _build() -> void:
 	right.add_child(items)
 	# 3.10.1: 소품 단추마다 그림(마을에 서는 3D 모형을 찍은 것)을 붙여 무엇을 사는지 보이게 한다
 	_thumb_buttons.clear()
-	for it in CloudDecorCatalog.items():
+	for it in CloudDecorCatalog.items(town_id):
 		var iid := String(it["id"])
 		var nm := String(it.get("name", iid))
 		var b: Button
@@ -85,13 +90,13 @@ func _build() -> void:
 	cols.name = "Colors"
 	cols.add_child(UiTheme.label("색 ", -2, "ink", "bold"))
 	# 3.10.1: 색 단추는 늘 제 색으로 칠하고, 고른 색에 ✓
-	for i in CloudDecorRules.COLORS.size():
-		var nm2 := String(CloudDecorRules.COLOR_NAMES[i])
+	for i in CloudDecorRules.colors(town_id).size():
+		var nm2 := String(CloudDecorRules.color_names(town_id)[i])
 		var picked := int(choice["color"]) == i
-		var b2 := UiTheme.color_button(("✓ " if picked else "") + nm2, CloudDecorRules.color_of(i), _color.bind(i), -6)
+		var b2 := UiTheme.color_button(("✓ " if picked else "") + nm2, CloudDecorRules.color_of(i, town_id), _color.bind(i), -6)
 		b2.name = "Color_%d" % i
 		if Settings.high_contrast:
-			b2.icon = swatch(CloudDecorRules.color_of(i))   # 고대비 단추는 한 가지 모양이라 색 견본을 붙인다
+			b2.icon = swatch(CloudDecorRules.color_of(i, town_id))   # 고대비 단추는 한 가지 모양이라 색 견본을 붙인다
 		cols.add_child(b2)
 	right.add_child(cols)
 	var turn := UiTheme.hbox(10)
@@ -133,8 +138,8 @@ func refresh_model() -> void:
 	var holder := Node3D.new()
 	holder.name = "Holder"
 	var iid := String(choice["item"])
-	if iid != "" and CloudDecorCatalog.is_decor_id(iid):
-		var m := CloudDecorKit.build(CloudDecorCatalog.model_of(iid), CloudDecorRules.color_of(int(choice["color"])))
+	if iid != "" and CloudDecorCatalog.is_decor_id(iid, town_id):
+		var m := CloudDecorKit.build(CloudDecorCatalog.model_of(iid), CloudDecorRules.color_of(int(choice["color"]), town_id))
 		m.rotation.y = PI / 2.0 * float(int(choice["rot"]))
 		holder.add_child(m)
 	stage.set_model(holder)
@@ -170,6 +175,11 @@ static func _local_xf(root: Node3D, n: Node3D) -> Transform3D:
 
 
 func _tip() -> String:
+	if is_sea():
+		match Game.band() if Game.has_profile() else 1:
+			1: return "마음에 드는 바닷속 소품을 골라 마을을 꾸며요. 색과 방향도 바꿀 수 있어요."
+			2: return "돌리기를 한 번 누르면 직각(90°)만큼 돌아가요. 두 번 누르면 몇 도일까요?"
+		return "90°씩 네 번 돌리면 360°, 한 바퀴예요. 소품이 진주 산호를 보게 방향을 맞춰 보세요."
 	match Game.band() if Game.has_profile() else 1:
 		1: return "마음에 드는 구름 소품을 골라 마을을 꾸며요. 색과 방향도 바꿀 수 있어요."
 		2: return "돌리기를 한 번 누르면 직각(90°)만큼 돌아가요. 몇 번 누르면 한 바퀴일까요?"
@@ -213,7 +223,7 @@ func _place() -> void:
 	var was_empty := not occupied()
 	Game.state.towns.set_decor_slot(town_id, index, choice)
 	if was_empty:
-		Game.add_stat("cloud_decor")
+		Game.add_stat(town_id.trim_suffix("_town") + "_decor")   # cloud_decor·sea_decor
 	Game.mark_dirty()
 	TownTravel.mark(town_id, "decor")
 	Game.save_now()

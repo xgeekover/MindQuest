@@ -4,6 +4,7 @@ extends Node3D
 ## 털모자 곰 "포근이"(kind bear)는 블록 곰 모형, 나머지는 블록 사람에 겨울 털모자를 씌운다(새로 만든 모양, 07_ORIGINALITY_GUIDE).
 ## D2: 사막 마을에서도 쓴다. 낙타 "도담이"(kind camel)는 블록 낙타 모형, 사람은 챙 넓은 햇볕 모자를 쓴다.
 ## C2: 구름 마을에서도 쓴다. 구름 양 "몽실이"(kind sheep)는 블록 양 모형, 사람은 별 달린 구름 모자를 쓴다.
+## O2: 바닷속 마을에서도 쓴다. 바다거북 "느릿이"(kind turtle)는 블록 거북 모형, 사람은 물안경 얹은 수영모를 쓴다.
 
 var town_id := ""
 var person: Dictionary = {}
@@ -30,14 +31,16 @@ func _ready() -> void:
 		_model = camel_model()
 	elif kind == "sheep":
 		_model = sheep_model()
+	elif kind == "turtle":
+		_model = turtle_model()
 	else:
 		var seed_i := absi(hash(String(person.get("id", ""))))
 		_model = AvatarBuilder.build(BlockAvatarBuilder.npc_avatar(seed_i, "#" + color.to_html(false)))
 		var th := String(Content.town(town_id).get("theme", ""))
-		_model.add_child(sun_hat(color) if th == "desert" else cloud_cap(color) if th == "cloud" else winter_hat(color))
+		_model.add_child(sun_hat(color) if th == "desert" else cloud_cap(color) if th == "cloud" else sea_cap(color) if th == "sea" else winter_hat(color))
 	add_child(_model)
 	var tag := MeshKit.name_tag(String(person.get("name", "")), 40, Color.WHITE, Color("#2b2b3a"))
-	tag.position = Vector3(0, 2.9 if kind == "camel" else 2.05 if kind == "sheep" else 2.25, 0)
+	tag.position = Vector3(0, 2.9 if kind == "camel" else 2.05 if kind == "sheep" else 1.75 if kind == "turtle" else 2.25, 0)
 	add_child(tag)
 
 
@@ -113,6 +116,46 @@ static func sheep_model() -> Node3D:
 	# 목에 무지개 줄무늬 목도리
 	for k in 4:
 		n.add_child(MeshKit.box(Vector3(0.56, 0.06, 0.1), Color(["#ef5350", "#ffee58", "#66bb6a", "#42a5f5"][k]), Vector3(0, 1.05 - 0.06 * float(k), 0.5)))
+	return BlockKit.bake_blocks(n)
+
+
+## O2 블록 바다거북: 둥근 등딱지(육각 무늬 블록)·앞뒤 지느러미발·머리·웃는 얼굴(새로 만든 모양).
+static func turtle_model() -> Node3D:
+	var n := Node3D.new()
+	var skin := Color("#8bc49a")
+	var shell := Color("#2e8b6e")
+	var s := MeshKit.sphere(0.62, shell, Vector3(0, 0.55, 0), 0.0, 16)
+	s.scale = Vector3(1.0, 0.62, 1.2)
+	n.add_child(s)
+	n.add_child(MeshKit.cylinder(0.64, 0.1, Color("#d9c88f"), Vector3(0, 0.32, 0), -1.0, 18))
+	for p in [Vector3(0, 0.92, 0), Vector3(0.3, 0.84, 0.28), Vector3(-0.3, 0.84, 0.28), Vector3(0.3, 0.84, -0.3), Vector3(-0.3, 0.84, -0.3)]:
+		n.add_child(MeshKit.box(Vector3(0.28, 0.06, 0.28), shell.lightened(0.2), p))
+	n.add_child(MeshKit.sphere(0.27, skin, Vector3(0, 0.62, 0.85), 0.0, 12))
+	for sx in [-0.11, 0.11]:
+		n.add_child(MeshKit.box(Vector3(0.07, 0.08, 0.04), Color("#ffffff"), Vector3(sx, 0.7, 1.09)))
+		n.add_child(MeshKit.box(Vector3(0.04, 0.05, 0.03), Color("#1b1b24"), Vector3(sx, 0.7, 1.11)))
+	n.add_child(MeshKit.box(Vector3(0.14, 0.03, 0.03), Color("#5d4037"), Vector3(0, 0.57, 1.11)))
+	for side in [-1.0, 1.0]:
+		var ff := MeshKit.box(Vector3(0.55, 0.08, 0.26), skin, Vector3(side * 0.66, 0.36, 0.42))
+		ff.rotation.y = side * -0.5
+		n.add_child(ff)
+		var bf := MeshKit.box(Vector3(0.3, 0.08, 0.2), skin, Vector3(side * 0.48, 0.34, -0.62))
+		bf.rotation.y = side * 0.5
+		n.add_child(bf)
+	# 목에 진주 목걸이
+	for k in 5:
+		n.add_child(MeshKit.sphere(0.05, Color("#fff8f0"), Vector3(-0.16 + 0.08 * float(k), 0.46, 0.7), 0.2, 6))
+	return BlockKit.bake_blocks(n)
+
+
+## O2 바닷속 마을 사람의 수영모: 그 사람 색 수영모 + 이마 위에 올린 물안경
+static func sea_cap(color: Color) -> Node3D:
+	var n := Node3D.new()
+	n.add_child(MeshKit.box(Vector3(0.62, 0.2, 0.62), color, Vector3(0, 1.79, 0)))
+	n.add_child(MeshKit.box(Vector3(0.5, 0.08, 0.5), color.lightened(0.2), Vector3(0, 1.92, 0)))
+	n.add_child(MeshKit.box(Vector3(0.66, 0.05, 0.05), Color("#37474f"), Vector3(0, 1.72, 0.31)))
+	for sx in [-0.14, 0.14]:
+		n.add_child(MeshKit.box(Vector3(0.18, 0.13, 0.06), Color("#80deea"), Vector3(sx, 1.73, 0.33), 0.2))
 	return BlockKit.bake_blocks(n)
 
 

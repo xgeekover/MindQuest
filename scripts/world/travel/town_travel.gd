@@ -8,8 +8,12 @@ extends RefCounted
 const RIDE_REGION := "train_ride"
 ## C1: 열기구로 가는 마을(towns.json travel "balloon")을 오갈 때의 장면 지역
 const BALLOON_REGION := "balloon_ride"
+## O1: 잠수함으로 가는 마을(towns.json travel "submarine")을 오갈 때의 장면 지역
+const SUB_REGION := "submarine_ride"
 ## 기차에서 내리면 도착 마을의 이 문 자리에 선다.
 const ARRIVE_GATE := "station"
+## O1: 잠수함을 타고 항구 마을(port)로 돌아오면 이 문 자리(항구 앞)에 선다.
+const HARBOR_GATE := "harbor"
 
 
 static func enabled() -> bool:
@@ -25,13 +29,41 @@ static func region_of(town_id: String) -> String:
 	return String(Content.town(town_id).get("region", ""))
 
 
-## C1: 그 마을로 가는 탈것("train" 또는 "balloon").
+## C1: 그 마을로 가는 탈것("train"·"balloon"·"submarine").
 static func travel_of(town_id: String) -> String:
 	return String(Content.town(town_id).get("travel", "train"))
 
 
-## C1: 두 마을 사이 장면 지역. 어느 한쪽이 열기구 마을이면 열기구, 아니면 기차.
+## O1: 잠수함 마을이 떠나고 닿는 마을(towns.json "port"). 잠수함 마을이 아니면 "".
+static func port_of(town_id: String) -> String:
+	if travel_of(town_id) != "submarine":
+		return ""
+	return String(Content.town(town_id).get("port", "town"))
+
+
+## O1: 이 두 마을 사이를 오갈 수 있는 길인지(여는 조건과 따로). ""이면 갈 수 있다.
+## 잠수함 마을은 항구 마을(port)과만 오간다: 다른 마을에서는 항구 마을로 먼저 가야 한다.
+static func route_reason(from_town: String, to_town: String) -> String:
+	var to_port := port_of(to_town)
+	if to_port != "" and from_town != to_port:
+		return "%s 항구에서 잠수함을 타요." % String(Content.town(to_port).get("name", "마인드 타운"))
+	var from_port := port_of(from_town)
+	if from_port != "" and to_town != from_port:
+		return "잠수함은 %s 항구에만 닿아요." % String(Content.town(from_port).get("name", "마인드 타운"))
+	return ""
+
+
+## O1: 도착 마을에서 설 문 자리. 잠수함을 타고 항구 마을에 닿으면 항구 앞, 그 밖은 역(정류장) 앞.
+static func arrive_gate(from_town: String, to_town: String) -> String:
+	if port_of(from_town) != "" and port_of(from_town) == to_town:
+		return HARBOR_GATE
+	return ARRIVE_GATE
+
+
+## C1: 두 마을 사이 장면 지역. 어느 한쪽이 잠수함 마을이면 잠수함(O1), 열기구 마을이면 열기구, 아니면 기차.
 static func ride_region(from_town: String, to_town: String) -> String:
+	if travel_of(from_town) == "submarine" or travel_of(to_town) == "submarine":
+		return SUB_REGION
 	if travel_of(from_town) == "balloon" or travel_of(to_town) == "balloon":
 		return BALLOON_REGION
 	return RIDE_REGION
@@ -95,11 +127,11 @@ static func is_open(town_id: String) -> bool:
 	return lock_reason(town_id) == ""
 
 
-## 지금 마을에서 갈 수 있는 다른 마을이 하나라도 있는지(역의 기차가 색을 띤다).
+## 지금 마을에서 갈 수 있는 다른 마을이 하나라도 있는지(역의 기차가 색을 띤다). 잠수함 길 규칙(O1)도 본다.
 static func any_trip_open(from_town: String) -> bool:
 	for t in Content.towns():
 		var tid := String(t["id"])
-		if tid != from_town and is_open(tid):
+		if tid != from_town and is_open(tid) and route_reason(from_town, tid) == "":
 			return true
 	return false
 

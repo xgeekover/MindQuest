@@ -76,7 +76,10 @@ func test_01_starts_in_town() -> void:
 		want.append(DesertTownRegion.ID)   # D1 사막 마을
 		want.append(BalloonRideRegion.ID)   # C1 열기구 타기 장면과 구름 마을
 		want.append(CloudTownRegion.ID)
-	eq(host.region_ids(), want, "보이는 지역 목록: 마을·내 집(E5)·초록 숲·바닷가(E7)·모험(A4)·섬(W4)·보스 마당(W5)·공방(M1)·기차·눈꽃 마을(S1)·사막 마을(D1)·열기구·구름 마을(C1)")
+		if not Content.town(SeaTownRegion.ID).is_empty():
+			want.append(SubmarineRideRegion.ID)   # O1 잠수함 타기 장면과 바닷속 마을
+			want.append(SeaTownRegion.ID)
+	eq(host.region_ids(), want, "보이는 지역 목록: 마을·내 집(E5)·초록 숲·바닷가(E7)·모험(A4)·섬(W4)·보스 마당(W5)·공방(M1)·기차·눈꽃 마을(S1)·사막 마을(D1)·열기구·구름 마을(C1)·잠수함·바닷속 마을(O1)")
 	ok(host.region_ids(true).has("test_empty"), "디버그 빌드에는 시험용 지역 등록")
 	ok(not host.switch_to("town"), "같은 지역으로는 전환 안 함")
 	ok(not host.switch_to("nowhere"), "모르는 지역은 거부")

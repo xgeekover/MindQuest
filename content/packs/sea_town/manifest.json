@@ -1,0 +1,40 @@
+{
+ "version": 1,
+ "review": "ai_reviewed",
+ "_doc": "바닷속 마을(O, docs/expansion/PLAN_O.md) 팩. 다섯 번째 마을(마인드 타운 항구에서 잠수함으로 간다)·사람 6명·배움터 4곳(주제 12, 문항 240)·도감·꾸미기 소품. 배움터는 core가 아니라 마인드 타운 등급에 세지 않는다(ADR-008). review: ai_reviewed = AI 작성·AI 독립 검토(실제 교사 검수 아님).",
+ "requires": [
+  "core",
+  "town_life",
+  "character",
+  "quest_world",
+  "snow_town",
+  "desert_town",
+  "cloud_town"
+ ],
+ "files": {
+  "towns": [
+   "towns.json"
+  ],
+  "facilities": [
+   "facilities.json"
+  ],
+  "questions": [
+   "questions/sea_science.json",
+   "questions/sea_math.json",
+   "questions/sea_port.json",
+   "questions/sea_story.json"
+  ],
+  "codex": [
+   "codex.json"
+  ],
+  "items": [
+   "items.json"
+  ],
+  "quests": [
+   "quests.json"
+  ],
+  "achievements": [
+   "achievements.json"
+  ]
+ }
+}

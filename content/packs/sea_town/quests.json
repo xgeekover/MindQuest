@@ -1,0 +1,176 @@
+[
+ {
+  "id": "q_daon_sea1",
+  "kind": "resident",
+  "giver": "npc_daon",
+  "title": "바다 밑으로 보내는 병 편지",
+  "band": [
+   1,
+   2,
+   3
+  ],
+  "desc": "바닷속 마을에 보낼 병 편지가 있어요. 마인드 타운 항구에서 잠수함을 타고 내려가 볼까요?",
+  "requires": [
+   {
+    "type": "all",
+    "of": [
+     {
+      "type": "facility_stage",
+      "id": "cloud_science",
+      "n": 1
+     },
+     {
+      "type": "facility_stage",
+      "id": "cloud_math",
+      "n": 1
+     },
+     {
+      "type": "facility_stage",
+      "id": "cloud_post",
+      "n": 1
+     },
+     {
+      "type": "facility_stage",
+      "id": "cloud_story",
+      "n": 1
+     }
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "id": "s1",
+    "text": "마인드 타운 항구에서 잠수함을 타고 바닷속 마을에 가 봐요.",
+    "cond": {
+     "type": "flag",
+     "name": "sea_town_arrived"
+    }
+   },
+   {
+    "id": "s2",
+    "text": "바닷속 마을 배움터 한 곳의 불빛을 켜 줘요(1단계).",
+    "cond": {
+     "type": "any",
+     "of": [
+      {
+       "type": "facility_stage",
+       "id": "sea_science",
+       "n": 1
+      },
+      {
+       "type": "facility_stage",
+       "id": "sea_math",
+       "n": 1
+      },
+      {
+       "type": "facility_stage",
+       "id": "sea_port",
+       "n": 1
+      },
+      {
+       "type": "facility_stage",
+       "id": "sea_story",
+       "n": 1
+      }
+     ]
+    }
+   },
+   {
+    "id": "s3",
+    "text": "꾸미기 자리에 바닷속 소품을 하나 놓아요.",
+    "cond": {
+     "type": "flag",
+     "name": "sea_town_decor"
+    }
+   },
+   {
+    "id": "s4",
+    "text": "다온에게 바닷속 마을 이야기를 들려줘요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_daon"
+    }
+   }
+  ],
+  "rewards": [
+   {
+    "type": "give_coins",
+    "amount": 60
+   },
+   {
+    "type": "give_exp",
+    "amount": 80
+   },
+   {
+    "type": "set_flag",
+    "name": "done_q_daon_sea1"
+   }
+  ],
+  "intro": [
+   "마인드 타운 항구에 노란 잠수함이 들어왔대! 바다 밑 마을까지 내려간대.",
+   "거기 사는 바다거북 느릿이가 산호 불빛이 꺼져서 걱정이래."
+  ],
+  "outro": [
+   "배움터에 불빛이 켜졌구나! 느릿이가 정말 기뻐했겠다.",
+   "바닷속 소품으로 마을도 꾸몄다니, 나도 보고 싶어!"
+  ]
+ },
+ {
+  "id": "q_daon_sea2",
+  "kind": "resident",
+  "giver": "npc_daon",
+  "title": "진주 축제 초대장",
+  "band": [
+   1,
+   2,
+   3
+  ],
+  "desc": "바닷속 마을 사람들이 진주 축제를 열고 싶대요. 꺼진 산호 불빛을 모두 다시 켜 줘요.",
+  "requires": [
+   {
+    "type": "flag",
+    "name": "done_q_daon_sea1"
+   }
+  ],
+  "steps": [
+   {
+    "id": "s1",
+    "text": "바닷속 마을 배움터 네 곳을 모두 밝혀 진주 축제를 열어요.",
+    "cond": {
+     "type": "flag",
+     "name": "sea_town_festival"
+    }
+   },
+   {
+    "id": "s2",
+    "text": "다온에게 축제 소식을 전해요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_daon"
+    }
+   }
+  ],
+  "rewards": [
+   {
+    "type": "give_coins",
+    "amount": 100
+   },
+   {
+    "type": "give_exp",
+    "amount": 120
+   },
+   {
+    "type": "set_flag",
+    "name": "done_q_daon_sea2"
+   }
+  ],
+  "intro": [
+   "바닷속 마을에서 축제 초대장이 왔어! 진주 산호가 다시 빛나면 열 수 있대.",
+   "먹물을 뿜은 꼬마 문어도 미안하다며 기다리고 있대."
+  ],
+  "outro": [
+   "진주 축제라니, 정말 멋지다! 꾸물이도 친구가 됐다며?",
+   "느릿이가 고맙다고 반짝이는 조개껍데기를 보냈어."
+  ]
+ }
+]

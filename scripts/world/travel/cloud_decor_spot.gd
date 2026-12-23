@@ -14,7 +14,8 @@ var _mark: Node3D
 var _t := 0.0
 
 
-func setup(i: int, pos: Vector3) -> void:
+func setup(i: int, pos: Vector3, p_town := "cloud_town") -> void:
+	town_id = p_town
 	index = i
 	name = "Decor_%d" % i
 	position = pos
@@ -24,12 +25,22 @@ func setup(i: int, pos: Vector3) -> void:
 
 func _ready() -> void:
 	var n := Node3D.new()
-	n.add_child(MeshKit.cylinder(1.25, 0.14, Color("#e1d7f5"), Vector3(0, 0.07, 0), -1.0, 20))
-	for k in 6:
-		var a := TAU * float(k) / 6.0
-		var s := MeshKit.sphere(0.32, Color("#ffffff"), Vector3(cos(a) * 1.2, 0.12, sin(a) * 1.2), 0.0, 10)
-		s.scale = Vector3(1.3, 0.6, 1.0)
-		n.add_child(s)
+	if town_id == CloudDecorRules.SEA_TOWN:
+		# O3 바닷속 받침: 모래색 판 + 둘레 작은 조약돌·조개
+		n.add_child(MeshKit.cylinder(1.25, 0.14, Color("#c9b48a"), Vector3(0, 0.07, 0), -1.0, 20))
+		for k in 7:
+			var a2 := TAU * float(k) / 7.0
+			var pc: Color = [Color("#8fa3ad"), Color("#f3c9b5"), Color("#b0bec5")][k % 3]
+			var pb := MeshKit.sphere(0.22, pc, Vector3(cos(a2) * 1.18, 0.12, sin(a2) * 1.18), 0.0, 8)
+			pb.scale = Vector3(1.3, 0.55, 1.0)
+			n.add_child(pb)
+	else:
+		n.add_child(MeshKit.cylinder(1.25, 0.14, Color("#e1d7f5"), Vector3(0, 0.07, 0), -1.0, 20))
+		for k in 6:
+			var a := TAU * float(k) / 6.0
+			var s := MeshKit.sphere(0.32, Color("#ffffff"), Vector3(cos(a) * 1.2, 0.12, sin(a) * 1.2), 0.0, 10)
+			s.scale = Vector3(1.3, 0.6, 1.0)
+			n.add_child(s)
 	add_child(BlockKit.bake_blocks(n))
 	refresh()
 	if not EventBus.town_play_changed.is_connected(_on_changed):
@@ -45,7 +56,7 @@ func slot() -> Dictionary:
 	if not Game.has_profile():
 		return {}
 	var s: Dictionary = Game.state.towns.decor(town_id).get(str(index), {})
-	return s if not s.is_empty() and CloudDecorCatalog.is_decor_id(String(s["item"])) else {}   # 없어진 소품은 빈 자리로
+	return s if not s.is_empty() and CloudDecorCatalog.is_decor_id(String(s["item"]), town_id) else {}   # 없어진 소품은 빈 자리로
 
 
 func refresh() -> void:
@@ -73,7 +84,7 @@ func refresh() -> void:
 		_mark.add_child(tag)
 		add_child(_mark)
 		return
-	_model = CloudDecorKit.build(CloudDecorCatalog.model_of(String(s["item"])), CloudDecorRules.color_of(int(s["color"])))
+	_model = CloudDecorKit.build(CloudDecorCatalog.model_of(String(s["item"])), CloudDecorRules.color_of(int(s["color"]), town_id))
 	_model.name = "Model"
 	_model.rotation.y = PI / 2.0 * float(int(s["rot"]))
 	_model.position.y = 0.14
@@ -96,7 +107,7 @@ func _process(delta: float) -> void:
 		return
 	if _mark:
 		_mark.rotation.y += delta * 1.2
-	elif _model and model_name() == "balloons":
+	elif _model and model_name() in ["balloons", "bubble_pillar"]:
 		_model.position.y = 0.14 + sin(_t * 1.3 + float(index)) * 0.08
 
 
