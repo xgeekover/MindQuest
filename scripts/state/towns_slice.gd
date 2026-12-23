@@ -64,13 +64,13 @@ func set_waterway(town_id: String, n: int) -> void:
 
 ## C3 구름 마을 꾸미기: 자리마다 놓은 소품({"0": {…}}, 없으면 {}).
 func decor(town_id: String) -> Dictionary:
-	return CloudDecorRules.sanitize(_town(town_id).get("decor"))
+	return CloudDecorRules.sanitize(_town(town_id).get("decor"), town_id)
 
 
 ## 한 자리에 소품을 놓는다(빈 값이면 치운다). 놓은 뒤 다듬은 값을 돌려준다.
 func set_decor_slot(town_id: String, index: int, slot: Dictionary) -> Dictionary:
 	var cur := decor(town_id)
-	var s := CloudDecorRules.sanitize_slot(slot)
+	var s := CloudDecorRules.sanitize_slot(slot, town_id)
 	if index < 0 or index >= CloudDecorRules.SLOTS:
 		return {}
 	if s.is_empty():

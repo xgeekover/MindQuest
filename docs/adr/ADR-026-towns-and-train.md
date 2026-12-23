@@ -58,3 +58,12 @@
 - 마을 꾸미기 저장 `towns.<마을>.decor`(자리 번호 → 소품·방향·색). 형식 번호 그대로.
 - 되돌리기: load_order에서 `cloud_town`을 빼면 예전과 같다(열기구·정류장도 사라짐).
 
+## 덧붙임 (O1, 2026-12-24) — 다섯 번째 마을과 잠수함
+
+- **가는 길 하나 더함**: `travel: "submarine"`과 `port`(잠수함이 떠나고 닿는 마을 id). 한쪽이 잠수함 마을이면 `TownTravel.ride_region`이 잠수함 장면 `submarine_ride`를 고른다.
+- **길 제한**: 잠수함 마을은 `port` 마을과만 오간다(`TownTravel.route_reason`). 다른 마을 카드는 닫히고 까닭을 보여 준다. 여는 조건(`lock_reason`)과는 따로다.
+- **도착 자리 하나 더함**: 잠수함으로 항구 마을에 닿으면 `harbor`(항구 앞), 그 밖은 지금처럼 `station`(`TownTravel.arrive_gate`).
+- **항구**: 항구 마을(마인드 타운)에 `SubmarineDock`을 짓는다(잠수함 마을이 있을 때만). 같은 "어디로 갈까요?" 창을 연다(`EventBus.open_harbor`, 제목만 "잠수함 항구").
+- **꾸미기 나눠 쓰기**: 구름 마을 꾸미기 규칙·목록·창·자리가 마을 id를 받는다(기본은 구름 마을이라 예전 호출·저장은 그대로). 저장은 `towns.<마을>.decor`.
+- 되돌리기: load_order에서 `sea_town`을 빼면 예전과 같다(항구·잠수함도 사라짐).
+

@@ -23,16 +23,16 @@ const SYNTH := {
 ## 걷기 소리 두 가지(높낮이를 번갈아): 발 하나씩 다르게 들린다
 const STEP_PITCH := [1.0, 0.86]
 ## 장면 이름. 곡이 있는 장면은 MUSIC_FILES에, 곡 없이 조용한 장면은 SILENT_SCENES에 있다.
-const MUSIC := ["title", "town", "explore", "boss", "build", "snow", "snow_festival", "desert", "desert_festival", "cloud", "cloud_festival"]
+const MUSIC := ["title", "town", "explore", "boss", "build", "snow", "snow_festival", "desert", "desert_festival", "cloud", "cloud_festival", "sea", "sea_festival"]
 ## 퀴즈·공부는 배경음악을 빼고 조용히(Joon 2026-12-19 "퀴즈/공부는 배경음악을 빼도 될 것 같아").
 ## 문제 창이 떠 있는 동안 앞 곡이 줄어 멈췄다가, 창이 닫히면 멈춘 자리에서 이어진다.
 const SILENT_SCENES := ["quiz"]
 const MUSIC_DIR := "res://assets/audio/music/%s.ogg"
 ## 장면 → 곡 파일 이름(확장자 빼고)
 ## 처음 화면·마을은 공개 곡(CC0, Joon 2026-12-19): 처음 = JRPG Piano(Joth), 마을 = Wintery loop(Emma_MA).
-## 눈꽃 마을(S2)은 tools/gen_music.py가 만든 곡 "snow", 축제가 열린 뒤(S5)는 "snow_festival". 사막 마을(D)은 "desert"·"desert_festival". 구름 마을(C)은 "cloud"·"cloud_festival".
+## 눈꽃 마을(S2)은 tools/gen_music.py가 만든 곡 "snow", 축제가 열린 뒤(S5)는 "snow_festival". 사막 마을(D)은 "desert"·"desert_festival". 구름 마을(C)은 "cloud"·"cloud_festival". 바닷속 마을(O)은 "sea"·"sea_festival".
 ## 출처는 THIRD_PARTY_NOTICES.md. 짓기·탐험·보스는 tools/gen_music.py가 만든 곡.
-const MUSIC_FILES := {"title": "title_jrpg_piano", "town": "town_wintery_loop", "explore": "explore", "boss": "boss", "build": "build", "snow": "snow", "snow_festival": "snow_festival", "desert": "desert", "desert_festival": "desert_festival", "cloud": "cloud", "cloud_festival": "cloud_festival"}
+const MUSIC_FILES := {"title": "title_jrpg_piano", "town": "town_wintery_loop", "explore": "explore", "boss": "boss", "build": "build", "snow": "snow", "snow_festival": "snow_festival", "desert": "desert", "desert_festival": "desert_festival", "cloud": "cloud", "cloud_festival": "cloud_festival", "sea": "sea", "sea_festival": "sea_festival"}
 const FADE_SCENE := 1.5
 const FADE_OVERLAY := 0.8
 ## 2.2.0까지 쓰던 이름 → 장면(옛 호출을 위한 것)
@@ -63,6 +63,7 @@ func _ready() -> void:
 	_streams["snow_step"] = crunch()
 	_streams["sand_step"] = sand_shuffle()
 	_streams["cloud_step"] = cloud_puff()
+	_streams["sea_step"] = sea_step()
 	for i in 6:
 		var p := AudioStreamPlayer.new()
 		p.bus = "SFX"
@@ -101,12 +102,14 @@ func _set_bus(bus_name: String, linear: float) -> void:
 
 ## 지역 id → 장면. 마을·시험 빈 지역 = 마을, 내 집 = 짓기, 보스 방 = 보스, 그 밖(숲·바닷가·모험 지도·스테이지) = 탐험.
 static func scene_for_region(region_id: String) -> String:
-	if region_id == "town" or region_id == "test_empty" or region_id == "" or region_id == "train_ride" or region_id == "balloon_ride":
+	if region_id == "town" or region_id == "test_empty" or region_id == "" or region_id == "train_ride" or region_id == "balloon_ride" or region_id == "submarine_ride":
 		return "town"
 	if region_id == "snow_town":   # S2: 눈꽃 마을 왈츠, S5: 축제가 열린 뒤에는 축제 곡
 		return "snow_festival" if TownTravel.festival_open("snow_town") else "snow"
 	if region_id == "cloud_town":   # C2: 구름 마을 곡, C4: 무지개 축제가 열린 뒤에는 축제 곡
 		return "cloud_festival" if TownTravel.festival_open("cloud_town") else "cloud"
+	if region_id == "sea_town":   # O2: 바닷속 마을 곡, O4: 진주 축제가 열린 뒤에는 축제 곡
+		return "sea_festival" if TownTravel.festival_open("sea_town") else "sea"
 	if region_id == "desert_town":   # D2: 사막 마을 곡, D4: 오아시스 축제가 열린 뒤에는 축제 곡
 		return "desert_festival" if TownTravel.festival_open("desert_town") else "desert"
 	if region_id == "home":
@@ -229,6 +232,30 @@ static func cloud_puff() -> AudioStreamWAV:
 		lp = lp * 0.93 + rng.randf_range(-1.0, 1.0) * 0.07
 		var tone := sin(TAU * 140.0 * t) * 0.25
 		data.encode_s16(i * 2, int(clampf((lp * 2.2 + tone) * env, -1.0, 1.0) * 32767.0))
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = rate
+	wav.stereo = false
+	wav.data = data
+	return wav
+
+
+## O2 바닷속 마을 발소리: 모래 바닥을 살짝 딛는 소리 + 작은 거품 "뽀글"(파일 없이 합성)
+static func sea_step() -> AudioStreamWAV:
+	var rate := 22050
+	var n := int(rate * 0.12)
+	var data := PackedByteArray()
+	data.resize(n * 2)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2026511
+	var lp := 0.0
+	for i in n:
+		var t := float(i) / float(rate)
+		var env := minf(1.0, t / 0.015) * pow(maxf(0.0, 1.0 - t / 0.12), 2.0)
+		lp = lp * 0.9 + rng.randf_range(-1.0, 1.0) * 0.1
+		var bt := maxf(0.0, t - 0.03)
+		var bubble := sin(TAU * (520.0 + 1400.0 * bt) * bt) * exp(-bt * 60.0) * 0.35 if t > 0.03 else 0.0
+		data.encode_s16(i * 2, int(clampf(lp * 1.6 * env + bubble, -1.0, 1.0) * 32767.0))
 	var wav := AudioStreamWAV.new()
 	wav.format = AudioStreamWAV.FORMAT_16_BITS
 	wav.mix_rate = rate

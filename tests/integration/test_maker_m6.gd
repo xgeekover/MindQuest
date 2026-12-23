@@ -114,4 +114,4 @@ func test_02_edit_top_bar() -> void:
 
 
 func test_03_version() -> void:
-	eq(String(ProjectSettings.get_setting("application/config/version")), "3.10.1", "버전 3.10.1")
+	eq(String(ProjectSettings.get_setting("application/config/version")), "3.11.0", "버전 3.11.0")

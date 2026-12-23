@@ -7,6 +7,7 @@ extends SubViewportContainer
 ##   내리는 눈·반짝이 터짐도 없다.
 ## - stage_theme "desert"(3.9.0 사막 마을 놀이): 따뜻한 하늘, 모래 바닥, 모래 언덕·선인장, 내리는 눈 없음.
 ## - stage_theme "cloud"(3.10.0 구름 마을 꾸미기): 연분홍·하늘색 하늘, 구름 바닥, 뒤쪽 구름 더미, 내리는 눈 없음.
+## - stage_theme "sea"(3.11.0 바닷속 마을 꾸미기): 위는 밝고 아래로 갈수록 짙은 바다색, 모래 바닥, 뒤쪽 바위·해초, 내리는 눈 없음.
 ## 외부 모델·텍스처 파일 없이 코드로 만든다.
 
 signal clicked(pos: Vector2)
@@ -51,6 +52,8 @@ func _init(p_night := false, decor := true, p_theme := "snow") -> void:
 			_build_sand()
 		elif stage_theme == "cloud":
 			_build_clouds()
+		elif stage_theme == "sea":
+			_build_seabed()
 		else:
 			_build_ground()
 	pivot = Node3D.new()
@@ -71,8 +74,14 @@ func _build_env() -> void:
 	var sm := ProceduralSkyMaterial.new()
 	var desert := stage_theme == "desert"
 	var cloud := stage_theme == "cloud"
+	var sea := stage_theme == "sea"
 	var hc := Settings.high_contrast
-	if cloud:
+	if sea:
+		sm.sky_top_color = Color("#3fa7c9")
+		sm.sky_horizon_color = Color("#16607e")
+		sm.ground_horizon_color = Color("#16607e")
+		sm.ground_bottom_color = Color("#0d3f57")
+	elif cloud:
 		sm.sky_top_color = Color("#7fb6ef")
 		sm.sky_horizon_color = Color("#fbe3f1")
 		sm.ground_horizon_color = Color("#fbe3f1")
@@ -97,13 +106,13 @@ func _build_env() -> void:
 	e.background_mode = Environment.BG_SKY
 	e.sky = sky
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color("#f3e8ff") if cloud else (Color("#ffe6c4") if desert else (Color("#9fc3e8") if night else Color("#dcecfa")))
-	e.ambient_light_energy = 0.34 if cloud else (0.3 if desert else (0.55 if night else 0.75))   # 3.10.1 사막 0.42→0.3: 진한 색이 바래지 않게
+	e.ambient_light_color = Color("#bfe9f2") if sea else Color("#f3e8ff") if cloud else (Color("#ffe6c4") if desert else (Color("#9fc3e8") if night else Color("#dcecfa")))
+	e.ambient_light_energy = 0.42 if sea else 0.34 if cloud else (0.3 if desert else (0.55 if night else 0.75))   # 3.10.1 사막 0.42→0.3: 진한 색이 바래지 않게
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	e.glow_enabled = true
 	e.glow_intensity = 0.12 if cloud else (0.25 if desert else 0.6)   # 모래·유리·흰 구름이 하얗게 바래지 않게
 	e.glow_bloom = 0.05
-	if cloud or desert:
+	if cloud or desert or sea:
 		# 밝은 하늘이 반들반들한 블록에 비쳐 색이 바래지 않게: 하늘 반사를 끄고 선형 톤으로 살짝 낮춘다
 		# (3.10.0 구름, 3.10.1 사막에도. 모래 병의 파랑이 연보라로, 물길 판이 하얗게 뜨던 것)
 		e.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
@@ -119,15 +128,15 @@ func _build_env() -> void:
 	world.add_child(env)
 	sun = DirectionalLight3D.new()
 	sun.rotation = Vector3(deg_to_rad(-48), deg_to_rad(35), 0)
-	sun.light_energy = 0.72 if cloud else (0.8 if desert else (0.55 if night else 1.0))
-	sun.light_color = Color("#fff0d4") if desert else (Color("#cfe2ff") if night else Color("#fff6e8"))
+	sun.light_energy = 0.8 if sea else 0.72 if cloud else (0.8 if desert else (0.55 if night else 1.0))
+	sun.light_color = Color("#e6fbff") if sea else Color("#fff0d4") if desert else (Color("#cfe2ff") if night else Color("#fff6e8"))
 	sun.shadow_enabled = true
 	world.add_child(sun)
 	# 뒤쪽 테두리 빛: 얼음·눈 가장자리가 반짝이게
 	var rim := DirectionalLight3D.new()
 	rim.rotation = Vector3(deg_to_rad(-20), deg_to_rad(200), 0)
 	rim.light_energy = 0.45 if night else 0.35
-	rim.light_color = Color("#ffd8a0") if desert else (Color("#ffc8e8") if cloud else Color("#a8d8ff"))
+	rim.light_color = Color("#7fe0d8") if sea else Color("#ffd8a0") if desert else (Color("#ffc8e8") if cloud else Color("#a8d8ff"))
 	world.add_child(rim)
 
 
@@ -222,6 +231,45 @@ func _build_clouds() -> void:
 			var seg := MeshKit.box(Vector3(0.24, rr * PI / 8.0 + 0.04, 0.2), Color(["#ef9a9a", "#ffe082", "#a5d6a7", "#90caf9"][b]), Vector3(4.2 + cos(am) * rr, sin(am) * rr - 0.4, -6.4))
 			seg.rotation.z = am
 			decor.add_child(seg)
+	var baked := MeshKit.bake(decor)
+	baked.name = "Decor"
+	world.add_child(baked)
+
+
+## 3.11.0 바닷속 무대: 모래 바닥(빛에 하얗게 넘치지 않게 한 단계 진한 모래색), 뒤쪽 둥근 바위·해초·산호.
+func _build_seabed() -> void:
+	var g := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 9.0
+	cyl.bottom_radius = 9.0
+	cyl.height = 0.1
+	cyl.radial_segments = 40
+	g.mesh = cyl
+	g.material_override = MeshKit.mat(Color("#85603a"), 0.0, 0.95)   # 물빛 주변광에 올리브색으로 보이지 않게 따뜻한 모래색
+	g.position.y = -0.05
+	world.add_child(g)
+	var decor := Node3D.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3110
+	for k in 8:
+		var a := lerpf(-2.6, -0.5, float(k) / 7.0)
+		var r := rng.randf_range(5.0, 7.0)
+		var p := Vector3(cos(a) * r, 0, sin(a) * r)
+		if k % 3 == 0:
+			var rock := MeshKit.sphere(rng.randf_range(0.7, 1.2), Color("#5f7d86"), p + Vector3(0, -0.1, 0), 0.0, 12)
+			rock.scale = Vector3(1.4, 0.7, 1.1)
+			decor.add_child(rock)
+		elif k % 3 == 1:
+			for j in 3:
+				var h := rng.randf_range(1.6, 2.6)
+				var kelp := MeshKit.box(Vector3(0.14, h, 0.1), Color("#3f8f5a"), p + Vector3(0.25 * float(j - 1), h * 0.5, 0), 0.3)
+				kelp.rotation.z = rng.randf_range(-0.15, 0.15)
+				decor.add_child(kelp)
+		else:
+			var cc: Color = [Color("#ef7a6d"), Color("#f2a65a"), Color("#c47ad1")][k % 3]
+			decor.add_child(MeshKit.cylinder(0.12, 0.9, cc, p + Vector3(0, 0.45, 0), -1.0, 8))
+			for q in [Vector3(0.3, 0.9, 0), Vector3(-0.25, 1.05, 0.1), Vector3(0.05, 1.25, -0.1)]:
+				decor.add_child(MeshKit.sphere(0.22, cc, p + q, 0.0, 8))
 	var baked := MeshKit.bake(decor)
 	baked.name = "Decor"
 	world.add_child(baked)

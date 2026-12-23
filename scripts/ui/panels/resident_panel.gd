@@ -26,6 +26,7 @@ func _ready() -> void:
 	_person["winter_hat"] = is_person and th == "snow"   # 얼굴 그림도 털모자를 쓴 모습
 	_person["sun_hat"] = is_person and th == "desert"    # D2 사막 마을: 햇볕 모자
 	_person["cloud_cap"] = is_person and th == "cloud"   # C2 구름 마을: 구름 모자
+	_person["sea_cap"] = is_person and th == "sea"   # O2 바닷속 마을: 물안경 수영모
 	title_text = "%s · %s" % [_person.get("name", ""), _person.get("role", "")]
 	accent = Color(String(_person.get("color", "#888888")))
 	panel_size = Vector2(1120, 300)

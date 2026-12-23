@@ -71,6 +71,9 @@ func _ready() -> void:
 		if not Content.town(CloudTownRegion.ID).is_empty():   # C1: 열기구로 가는 구름 마을
 			regions.register(BalloonRideRegion.ID, func(): return BalloonRideRegion.new(), false)
 			regions.register(CloudTownRegion.ID, func(): return CloudTownRegion.new(), false)
+		if not Content.town(SeaTownRegion.ID).is_empty():   # O1: 마인드 타운 항구에서 잠수함으로 가는 바닷속 마을
+			regions.register(SubmarineRideRegion.ID, func(): return SubmarineRideRegion.new(), false)
+			regions.register(SeaTownRegion.ID, func(): return SeaTownRegion.new(), false)
 	EventBus.region_changed.connect(_on_region_changed)
 	ui = CanvasLayer.new()
 	ui.layer = 5
@@ -112,6 +115,7 @@ func _ready() -> void:
 	EventBus.region_travel_requested.connect(_on_travel)
 	EventBus.open_marker.connect(_on_open_marker)
 	EventBus.open_station.connect(_on_open_station)
+	EventBus.open_harbor.connect(_on_open_harbor)
 	EventBus.open_town_play.connect(_on_open_town_play)
 	EventBus.town_story.connect(_on_town_story)
 	EventBus.region_changed.connect(_on_region_for_towns)
@@ -426,7 +430,7 @@ func close_all_modals() -> void:
 ## 모험 스테이지(StageRegion)에서는 마을 HUD를 숨긴다. 스테이지는 자기 화면 버튼을 쓴다.
 func _hud_wanted() -> bool:
 	return not (regions.current is StageRegion or regions.current is AdventureMapRegion or regions.current is IslandRegion \
-		or regions.current is IslandBossRegion or regions.current is MakerRegion or regions.current is TrainRideRegion or regions.current is BalloonRideRegion)
+		or regions.current is IslandBossRegion or regions.current is MakerRegion or regions.current is TrainRideRegion or regions.current is BalloonRideRegion or regions.current is SubmarineRideRegion)
 
 
 func _on_region_changed(_id: String) -> void:
@@ -544,6 +548,16 @@ func _on_open_station(town_id: String) -> void:
 		return
 	var p := TravelPanel.new()
 	p.from_town = town_id
+	open_modal(p)
+
+
+## O1: 마인드 타운 잠수함 항구(같은 창, 제목만 "잠수함 항구").
+func _on_open_harbor(town_id: String) -> void:
+	if not in_town or top_modal():
+		return
+	var p := TravelPanel.new()
+	p.from_town = town_id
+	p.via = "harbor"
 	open_modal(p)
 
 

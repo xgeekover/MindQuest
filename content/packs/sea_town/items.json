@@ -1,0 +1,90 @@
+[
+ {
+  "id": "sd_shell_chair",
+  "kind": "sea_decor",
+  "name": "조개 의자",
+  "price": 15,
+  "params": {
+   "model": "shell_chair"
+  },
+  "level": 1,
+  "desc": "바닷속 마을 꾸미기 자리에 놓는 소품"
+ },
+ {
+  "id": "sd_starfish_lamp",
+  "kind": "sea_decor",
+  "name": "불가사리 등불",
+  "price": 20,
+  "params": {
+   "model": "starfish_lamp"
+  },
+  "level": 1,
+  "desc": "바닷속 마을 꾸미기 자리에 놓는 소품"
+ },
+ {
+  "id": "sd_bubble_pillar",
+  "kind": "sea_decor",
+  "name": "거품 기둥",
+  "price": 20,
+  "params": {
+   "model": "bubble_pillar"
+  },
+  "level": 1,
+  "desc": "바닷속 마을 꾸미기 자리에 놓는 소품"
+ },
+ {
+  "id": "sd_coral_tree",
+  "kind": "sea_decor",
+  "name": "산호 나무",
+  "price": 25,
+  "params": {
+   "model": "coral_tree"
+  },
+  "level": 1,
+  "desc": "바닷속 마을 꾸미기 자리에 놓는 소품"
+ },
+ {
+  "id": "sd_kelp",
+  "kind": "sea_decor",
+  "name": "해초 숲",
+  "price": 25,
+  "params": {
+   "model": "kelp"
+  },
+  "level": 1,
+  "desc": "바닷속 마을 꾸미기 자리에 놓는 소품"
+ },
+ {
+  "id": "sd_treasure",
+  "kind": "sea_decor",
+  "name": "보물 상자",
+  "price": 30,
+  "params": {
+   "model": "treasure"
+  },
+  "level": 1,
+  "desc": "바닷속 마을 꾸미기 자리에 놓는 소품"
+ },
+ {
+  "id": "sd_turtle_slide",
+  "kind": "sea_decor",
+  "name": "거북 미끄럼틀",
+  "price": 35,
+  "params": {
+   "model": "turtle_slide"
+  },
+  "level": 1,
+  "desc": "바닷속 마을 꾸미기 자리에 놓는 소품"
+ },
+ {
+  "id": "sd_whale_fountain",
+  "kind": "sea_decor",
+  "name": "고래 분수",
+  "price": 40,
+  "params": {
+   "model": "whale_fountain"
+  },
+  "level": 1,
+  "desc": "바닷속 마을 꾸미기 자리에 놓는 소품"
+ }
+]
