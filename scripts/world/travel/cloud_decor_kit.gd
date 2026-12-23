@@ -41,7 +41,7 @@ static func build(model: String, col: Color) -> Node3D:
 				var a := TAU * float(k) / 5.0
 				var top := Vector3(cos(a) * 0.42, 2.1 + 0.2 * float(k % 2), sin(a) * 0.3)
 				var mid := (Vector3(0, 0.3, 0) + top) * 0.5
-				var rope := MeshKit.box(Vector3(0.02, top.y - 0.3, 0.02), Color("#ffffff"), mid)
+				var rope := MeshKit.box(Vector3(0.03, top.y - 0.3, 0.03), Color("#8e8ea6"), mid)   # 3.10.1: 흰 바닥에서도 보이는 줄
 				rope.rotation.z = -atan2(top.x, top.y - 0.3)
 				n.add_child(rope)
 				var c := col if k % 2 == 0 else col.lightened(0.3)

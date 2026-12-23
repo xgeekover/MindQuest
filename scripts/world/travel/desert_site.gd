@@ -26,10 +26,11 @@ func setup(f: Dictionary) -> void:
 
 func _ready() -> void:
 	var tag := MeshKit.name_tag(String(facility.get("name", "")), 44, Color.WHITE, Color(String(facility.get("color", "#888888"))).darkened(0.35))
-	tag.position = Vector3(0, 6.2, 0)
+	tag.position = Vector3(0, 7.1, 0)
 	add_child(tag)
-	_stage_label = MeshKit.text3d("", 26, Color.WHITE, Color("#2b2b3a"))
-	_stage_label.position = Vector3(0, 5.55, 0)
+	# 3.10.1: 단계 글자도 어두운 알약 바탕을 깔고 키운다(밝은 땅 위에서도 읽히게)
+	_stage_label = MeshKit.name_tag("", 32, Color.WHITE, Color("#2b2b3a"))
+	_stage_label.position = Vector3(0, 6.35, 0)
 	add_child(_stage_label)
 	MeshKit.static_box(self, Vector3(5.2, 3.0, 4.2), Vector3(0, 1.5, -0.4))
 	set_stage(Progression.facility_stage(facility_id) if Game.has_profile() else 0)
@@ -46,6 +47,7 @@ func set_stage(s: int) -> void:
 	add_child(_body)
 	if _stage_label:
 		_stage_label.text = "%d단계 · %s" % [s, STAGE_WORDS[s]]
+		MeshKit.fit_pill(_stage_label)
 
 
 ## 건물 한 채(굽기). stage 0~3에 따라 모래 더미·벽 색·창 불빛·차양·화분·깃발이 바뀐다.
@@ -73,7 +75,7 @@ static func build_body(fid: String, accent: Color, s: int) -> Node3D:
 				for col in 4:
 					n.add_child(MeshKit.box(Vector3(1.18, 0.95, 3.9), adobe.darkened(0.04 * float((row + col) % 2)),
 						Vector3(-1.8 + 1.2 * float(col), 0.5 + 0.98 * float(row), -0.4)))
-			n.add_child(MeshKit.box(Vector3(5.4, 0.3, 4.4), Color("#a1887f"), Vector3(0, 3.1, -0.4)))
+			n.add_child(MeshKit.box(Vector3(5.4, 0.3, 4.4), Color("#c67f45").lerp(Color("#cdb79a"), fade * 1.5), Vector3(0, 3.1, -0.4)))
 			n.add_child(MeshKit.box(Vector3(0.9, 0.12, 0.6), Color("#8d6e63"), Vector3(0, 3.4, 1.3)))
 			n.add_child(MeshKit.cone(0.38, 0.55, accent, Vector3(0, 3.75, 1.3), 8))
 			var top := MeshKit.cone(0.38, 0.55, accent, Vector3(0, 4.3, 1.3), 8)
@@ -98,10 +100,19 @@ static func build_body(fid: String, accent: Color, s: int) -> Node3D:
 			n.add_child(MeshKit.cone(2.9, 2.3, cloth, Vector3(0, 3.35, -0.4), 14))
 			n.add_child(MeshKit.box(Vector3(0.08, 1.0, 0.08), Color("#5d4037"), Vector3(0, 4.9, -0.4)))
 			n.add_child(MeshKit.box(Vector3(0.6, 0.35, 0.04), Color("#ffca28"), Vector3(0.3, 5.2, -0.4)))
+	# 3.10.1: 흙벽 위 테라코타 띠·청록 문틀·창틀(건물이 모래 땅과 같은 색으로 묻히지 않게)
+	var terra := Color("#c67f45").lerp(Color("#cdb79a"), fade * 1.5)
+	var teal := Color("#1f8f84").lerp(Color("#9fb8b0"), fade * 1.5)
+	if fid == "desert_science":
+		n.add_child(MeshKit.box(Vector3(5.2, 0.28, 4.2), terra, Vector3(0, 2.72, -0.4)))
+	elif fid == "desert_trade":
+		n.add_child(MeshKit.box(Vector3(5.4, 0.22, 4.0), terra, Vector3(0, 1.26, -0.6)))
 	# 문과 창
+	n.add_child(MeshKit.box(Vector3(1.45, 2.2, 0.1), teal, Vector3(0, 1.08, 1.6)))
 	n.add_child(MeshKit.box(Vector3(1.1, 1.9, 0.14), Color("#6d4c41"), Vector3(0, 0.95, 1.65)))
 	if fid != "desert_trade":
 		for wx in [-1.6, 1.6]:
+			n.add_child(MeshKit.box(Vector3(1.05, 1.05, 0.08), teal, Vector3(wx, 1.7, 1.62)))
 			n.add_child(MeshKit.box(Vector3(0.8, 0.8, 0.1), win_col, Vector3(wx, 1.7, 1.66), win_glow))
 	else:
 		n.add_child(MeshKit.box(Vector3(3.6, 0.3, 0.1), win_col, Vector3(0, 1.0, 1.32), win_glow))

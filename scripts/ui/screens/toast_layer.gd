@@ -16,6 +16,12 @@ var _box: VBoxContainer
 var _modal := false
 var _pending: Array = []   # 창이 열려 있는 동안 차례를 기다리는 알림 [text, kind]
 var _held := false         # Q7: 퀴즈를 푸는 동안은 모아 둔다(경고는 바로 보임)
+## 3.10.1: 기차·열기구를 타는 동안과 주민과 이야기하는 동안도 모아 두었다가, 내리거나 창을 닫으면 차례로 보여 준다
+const TALK_GROUP := "toast_hold_talk"
+const RIDE_REGIONS := ["train_ride", "balloon_ride"]
+var _riding := false
+var _was_quiet := false
+var _poll := 0.0
 ## 오른쪽 위에 버튼 판이 있는 화면(3D 섬·보스 마당)에서 알림을 그만큼 왼쪽에 띄운다(W6: 알림이 버튼 판 뒤에 가려지던 것).
 var right_inset := 0.0
 
@@ -33,6 +39,29 @@ func _ready() -> void:
 	EventBus.toast_hold.connect(_on_hold)
 	# 3D 섬·보스 마당(id가 isl_로 시작)과 내 집(X1)은 오른쪽 위에 버튼 판이 있어 그 왼쪽에 띄운다. 다른 곳으로 가면 원래 자리로.
 	EventBus.region_changed.connect(func(rid: String): set_right_inset(inset_for_region(rid)))
+	EventBus.region_changed.connect(_on_region)
+
+
+func _on_region(rid: String) -> void:
+	_riding = rid in RIDE_REGIONS
+	if not _quiet():
+		_flush()
+
+
+## 지금 알림을 모아 둘 때인가(퀴즈·탈것·이야기 창)
+func _quiet() -> bool:
+	return _held or _riding or (is_inside_tree() and not get_tree().get_nodes_in_group(TALK_GROUP).is_empty())
+
+
+func _process(delta: float) -> void:
+	_poll -= delta
+	if _poll > 0.0:
+		return
+	_poll = 0.25
+	var q := _quiet()
+	if _was_quiet and not q:
+		_flush()
+	_was_quiet = q
 
 
 func _place() -> void:
@@ -101,14 +130,14 @@ func _on_hold(on: bool) -> void:
 
 
 func is_held() -> bool:
-	return _held
+	return _quiet()
 
 
 func show_toast(text: String, kind: String = "info") -> void:
 	# 바로 앞 알림과 같은 글이면 또 세우지 않는다
 	if not _pending.is_empty() and String(_pending.back()[0]) == text:
 		return
-	if _box.get_child_count() >= SHOW_AT_ONCE or (_held and kind != "warn"):
+	if _box.get_child_count() >= SHOW_AT_ONCE or (_quiet() and kind != "warn"):
 		if kind == "warn":
 			_pending.push_front([text, kind])   # 경고는 줄 맨 앞
 		else:
@@ -134,7 +163,7 @@ func pending_count() -> int:
 
 
 func _flush() -> void:
-	if _held:
+	if _quiet():
 		return
 	var limit := SHOW_AT_ONCE
 	while not _pending.is_empty() and _box.get_child_count() < limit:

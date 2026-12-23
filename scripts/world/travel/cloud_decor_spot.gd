@@ -4,6 +4,9 @@ extends Node3D
 ## 누르면 꾸미기 창(CloudDecorPanel)이 열린다(EventBus.open_town_play(마을, "decor:번호")).
 ## 풍선 다발은 살짝 떠오르고 가라앉는다(움직임 줄이기면 멈춤).
 
+## 마을에 놓인 소품 크기(꾸미기 창 미리 보기는 1배)
+const MODEL_SCALE := 1.3
+
 var town_id := "cloud_town"
 var index := 0
 var _model: Node3D
@@ -62,8 +65,11 @@ func refresh() -> void:
 		plus.add_child(MeshKit.box(Vector3(0.5, 0.12, 0.12), Color("#ffd54f"), Vector3(0, 1.0, 0), 0.8))
 		plus.add_child(MeshKit.box(Vector3(0.12, 0.5, 0.12), Color("#ffd54f"), Vector3(0, 1.0, 0), 0.8))
 		_mark.add_child(BlockKit.bake_blocks(plus))
-		var tag := MeshKit.text3d("꾸미기 자리", 26, Color.WHITE, Color("#7e57c2"))
-		tag.position = Vector3(0, 1.6, 0)
+		# 3.10.1: 알약 바탕을 깔고 키우되, 아이가 가까이 올 때만 보인다(멀리 있는 여덟 개가 화면을 덮지 않게)
+		var tag := MeshKit.name_tag("꾸미기 자리", 32, Color.WHITE, Color("#4a3a7a"))
+		tag.name = "Tag"
+		tag.position = Vector3(0, 1.7, 0)
+		tag.visible = false
 		_mark.add_child(tag)
 		add_child(_mark)
 		return
@@ -71,6 +77,7 @@ func refresh() -> void:
 	_model.name = "Model"
 	_model.rotation.y = PI / 2.0 * float(int(s["rot"]))
 	_model.position.y = 0.14
+	_model.scale = Vector3.ONE * MODEL_SCALE   # 3.10.1: 받침보다 작아 보이지 않게 키운다
 	add_child(_model)
 
 
@@ -81,12 +88,24 @@ func model_name() -> String:
 
 func _process(delta: float) -> void:
 	_t += delta
+	if _mark:
+		var tag := _mark.get_node_or_null("Tag") as Node3D
+		if tag:
+			tag.visible = near_player(8.0)
 	if Settings.reduce_motion:
 		return
 	if _mark:
 		_mark.rotation.y += delta * 1.2
 	elif _model and model_name() == "balloons":
 		_model.position.y = 0.14 + sin(_t * 1.3 + float(index)) * 0.08
+
+
+## 이 자리 가까이(dist 안)에 아이가 있는지
+func near_player(dist: float) -> bool:
+	for p in get_tree().get_nodes_in_group("player"):
+		if p is Node3D and (p as Node3D).is_visible_in_tree() and (p as Node3D).global_position.distance_to(global_position) <= dist:
+			return true
+	return false
 
 
 func interact_point() -> Vector3:

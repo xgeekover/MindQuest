@@ -27,6 +27,9 @@ var _moved := 0.0
 var _t := 0.0
 var _snow: CPUParticles3D
 var _base_yaw := 0.0
+var _outline_t := 0.0
+var _env: Environment
+static var _outline_mat: StandardMaterial3D
 
 
 func _init(p_night := false, decor := true, p_theme := "snow") -> void:
@@ -68,6 +71,7 @@ func _build_env() -> void:
 	var sm := ProceduralSkyMaterial.new()
 	var desert := stage_theme == "desert"
 	var cloud := stage_theme == "cloud"
+	var hc := Settings.high_contrast
 	if cloud:
 		sm.sky_top_color = Color("#7fb6ef")
 		sm.sky_horizon_color = Color("#fbe3f1")
@@ -94,22 +98,28 @@ func _build_env() -> void:
 	e.sky = sky
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color("#f3e8ff") if cloud else (Color("#ffe6c4") if desert else (Color("#9fc3e8") if night else Color("#dcecfa")))
-	e.ambient_light_energy = 0.34 if cloud else (0.42 if desert else (0.55 if night else 0.75))
+	e.ambient_light_energy = 0.34 if cloud else (0.3 if desert else (0.55 if night else 0.75))   # 3.10.1 사막 0.42→0.3: 진한 색이 바래지 않게
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	e.glow_enabled = true
 	e.glow_intensity = 0.12 if cloud else (0.25 if desert else 0.6)   # 모래·유리·흰 구름이 하얗게 바래지 않게
 	e.glow_bloom = 0.05
-	if cloud:
-		# 흰 구름 하늘이 반들반들한 블록에 비쳐 색이 바래지 않게: 하늘 반사를 끄고 선형 톤으로 살짝 낮춘다
+	if cloud or desert:
+		# 밝은 하늘이 반들반들한 블록에 비쳐 색이 바래지 않게: 하늘 반사를 끄고 선형 톤으로 살짝 낮춘다
+		# (3.10.0 구름, 3.10.1 사막에도. 모래 병의 파랑이 연보라로, 물길 판이 하얗게 뜨던 것)
 		e.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 		e.glow_enabled = false
 		e.tonemap_mode = Environment.TONE_MAPPER_LINEAR
-		e.tonemap_exposure = 0.9
+		e.tonemap_exposure = 0.9 if cloud else 0.95
+	if hc:
+		# 3.10.1 고대비: 하늘을 어둡게 해 밝은 모형이 또렷이 떠 보이게(모형에는 검은 윤곽선)
+		for k in ["sky_top_color", "sky_horizon_color", "ground_horizon_color", "ground_bottom_color"]:
+			sm.set(k, (sm.get(k) as Color).lerp(Color("#141a2e"), 0.7))
 	env.environment = e
+	_env = e
 	world.add_child(env)
 	sun = DirectionalLight3D.new()
 	sun.rotation = Vector3(deg_to_rad(-48), deg_to_rad(35), 0)
-	sun.light_energy = 0.72 if cloud else (0.9 if desert else (0.55 if night else 1.0))
+	sun.light_energy = 0.72 if cloud else (0.8 if desert else (0.55 if night else 1.0))
 	sun.light_color = Color("#fff0d4") if desert else (Color("#cfe2ff") if night else Color("#fff6e8"))
 	sun.shadow_enabled = true
 	world.add_child(sun)
@@ -272,6 +282,33 @@ func set_model(m: Node3D) -> void:
 		pivot.add_child(m)
 
 
+## 3.10.1 고대비: 무대 위 모형마다 검은 윤곽선(안팎을 뒤집어 조금 부풀린 껍질을 겹쳐 그림)
+static func outline_material() -> StandardMaterial3D:
+	if _outline_mat == null:
+		_outline_mat = StandardMaterial3D.new()
+		_outline_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_outline_mat.albedo_color = Color("#0b0b12")
+		_outline_mat.cull_mode = BaseMaterial3D.CULL_FRONT
+		_outline_mat.grow = true
+		_outline_mat.grow_amount = 0.025
+	return _outline_mat
+
+
+static func apply_outline(root: Node) -> void:
+	for ch in root.get_children():
+		if ch is MeshInstance3D and (ch as MeshInstance3D).material_overlay == null:
+			(ch as MeshInstance3D).material_overlay = outline_material()
+		apply_outline(ch)
+
+
+## 3.10.1: 무대 뒤를 한 가지 색으로(물길 판처럼 밝은 판이 밝은 하늘에 묻히지 않게). 고대비면 더 어둡게.
+func set_backdrop(col: Color) -> void:
+	if _env == null:
+		return
+	_env.background_mode = Environment.BG_COLOR
+	_env.background_color = col.lerp(Color("#141a2e"), 0.7) if Settings.high_contrast else col
+
+
 ## 처음 바라보는 각도(흔들기 가운데)
 func set_yaw(y: float) -> void:
 	_base_yaw = y
@@ -325,6 +362,10 @@ func burst(at: Vector3, color := Color("#e8f7ff"), count := 26) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	_outline_t -= delta
+	if Settings.high_contrast and _outline_t <= 0.0:
+		_outline_t = 0.3
+		apply_outline(pivot)
 	if _drag or Settings.reduce_motion:
 		return
 	match spin_mode:

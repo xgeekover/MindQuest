@@ -27,10 +27,11 @@ func setup(f: Dictionary) -> void:
 
 func _ready() -> void:
 	var tag := MeshKit.name_tag(String(facility.get("name", "")), 44, Color.WHITE, Color(String(facility.get("color", "#888888"))).darkened(0.35))
-	tag.position = Vector3(0, 6.4, 0)
+	tag.position = Vector3(0, 7.1, 0)
 	add_child(tag)
-	_stage_label = MeshKit.text3d("", 26, Color.WHITE, Color("#2b2b3a"))
-	_stage_label.position = Vector3(0, 5.75, 0)
+	# 3.10.1: 단계 글자도 어두운 알약 바탕을 깔고 키운다(밝은 땅 위에서도 읽히게)
+	_stage_label = MeshKit.name_tag("", 32, Color.WHITE, Color("#2b2b3a"))
+	_stage_label.position = Vector3(0, 6.35, 0)
 	add_child(_stage_label)
 	MeshKit.static_box(self, Vector3(5.2, 3.0, 4.2), Vector3(0, 1.5, -0.4))
 	set_stage(Progression.facility_stage(facility_id) if Game.has_profile() else 0)
@@ -47,6 +48,7 @@ func set_stage(s: int) -> void:
 	add_child(_body)
 	if _stage_label:
 		_stage_label.text = "%d단계 · %s" % [s, STAGE_WORDS[s]]
+		MeshKit.fit_pill(_stage_label)
 
 
 ## 색을 단계에 맞춰 바랜다(0단계 잿빛 → 3단계 제 색)

@@ -74,13 +74,13 @@ static func build(layers: Array, top_fill := 1.0) -> Node3D:
 
 static func _glass_mat() -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.86, 0.95, 1.0, 0.14)
+	m.albedo_color = Color(0.86, 0.95, 1.0, 0.07)   # 3.10.1: 유리가 모래 색을 하얗게 덮지 않게 더 맑게
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.roughness = 0.04
 	m.metallic = 0.1
-	m.metallic_specular = 1.0
+	m.metallic_specular = 0.6
 	m.rim_enabled = true
-	m.rim = 0.35
+	m.rim = 0.2
 	m.rim_tint = 0.5
 	m.cull_mode = BaseMaterial3D.CULL_BACK
 	return m

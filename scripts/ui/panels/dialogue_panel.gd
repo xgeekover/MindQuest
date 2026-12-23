@@ -39,6 +39,7 @@ var _type_tween: Tween
 
 
 func _ready() -> void:
+	add_to_group(ToastLayer.TALK_GROUP)   # 3.10.1: 이야기하는 동안 알림은 모아 두었다가 닫으면 보인다
 	for n in Content.npcs():
 		if n["id"] == npc_id:
 			_npc = n

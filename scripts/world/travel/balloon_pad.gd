@@ -31,8 +31,9 @@ func _ready() -> void:
 	_flame = b["flame"]
 	_balloon.position = Vector3(0, 0.3, -1.0)
 	add_child(_balloon)
-	var sign := MeshKit.text3d("%s 열기구 정류장" % String(Content.town(town_id).get("name", "")), 32, Color("#3e2723"), Color("#fff8e1"))
-	sign.position = Vector3(-3.2, 2.6, 2.2)
+	# 3.10.1: 알약 바탕 표지, 하늘 조종사(왼쪽)와 겹치지 않게 오른쪽에 둔다
+	var sign := MeshKit.name_tag("%s 열기구 정류장" % String(Content.town(town_id).get("name", "")), 34, Color.WHITE, Color("#4a3a7a"))
+	sign.position = Vector3(3.4, 3.2, 1.6)
 	add_child(sign)
 	MeshKit.static_box(self, Vector3(1.8, 2.6, 1.8), Vector3(0, 1.3, -1.0))
 	refresh()
