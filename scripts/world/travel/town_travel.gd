@@ -6,6 +6,8 @@ extends RefCounted
 ## - 기차 장면 지역(train_ride)에는 "출발 마을>도착 마을" 글을 문(gate) 자리에 넘긴다.
 
 const RIDE_REGION := "train_ride"
+## C1: 열기구로 가는 마을(towns.json travel "balloon")을 오갈 때의 장면 지역
+const BALLOON_REGION := "balloon_ride"
 ## 기차에서 내리면 도착 마을의 이 문 자리에 선다.
 const ARRIVE_GATE := "station"
 
@@ -21,6 +23,18 @@ static func town_of_region(region_id: String) -> String:
 
 static func region_of(town_id: String) -> String:
 	return String(Content.town(town_id).get("region", ""))
+
+
+## C1: 그 마을로 가는 탈것("train" 또는 "balloon").
+static func travel_of(town_id: String) -> String:
+	return String(Content.town(town_id).get("travel", "train"))
+
+
+## C1: 두 마을 사이 장면 지역. 어느 한쪽이 열기구 마을이면 열기구, 아니면 기차.
+static func ride_region(from_town: String, to_town: String) -> String:
+	if travel_of(from_town) == "balloon" or travel_of(to_town) == "balloon":
+		return BALLOON_REGION
+	return RIDE_REGION
 
 
 ## 여섯 배움터(core) 단계. 프로필이 없으면 모두 0.

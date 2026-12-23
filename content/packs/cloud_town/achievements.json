@@ -1,0 +1,29 @@
+[
+ {
+  "id": "ach_cloud_trip",
+  "name": "구름 마을 손님",
+  "desc": "열기구를 타고 구름 마을에 갔어요.",
+  "kind": "stat",
+  "stat": "cloud_visits",
+  "goal": 1,
+  "coins": 10
+ },
+ {
+  "id": "ach_cloud_decor",
+  "name": "구름 마을 꾸미기 달인",
+  "desc": "꾸미기 자리 여덟 곳 가운데 세 곳에 소품을 놓았어요.",
+  "kind": "stat",
+  "stat": "cloud_decor",
+  "goal": 3,
+  "coins": 15
+ },
+ {
+  "id": "ach_cloud_festival",
+  "name": "무지개 축제의 주인공",
+  "desc": "구름 마을을 모두 밝혀 무지개 축제를 열었어요.",
+  "kind": "stat",
+  "stat": "cloud_festivals",
+  "goal": 1,
+  "coins": 30
+ }
+]
