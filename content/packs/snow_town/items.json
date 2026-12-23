@@ -1,0 +1,79 @@
+[
+ {
+  "id": "sm_hat_knit",
+  "kind": "snowman",
+  "name": "눈사람 털모자",
+  "price": 20,
+  "params": {
+   "model": "hat_knit",
+   "color": "#e57373"
+  },
+  "level": 1
+ },
+ {
+  "id": "sm_hat_bucket",
+  "kind": "snowman",
+  "name": "눈사람 양동이 모자",
+  "price": 30,
+  "params": {
+   "model": "hat_bucket",
+   "color": "#90a4ae"
+  },
+  "level": 1
+ },
+ {
+  "id": "sm_hat_flower",
+  "kind": "snowman",
+  "name": "눈사람 꽃 화관",
+  "price": 40,
+  "params": {
+   "model": "hat_flower",
+   "color": "#ffb74d"
+  },
+  "level": 1
+ },
+ {
+  "id": "sm_scarf_red",
+  "kind": "snowman",
+  "name": "빨간 목도리",
+  "price": 20,
+  "params": {
+   "model": "scarf",
+   "color": "#e53935"
+  },
+  "level": 1
+ },
+ {
+  "id": "sm_scarf_blue",
+  "kind": "snowman",
+  "name": "파란 목도리",
+  "price": 20,
+  "params": {
+   "model": "scarf",
+   "color": "#1e63d6"
+  },
+  "level": 1
+ },
+ {
+  "id": "sm_scarf_green",
+  "kind": "snowman",
+  "name": "초록 목도리",
+  "price": 20,
+  "params": {
+   "model": "scarf",
+   "color": "#2e9b57"
+  },
+  "level": 1
+ },
+ {
+  "id": "sm_buttons_color",
+  "kind": "snowman",
+  "name": "알록달록 단추",
+  "price": 15,
+  "params": {
+   "model": "buttons",
+   "color": "#f6c21c"
+  },
+  "level": 1
+ }
+]

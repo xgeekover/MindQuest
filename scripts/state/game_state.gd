@@ -21,6 +21,7 @@ var build: BuildSlice
 var explore3d: Explore3dSlice
 var maker: MakerSlice
 var review: ReviewSlice
+var towns: TownsSlice
 
 
 func _init(d: Dictionary = {}) -> void:
@@ -40,6 +41,7 @@ func _init(d: Dictionary = {}) -> void:
 	explore3d = Explore3dSlice.new(self)
 	maker = MakerSlice.new(self)
 	review = ReviewSlice.new(self)
+	towns = TownsSlice.new(self)
 	apply(d)
 
 

@@ -107,6 +107,7 @@ func _ready() -> void:
 	EventBus.region_travel_requested.connect(_on_travel)
 	EventBus.open_marker.connect(_on_open_marker)
 	EventBus.open_station.connect(_on_open_station)
+	EventBus.open_town_play.connect(_on_open_town_play)
 	EventBus.talk_to_resident.connect(_on_talk_resident)
 	EventBus.settings_changed.connect(_on_settings_changed)
 	EventBus.save_recovered.connect(func(s): EventBus.toast.emit("슬롯 %d 저장 파일에 문제가 있어 백업에서 되살렸어요." % s, "info"))
@@ -537,6 +538,18 @@ func _on_open_station(town_id: String) -> void:
 	var p := TravelPanel.new()
 	p.from_town = town_id
 	open_modal(p)
+
+
+## S4: 다른 마을 놀이 창(눈사람 꾸미기·고드름 실로폰).
+func _on_open_town_play(town_id: String, kind: String) -> void:
+	if not in_town or top_modal():
+		return
+	if kind == "snowman":
+		var p := SnowmanPanel.new()
+		p.town_id = town_id
+		open_modal(p)
+	elif kind == "icicle":
+		open_modal(IciclePanel.new())
 
 
 ## S2: 다른 마을 사람과 이야기.

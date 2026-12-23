@@ -132,7 +132,9 @@ static func build_body(fid: String, accent: Color, s: int) -> Node3D:
 	# 고드름(0~1단계)
 	if s <= 1:
 		for k in 7:
-			n.add_child(MeshKit.cone(0.08, 0.45 - 0.1 * float(s), Color("#dff3ff"), Vector3(-2.4 + 0.8 * float(k), 2.85, 1.75), 6))
+			var ic := MeshKit.cone(0.08, 0.45 - 0.1 * float(s), Color("#dff3ff"), Vector3(-2.4 + 0.8 * float(k), 2.85, 1.75), 6)
+			ic.rotation_degrees.x = 180.0   # 끝이 아래로
+			n.add_child(ic)
 	# 2단계부터 문 화환, 3단계는 불빛 줄
 	if s >= 2:
 		n.add_child(MeshKit.torus(0.18, 0.34, Color("#2e7d32"), Vector3(0, 2.15, 1.76)))

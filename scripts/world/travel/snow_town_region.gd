@@ -13,6 +13,9 @@ const PLAZA_R := 6.0
 const STATION_POS := Vector3(0, 0, -24.5)
 ## 기차에서 내려 서는 자리(역 승강장 앞, 광장 쪽)
 const SPAWN := Vector3(0.6, 0, -17.2)
+## S4 놀이 자리: 광장 눈사람 자리, 역 옆 고드름 실로폰
+const SNOWMAN_POS := Vector3(-4.6, 0, -7.0)
+const ICICLE_POS := Vector3(5.6, 0, -17.6)
 ## S3 배움터 네 곳 자리(눈꽃 과학관·얼음 수학 공방·세시풍속 집·이야기 난롯가). 나무·눈 더미를 두지 않는다.
 const SPOTS := {"snow_science": Vector3(14.0, 0, 2.5), "snow_math": Vector3(4.5, 0, 14.5),
 	"snow_customs": Vector3(-10.5, 0, 11.0), "snow_story": Vector3(-15.0, 0, -4.0)}
@@ -28,6 +31,8 @@ var residents := {}
 ## S3 배움터 id -> SnowSite
 var sites := {}
 var _warmth := -1
+## S4 놀이 자리 kind -> SnowPlaySpot
+var plays := {}
 var _sun: DirectionalLight3D
 var _snow: CPUParticles3D
 
@@ -43,6 +48,7 @@ func _ready() -> void:
 	_build_plaza()
 	_build_scenery()
 	_build_sites()
+	_build_plays()
 	_build_people()
 	station = StationGate.new()
 	station.setup(ID, "snow")
@@ -259,6 +265,8 @@ static func clear_spot(p: Vector3, gap: float) -> bool:
 			return false
 	if p.distance_to(POND) < POND_R + gap:
 		return false
+	if p.distance_to(SNOWMAN_POS) < 2.6 + gap or p.distance_to(ICICLE_POS) < 3.0 + gap:
+		return false
 	return true
 
 
@@ -270,6 +278,16 @@ func _build_sites() -> void:
 		add_child(site)
 		sites[String(f["id"])] = site
 	EventBus.facility_stage_changed.connect(_on_stage_changed)
+
+
+## S4: 눈사람 자리(광장을 봄)와 고드름 실로폰(광장 쪽 남쪽을 봄)
+func _build_plays() -> void:
+	for kd in ["snowman", "icicle"]:
+		var sp := SnowPlaySpot.new()
+		var pos := SNOWMAN_POS if kd == "snowman" else ICICLE_POS
+		sp.setup(kd, pos, atan2(-pos.x, -pos.z) if kd == "snowman" else 0.0)
+		add_child(sp)
+		plays[kd] = sp
 
 
 func _on_stage_changed(fid: String, _stage: int) -> void:
@@ -353,9 +371,11 @@ func minimap_points() -> Array:
 			"color": Color(String(f.get("color", "#888888"))), "label": String(f["name"])})
 	var sp := STATION_POS + Vector3(0, 0, 3.0)
 	pts.append({"id": "station", "pos": Vector2(sp.x, sp.z), "icon": "gate", "color": Color("#5c7fb8"), "label": "기차역"})
+	pts.append({"id": "snowman", "pos": Vector2(SNOWMAN_POS.x, SNOWMAN_POS.z), "icon": "marker", "color": Color("#ff8a3d"), "label": "눈사람 자리"})
+	pts.append({"id": "icicle", "pos": Vector2(ICICLE_POS.x, ICICLE_POS.z), "icon": "marker", "color": Color("#90caf9"), "label": "고드름 실로폰"})
 	return pts
 
 
 func minimap_info() -> Dictionary:
 	return {"title": String(Content.town(ID).get("name", "눈꽃 마을")), "bounds": MAP_BOUNDS, "tex": _map_base(),
-		"bg": Color("#cfd8e3"), "span": 34.0, "points": minimap_points(), "legend": "● 배움터·큰 난로 탑   ▲ 기차역   ◆ 얼음 연못"}
+		"bg": Color("#cfd8e3"), "span": 34.0, "points": minimap_points(), "legend": "● 배움터·큰 난로 탑   ▲ 기차역   ◆ 연못·눈사람·고드름 실로폰"}

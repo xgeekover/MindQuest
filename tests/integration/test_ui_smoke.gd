@@ -772,7 +772,7 @@ func test_10_minigames_through_host() -> void:
 		h.close()
 		await _frames(2)
 		n += 1
-	eq(n, 15, "미니게임·창작 15개(X8 블록 친구 만들기 포함)")
+	eq(n, 16, "미니게임·창작 16개(X8 블록 친구 만들기, S4 눈 결정 만들기 포함)")
 	ok(Game.stat("minigames") + Game.stat("creations") >= 15, "미니게임·창작 통계")
 
 

@@ -1,6 +1,6 @@
 extends Node
 ## tools/capture_s.gd가 부른다. 임시 저장소(user://capture_s)를 쓰고 끝나면 지운다. 드로우콜을 <출력폴더>/s_stats.json에 남긴다.
-## 인자 "--only=ride"처럼 주면 그 부분만 찍는다(ride·snow·return).
+## 인자 "--only=ride"처럼 주면 그 부분만 찍는다(ride·snow·play·return).
 
 const Review := preload("res://tools/capture_review_runner.gd")
 
@@ -131,6 +131,59 @@ func run() -> void:
 		await rv._shot("s11_snow_map")
 		main.close_all_modals()
 		await _wait(6)
+	# ---------------------------------------- S4 놀이
+	if only == "" or only == "play":
+		var pr: SnowTownRegion = main.regions.current
+		var host := MinigameHost.new()
+		host.minigame_id = "act_snowflake"
+		main.open_modal(host)
+		await _wait(10)
+		var pad = host._game
+		var c: Vector2 = pad.canvas.center()
+		pad.canvas.color = Color("#1e63d6")
+		pad.canvas.add_stroke(PackedVector2Array([c + Vector2(10, 0), c + Vector2(80, 0), c + Vector2(150, 0)]))
+		pad.canvas.add_stroke(PackedVector2Array([c + Vector2(80, 0), c + Vector2(110, 22)]))
+		pad.canvas.color = Color("#7e57c2")
+		pad.canvas.add_stroke(PackedVector2Array([c + Vector2(120, 0), c + Vector2(140, 16), c + Vector2(160, 0)]))
+		pad.canvas.color = Color("#4fc3f7")
+		pad.canvas.add_stroke(PackedVector2Array([c + Vector2(40, 0), c + Vector2(55, 12)]))
+		pad._refresh()
+		await _wait(6)
+		await rv._shot("s20_snowflake_pad", 10)
+		main.close_all_modals()
+		await _wait(6)
+		Progression.grant_coins(200)
+		pr.plays["snowman"].interact()
+		await _wait(10)
+		var sp = main.top_modal()
+		sp._buy("sm_hat_knit")
+		sp._buy("sm_scarf_blue")
+		sp._pick_size(0, 1)
+		sp._pick_size(1, 2)
+		await _wait(6)
+		await rv._shot("s21_snowman_panel_wobbly", 10)
+		sp._pick_size(0, 2)
+		sp._pick_size(1, 1)
+		sp._buy("sm_buttons_color")
+		await _wait(6)
+		await rv._shot("s22_snowman_panel", 10)
+		sp._place()
+		await _wait(10)
+		pr.player.global_position = pr.to_global(SnowTownRegion.SNOWMAN_POS + Vector3(-1.5, 0, 3.0))
+		await _wait(40)
+		await rv._shot("s23_snowman_plaza", 20)
+		pr.plays["icicle"].interact()
+		await _wait(10)
+		var ip = main.top_modal()
+		ip.strike(0)
+		ip.strike(4)
+		await _wait(2)
+		await rv._shot("s24_icicle_panel", 4)
+		main.close_all_modals()
+		await _wait(6)
+		pr.player.global_position = pr.to_global(SnowTownRegion.ICICLE_POS + Vector3(1.5, 0, 4.0))
+		await _wait(40)
+		await rv._shot("s25_icicle_frame", 20)
 	# ---------------------------------------- 돌아오는 기차
 	main.regions.current.station.interact()
 	await _wait(10)

@@ -1,0 +1,16 @@
+[
+ {
+  "id": "act_snowflake",
+  "facility": "snow_math",
+  "kind": "creation",
+  "name": "눈 결정 만들기",
+  "icon": "❄️",
+  "desc": "한 곳에 그리면 여섯 방향에 똑같이 그려지는 눈 결정을 만들어요.",
+  "script": "res://scripts/ui/activities/snowflake_pad.gd",
+  "bands": [
+   1,
+   2,
+   3
+  ]
+ }
+]
