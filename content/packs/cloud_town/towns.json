@@ -172,10 +172,10 @@
     "kind": "person",
     "color": "#f06292",
     "pos": [
-     -12.0,
-     1.2
+     -10.8,
+     -6.2
     ],
-    "face": 1.67,
+    "face": 1.05,
     "facility": "cloud_story",
     "lines": {
      "1": [
