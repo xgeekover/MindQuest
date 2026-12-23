@@ -24,6 +24,12 @@
   ],
   "codex": [
    "codex.json"
+  ],
+  "quests": [
+   "quests.json"
+  ],
+  "achievements": [
+   "achievements.json"
   ]
  }
 }

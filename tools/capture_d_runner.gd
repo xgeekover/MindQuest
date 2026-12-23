@@ -139,6 +139,87 @@ func run() -> void:
 		await rv._shot("d15_dodam_talk", 10)
 		main.close_all_modals()
 		await _wait(6)
+	if _want("play"):
+		await _look(Vector3(0.5, 0, -11.5), 180.0)
+		await rv._shot("d20_play_spots", 20)
+		r.plays["bottle"].interact()
+		await _wait(20)
+		var bp = main.top_modal()
+		for c in [4, 4, 5, 1]:
+			bp.pour(c)
+			await _wait(4)
+		await _wait(30)
+		await rv._shot("d21_bottle_half", 10)
+		for c in [2, 2, 0, 6]:
+			bp.pour(c)
+		await _wait(40)
+		await rv._shot("d22_bottle_full", 10)
+		bp.place()
+		await _wait(10)
+		r.plays["waterway"].interact()
+		await _wait(20)
+		await rv._shot("d23_waterway_start", 10)
+		var wp = main.top_modal()
+		var lv := WaterwayRules.level(0)
+		var ans := WaterwayRules.answer_rots(lv)
+		for y in int(lv["h"]):
+			for x in int(lv["w"]):
+				var c := Vector2i(x, y)
+				var k := WaterwayRules.kind_at(lv, c)
+				if not WaterwayRules.can_rotate(k):
+					continue
+				var g := 0
+				while WaterwayRules.openings(k, int(wp.board.rots[y][x])) != WaterwayRules.openings(k, int(ans[y][x])) and g < 4 and not wp._done:
+					wp.turn(c)
+					g += 1
+		await _wait(40)
+		await rv._shot("d24_waterway_solved", 10)
+		wp.pick(2)
+		await _wait(20)
+		await rv._shot("d25_waterway_lv3", 10)
+		main.close_all_modals()
+		await _wait(6)
+		r.plays["jars"].interact()
+		await _wait(20)
+		var jp = main.top_modal()
+		jp.strike(0)
+		jp.strike(4)
+		await _wait(5)
+		await rv._shot("d26_jars", 4)
+		main.close_all_modals()
+		await _wait(6)
+		await _look(Vector3(-2.0, 0, -9.0), 150.0)
+		await rv._shot("d27_shelf_after", 20)
+	if _want("fest"):
+		_stage_all(["desert_science", "desert_math", "desert_trade", "desert_story"], 3)
+		await _wait(20)
+		main.close_all_modals()
+		await _wait(6)
+		await _look(Vector3(1.5, 0, 7.5), 200.0)
+		await rv._shot("d30_festival", 20)
+	if _want("a11y"):
+		Settings.high_contrast = true
+		Settings.font_scale_index = 2
+		EventBus.settings_changed.emit()
+		await _wait(10)
+		r.plays["bottle"].interact()
+		await _wait(20)
+		await rv._shot("d31_bottle_hc_big", 10)
+		main.close_all_modals()
+		await _wait(6)
+		r.plays["waterway"].interact()
+		await _wait(20)
+		await rv._shot("d32_waterway_hc_big", 10)
+		main.close_all_modals()
+		await _wait(6)
+		r.station.interact()
+		await _wait(12)
+		await rv._shot("d33_travel_hc_big", 10)
+		main.close_all_modals()
+		Settings.high_contrast = false
+		Settings.font_scale_index = 1
+		EventBus.settings_changed.emit()
+		await _wait(6)
 	_finish()
 
 

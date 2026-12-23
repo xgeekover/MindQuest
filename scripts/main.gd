@@ -554,6 +554,16 @@ func _on_open_town_play(town_id: String, kind: String) -> void:
 		open_modal(p)
 	elif kind == "icicle":
 		open_modal(IciclePanel.new())
+	elif kind == "bottle":   # D3 사막 마을 놀이
+		var b := SandBottlePanel.new()
+		b.town_id = town_id
+		open_modal(b)
+	elif kind == "waterway":
+		var w := WaterwayPanel.new()
+		w.town_id = town_id
+		open_modal(w)
+	elif kind == "jars":
+		open_modal(JarPanel.new())
 
 
 ## S5: 다른 마을에 내리면 방문을 세고, 처음 온 날에는 안내 곰이 마을 이야기를 들려준다.
