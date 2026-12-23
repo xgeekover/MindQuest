@@ -54,3 +54,25 @@ func on_exit() -> void:
 	if p:
 		p.remove_from_group("player")
 		p.forget_target()
+
+
+# ------------------------------------------------------------------ 미니맵(N1)
+
+## 지역 지도에 그릴 것(MapCanvas 주석의 형식). 지도가 없는 지역은 빈 사전(작은 지도를 숨긴다).
+func minimap_info() -> Dictionary:
+	return {}
+
+
+## 지도 위 내 자리: 지역 기준 땅 (x, z), 몸 각도(rotation.y), 이 지역에 있는가.
+func minimap_player() -> Dictionary:
+	var p := get_player()
+	if p == null or not p.is_inside_tree():
+		return {"pos": Vector2.ZERO, "face": 0.0, "here": false}
+	var l := to_local(p.global_position)
+	return {"pos": Vector2(l.x, l.z), "face": p.rotation.y, "here": true}
+
+
+## 지도를 돌릴 각도 = 카메라 각도(화면 위쪽이 지도 위쪽).
+func minimap_yaw() -> float:
+	var r := get_rig()
+	return r.yaw_radians() if r else deg_to_rad(45.0)

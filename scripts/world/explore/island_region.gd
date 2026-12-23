@@ -793,8 +793,8 @@ func _build_ui() -> void:
 	_msg.anchor_right = 0.5
 	_msg.anchor_top = 1.0
 	_msg.anchor_bottom = 1.0
-	_msg.offset_left = -520
-	_msg.offset_right = 520
+	_msg.offset_left = -410   # N1: 오른쪽 아래 작은 지도와 겹치지 않게(예전 ±520)
+	_msg.offset_right = 410
 	_msg.offset_top = -150
 	_msg.offset_bottom = -96
 	_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -930,3 +930,104 @@ func go_map() -> void:
 	var host := get_parent() as RegionHost
 	if host:
 		host.switch_to(AdventureMapRegion.ID, "from_island")
+
+
+# ------------------------------------------------------------------ 미니맵(N1)
+
+const MAP_PPU := 4
+var _map_tex: ImageTexture
+var _map_key := ""
+
+
+func _map_bounds() -> Rect2:
+	var zs := zones()
+	if zs.is_empty():
+		return Rect2(-10, -10, 20, 20)
+	var x0 := float(zs[0]["x"][0]) - 3.0
+	var x1 := float(zs[zs.size() - 1]["x"][1]) + 4.0
+	var zr: Array = def.get("z", [0, 31])
+	return Rect2(x0, float(zr[0]) - 3.0, x1 - x0, float(zr[1]) - float(zr[0]) + 7.0)
+
+
+## 구역에 갈 수 있는가: 첫 구역, 지금 구역, 앞 구역 등불을 켠 구역.
+func _zone_reachable(zi: int, lit: Array) -> bool:
+	return zi == 0 or zi == zone_cur or lit.has(zi) or lit.has(zi - 1)
+
+
+## 섬을 위에서 본 그림: 칸마다 맨 위 블록 색(높을수록 밝게). 아직 못 가는 구역은 안개처럼 흐리게.
+## 다리·도구 칸이 바뀌면(등불·도구) 다시 그린다.
+func _map_base() -> ImageTexture:
+	var lit := lit_zones()
+	var key := "%s|%s|%d" % [str(lit), str(tools_owned()), zone_cur]
+	if _map_tex and key == _map_key:
+		return _map_tex
+	_map_key = key
+	var b := _map_bounds()
+	var img := MinimapMath.new_base(b, MAP_PPU, Color(0, 0, 0, 0))
+	var walk_y := int(def.get("walk_y", 2))
+	var top := walk_y + 1
+	for o in def.get("ops", []):
+		top = maxi(top, maxi(int(o["a"][1]), int(o["b"][1])) + 1)
+	var types := land.types
+	var fog := Color("#e9ecf8")
+	for x in range(int(b.position.x), int(b.end.x)):
+		var zi := IslandMap.zone_at(def, float(x))
+		var near := _zone_reachable(zi, lit)
+		for z in range(int(b.position.y), int(b.end.y)):
+			var y := land.top_y(x, z, top + 1)
+			if y <= LandTerrain.MIN_Y:
+				continue
+			var num := land.get_block(Vector3i(x, y - 1, z))
+			var col: Color = types.top_color[num] if num < types.top_color.size() else Color("#8bc34a")
+			if num < types.liquid.size() and types.liquid[num] == 1:
+				col = Color("#4fb3e8")
+			var h := float(y - walk_y)
+			col = col.lightened(clampf(h * 0.07, 0.0, 0.4)) if h > 0.0 else col.darkened(clampf(-h * 0.12, 0.0, 0.5))
+			if not near:
+				col = col.lerp(fog, 0.6)
+			img.fill_rect(Rect2i(Vector2i(Vector2((float(x) - b.position.x) * MAP_PPU, (float(z) - b.position.y) * MAP_PPU)),
+				Vector2i(MAP_PPU, MAP_PPU)), col)
+	_map_tex = ImageTexture.create_from_image(img)
+	return _map_tex
+
+
+func minimap_info() -> Dictionary:
+	if land == null:
+		return {}
+	var lit := lit_zones()
+	var pts: Array = []
+	var r := run()
+	for zi in zones().size():
+		var z: Dictionary = zones()[zi]
+		var lp := _c(z.get("lantern"))
+		var on := lit.has(zi) or (zi == zone_cur and r != null and r.goal_lit)
+		pts.append({"id": "lantern_%d" % zi, "pos": Vector2(lp.x, lp.z), "icon": "lantern",
+			"color": LANTERN_ON if on else LANTERN_OFF, "label": "등불 %d%s" % [zi + 1, " (켰어요)" if on else ""]})
+		var ch = z.get("chest")
+		if typeof(ch) == TYPE_DICTIONARY and _chests.has(String(ch.get("id", ""))) and (_chests[String(ch.get("id", ""))] as Node3D).visible:
+			var cp := _c(ch.get("at"))
+			pts.append({"id": "chest_%d" % zi, "pos": Vector2(cp.x, cp.z), "icon": "chest", "color": CHEST_BAND, "label": "보물 상자"})
+		if zi < _cards.size() and _cards[zi] != null and (_cards[zi] as Node3D).visible:
+			var kp := (_cards[zi] as Node3D).position
+			pts.append({"id": "card_%d" % zi, "pos": Vector2(kp.x, kp.z), "icon": "card", "color": Color("#7a6fd6"), "label": "도감 카드"})
+	for id in enemies:
+		var en: IslandEnemy = enemies[id]
+		var show := false
+		if en.zone == zone_cur:
+			var st: Dictionary = r.enemies.get(id, {}) if r else {}
+			show = not st.is_empty() and EncounterRules.triggers(st)
+		else:
+			show = not lit.has(en.zone)
+		if show:
+			pts.append({"id": String(id), "pos": Vector2(en.position.x, en.position.z), "icon": "enemy", "color": Color("#7e57c2")})
+	var bd: Dictionary = def.get("boss_door", {})
+	if not bd.is_empty():
+		var dp := _c(bd.get("at"))
+		pts.append({"id": "boss_door", "pos": Vector2(dp.x, dp.z), "icon": "door", "color": Color("#8d7ab8"), "label": "보스 마당 문"})
+	var g := guide_goal()
+	if not g.is_empty():
+		var gp: Vector3 = g["pos"]
+		pts.append({"id": "goal", "pos": Vector2(gp.x, gp.z), "icon": "start", "color": Color("#ffd23f"), "goal": true})
+	return {"title": String(def.get("title", "섬")), "bounds": _map_bounds(), "tex": _map_base(), "bg": Color("#bfe3f5"),
+		"span": 28.0, "points": pts,
+		"legend": "◆ 큰 등불   ● 흐림이   ■ 보물 상자·도감 카드·보스 문   ★ 다음 목표   흐린 곳은 아직 못 가는 구역"}

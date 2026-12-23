@@ -445,3 +445,49 @@ func _on_marker_found(rid: String, _mid: String) -> void:
 	_rebuild_sparkles(Explore.can_see_markers())
 	if player:
 		player.forget_target()
+
+
+# ================================================================ 미니맵(N1)
+
+const MAP_PPU := 4
+var _map_tex: ImageTexture
+
+
+func _map_bounds() -> Rect2:
+	return Rect2(-HALF - 12.0, -HALF - 12.0, HALF * 2.0 + 24.0, HALF * 2.0 + 24.0)
+
+
+## 바닥 그림: 땅·걸을 수 있는 둘레·흙길·(바닷가) 바다. 한 번 그려 둔다.
+func _map_base() -> ImageTexture:
+	if _map_tex:
+		return _map_tex
+	var b := _map_bounds()
+	var ground := Color("#6fa84f") if theme == "forest" else Color("#efd9a3")
+	var img := MinimapMath.new_base(b, MAP_PPU, ground.darkened(0.12))
+	MinimapMath.disc(img, b, MAP_PPU, Vector2.ZERO, WALK_RADIUS + 0.6, ground)
+	var path_col := Color("#c8a97a") if theme == "forest" else Color("#e3c98d")
+	MinimapMath.segment(img, b, MAP_PPU, Vector2(HUT_DOOR.x, HUT_DOOR.z), Vector2(GATE.x, GATE.z), 2.4, path_col)
+	if theme == "seashore":
+		MinimapMath.box(img, b, MAP_PPU, Vector2(SEA_X + 30.0, 0), Vector2(60.0, 140.0), Color("#4fb3e8"))
+		MinimapMath.box(img, b, MAP_PPU, Vector2(SEA_X + 0.2, 0), Vector2(0.7, 140.0), Color("#e3f6ff"))
+	_map_tex = ImageTexture.create_from_image(img)
+	return _map_tex
+
+
+func minimap_info() -> Dictionary:
+	var f := Content.facility(facility_id)
+	var pts: Array = []
+	pts.append({"id": "hut", "pos": Vector2(HUT.x, HUT.z), "icon": "hut", "color": Color(String(f.get("color", "#43A047"))),
+		"label": String(f.get("name", "학습소"))})
+	pts.append({"id": "to_town", "pos": Vector2(GATE.x, GATE.z), "icon": "gate", "color": Color("#a1887f"), "label": "마을로"})
+	var legend := "■ 학습소   ▲ 마을로 가는 길"
+	if Game.has_profile() and Explore.can_see_markers():
+		legend += "   ◆ 숨은 표식(찾은 곳은 흐리게)"
+		for m in def.get("markers", []):
+			var mid := String(m["id"])
+			var p := _local(m["pos"])
+			var found := Explore.is_found(region_id, mid)
+			pts.append({"id": mid, "pos": Vector2(p.x, p.z), "icon": "marker", "color": Color("#ffca28"),
+				"label": String(m.get("title", "")) if found else "", "dim": found})
+	return {"title": String(def.get("name", "탐험 지역")), "bounds": _map_bounds(), "tex": _map_base(),
+		"bg": (Color("#6fa84f") if theme == "forest" else Color("#efd9a3")).darkened(0.12), "span": 30.0, "points": pts, "legend": legend}

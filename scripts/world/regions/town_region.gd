@@ -14,6 +14,7 @@ func _init(t: TownWorld = null) -> void:
 
 
 func _ready() -> void:
+	add_to_group("town_region")   # N1: 가방의 마을 지도가 어디서든 마을을 찾는다
 	if town.get_parent() == null:
 		add_child(town)
 
@@ -56,3 +57,69 @@ func on_exit() -> void:
 	super.on_exit()
 	visible = false
 	process_mode = Node.PROCESS_MODE_DISABLED
+
+
+# ------------------------------------------------------------------ 미니맵(N1)
+
+const MAP_BOUNDS := Rect2(-34, -32, 68, 62)
+const MAP_PPU := 4
+var _map_tex: ImageTexture
+
+
+## 마을 바닥 그림: 풀밭·길·광장(TownWorld._ground_kind와 같은 모양). 한 번 그려 둔다.
+func _map_base() -> ImageTexture:
+	if _map_tex:
+		return _map_tex
+	var b := MAP_BOUNDS
+	var img := MinimapMath.new_base(b, MAP_PPU, Color("#9ccc65"))
+	for to in town._roads:
+		var t := Vector2((to as Vector3).x, (to as Vector3).z)
+		if t.length() < 8.0:
+			continue
+		var dir := t.normalized()
+		MinimapMath.segment(img, b, MAP_PPU, dir * 7.0, t - dir * 1.0, 3.2, Color("#d7c7a5"))
+	MinimapMath.disc(img, b, MAP_PPU, Vector2.ZERO, 7.9, Color("#cbb994"))
+	MinimapMath.disc(img, b, MAP_PPU, Vector2.ZERO, 7.0, Color("#e8dcc4"))
+	_map_tex = ImageTexture.create_from_image(img)
+	return _map_tex
+
+
+func minimap_info() -> Dictionary:
+	var pts: Array = []
+	var goal := String(Missions.current_main().get("target", "")) if Game.has_profile() else ""
+	pts.append({"id": "plaza", "pos": Vector2.ZERO, "icon": "plaza", "color": Color("#64b5f6"), "label": "광장"})
+	for f in Content.town_facilities():
+		var p: Array = f.get("pos", [0, 0])
+		var fid := String(f["id"])
+		pts.append({"id": fid, "pos": Vector2(float(p[0]), float(p[1])), "icon": "facility",
+			"color": Color(String(f.get("color", "#888888"))), "label": String(f["name"]), "goal": fid == goal})
+	var h := TownWorld.HOME_HOUSE_POS
+	pts.append({"id": "region:home", "pos": Vector2(h.x, h.z), "icon": "home", "color": Color("#ffb74d"), "label": "내 집"})
+	for r in Content.regions():
+		var rid := String(r["id"])
+		var g := TownWorld.region_gate_pos(rid)
+		var open := Explore.is_open(rid)
+		var txt := "%s 길" % r.get("name", rid)
+		if not open:
+			txt += "\n발전 %d단계에 열려요" % int(r.get("unlock", {}).get("n", 1))
+		var col := Color("#66bb6a") if String(r.get("theme", "forest")) == "forest" else Color("#4fc3f7")
+		pts.append({"id": "region:" + rid, "pos": Vector2(g.x, g.z), "icon": "gate", "color": col, "label": txt, "dim": not open})
+	if Adventure.enabled():
+		var a := TownWorld.ADV_GATE_POS
+		var a_open := Adventure.any_world_open()
+		pts.append({"id": "adventure", "pos": Vector2(a.x, a.z), "icon": "gate", "color": Color("#9575cd"),
+			"label": "모험 문" if a_open else "모험 문\n배움터 1단계에 열려요", "dim": not a_open})
+		var m := TownWorld.MAKER_GATE_POS
+		var m_open := Maker.is_open()
+		pts.append({"id": "maker", "pos": Vector2(m.x, m.z), "icon": "gate", "color": Color("#26a69a"),
+			"label": "섬 공방" if m_open else "섬 공방\n섬에서 첫 등불을 켜면 열려요", "dim": not m_open})
+	for bd in [[TownWorld.BOARD_POS, "마을 게시판", "#8d6e63"], [TownWorld.PROJECT_BOARD_POS, "프로젝트 게시판", "#2e7d32"],
+			[TownWorld.GALLERY_POS, "우리 작품 게시판", "#bf360c"]]:
+		var bp: Vector3 = bd[0]
+		pts.append({"id": "board", "pos": Vector2(bp.x, bp.z), "icon": "board", "color": Color(String(bd[2])), "label": String(bd[1])})
+	if goal != "" and town.npcs.has(goal):
+		var n: Node3D = town.npcs[goal]
+		pts.append({"id": goal, "pos": Vector2(n.position.x, n.position.z), "icon": "start", "color": Color("#64b5f6"),
+			"label": String(Content.npc(goal).get("name", "")), "goal": true})
+	return {"title": "마을", "bounds": MAP_BOUNDS, "tex": _map_base(), "bg": Color("#9ccc65"), "span": 38.0, "points": pts,
+		"legend": "● 배움터   ▲ 길·문   ■ 집·게시판   ★ 지금 목표"}
