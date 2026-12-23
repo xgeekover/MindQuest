@@ -39,6 +39,7 @@ func _town_card(t: Dictionary) -> Control:
 	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(band)
 	var mark := UiTheme.label("눈꽃 무늬 마을" if String(t.get("theme", "")) == "snow" else "풀밭 마을", -2, "ink", "bold")
+	mark.add_theme_color_override("font_color", Color("#1f2a44"))   # 띠는 늘 밝은 색이라 고대비에서도 진한 글자
 	mark.position = Vector2(12, 12)
 	band.add_child(mark)
 	v.add_child(UiTheme.title(String(t.get("name", tid)), 30))

@@ -91,7 +91,10 @@ func _build() -> void:
 	left.add_child(st)
 	var right := UiTheme.vbox(10)
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(right)
+	# 큰 글자에서도 단추가 잘리지 않게 오른쪽은 위아래로 굴려 볼 수 있다
+	var right_sc := UiTheme.scroll(right, 200)
+	right_sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(right_sc)
 	right.add_child(UiTheme.label(_tip(), -2, "ink_soft"))
 	for i in [2, 1, 0]:
 		var line := UiTheme.hbox(6)
