@@ -1,0 +1,29 @@
+[
+ {
+  "id": "ach_snow_trip",
+  "name": "눈꽃 마을 손님",
+  "desc": "기차를 타고 눈꽃 마을에 갔어요.",
+  "kind": "stat",
+  "stat": "snow_visits",
+  "goal": 1,
+  "coins": 10
+ },
+ {
+  "id": "ach_snowman",
+  "name": "눈사람 건축가",
+  "desc": "광장에 눈사람을 세웠어요.",
+  "kind": "stat",
+  "stat": "snowmen",
+  "goal": 1,
+  "coins": 10
+ },
+ {
+  "id": "ach_snow_festival",
+  "name": "눈꽃 축제의 주인공",
+  "desc": "눈꽃 마을을 모두 밝혀 축제를 열었어요.",
+  "kind": "stat",
+  "stat": "snow_festivals",
+  "goal": 1,
+  "coins": 30
+ }
+]

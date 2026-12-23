@@ -23,16 +23,16 @@ const SYNTH := {
 ## 걷기 소리 두 가지(높낮이를 번갈아): 발 하나씩 다르게 들린다
 const STEP_PITCH := [1.0, 0.86]
 ## 장면 이름. 곡이 있는 장면은 MUSIC_FILES에, 곡 없이 조용한 장면은 SILENT_SCENES에 있다.
-const MUSIC := ["title", "town", "explore", "boss", "build", "snow"]
+const MUSIC := ["title", "town", "explore", "boss", "build", "snow", "snow_festival"]
 ## 퀴즈·공부는 배경음악을 빼고 조용히(Joon 2026-12-19 "퀴즈/공부는 배경음악을 빼도 될 것 같아").
 ## 문제 창이 떠 있는 동안 앞 곡이 줄어 멈췄다가, 창이 닫히면 멈춘 자리에서 이어진다.
 const SILENT_SCENES := ["quiz"]
 const MUSIC_DIR := "res://assets/audio/music/%s.ogg"
 ## 장면 → 곡 파일 이름(확장자 빼고)
 ## 처음 화면·마을은 공개 곡(CC0, Joon 2026-12-19): 처음 = JRPG Piano(Joth), 마을 = Wintery loop(Emma_MA).
-## 눈꽃 마을(S2)은 tools/gen_music.py가 만든 곡 "snow".
+## 눈꽃 마을(S2)은 tools/gen_music.py가 만든 곡 "snow", 축제가 열린 뒤(S5)는 "snow_festival".
 ## 출처는 THIRD_PARTY_NOTICES.md. 짓기·탐험·보스는 tools/gen_music.py가 만든 곡.
-const MUSIC_FILES := {"title": "title_jrpg_piano", "town": "town_wintery_loop", "explore": "explore", "boss": "boss", "build": "build", "snow": "snow"}
+const MUSIC_FILES := {"title": "title_jrpg_piano", "town": "town_wintery_loop", "explore": "explore", "boss": "boss", "build": "build", "snow": "snow", "snow_festival": "snow_festival"}
 const FADE_SCENE := 1.5
 const FADE_OVERLAY := 0.8
 ## 2.2.0까지 쓰던 이름 → 장면(옛 호출을 위한 것)
@@ -101,8 +101,8 @@ func _set_bus(bus_name: String, linear: float) -> void:
 static func scene_for_region(region_id: String) -> String:
 	if region_id == "town" or region_id == "test_empty" or region_id == "" or region_id == "train_ride":
 		return "town"
-	if region_id == "snow_town":   # S2: 눈꽃 마을 왈츠(tools/gen_music.py "snow")
-		return "snow"
+	if region_id == "snow_town":   # S2: 눈꽃 마을 왈츠, S5: 축제가 열린 뒤에는 축제 곡
+		return "snow_festival" if TownTravel.festival_open("snow_town") else "snow"
 	if region_id == "home":
 		return "build"
 	if region_id.ends_with("_boss"):

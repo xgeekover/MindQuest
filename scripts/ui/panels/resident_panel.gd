@@ -2,9 +2,11 @@ class_name ResidentPanel
 extends ModalPanel
 ## S2: 다른 마을 사람(towns.json people)과 짧은 이야기. 학년군(1·2·3)에 맞는 말 두 개를 차례로 보여 준다.
 ## 배움터 선생님이면(S3) 그 배움터로 바로 들어가는 버튼을 단다.
+## story_key를 주면(S5) 그 사람의 이야기(people[].story[key])를 차례로 들려준다(처음 온 날·축제).
 
 var town_id := ""
 var person_id := ""
+var story_key := ""
 var _person: Dictionary = {}
 var _i := 0
 
@@ -27,6 +29,10 @@ func _ready() -> void:
 
 
 func lines() -> Array:
+	if story_key != "":
+		var st: Array = _person.get("story", {}).get(story_key, [])
+		if not st.is_empty():
+			return st
 	var band := str(Game.band() if Game.has_profile() else 1)
 	var by: Dictionary = _person.get("lines", {})
 	var out: Array = by.get(band, by.get("1", []))
@@ -50,6 +56,14 @@ func _build() -> void:
 		row.add_child(UiTheme.button("%s 들어가기" % Content.facility(fid).get("name", ""), func():
 			close()
 			EventBus.open_facility.emit.call_deferred(fid), 0))
+	if story_key != "":
+		if _i < lines().size() - 1:
+			row.add_child(UiTheme.color_button("다음 이야기", accent, func():
+				_i += 1
+				rebuild(), 0))
+		else:
+			row.add_child(UiTheme.color_button("좋아!", accent, close, 0))
+		return
 	if lines().size() > 1:
 		row.add_child(UiTheme.ghost_button("다른 이야기", func():
 			_i += 1

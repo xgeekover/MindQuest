@@ -23,6 +23,7 @@ func before_all() -> void:
 	await _frames(3)
 	Game.new_profile(1, "난로", 2, {})
 	Game.complete_tutorial()
+	Game.state.towns.set_seen("snow_town", "arrived")   # S5 첫날 안내 이야기는 test_snow_s5에서 본다
 	main.enter_town()
 	await _frames(3)
 	main.regions.switch_to(SnowTownRegion.ID, TownTravel.ARRIVE_GATE, true)

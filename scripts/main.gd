@@ -108,6 +108,8 @@ func _ready() -> void:
 	EventBus.open_marker.connect(_on_open_marker)
 	EventBus.open_station.connect(_on_open_station)
 	EventBus.open_town_play.connect(_on_open_town_play)
+	EventBus.town_story.connect(_on_town_story)
+	EventBus.region_changed.connect(_on_region_for_towns)
 	EventBus.talk_to_resident.connect(_on_talk_resident)
 	EventBus.settings_changed.connect(_on_settings_changed)
 	EventBus.save_recovered.connect(func(s): EventBus.toast.emit("슬롯 %d 저장 파일에 문제가 있어 백업에서 되살렸어요." % s, "info"))
@@ -550,6 +552,42 @@ func _on_open_town_play(town_id: String, kind: String) -> void:
 		open_modal(p)
 	elif kind == "icicle":
 		open_modal(IciclePanel.new())
+
+
+## S5: 다른 마을에 내리면 방문을 세고, 처음 온 날에는 안내 곰이 마을 이야기를 들려준다.
+func _on_region_for_towns(region_id: String) -> void:
+	var tw := Content.town_for_region(region_id)
+	if tw.is_empty() or String(tw.get("region", "")) == "town" or not Game.has_profile():
+		return
+	var tid := String(tw["id"])
+	Game.add_stat(tid.trim_suffix("_town") + "_visits")
+	if not Game.state.towns.seen(tid, "arrived"):
+		_tell_arrival.call_deferred(tid)
+
+
+func _tell_arrival(tid: String) -> void:
+	for i in 240:
+		if not regions.busy:
+			break
+		await get_tree().process_frame
+	for i in 20:   # 마을이 한 번 다 그려진 뒤에 창을 연다(얼굴 그림을 화면이 바뀌는 순간에 찍지 않게)
+		await get_tree().process_frame
+	if not is_inside_tree() or Content.town_for_region(regions.current_id()).get("id", "") != tid:
+		return
+	TownTravel.mark(tid, "arrived")
+	EventBus.town_story.emit(tid, TownTravel.guide_of(tid), "arrive")
+
+
+func _on_town_story(town_id: String, person_id: String, key: String) -> void:
+	if not in_town or person_id == "":
+		return
+	if top_modal():
+		close_all_modals()
+	var p := ResidentPanel.new()
+	p.town_id = town_id
+	p.person_id = person_id
+	p.story_key = key
+	open_modal(p)
 
 
 ## S2: 다른 마을 사람과 이야기.

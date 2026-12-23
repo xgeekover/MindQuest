@@ -1,6 +1,6 @@
 extends Node
 ## tools/capture_s.gd가 부른다. 임시 저장소(user://capture_s)를 쓰고 끝나면 지운다. 드로우콜을 <출력폴더>/s_stats.json에 남긴다.
-## 인자 "--only=ride"처럼 주면 그 부분만 찍는다(ride·snow·play·return).
+## 인자 "--only=ride"처럼 주면 그 부분만 찍는다(ride·snow·play·fest·return).
 
 const Review := preload("res://tools/capture_review_runner.gd")
 
@@ -110,7 +110,9 @@ func run() -> void:
 	# ---------------------------------------- 눈꽃 마을
 	await _wait(30)
 	if only == "" or only == "snow":
-		await rv._shot("s10_snow_arrive", 20)
+		await rv._shot("s10_snow_arrive", 20)   # S5: 처음 온 날 포근이 이야기가 떠 있다
+		main.close_all_modals()
+		await _wait(6)
 		var sr: SnowTownRegion = main.regions.current
 		sr.player.global_position = sr.to_global(Vector3(3.5, 0, 9.0))
 		await _wait(40)
@@ -122,7 +124,7 @@ func run() -> void:
 		await rv._shot("s10c_snow_plaza_back", 20)
 		sr.rig.yaw_deg = 45.0
 		sr.residents["sn_pogeun"].interact()
-		await _wait(10)
+		await _wait(40)
 		await rv._shot("s10d_snow_talk", 10)
 		main.close_all_modals()
 		await _wait(6)
@@ -184,6 +186,25 @@ func run() -> void:
 		pr.player.global_position = pr.to_global(SnowTownRegion.ICICLE_POS + Vector3(1.5, 0, 4.0))
 		await _wait(40)
 		await rv._shot("s25_icicle_frame", 20)
+	# ---------------------------------------- S5 눈꽃 축제
+	if only == "" or only == "fest":
+		var fr: SnowTownRegion = main.regions.current
+		main.close_all_modals()
+		for fid in ["snow_science", "snow_math", "snow_customs", "snow_story"]:
+			Game.state.learning.set_facility_stage(fid, 2)
+			EventBus.facility_stage_changed.emit(fid, 2)
+		await _wait(30)
+		await rv._shot("s26_festival_story", 10)
+		main.close_all_modals()
+		fr.player.global_position = fr.to_global(Vector3(1.5, 0, 6.5))
+		fr.rig.yaw_deg = 45.0
+		await _wait(40)
+		await rv._shot("s27_festival_plaza", 20)
+		fr.player.global_position = fr.to_global(Vector3(-2.0, 0, -4.0))
+		fr.rig.yaw_deg = 225.0
+		await _wait(40)
+		await rv._shot("s28_festival_plaza_back", 20)
+		fr.rig.yaw_deg = 45.0
 	# ---------------------------------------- 돌아오는 기차
 	main.regions.current.station.interact()
 	await _wait(10)
