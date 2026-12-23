@@ -114,27 +114,47 @@ static func ground_kind(p: Vector2) -> String:
 		return "rim"
 	if absf(p.x) <= 1.6 and p.y < 0.0 and p.y > STATION_POS.z + 4.0:
 		return "path"
+	# 3.10.1: 광장에서 배움터 네 곳으로 가는 흙길(땅을 구역으로 나눠 길이 보이게)
+	for k in SPOTS.keys():
+		var sp: Vector3 = SPOTS[k]
+		var to := Vector2(sp.x, sp.z)
+		if r > PLAZA_R and to.distance_to(p) > 3.0 and Geometry2D.get_closest_point_to_segment(p, Vector2.ZERO, to).distance_to(p) <= 1.3:
+			return "path"
 	return "sand"
 
 
 static func ground_color(kind: String) -> Color:
 	match kind:
 		"plaza":
-			return Color("#e3cfa8")
+			return Color("#d9c6a3")
 		"rim":
-			return Color("#c9a77c")
+			return Color("#b78756")
 		"path":
-			return Color("#d9bd8c")
+			return Color("#cf9d63")
 		"shore":
-			return Color("#cdb88a")
-	return Color("#efd8a6")
+			return Color("#c4ad7c")
+	return Color("#ebcd92")
+
+
+## 3.10.1 모래 땅 색: 바람에 쓸린 모래 물결처럼 밝고 진한 띠가 넓게 번진다
+static func sand_tint(p: Vector2) -> Color:
+	var base := ground_color("sand")
+	var u := sin(p.x * 0.16 + p.y * 0.07 + 0.4) + 0.6 * cos(p.y * 0.21 - 1.1)
+	if u > 0.7:
+		return base.lerp(Color("#f2dbaa"), clampf((u - 0.7) * 0.8, 0.0, 1.0))
+	if u < -0.6:
+		return base.lerp(Color("#d9b479"), clampf((-u - 0.6) * 0.8, 0.0, 1.0))
+	return base
 
 
 func _build_ground() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 20261231
-	var xs: Array = []
-	var cs: Array = []
+	# 3.10.1: 광장·둘레는 깎은 돌판(모서리 깎음 큼), 모래·길은 거의 평평한 타일로 따로 그려 구역이 보이게
+	var stone_x: Array = []
+	var stone_c: Array = []
+	var flat_x: Array = []
+	var flat_c: Array = []
 	var cells := int(RADIUS / 2.0) + 1
 	for gz in range(-cells, cells):
 		for gx in range(-cells, cells):
@@ -143,13 +163,22 @@ func _build_ground() -> void:
 			if kind == "":
 				continue
 			var j := rng.randf_range(-0.025, 0.025)
-			var col := ground_color(kind)
-			xs.append(Transform3D(Basis.IDENTITY, Vector3(c.x, 0, c.y)))
-			cs.append(col.lightened(j) if j > 0.0 else col.darkened(-j))
-	var tiles := MeshKit.multimesh(BlockKit.tile_mesh(2.0, 0.5, 0.1), xs, cs)
+			var col := sand_tint(c) if kind == "sand" else ground_color(kind)
+			col = col.lightened(j) if j > 0.0 else col.darkened(-j)
+			if kind in ["plaza", "rim"]:
+				stone_x.append(Transform3D(Basis.IDENTITY, Vector3(c.x, 0, c.y)))
+				stone_c.append(col)
+			else:
+				flat_x.append(Transform3D(Basis.IDENTITY, Vector3(c.x, 0, c.y)))
+				flat_c.append(col)
+	var tiles := MeshKit.multimesh(BlockKit.tile_mesh(2.0, 0.5, 0.03), flat_x, flat_c)
 	tiles.material_override = BlockKit.plastic_glow_vc()
 	tiles.name = "SandTiles"
 	add_child(tiles)
+	var stones := MeshKit.multimesh(BlockKit.tile_mesh(2.0, 0.5, 0.12), stone_x, stone_c)
+	stones.material_override = BlockKit.plastic_glow_vc()
+	stones.name = "PlazaStones"
+	add_child(stones)
 	var under := MeshKit.cylinder(70.0, 0.1, Color("#e6cb94"), Vector3(0, -0.16, 0), -1.0, 40)
 	under.name = "SandUnder"
 	add_child(under)
@@ -300,6 +329,8 @@ static func clear_spot(p: Vector3, gap: float) -> bool:
 	if flat.length() < PLAZA_R + gap:
 		return false
 	if absf(p.x) < 2.0 + gap and p.z < 0.0 and p.z > STATION_POS.z:
+		return false
+	if ground_kind(flat) == "path":   # 3.10.1 배움터 흙길 위에는 두지 않음
 		return false
 	if p.z < STATION_POS.z + 6.0 + gap and absf(p.x) < 17.0 + gap:
 		return false

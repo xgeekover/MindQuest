@@ -117,12 +117,12 @@ static func ground_kind(p: Vector2) -> String:
 static func ground_color(kind: String) -> Color:
 	match kind:
 		"plaza":
-			return Color("#f6e3ef")
+			return Color("#f0d3e4")
 		"rim":
-			return Color("#cbbfe8")
+			return Color("#b3a5dc")
 		"path":
-			return Color("#fbefc4")
-	return Color("#eeebf7")
+			return Color("#f4e2a6")
+	return Color("#e2dbf1")
 
 
 ## 구름 땅 색: 넓게 번지는 분홍·하늘·연보라 얼룩(타일마다 조금씩 다르게)
@@ -132,11 +132,11 @@ static func cloud_tint(p: Vector2) -> Color:
 	var v := sin(p.y * 0.17 + 1.9) + cos(p.x * 0.13 + p.y * 0.08)
 	var c := base
 	if u > 0.6:
-		c = base.lerp(Color("#f9dfec"), clampf((u - 0.6) * 0.9, 0.0, 1.0))
+		c = base.lerp(Color("#f1d2e5"), clampf((u - 0.6) * 0.9, 0.0, 1.0))
 	elif v > 0.7:
-		c = base.lerp(Color("#dcebfb"), clampf((v - 0.7) * 0.9, 0.0, 1.0))
+		c = base.lerp(Color("#cfe1f6"), clampf((v - 0.7) * 0.9, 0.0, 1.0))
 	elif u < -0.9:
-		c = base.lerp(Color("#e6def7"), clampf((-u - 0.9) * 0.9, 0.0, 1.0))
+		c = base.lerp(Color("#d4c9ee"), clampf((-u - 0.9) * 0.9, 0.0, 1.0))
 	return c
 
 
@@ -158,7 +158,8 @@ func _build_ground() -> void:
 				col = cloud_tint(c)
 			xs.append(Transform3D(Basis.IDENTITY, Vector3(c.x, 0, c.y)))
 			cs.append(col.lightened(j) if j > 0.0 else col.darkened(-j))
-	var tiles := MeshKit.multimesh(BlockKit.tile_mesh(2.0, 0.5, 0.1), xs, cs)
+	# 3.10.1: 모서리 깎음을 줄여 타일 격자선이 덜 보이게(구름 땅이 욕실 타일처럼 보이지 않게)
+	var tiles := MeshKit.multimesh(BlockKit.tile_mesh(2.0, 0.5, 0.012), xs, cs)   # 3.10.1: 모서리 홈을 얕게(격자선이 하얗게 뜨지 않게)
 	tiles.material_override = BlockKit.plastic_glow_vc()
 	tiles.name = "CloudTiles"
 	add_child(tiles)
@@ -190,7 +191,7 @@ func _build_ground() -> void:
 		var s := MeshKit.sphere(rng.randf_range(3.0, 7.0), Color("#ffffff"), Vector3(cos(a), 0, sin(a)) * r + Vector3(0, SEA_Y + 0.5, 0), 0.0, 12)
 		s.scale = Vector3(1.6, 0.5, 1.2)
 		n.add_child(s)
-	var under := BlockKit.bake_blocks(n)
+	var under := MeshKit.bake(n)   # 3.10.1: 구름은 둥근 공 그대로 굽는다(납작한 판처럼 보이지 않게)
 	under.name = "CloudSea"
 	add_child(under)
 
@@ -225,13 +226,6 @@ func _build_scenery() -> void:
 	rng.seed = 20270102
 	var n := Node3D.new()
 	var tree_cols := [Color("#f8bbd0"), Color("#b3e5fc"), Color("#fff59d"), Color("#c5e1a5"), Color("#d1c4e9")]
-	# 가장자리 구름 둔덕(담 대신)
-	for k in 64:
-		var a := TAU * float(k) / 64.0
-		var p := Vector3(cos(a), 0, sin(a)) * (RADIUS + 0.6)
-		var s := MeshKit.sphere(rng.randf_range(1.1, 1.6), Color("#ffffff"), p + Vector3(0, 0.25, 0), 0.0, 10)
-		s.scale = Vector3(1.3, 0.7, 1.1)
-		n.add_child(s)
 	# 바깥 고리: 솜 나무와 구름 더미
 	var placed := 0
 	var guard := 0
@@ -275,6 +269,24 @@ func _build_scenery() -> void:
 			n.add_child(MeshKit.box(Vector3(2.2, 1.8, 2.0), Color("#fdfbff"), c + Vector3(0, 1.8, 0)))
 			n.add_child(MeshKit.prism(Vector3(2.6, 1.2, 2.4), tree_cols[k % tree_cols.size()].darkened(0.1), c + Vector3(0, 3.3, 0)))
 	add_child(BlockKit.bake_blocks(n))
+	_build_rim()
+
+
+## 3.10.1: 섬 가장자리를 두르는 몽글몽글한 구름 테두리(둥근 공, 안쪽은 조금 걸치게)
+func _build_rim() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20270103
+	var n := Node3D.new()
+	for k in 72:
+		var a := TAU * float(k) / 72.0 + rng.randf_range(-0.02, 0.02)
+		var r := RADIUS + rng.randf_range(-0.2, 0.9)
+		var p := Vector3(cos(a), 0, sin(a)) * r
+		var s := MeshKit.sphere(rng.randf_range(1.2, 1.9), Color("#ffffff").lerp(Color("#efe9fa"), rng.randf()), p + Vector3(0, 0.15, 0), 0.0, 14)
+		s.scale = Vector3(1.35, 0.62, 1.15)
+		n.add_child(s)
+	var rim := MeshKit.bake(n)
+	rim.name = "CloudRim"
+	add_child(rim)
 
 
 ## 길·광장·정류장·배움터·꾸미기 자리·축제 자리와 겹치지 않는 곳인지.
@@ -365,8 +377,8 @@ func build_festival() -> Node3D:
 	var n := Node3D.new()
 	var cols := RainbowArch.BANDS
 	var ring := PLAZA_R + 0.5
-	for k in 20:
-		var a := TAU * float(k) / 20.0
+	for k in 10:   # 3.10.1: 풍선을 절반으로(아이가 놓은 소품이 묻히지 않게)
+		var a := TAU * float(k) / 10.0 + 0.16
 		var base := Vector3(sin(a), 0, cos(a)) * ring
 		var h := 2.4 + 0.3 * float(k % 3)
 		n.add_child(MeshKit.box(Vector3(0.03, h, 0.03), Color("#ffffff"), base + Vector3(0, h * 0.5, 0)))

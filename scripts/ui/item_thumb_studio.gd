@@ -176,6 +176,8 @@ func _model(it: Dictionary) -> Node3D:
 			return AvatarBuilder.tool_model(String(p.get("model", "")), Color(String(p.get("color", "#bdbdbd"))))
 		"decor":
 			return MeshKit.decor_model(String(p.get("model", "")))
+		"cloud_decor":   # 3.10.1 구름 마을 꾸미기 소품(꾸미기 창 단추 그림, 기본 분홍)
+			return CloudDecorKit.build(String(p.get("model", "")), CloudDecorRules.color_of(0))
 		"furniture", "floor":
 			return HomeKit.model(it)
 	return null

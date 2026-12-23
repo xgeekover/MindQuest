@@ -30,13 +30,14 @@ func _build() -> void:
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(row)
 	if stage == null:
-		stage = SnowStage.new(false, true, "desert")
+		stage = SnowStage.new(false, false, "desert")   # 3.10.1: 모래 바닥 없이 진한 바탕만(판이 또렷하게)
 		stage.name = "Stage"
 		stage.custom_minimum_size = Vector2(720, 480)
 		stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		stage.draggable = false
 		stage.spin_mode = "none"
 		stage.clicked.connect(_on_click)
+		stage.set_backdrop(Color("#b98a57"))   # 3.10.1: 진한 모래색 바탕(판이 떠 보이게)
 		_load_level()
 	row.add_child(stage)
 	var right := UiTheme.vbox(10)
@@ -102,7 +103,7 @@ func _load_level() -> void:
 	board.setup(WaterwayRules.level(level))
 	stage.set_model(board)
 	var w := float(WaterwayRules.level(level)["w"]) + 2.2
-	stage.set_view(Vector3(0.3, 0, 0.3), w * 0.75 + 0.8, w * 0.95 + 0.8, 40.0)
+	stage.set_view(Vector3(0.3, 0, 0.25), w * 0.62 + 0.9, w * 0.8 + 0.9, 40.0)   # 3.10.1: 판을 크게(창의 거의 다)
 	_done = false
 
 

@@ -7,8 +7,8 @@ extends Node3D
 signal changed
 
 const TILE := 1.0
-const STONE := Color("#d2b07c")
-const GROOVE := Color("#6b4a2e")
+const STONE := Color("#c4945a")   # 3.10.1: 바탕보다 진하게(조각이 바탕에 묻히지 않게)
+const GROOVE := Color("#55657a")   # 3.10.1: 빈 물길은 청회색(물이 지나갈 길이 보이게)
 
 var lv: Dictionary = {}
 var rots: Array = []
@@ -41,8 +41,8 @@ func _ready() -> void:
 	var h := int(lv["h"])
 	# 판 바닥(모래 틀)
 	var frame := Node3D.new()
-	frame.add_child(MeshKit.box(Vector3(w * TILE + 0.5, 0.16, h * TILE + 0.5), Color("#c79a62"), Vector3(0, -0.02, 0)))
-	frame.add_child(MeshKit.box(Vector3(w * TILE + 0.3, 0.04, h * TILE + 0.3), Color("#ead1a0"), Vector3(0, 0.07, 0)))
+	frame.add_child(MeshKit.box(Vector3(w * TILE + 0.5, 0.16, h * TILE + 0.5), Color("#7a5a3c"), Vector3(0, -0.02, 0)))
+	frame.add_child(MeshKit.box(Vector3(w * TILE + 0.3, 0.04, h * TILE + 0.3), Color("#e2c48c"), Vector3(0, 0.07, 0)))
 	add_child(MeshKit.bake(frame))
 	for y in h:
 		for x in w:
@@ -146,7 +146,7 @@ func _build_palm() -> void:
 	var p := center_of(c) + Vector3(TILE * 1.0, 0, 0)
 	var dry := Node3D.new()
 	DesertTownRegion.palm(dry, p, 0.42)
-	_palm_dry = _recolor(MeshKit.bake(dry), Color("#a1887f"))
+	_palm_dry = _recolor(MeshKit.bake(dry), Color("#8f7a4c"))   # 3.10.1: 시든 야자는 마른 올리브·갈색
 	add_child(_palm_dry)
 	var live := Node3D.new()
 	DesertTownRegion.palm(live, p, 0.5)

@@ -61,27 +61,38 @@ func _build() -> void:
 		right.add_child(UiTheme.label(_msg, -4, "primary", "bold"))
 	var items := HFlowContainer.new()
 	items.name = "Items"
-	items.add_theme_constant_override("h_separation", 6)
-	items.add_theme_constant_override("v_separation", 6)
+	items.add_theme_constant_override("h_separation", 8)
+	items.add_theme_constant_override("v_separation", 8)
 	right.add_child(UiTheme.label("소품", -2, "ink", "bold"))
 	right.add_child(items)
+	# 3.10.1: 소품 단추마다 그림(마을에 서는 3D 모형을 찍은 것)을 붙여 무엇을 사는지 보이게 한다
+	_thumb_buttons.clear()
 	for it in CloudDecorCatalog.items():
 		var iid := String(it["id"])
 		var nm := String(it.get("name", iid))
+		var b: Button
 		if not (Game.has_profile() and Game.has_item(iid)):
-			items.add_child(UiTheme.ghost_button("%s · 코인 %d" % [nm, int(it.get("price", 0))], _buy.bind(iid), -6))
+			b = UiTheme.ghost_button("%s · 코인 %d" % [nm, int(it.get("price", 0))], _buy.bind(iid), -6)
 		elif String(choice["item"]) == iid:
-			items.add_child(UiTheme.button(nm, _pick.bind(iid), -6))
+			b = UiTheme.button("✓ " + nm, _pick.bind(iid), -6)
 		else:
-			items.add_child(UiTheme.ghost_button(nm, _pick.bind(iid), -6))
+			b = UiTheme.ghost_button(nm, _pick.bind(iid), -6)
+		b.name = "Item_" + iid
+		b.add_theme_constant_override("icon_max_width", 34)
+		_set_thumb(b, it)
+		items.add_child(b)
 	var cols := UiTheme.hbox(6)
 	cols.name = "Colors"
 	cols.add_child(UiTheme.label("색 ", -2, "ink", "bold"))
+	# 3.10.1: 색 단추는 늘 제 색으로 칠하고, 고른 색에 ✓
 	for i in CloudDecorRules.COLORS.size():
 		var nm2 := String(CloudDecorRules.COLOR_NAMES[i])
-		var b := UiTheme.color_button(nm2, CloudDecorRules.color_of(i), _color.bind(i), -6) if int(choice["color"]) == i \
-				else UiTheme.ghost_button(nm2, _color.bind(i), -6)
-		cols.add_child(b)
+		var picked := int(choice["color"]) == i
+		var b2 := UiTheme.color_button(("✓ " if picked else "") + nm2, CloudDecorRules.color_of(i), _color.bind(i), -6)
+		b2.name = "Color_%d" % i
+		if Settings.high_contrast:
+			b2.icon = swatch(CloudDecorRules.color_of(i))   # 고대비 단추는 한 가지 모양이라 색 견본을 붙인다
+		cols.add_child(b2)
 	right.add_child(cols)
 	var turn := UiTheme.hbox(10)
 	turn.name = "Turn"
@@ -127,7 +138,35 @@ func refresh_model() -> void:
 		m.rotation.y = PI / 2.0 * float(int(choice["rot"]))
 		holder.add_child(m)
 	stage.set_model(holder)
-	stage.set_view(Vector3(0, 1.25, 0), 8.2, 2.2, 34.0)
+	# 3.10.1: 소품 크기에 맞춰 카메라를 당긴다(작은 소품이 한쪽에 작게 보이지 않게)
+	var box := model_bounds(holder)
+	var h := maxf(box.size.y, 1.0)
+	var span := maxf(maxf(box.size.x, box.size.z), h)
+	stage.set_view(Vector3(0, box.position.y + h * 0.5, 0), span * 1.7 + 1.0, span * 0.4 + 0.4, 34.0)
+
+
+## 모형 전체를 감싸는 상자(빈 모형이면 높이 2짜리 기본 상자)
+static func model_bounds(root: Node3D) -> AABB:
+	var box := AABB()
+	var first := true
+	for mi in root.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		if m.mesh == null:
+			continue
+		var a: AABB = root.global_transform.affine_inverse() * m.global_transform * m.get_aabb() if m.is_inside_tree() else _local_xf(root, m) * m.get_aabb()
+		box = a if first else box.merge(a)
+		first = false
+	return box if not first else AABB(Vector3(-1, 0, -1), Vector3(2, 2, 2))
+
+
+static func _local_xf(root: Node3D, n: Node3D) -> Transform3D:
+	var t := Transform3D.IDENTITY
+	var cur: Node = n
+	while cur and cur != root:
+		if cur is Node3D:
+			t = (cur as Node3D).transform * t
+		cur = cur.get_parent()
+	return t
 
 
 func _tip() -> String:
@@ -193,3 +232,36 @@ func _remove() -> void:
 	EventBus.toast.emit("소품을 치웠어요.", "info")
 	EventBus.town_play_changed.emit(town_id, "decor")
 	close()
+
+
+var _thumb_buttons := {}   # 그림 열쇠 → 단추
+
+
+func _set_thumb(b: Button, it: Dictionary) -> void:
+	var key := ItemThumbStudio.key_for(it)
+	var tex := ItemThumbStudio.cached(it)
+	if tex:
+		b.icon = tex
+		return
+	if not (is_inside_tree() and ItemThumbStudio.can_render()) or ItemThumbStudio.failed(key):
+		return
+	_thumb_buttons[key] = b
+	var st := ItemThumbStudio.studio(get_tree())
+	if not st.thumb_ready.is_connected(_on_thumb):
+		st.thumb_ready.connect(_on_thumb)
+	st.request(it)
+
+
+func _on_thumb(key: String, tex: Texture2D) -> void:
+	var b: Button = _thumb_buttons.get(key, null)
+	if b and is_instance_valid(b):
+		b.icon = tex
+	_thumb_buttons.erase(key)
+
+
+## 작은 색 견본 그림(고대비 색 단추용)
+static func swatch(col: Color) -> Texture2D:
+	var img := Image.create(18, 18, false, Image.FORMAT_RGBA8)
+	img.fill(Color("#111111"))
+	img.fill_rect(Rect2i(2, 2, 14, 14), col)
+	return ImageTexture.create_from_image(img)

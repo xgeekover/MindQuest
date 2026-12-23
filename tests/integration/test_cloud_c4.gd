@@ -87,6 +87,7 @@ func test_02_first_arrival_story() -> void:
 	eq(Game.stat("cloud_visits"), 1, "방문 수")
 	var p = main.top_modal()
 	ok(p is ResidentPanel and p.story_key == "arrive", "몽실이가 처음 온 날 이야기를 들려줌")
+	ok(p.is_in_group(ToastLayer.TALK_GROUP), "3.10.1: 이야기하는 동안 알림을 모아 둠")
 	ok(String(p.current_line()).contains("몽실이"), "첫 줄: %s" % p.current_line())
 	ok(Game.state.quests.flag("cloud_town_arrived"), "퀘스트 깃발")
 	eq(Quests.summary("q_daon_cloud1")["step_index"], 1, "첫 단계(구름 마을 가기) 끝")

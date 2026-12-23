@@ -87,9 +87,18 @@ func refresh() -> void:
 func _refresh_balloon() -> void:
 	var want := town_id != "cloud_town" and not Content.town("cloud_town").is_empty() and TownTravel.is_open("cloud_town")
 	if want and _balloon == null:
-		_balloon = BalloonKit.build([], 0.7)["root"]
+		_balloon = Node3D.new()
 		_balloon.name = "ParkedBalloon"
 		_balloon.position = BALLOON_POS
+		# 3.10.1: 그 마을 모습의 받침(나무·눈·사암 데크와 풍선 기둥) 위에 열기구를 맨다
+		var pad := Node3D.new()
+		BalloonRideRegion.build_ground_pad(pad, Vector3(0, -0.12, 0), theme)
+		var baked := BlockKit.bake_blocks(pad)
+		baked.scale = Vector3(0.62, 0.62, 0.62)
+		_balloon.add_child(baked)
+		var bal: Node3D = BalloonKit.build([], 0.7)["root"]
+		bal.position = Vector3(0, 0.2, 0)
+		_balloon.add_child(bal)
 		add_child(_balloon)
 	elif not want and _balloon != null:
 		_balloon.queue_free()

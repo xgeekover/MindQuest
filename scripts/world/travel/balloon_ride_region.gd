@@ -151,12 +151,22 @@ func _build_world() -> void:
 		var hc := Color("#f5e6c8") if g == "desert" else Color("#ffffff") if g == "snow" else Color("#ffe0b2")
 		n.add_child(MeshKit.box(Vector3(3.0, 2.2, 3.0), hc, hp + Vector3(0, 1.1, 0)))
 		n.add_child(MeshKit.prism(Vector3(3.4, 1.4, 3.2), Color("#e57373") if k % 2 == 0 else Color("#5c6bc0"), hp + Vector3(0, 2.9, 0)))
-	# 땅 정류장: 나무 데크와 깃발(출발·도착 땅 쪽)
+	# 3.10.1 땅 정류장: 그 마을 모습의 받침(나무 데크·눈 덮인 데크·사암 판), 둘레 풍선 기둥, 뒤쪽에 그 마을 기차역
 	var ground_pad := start_pos if up else end_pos
-	n.add_child(MeshKit.box(Vector3(6.0, 0.3, 6.0), Color("#a1887f"), ground_pad + Vector3(0, 0.15, 0)))
-	n.add_child(MeshKit.box(Vector3(0.14, 3.0, 0.14), Color("#6d4c41"), ground_pad + Vector3(-2.6, 1.5, -2.6)))
-	n.add_child(MeshKit.box(Vector3(1.0, 0.6, 0.05), Color("#ef5350"), ground_pad + Vector3(-2.1, 2.7, -2.6)))
+	build_ground_pad(n, ground_pad, g)
+	var st := TrainKit.build_station(g, 14.0)
+	st.position = ground_pad + Vector3(-1.0, 0, -9.5)
+	n.add_child(st)
+	for k in 5:
+		var hx := -9.0 + 4.5 * float(k)
+		var hp := ground_pad + Vector3(hx, 0, -15.0 - 2.0 * float(k % 2))
+		var hc2 := Color("#f5e6c8") if g == "desert" else Color("#ffffff") if g == "snow" else Color("#ffe0b2")
+		n.add_child(MeshKit.box(Vector3(3.0, 2.2, 3.0), hc2, hp + Vector3(0, 1.1, 0)))
+		n.add_child(MeshKit.prism(Vector3(3.4, 1.4, 3.2), [Color("#e57373"), Color("#5c6bc0"), Color("#26a69a")][k % 3], hp + Vector3(0, 2.9, 0)))
 	add_child(BlockKit.bake_blocks(n))
+	var pad_sign := MeshKit.name_tag("%s 열기구 정류장" % String(Content.town(route["from"] if up else route["to"]).get("name", "")), 30, Color.WHITE, Color("#3e2723"))
+	pad_sign.position = ground_pad + Vector3(-3.4, 2.6, -2.2)
+	add_child(pad_sign)
 	_build_clouds()
 	var b := BalloonKit.build()
 	balloon = b["root"]
@@ -164,6 +174,32 @@ func _build_world() -> void:
 	add_child(balloon)
 	balloon.position = start_pos
 	_build_riders()
+
+
+## 3.10.1: 땅 정류장 받침(테마마다 색·장식). 둘레에 작은 풍선 기둥 여섯.
+static func build_ground_pad(n: Node3D, p: Vector3, theme: String) -> void:
+	var deck: Color = {"snow": Color("#9c7b5d"), "desert": Color("#d3a86c")}.get(theme, Color("#c49a6c"))
+	var trim: Color = {"snow": Color("#ffffff"), "desert": Color("#1f8f84")}.get(theme, Color("#7cb342"))
+	n.add_child(MeshKit.box(Vector3(6.4, 0.3, 6.4), deck, p + Vector3(0, 0.15, 0)))
+	n.add_child(MeshKit.box(Vector3(6.6, 0.12, 6.6), trim, p + Vector3(0, 0.04, 0)))
+	for k in 4:
+		n.add_child(MeshKit.box(Vector3(5.6, 0.04, 0.12), deck.darkened(0.12), p + Vector3(0, 0.31, -2.1 + 1.4 * float(k))))
+	for k in 6:
+		var a := TAU * float(k) / 6.0 + 0.3
+		var q := p + Vector3(cos(a) * 3.0, 0, sin(a) * 3.0)
+		n.add_child(MeshKit.box(Vector3(0.12, 1.4, 0.12), Color("#ffffff") if theme != "desert" else Color("#8d6e63"), q + Vector3(0, 0.7, 0)))
+		n.add_child(MeshKit.sphere(0.22, Color(BalloonKit.COLORS[k % 6]), q + Vector3(0, 1.55, 0), 0.4, 8))
+	if theme == "meadow" or theme == "":
+		for k in 3:
+			n.add_child(BlockKit.flowers(p + Vector3(-2.4 + 2.4 * float(k), 0.3, 3.0), [Color("#ff6f91"), Color("#ffd54f")]))
+	elif theme == "snow":
+		for k in 4:
+			var m := MeshKit.sphere(0.5, Color("#ffffff"), p + Vector3(-3.2 + 2.1 * float(k), 0.1, 3.3), 0.0, 10)
+			m.scale = Vector3(1.4, 0.5, 1.0)
+			n.add_child(m)
+	else:
+		for k in 2:
+			TrainRideRegion.cactus(n, p + Vector3(-3.6 + 7.2 * float(k), 0, 2.6), 0.6)
 
 
 ## 구름층(가운데 높이에 둥근 구름 무리)과 위쪽 구름 마을 정류장 구름 판
@@ -187,27 +223,58 @@ func _build_clouds() -> void:
 	var mm := MeshKit.multimesh(sm, xs, cs)
 	mm.name = "CloudLayer"
 	add_child(mm)
+	# 3.10.1 구름 바다: 구름층 바로 위에 깔린 넓은 판. 위에서만 보이고(아래에서는 보이지 않음)
+	# 열기구가 구름 위로 올라오면 아래 땅을 가려 "하늘 높이 떠 있다"는 느낌을 준다.
+	var sea := MeshInstance3D.new()
+	sea.name = "CloudSea"
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(420, 420)
+	sea.mesh = pm
+	var sm2 := StandardMaterial3D.new()
+	sm2.albedo_color = Color("#f2eef9")
+	sm2.cull_mode = BaseMaterial3D.CULL_BACK
+	sm2.roughness = 1.0
+	sm2.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	sea.material_override = sm2
+	sea.position = Vector3(DRIFT * 0.5, CLOUD_Y + 3.2, 0)
+	add_child(sea)
+	var bumps: Array = []
+	var bc: Array = []
+	for k in 70:
+		var a2 := rng.randf() * TAU
+		var r2 := rng.randf_range(6.0, 120.0)
+		var s2 := rng.randf_range(3.0, 7.0)
+		bumps.append(Transform3D(Basis.IDENTITY.scaled(Vector3(s2 * 1.5, s2 * 0.45, s2 * 1.2)), Vector3(DRIFT * 0.5 + cos(a2) * r2, CLOUD_Y + 3.2, sin(a2) * r2)))
+		bc.append(Color("#ffffff").lerp(Color("#ebe5f6"), rng.randf()))
+	var bm := MeshKit.multimesh(sm, bumps, bc)
+	bm.name = "CloudSeaBumps"
+	add_child(bm)
 	# 위쪽 구름 판(구름 마을 정류장 자리): 납작한 흰 구름 덩어리 + 연보라 판
 	var deck := Node3D.new()
+	var puffs := Node3D.new()
 	var top_pad := end_pos if up else start_pos
 	for k in 9:
 		var a := TAU * float(k) / 9.0
 		var dp := top_pad + Vector3(cos(a) * 4.2, -0.6, sin(a) * 4.2)
 		var c := MeshKit.sphere(2.4, [Color("#ffffff"), Color("#f1ebfb"), Color("#fbe9f3")][k % 3], dp, 0.0, 14)
 		c.scale = Vector3(1.4, 0.55, 1.2)
-		deck.add_child(c)
+		puffs.add_child(c)
 	var mid := MeshKit.sphere(4.0, Color("#ece6f7"), top_pad + Vector3(0, -0.9, 0), 0.0, 16)
 	mid.scale = Vector3(1.6, 0.35, 1.6)
-	deck.add_child(mid)
+	puffs.add_child(mid)
+	# 3.10.1: 구름 판은 둥근 공 그대로 굽는다(납작한 판을 쌓은 것처럼 보이지 않게)
+	var round_puffs := MeshKit.bake(puffs)
+	round_puffs.name = "DeckPuffs"
+	add_child(round_puffs)
 	deck.add_child(MeshKit.cylinder(2.6, 0.12, Color("#d1c4e9"), top_pad + Vector3(0, -0.02, 0), -1.0, 24))
 	for k in 6:
 		var a2 := TAU * float(k) / 6.0
 		deck.add_child(MeshKit.box(Vector3(0.12, 1.6, 0.12), Color("#ffffff"), top_pad + Vector3(cos(a2) * 3.0, 0.8, sin(a2) * 3.0)))
 		deck.add_child(MeshKit.sphere(0.22, Color(BalloonKit.COLORS[k]), top_pad + Vector3(cos(a2) * 3.0, 1.7, sin(a2) * 3.0), 0.4, 8))
 	add_child(BlockKit.bake_blocks(deck))
-	var sign := MeshKit.text3d("%s 열기구 정류장" % String(Content.town("cloud_town").get("name", "구름 마을")), 30, Color("#3e2723"), Color("#fff8e1"))
-	sign.position = top_pad + Vector3(-3.2, 2.6, -2.4)
-	add_child(sign)
+	var cloud_sign := MeshKit.name_tag("%s 열기구 정류장" % String(Content.town("cloud_town").get("name", "구름 마을")), 30, Color.WHITE, Color("#4a3a7a"))
+	cloud_sign.position = top_pad + Vector3(-3.2, 2.6, -2.4)
+	add_child(cloud_sign)
 
 
 func _build_riders() -> void:

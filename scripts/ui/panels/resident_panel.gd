@@ -19,6 +19,7 @@ static func find_person(p_town_id: String, p_person_id: String) -> Dictionary:
 
 
 func _ready() -> void:
+	add_to_group(ToastLayer.TALK_GROUP)   # 3.10.1: 이야기하는 동안 알림은 모아 두었다가 닫으면 보인다
 	_person = find_person(town_id, person_id).duplicate()
 	var is_person := String(_person.get("kind", "person")) == "person"
 	var th := String(Content.town(town_id).get("theme", ""))
