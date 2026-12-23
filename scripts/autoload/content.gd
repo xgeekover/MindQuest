@@ -40,6 +40,8 @@ var _adv_islands: Array = []
 var _adv_stage_by_id := {}
 var _adv_stages: Array = []
 var _adv_enemy_by_id := {}
+var _towns: Array = []
+var _town_by_id := {}
 var load_errors: Array = []
 
 
@@ -133,6 +135,11 @@ func reload() -> void:
 	_block_types = BlockTypes.from_list(_build_blocks)
 	_build_shop = reg.data["build_shop"].duplicate()
 	_adv_islands = reg.data["adv_islands"].duplicate()
+	_towns = reg.data["towns"].duplicate()
+	_towns.sort_custom(func(a, b): return int(a.get("order", 0)) < int(b.get("order", 0)))
+	_town_by_id.clear()
+	for tw in _towns:
+		_town_by_id[tw["id"]] = tw
 	_minigames = reg.data["minigames"]
 	_minigame_by_id.clear()
 	for mg in _minigames:
@@ -428,6 +435,23 @@ func pet_stages(item_id: String) -> Array:
 ## 탐험 지역 정의 [{id, name, facility, theme, unlock, town_gate, markers}].
 func regions() -> Array:
 	return _regions
+
+
+## S: 기차로 오가는 마을 목록(order 순). snow_town 팩이 없으면 빈 배열.
+func towns() -> Array:
+	return _towns
+
+
+func town(town_id: String) -> Dictionary:
+	return _town_by_id.get(town_id, {})
+
+
+## 지역 id → 그 지역을 마을로 쓰는 마을 정의(없으면 빈 사전).
+func town_for_region(region_id: String) -> Dictionary:
+	for tw in _towns:
+		if String(tw.get("region", "")) == region_id:
+			return tw
+	return {}
 
 
 func region(id: String) -> Dictionary:

@@ -44,6 +44,10 @@ var _adv_closed: Node3D
 ## M1: 공방 문과 닫힘 밧줄
 var maker_gate: RegionGate
 var _maker_closed: Node3D
+## S1(docs/expansion/PLAN_S.md §3.1): 기차역. 박물관과 공방 사이 서쪽 끝, 선로 가운데 자리(승강장은 마을 쪽).
+## 마을 목록(Content.towns)이 두 곳 이상일 때만 짓는다.
+const STATION_POS := Vector3(-33.81, 0, 9.06)
+var station: StationGate
 ## A5: 보스와 친구가 되면 모험 문 옆에 작은 친구 모형이 선다(세계마다 하나, docs/adventure/01 §7.4 "마을 장식")
 var _adv_friends: Node3D
 var _adv_friend_key := "-"
@@ -77,6 +81,8 @@ func _ready() -> void:
 	if Adventure.enabled():
 		_roads.append(ADV_GATE_POS)
 		_roads.append(MAKER_GATE_POS)
+	if TownTravel.enabled():
+		_roads.append(STATION_POS - STATION_POS.normalized() * 5.2)
 	_build_ground()
 	for i in PLOT_COUNT:
 		var a := TAU * (float(i) + 0.5) / float(PLOT_COUNT) + deg_to_rad(8)
@@ -94,6 +100,7 @@ func _ready() -> void:
 	add_child(project_board)
 	_build_home_gate()
 	_build_region_gates()
+	_build_station()
 	gallery_board = GalleryBoard.new()
 	gallery_board.setup(GALLERY_POS)
 	add_child(gallery_board)
@@ -227,6 +234,8 @@ func _on_stage_changed(facility_id: String, stage: int) -> void:
 	if sites.has(facility_id):
 		sites[facility_id].set_stage(stage, true)
 	_refresh_lamp()
+	if station:
+		station.refresh()
 
 
 func _refresh_plots() -> void:
@@ -672,7 +681,34 @@ func _near_region_gate(p: Vector3, dist: float) -> bool:
 		return true
 	if Adventure.enabled() and MAKER_GATE_POS.distance_to(p) < dist:   # M1 공방 문
 		return true
+	if near_station(p, dist - 2.0):   # S1 기차역(선로·승강장 네모 자리)
+		return true
 	return false
+
+
+## S1: 기차역 네모 자리(선로 30m·승강장) 안인지. 역이 없으면 늘 false.
+func near_station(p: Vector3, pad: float) -> bool:
+	if not TownTravel.enabled():
+		return false
+	var to_center := -Vector3(STATION_POS.x, 0, STATION_POS.z).normalized()
+	var along := Vector3(to_center.z, 0, -to_center.x)
+	var d := p - STATION_POS
+	var lx := d.dot(along)
+	var lz := d.dot(to_center)
+	return absf(lx) < 16.5 + pad and lz > -3.0 - pad and lz < 6.0 + pad
+
+
+## S1: 기차역(StationGate). 승강장(+z)이 광장을 본다. 마을 바깥 쪽 끝에 선로가 있다.
+func _build_station() -> void:
+	if not TownTravel.enabled():
+		return
+	station = StationGate.new()
+	station.setup("town", "meadow")
+	station.near_group = NEAR_LABEL
+	station.position = STATION_POS
+	var to_center := -Vector3(STATION_POS.x, 0, STATION_POS.z).normalized()
+	station.rotation.y = atan2(to_center.x, to_center.z)
+	add_child(station)
 
 
 ## 탐험 지역으로 가는 길 입구(E7). 나무 아치 + 이름 팻말. 닫혀 있으면 밧줄과 안내 팻말이 보인다.
@@ -839,6 +875,8 @@ func refresh_region_gates() -> void:
 		_adv_closed.visible = not Adventure.any_world_open()
 	if _maker_closed:
 		_maker_closed.visible = not Maker.is_open()
+	if station:
+		station.refresh()
 	_refresh_adv_friends()
 	# 입구 앞에 서 있는 동안 길이 열리면 아래 안내 글이 "(닫힘)"으로 남지 않게 다시 보낸다.
 	if player:

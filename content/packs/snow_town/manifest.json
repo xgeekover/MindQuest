@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "review": "",
+ "_doc": "눈꽃 마을(S, docs/expansion/PLAN_S.md) 팩. 마을 목록(towns)과 두 번째 마을. 마을 사이는 기차로 오간다(ADR-026). 눈꽃 마을 배움터는 core가 아니라 마인드 타운 등급에 세지 않는다(ADR-008).",
+ "requires": [
+  "core",
+  "town_life"
+ ],
+ "files": {
+  "towns": [
+   "towns.json"
+  ]
+ }
+}

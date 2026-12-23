@@ -1,0 +1,20 @@
+[
+ {
+  "id": "town",
+  "name": "마인드 타운",
+  "region": "town",
+  "theme": "meadow",
+  "order": 1,
+  "desc": "여섯 배움터와 지식의 등불이 있는 첫 마을이에요.",
+  "unlock": {"type": "open"}
+ },
+ {
+  "id": "snow_town",
+  "name": "눈꽃 마을",
+  "region": "snow_town",
+  "theme": "snow",
+  "order": 2,
+  "desc": "겨울 구름이 난로를 꺼 버려 꽁꽁 언 마을이에요. 배움으로 난로를 켜 주세요.",
+  "unlock": {"type": "core_stage", "n": 1}
+ }
+]

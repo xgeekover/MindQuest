@@ -18,6 +18,7 @@ const SYNTH := {
 	"break": [[[330.0], [220.0], [147.0]], 0.05],
 	"arrive": [[[523.25], [659.25], [783.99], [1046.5]], 0.09],
 	"forest": [[[783.99, 987.77], [1174.66]], 0.12],
+	"whistle": [[[587.33, 739.99], [587.33, 739.99], [523.25, 659.25]], 0.22],   # S1 기차 기적
 }
 ## 걷기 소리 두 가지(높낮이를 번갈아): 발 하나씩 다르게 들린다
 const STEP_PITCH := [1.0, 0.86]
@@ -94,7 +95,7 @@ func _set_bus(bus_name: String, linear: float) -> void:
 
 ## 지역 id → 장면. 마을·시험 빈 지역 = 마을, 내 집 = 짓기, 보스 방 = 보스, 그 밖(숲·바닷가·모험 지도·스테이지) = 탐험.
 static func scene_for_region(region_id: String) -> String:
-	if region_id == "town" or region_id == "test_empty" or region_id == "":
+	if region_id == "town" or region_id == "test_empty" or region_id == "" or region_id == "train_ride" or region_id == "snow_town":
 		return "town"
 	if region_id == "home":
 		return "build"
