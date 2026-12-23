@@ -86,9 +86,9 @@ func test_music_roundtrip() -> void:
 	var a = _make("act_music", 3, host)
 	await _frames(2)
 	a._playing = true   # 미리 듣기 소리 생략
-	a.set_cell(0, 0, true)
-	a.set_cell(2, 3, true)
-	a.set_cell(a.rows.size() - 1, a.steps - 1, true)
+	a.set_cell(0, 0, true)                                    # 가장 높은 음(5~6학년만)
+	a.set_cell(a.rows.find("미"), 3, true)                    # 모든 학년군에 있는 음
+	a.set_cell(a.rows.size() - 1, a.steps - 1, true)          # 가장 낮은 음·마지막 박
 	a._playing = false
 	var doc: Dictionary = a.export_data()
 	eq(CreationCodec.validate(doc), [], "내보낸 노래는 검사 통과")

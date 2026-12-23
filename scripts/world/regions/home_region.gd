@@ -52,7 +52,7 @@ var _displays: Node3D
 var _ghost: MeshInstance3D
 var _ghost_mat: StandardMaterial3D
 var _sel: MeshInstance3D
-var _song_player: AudioStreamPlayer
+var _song_player: MusicBoxPlayer
 var _input_on := true
 var _flip: Array = []
 # ---- W3 블록 땅
@@ -195,8 +195,7 @@ func _ready() -> void:
 	_sel.visible = false
 	_sel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_sel)
-	_song_player = AudioStreamPlayer.new()
-	_song_player.bus = "SFX" if AudioServer.get_bus_index("SFX") >= 0 else "Master"
+	_song_player = MusicBoxPlayer.new()   # O(3.6.0): 음악 상자도 오르골 빗살 소리
 	add_child(_song_player)
 	ui = HomeUi.new()
 	ui.region = self
@@ -1253,8 +1252,7 @@ func play_song(creation_id: String) -> void:
 		EventBus.toast.emit("이 노래는 열 수 없어요.", "info")
 		return
 	var doc: Dictionary = res["data"]
-	_song_player.stream = SongSynth.song(doc.get("rows", []), CreationCodec.music_grid(doc), int(doc.get("steps", 8)))
-	_song_player.play()
+	_song_player.play_doc(doc)
 
 
 # ================================================================ 길찾기

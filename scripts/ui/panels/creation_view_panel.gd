@@ -7,7 +7,7 @@ var _doc: Dictionary = {}
 var _frames: Array = []
 var _pic: TextureRect
 var _frame_label: Label
-var _player: AudioStreamPlayer
+var _player: MusicBoxPlayer
 var _t := 0.0
 var _i := 0
 var _playing := true
@@ -70,8 +70,7 @@ func _build() -> void:
 				row.add_child(UiTheme.label("지금 같이 다니는 친구예요.", -2, "success", "bold"))
 		"music":
 			_pic.texture = ImageTexture.create_from_image(CreationRender.music_image(_doc, Vector2i(640, 360)))
-			_player = AudioStreamPlayer.new()
-			_player.bus = "SFX" if AudioServer.get_bus_index("SFX") >= 0 else "Master"
+			_player = MusicBoxPlayer.new()   # O(3.6.0): 오르골 빗살 소리
 			add_child(_player)
 			row.add_child(UiTheme.button("듣기", _play_song))
 			row.add_child(UiTheme.ghost_button("멈추기", func(): _player.stop()))
@@ -79,8 +78,7 @@ func _build() -> void:
 
 
 func _play_song() -> void:
-	_player.stream = SongSynth.song(_doc.get("rows", []), CreationCodec.music_grid(_doc), int(_doc.get("steps", 8)))
-	_player.play()
+	_player.play_doc(_doc)
 
 
 func _toggle_play() -> void:

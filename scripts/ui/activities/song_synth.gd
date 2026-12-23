@@ -1,6 +1,6 @@
 class_name SongSynth
 extends RefCounted
-## 사인파 합성(작곡 패드·작품 보기 공용). 소리 파일을 만들지 않고 메모리의 WAV 스트림만 돌려준다.
+## 사인파 합성(듣기 문항·효과음. 노래 작품은 O 3.6.0부터 MusicBoxPlayer가 낸다). 소리 파일을 만들지 않고 메모리의 WAV 스트림만 돌려준다.
 
 const MIX_RATE := 22050
 const STEP_SEC := 0.3

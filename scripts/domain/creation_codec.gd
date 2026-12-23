@@ -22,8 +22,10 @@ const MAX_POINTS := 5000        # 창작물 하나의 점 합계. 가장 큰 경
 const MIN_GAP := 3              # 정규화 좌표에서 이보다 가까운 점은 덜어 낸다
 const MIN_WIDTH := 1
 const MAX_WIDTH := 40
-const NOTE_NAMES := ["도", "레", "미", "파", "솔", "라", "시", "높은 도"]
-const MUSIC_STEPS := [8, 16]
+## O(3.6.0) 오르골: 낮은 솔~높은 솔(MusicBox.SCALE)과 64박까지. 예전 노래(도~높은 도, 8·16박)도 그대로 맞다.
+const NOTE_NAMES := ["도", "레", "미", "파", "솔", "라", "시", "높은 도", "낮은 솔", "낮은 라", "낮은 시", "높은 레", "높은 미", "높은 파", "높은 솔"]
+const MUSIC_STEPS := [8, 16, 24, 32, 48, 64]
+const MUSIC_TEMPOS := ["slow", "normal", "fast"]
 const MIN_FRAMES := 1
 const MAX_FRAMES := 8
 const FPS_CHOICES := [2.0, 4.0, 8.0]
@@ -114,14 +116,21 @@ static func encode_paint(strokes: Array, canvas_size: Vector2) -> Dictionary:
 	return {"v": VERSION, "kind": "paint", "strokes": enc["strokes"]}
 
 
-static func encode_music(rows: Array, steps: int, grid_on: Array) -> Dictionary:
+## meter·tempo(O 3.6.0)는 예전 노래에 없으면 4박·보통으로 읽는다.
+static func encode_music(rows: Array, steps: int, grid_on: Array, meter: int = 4, tempo: String = "normal") -> Dictionary:
 	var notes: Array = []
 	for r in grid_on.size():
 		var line: Array = grid_on[r]
 		for s in line.size():
 			if line[s]:
 				notes.append([r, s])
-	return {"v": VERSION, "kind": "music", "rows": rows.duplicate(), "steps": steps, "notes": notes}
+	var doc := {"v": VERSION, "kind": "music", "rows": rows.duplicate(), "steps": steps, "notes": notes}
+	# 기본값(4박·보통)이면 적지 않는다: 예전 게임(3.5.0까지)도 이 노래를 그대로 연다.
+	if meter != 4:
+		doc["meter"] = meter
+	if tempo != "normal":
+		doc["tempo"] = tempo
+	return doc
 
 
 ## frames: 장마다 캔버스 획 배열. 점 합계는 모든 장을 합쳐 MAX_POINTS까지.
@@ -196,6 +205,10 @@ static func validate(doc) -> Array:
 						errs.append("row name %s" % str(r))
 			if not steps in MUSIC_STEPS:
 				errs.append("steps %d" % steps)
+			if doc.has("meter") and not _num(doc.get("meter")) in [3.0, 4.0]:
+				errs.append("meter %s" % str(doc.get("meter")))
+			if doc.has("tempo") and (typeof(doc.get("tempo")) != TYPE_STRING or not doc.get("tempo") in MUSIC_TEMPOS):
+				errs.append("tempo %s" % str(doc.get("tempo")))
 			var notes = doc.get("notes")
 			if typeof(notes) != TYPE_ARRAY:
 				errs.append("notes")
@@ -217,7 +230,7 @@ static func validate(doc) -> Array:
 			FigureData.check(doc, errs)
 	if count_points(doc) > MAX_POINTS:
 		errs.append("too many points")
-	var allowed: Array = ["v", "kind", "size", "vox"] if kind == "figure" else ["v", "kind", "strokes", "rows", "steps", "notes", "frames", "fps"]
+	var allowed: Array = ["v", "kind", "size", "vox"] if kind == "figure" else ["v", "kind", "strokes", "rows", "steps", "notes", "frames", "fps", "meter", "tempo"]
 	for k in doc.keys():
 		if not String(k) in allowed:
 			errs.append("unknown key %s" % k)

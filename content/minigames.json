@@ -171,9 +171,9 @@
   "id": "act_music",
   "facility": "workshop",
   "kind": "creation",
-  "name": "작곡 패드",
+  "name": "오르골 만들기",
   "icon": "🎵",
-  "desc": "칸을 눌러 나만의 멜로디를 만들어요.",
+  "desc": "핀을 꽂아 곡을 만들고, 태엽을 감아 오르골을 돌려요.",
   "script": "res://scripts/ui/activities/music_pad.gd",
   "bands": [
    1,
