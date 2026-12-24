@@ -15,7 +15,7 @@ var via := ""
 func _ready() -> void:
 	# D1: 마을이 셋 이상이면 카드가 나란히 들어가게 넓힌다
 	var n := Content.towns().size()
-	panel_size = Vector2(980, 470) if n <= 2 else (Vector2(1240, 520) if n <= 4 else (Vector2(1250, 560) if n <= 5 else Vector2(1440, 580)))   # J1: 여섯이면 더 넓게
+	panel_size = Vector2(980, 470) if n <= 2 else (Vector2(1240, 520) if n <= 4 else Vector2(1250, 560))   # 기본 화면 너비가 1280이라 더 넓히지 않는다(J1: 여섯이면 카드를 좁힘)
 	var tr := TownTravel.travel_of(from_town)
 	if via == "harbor":
 		title_text = "잠수함 항구 · 어디로 갈까요?"
@@ -33,7 +33,7 @@ func _ready() -> void:
 
 func _build() -> void:
 	var many := Content.towns().size() > 4
-	var row := UiTheme.hbox(10 if many else 16)
+	var row := UiTheme.hbox((10 if Content.towns().size() <= 5 else 8) if many else 16)
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	if many:
 		# O1: 마을이 다섯 이상이면 카드 줄을 옆으로 굴릴 수 있게 둔다(큰 글자에서도 잘리지 않게)
@@ -72,7 +72,7 @@ func _town_card(t: Dictionary) -> Control:
 	mark.add_theme_color_override("font_color", Color("#1f2a44"))   # 띠는 늘 밝은 색이라 고대비에서도 진한 글자
 	mark.position = Vector2(12, 12)
 	band.add_child(mark)
-	v.add_child(UiTheme.title(String(t.get("name", tid)), 30))
+	v.add_child(UiTheme.title(String(t.get("name", tid)), 30 if Content.towns().size() <= 5 else 25))
 	var desc := UiTheme.label(String(t.get("desc", "")), -1, "ink")
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	desc.custom_minimum_size = Vector2(_card_w(), 0)
@@ -100,7 +100,7 @@ func _town_card(t: Dictionary) -> Control:
 	# C1: 열기구 마을을 오갈 때는 열기구를 탄다
 	var ride := TownTravel.ride_region(from_town, tid)
 	var label := "타임머신 타기" if ride == TownTravel.TIME_REGION else ("잠수함 타기" if ride == TownTravel.SUB_REGION else ("열기구 타기" if ride == TownTravel.BALLOON_REGION else "기차 타기"))
-	var b := UiTheme.button(label, _go.bind(tid), 0)
+	var b := UiTheme.button(label, _go.bind(tid), 0 if Content.towns().size() <= 5 else -2)
 	b.name = "Ride"
 	b.disabled = here or reason != ""
 	v.add_child(b)
@@ -110,7 +110,7 @@ func _town_card(t: Dictionary) -> Control:
 ## 카드 글 최소 너비(마을이 넷이면 좁게)
 func _card_w() -> float:
 	var n := Content.towns().size()
-	return 260.0 if n <= 3 else (220.0 if n <= 4 else 172.0)
+	return 260.0 if n <= 3 else (220.0 if n <= 4 else (172.0 if n <= 5 else 140.0))
 
 
 ## 이 마을로 떠난다. 창을 닫은 뒤(창이 열려 있으면 이동을 받지 않는다) 기차 장면 또는 바로 도착 마을로.
