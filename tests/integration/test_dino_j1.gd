@@ -103,6 +103,11 @@ func test_01_timeport_unlock() -> void:
 	var p0: TravelPanel = main.top_modal()
 	eq((_find(_find(p0, "Town_dino_town"), "Ride") as Button).text, "타임머신 타기", "기차역에서도 타임머신으로")
 	eq((_find(_find(p0, "Town_sea_town"), "Ride") as Button).text, "잠수함 타기", "바닷속 마을은 그대로 잠수함")
+	await _frames(2)
+	var sc := _find(p0, "TownScroll") as ScrollContainer
+	ok(sc != null and (sc.get_child(0) as Control).get_combined_minimum_size().x <= sc.size.x + 1.0,
+		"보통 글자에서 마을 카드 여섯이 한 화면에 들어감(%.0f / %.0f)" % [(sc.get_child(0) as Control).get_combined_minimum_size().x, sc.size.x])
+	ok(p0.panel_size.x <= 1260.0, "창이 기본 화면 너비(1280) 안(%.0f)" % p0.panel_size.x)
 	main.close_all_modals()
 	await _frames(2)
 	tp.interact()
