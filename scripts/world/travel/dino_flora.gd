@@ -2,6 +2,7 @@ class_name DinoFlora
 extends RefCounted
 ## J2 쥐라기 숲 식물·화산 모형(PLAN_J §3). 쥐라기에는 꽃이 피는 식물과 풀이 아직 거의 없었으므로
 ## 양치식물·나무고사리·소철·은행나무·침엽수(아라우카리아 닮은 키 큰 나무)와 이끼로만 숲을 꾸민다(꽃·잔디 없음).
+## 3.12.1: 시간의 문 너머 백악기 들판에만 꽃 피는 나무(magnolia)와 꽃덤불(flower_bush)이 있다(꽃 피는 식물은 백악기에 나타났다).
 ## 모두 n(굽기 전 Node3D)에 도형을 더하는 함수다. 바닥이 y=0. 외부 파일 없이 코드로 만든 새 모양이다.
 
 const FERN := Color("#5f9f4a")
@@ -76,6 +77,33 @@ static func conifer(n: Node3D, p: Vector3, sc: float) -> void:
 		tier.scale = Vector3(1.0, 0.45, 1.0)
 		n.add_child(tier)
 	n.add_child(MeshKit.cone(0.5 * sc, 0.9 * sc, CONIFER.lightened(0.1), p + Vector3(0, h + 0.3 * sc, 0), 8))
+
+
+## 3.12.1 목련을 닮은 꽃 피는 나무(백악기 들판): 짧은 줄기 위 둥근 잎 덩어리 셋, 그 위에 분홍 또는 흰 꽃송이
+static func magnolia(n: Node3D, p: Vector3, sc: float, pink: bool) -> void:
+	var h := 2.6 * sc
+	var petal := Color("#f6a6c1") if pink else Color("#fbf3e4")
+	n.add_child(MeshKit.cylinder(0.2 * sc, h, BARK, p + Vector3(0, h * 0.5, 0), 0.14 * sc, 8))
+	var crowns := [Vector3(0, h + 0.4, 0), Vector3(0.75, h, 0.25), Vector3(-0.7, h + 0.1, -0.2)]
+	for q in crowns:
+		n.add_child(MeshKit.sphere(0.95 * sc, Color("#5c8f45"), p + q * Vector3(sc, 1.0, sc), 0.0, 10))
+	for k in 9:
+		var a := TAU * float(k) / 9.0
+		var c: Vector3 = crowns[k % 3]
+		var fp := p + c * Vector3(sc, 1.0, sc) + Vector3(cos(a) * 0.75, 0.45 + 0.2 * float(k % 2), sin(a) * 0.75) * sc
+		n.add_child(MeshKit.sphere(0.2 * sc, petal, fp, 0.2, 8))
+		n.add_child(MeshKit.sphere(0.07 * sc, Color("#ffd54f"), fp + Vector3(0, 0.12 * sc, 0), 0.3, 6))
+
+
+## 3.12.1 꽃덤불(백악기 들판): 낮고 둥근 잎 덤불 위에 작은 꽃 여러 송이
+static func flower_bush(n: Node3D, p: Vector3, sc: float, pink: bool) -> void:
+	var leaf := MeshKit.sphere(0.7 * sc, Color("#6f9f4a"), p + Vector3(0, 0.38 * sc, 0), 0.0, 10)
+	leaf.scale = Vector3(1.3, 0.7, 1.1)
+	n.add_child(leaf)
+	var petal := Color("#f48fb1") if pink else Color("#fff1c9")
+	for k in 6:
+		var a := TAU * float(k) / 6.0 + 0.4
+		n.add_child(MeshKit.sphere(0.13 * sc, petal, p + Vector3(cos(a) * 0.55, 0.72, sin(a) * 0.45) * Vector3(sc, sc, sc), 0.2, 6))
 
 
 ## 이끼 낀 바위

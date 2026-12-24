@@ -43,7 +43,8 @@ func _ready() -> void:
 	n.add_child(MeshKit.box(Vector3(1.3, 0.55, 0.08), Color("#efe3c4"), Vector3(-1.2, 1.55, -1.6)))
 	add_child(BlockKit.bake_blocks(n))
 	MeshKit.static_box(self, Vector3(3.2, 0.4, 2.4), Vector3(0, 0.2, 0))
-	var tag := MeshKit.name_tag("%s 관찰대" % String(DinoKit.NAMES.get(species, "공룡")), 32, Color.WHITE, Color("#5d4c40"))
+	var era := String(DinoKit.PERIOD.get(species, ""))
+	var tag := MeshKit.name_tag("%s 관찰대%s" % [String(DinoKit.NAMES.get(species, "공룡")), (" · " + era) if era != "" else ""], 32, Color.WHITE, Color("#8a4b2a") if species in DinoKit.CRETACEOUS else Color("#5d4c40"))
 	tag.position = Vector3(0, 2.4, 0)
 	add_child(tag)
 

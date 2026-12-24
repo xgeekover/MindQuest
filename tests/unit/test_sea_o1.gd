@@ -6,7 +6,8 @@ extends "res://tests/test_case.gd"
 func test_routes() -> void:
 	eq(TownTravel.travel_of("sea_town"), "submarine", "바닷속 마을은 잠수함")
 	eq(TownTravel.port_of("sea_town"), "town", "마인드 타운 항구에서 떠남")
-	eq(TownTravel.port_of("cloud_town"), "", "잠수함 마을이 아니면 항구 없음")
+	eq(TownTravel.port_of("snow_town"), "", "기차 마을은 정류장 마을이 아님")
+	eq(TownTravel.port_of("cloud_town"), "town", "3.12.1: 구름 마을 열기구도 마인드 타운에서만 떠남")
 	eq(TownTravel.ride_region("town", "sea_town"), TownTravel.SUB_REGION, "마인드 타운 → 바닷속: 잠수함")
 	eq(TownTravel.ride_region("sea_town", "town"), TownTravel.SUB_REGION, "바닷속 → 마인드 타운: 잠수함")
 	eq(TownTravel.ride_region("town", "cloud_town"), TownTravel.BALLOON_REGION, "구름 마을은 그대로 열기구")
@@ -19,7 +20,7 @@ func test_routes() -> void:
 	eq(TownTravel.route_reason("snow_town", "desert_town"), "", "다른 마을 사이 길은 그대로")
 	eq(TownTravel.arrive_gate("sea_town", "town"), TownTravel.HARBOR_GATE, "잠수함으로 돌아오면 항구 앞")
 	eq(TownTravel.arrive_gate("town", "sea_town"), TownTravel.ARRIVE_GATE, "바닷속 마을은 정류장 앞")
-	eq(TownTravel.arrive_gate("cloud_town", "town"), TownTravel.ARRIVE_GATE, "열기구는 역 앞 그대로")
+	eq(TownTravel.arrive_gate("cloud_town", "town"), TownTravel.BALLOONPORT_GATE, "3.12.1: 열기구로 돌아오면 열기구 정류장 앞")
 	ok(TownWorld.harbor_enabled() or not TownTravel.enabled(), "마인드 타운에 항구를 지음")
 
 

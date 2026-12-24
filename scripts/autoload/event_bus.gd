@@ -96,6 +96,8 @@ signal open_station(town_id: String)
 signal open_harbor(town_id: String)
 ## J1: 마인드 타운 타임머신 정류장(TimeMachineDock)을 눌렀다. 같은 "어디로 갈까요?" 창(제목만 다르다).
 signal open_timeport(town_id: String)
+## 3.12.1: 마인드 타운 열기구 정류장(BalloonPad "meadow")을 눌렀다(같은 TravelPanel, 열기구로 가는 마을만)
+signal open_balloonport(town_id: String)
 ## S4: 다른 마을 놀이 창 열기(kind: "snowman" 눈사람 꾸미기, "icicle" 고드름 실로폰)
 signal open_town_play(town_id: String, kind: String)
 ## S4: 다른 마을 광장에 눈사람을 새로 세웠다
