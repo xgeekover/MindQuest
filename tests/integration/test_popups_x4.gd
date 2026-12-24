@@ -102,15 +102,24 @@ func _texts(root: Node) -> String:
 
 
 ## 글자가 0에 가까운 너비로 눌려 한 글자씩 세로로 쌓이지 않았는지 본다.
+## 3.12.4: 픽셀 너비(40) 대신 "한 줄에 평균 2.5글자 이하로 3줄 넘게 쌓였는지"로 본다. 글자 크기 설정과 상관없다.
 func _no_squeezed_labels(root: Node, where: String) -> void:
+	var bad := _squeezed(root)
+	eq(bad.size(), 0, "%s: 눌린 글자 없음 %s" % [where, str(bad)])
+
+
+func _squeezed(root: Node) -> Array:
 	var bad: Array = []
 	for n in root.find_children("*", "Label", true, false):
 		var l := n as Label
-		if not l.is_visible_in_tree() or l.text.strip_edges().length() < 4:
+		var txt := l.text.strip_edges()
+		if not l.is_visible_in_tree() or txt.length() < 4:
 			continue
-		if l.size.x < 40.0 or l.size.y > 320.0:
-			bad.append("%s(%dx%d)" % [l.text.left(12), int(l.size.x), int(l.size.y)])
-	eq(bad.size(), 0, "%s: 눌린 글자 없음 %s" % [where, str(bad)])
+		var lines := maxi(l.get_line_count(), 1)
+		var stacked := lines >= 3 and float(txt.length()) / float(lines) <= 2.5
+		if stacked or l.size.x < 8.0:
+			bad.append("%s(%dx%d, %d줄)" % [l.text.left(12), int(l.size.x), int(l.size.y), lines])
+	return bad
 
 
 func _cards_ok(root: Node, where: String, min_cards: int) -> void:
@@ -312,3 +321,34 @@ func _answer_for(q: Dictionary):
 			return dd
 		"text": return q["answer"][0]
 		_: return q["answer"]
+
+
+## 3.12.4: 작은 글자·아주 큰 글자에서도 미션·업적·이야기 창 글이 눌리지 않는다(Windows 시험 3-5)
+func test_11_font_sizes_not_squeezed() -> void:
+	var old := Settings.font_scale_index
+	for idx in [0, 2]:
+		Settings.font_scale_index = idx
+		EventBus.settings_changed.emit()
+		await _frames(2)
+		for id in ["missions", "achievements"]:
+			var p = await _open_menu(id)
+			await _frames(3)
+			ok(p != null, "%s 창 열림(글자 %d)" % [id, idx])
+			if p:
+				_no_squeezed_labels(p, "%s 글자 %d" % [id, idx])
+	Settings.font_scale_index = old
+	EventBus.settings_changed.emit()
+	main.close_all_modals()
+	# 기준이 진짜 눌린 글자는 잡는지(폭 14픽셀에 줄바꿈 글)
+	var box := Control.new()
+	var l := Label.new()
+	l.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	l.text = "미션 진행 상황"
+	l.size = Vector2(14, 200)
+	box.add_child(l)
+	tree.root.add_child(box)
+	await _frames(2)
+	ok(_squeezed(box).size() == 1, "기준이 세로로 쌓인 글자를 잡음 %s" % str(_squeezed(box)))
+	box.queue_free()
+	await _frames(2)
+

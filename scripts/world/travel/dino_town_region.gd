@@ -253,8 +253,12 @@ func _build_ground() -> void:
 	n.add_child(MeshKit.cylinder(LAKE_R + 1.2, 0.22, Color("#a89a72"), LAKE_C + Vector3(0, -0.12, 0), -1.0, 28))
 	n.add_child(MeshKit.cylinder(LAKE_R, 0.2, Color("#4f9fb3"), LAKE_C + Vector3(0, -0.04, 0), -1.0, 28, 0.08))
 	# 3.12.1 백악기 들판: 시간의 문 너머 조금 밝은 풀빛 땅(꽃 피는 식물이 자라는 곳)
+	# 3.12.4: 세 원이 서로 겹치므로 높이를 한 단씩 달리한다(같은 높이로 겹치면 그래픽 카드에서 빗살무늬가 생긴다)
+	ground_patches.clear()
 	for c in [Vector3(26.0, 0, 38.0), Vector3(36.0, 0, 30.0), Vector3(19.0, 0, 46.0)]:
-		n.add_child(MeshKit.cylinder(11.0, 0.21, Color("#8fae5a"), c + Vector3(0, -0.235, 0), -1.0, 28))
+		var top := _patch_top(c, 11.0, MEADOW_TOP)
+		ground_patches.append([Vector2(c.x, c.z), 11.0, top])
+		n.add_child(MeshKit.cylinder(11.0, 0.21, Color("#8fae5a"), Vector3(c.x, top - 0.105, c.z), -1.0, 28))
 	var outer := MeshKit.bake(n)
 	outer.name = "ForestFloor"
 	add_child(outer)
@@ -288,6 +292,9 @@ func _build_scenery() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 20261227
 	var n := Node3D.new()
+	# 3.12.4: 바깥 공룡이 걷는 길·서 있는 자리 둘레에는 키 큰 나무를 심지 않는다(Windows 시험 3-1)
+	DinoFlora.tall_log.clear()
+	DinoFlora.tall_filter = func(q: Vector3) -> bool: return not tall_blocked(q)
 	var placed := 0
 	var guard := 0
 	while placed < 46 and guard < 1500:
@@ -350,6 +357,9 @@ func _build_scenery() -> void:
 	_undergrowth(n)
 	_outer_floor(n)
 	_cretaceous_floor(n)
+	tall_spots = DinoFlora.tall_log.duplicate()
+	DinoFlora.tall_log.clear()
+	DinoFlora.tall_filter = Callable()
 	var flora := bake_chunks(n, FLORA_CELL)   # 3.12.3: 한 덩어리 대신 칸마다 굽는다(화면 밖 칸은 그리지 않는다)
 	flora.name = "Flora"
 	add_child(flora)
@@ -807,6 +817,44 @@ const OUTER_R0 := RADIUS + 1.5
 const OUTER_R1 := 86.0
 
 
+## 3.12.4 땅 얼룩 높이: 서로 겹치는 판은 높이가 PATCH_GAP 이상 다르게 PATCH_STEP씩 층을 나눈다.
+## 같은 높이로 겹친 판은 그래픽 카드(Intel 등)에서 앞뒤가 픽셀마다 갈려 빗살무늬가 생긴다(Windows 시험 3-3).
+const PATCH_STEP := 0.008
+const PATCH_GAP := 0.006
+const PATCH_LAYERS := 8
+const MEADOW_TOP := -0.145
+const OUTER_PATCH_TOP := -0.12
+const CRETACEOUS_PATCH_TOP := -0.10
+## 놓은 땅 판: [가운데(x·z), 닿는 반지름, 윗면 높이]
+var ground_patches: Array = []
+
+
+## c 자리에 reach 반지름 판을 놓을 때, 겹치는 판과 높이가 PATCH_GAP 이상 다른 가장 낮은 층(없으면 NAN)
+func _patch_top(c: Vector3, reach: float, base_top: float) -> float:
+	var c2 := Vector2(c.x, c.z)
+	for k in PATCH_LAYERS:
+		var top := base_top + PATCH_STEP * float(k)
+		var clash := false
+		for g in ground_patches:
+			if c2.distance_to(g[0]) < reach + float(g[1]) and absf(top - float(g[2])) < PATCH_GAP:
+				clash = true
+				break
+		if not clash:
+			return top
+	return NAN
+
+
+## 땅 얼룩 하나를 층을 골라 놓는다. 알맞은 층이 없으면 놓지 않는다.
+func _place_patch(n: Node3D, c: Vector3, radius: float, col: Color, base_top: float) -> bool:
+	var reach := radius * 1.2   # floor_patch는 한쪽으로 1.2배까지 늘인다
+	var top := _patch_top(c, reach, base_top)
+	if is_nan(top):
+		return false
+	ground_patches.append([Vector2(c.x, c.z), reach, top])
+	DinoFlora.floor_patch(n, Vector3(c.x, top - 0.03, c.z), radius, col)
+	return true
+
+
 ## n의 자식들을 자리(땅 위 x·z)에 따라 cell 크기 칸으로 나눠 칸마다 한 덩어리로 굽는다. 돌려주는 노드 아래 칸 노드들이 붙는다.
 static func bake_chunks(n: Node3D, cell: float) -> Node3D:
 	var out := Node3D.new()
@@ -826,6 +874,16 @@ static func bake_chunks(n: Node3D, cell: float) -> Node3D:
 		out.add_child(baked)
 	n.free()
 	return out
+
+
+## 3.12.4 키 큰 나무를 비우는 거리: 바깥 공룡이 걷는 길에서 8m, 서 있는 자리에서 8.6m
+const TALL_GAP := 6.2
+## 심은 키 큰 나무: [자리, 꼭대기 높이, 잎 반지름](카메라 가림 계산과 시험에 쓴다)
+var tall_spots: Array = []
+
+
+static func tall_blocked(p: Vector3) -> bool:
+	return dino_spot(p, TALL_GAP)
 
 
 ## 바깥 바닥에 아무것도 두지 않는 곳: 호수·화산·백악기 들판(따로 채움)·공룡이 서거나 걷는 자리
@@ -848,7 +906,8 @@ static func dino_spot(p: Vector3, gap: float) -> bool:
 		if mode == "graze" and p.distance_to(d["pos"]) < 2.6 + gap:
 			return true
 		if mode == "walk" and float(d["radius"]) > RADIUS:
-			if absf(r - float(d["radius"])) < 1.8 + gap and a > float(d["from"]) - 0.08 and a < float(d["to"]) + 0.08:
+			var am := 0.08 + maxf(gap, 0.0) / maxf(r, 1.0)
+			if absf(r - float(d["radius"])) < 1.8 + gap and a > float(d["from"]) - am and a < float(d["to"]) + am:
 				return true
 	return false
 
@@ -867,8 +926,8 @@ func _outer_floor(n: Node3D) -> void:
 		var p := Vector3(cos(a), -0.15, sin(a)) * Vector3(r, 1.0, r)
 		if outer_blocked(Vector3(p.x, 0, p.z), -2.0):
 			continue
-		DinoFlora.floor_patch(n, p, rng.randf_range(1.6, 3.8), cols[rng.randi() % cols.size()])
-		placed += 1
+		if _place_patch(n, p, rng.randf_range(1.6, 3.8), cols[rng.randi() % cols.size()], OUTER_PATCH_TOP):
+			placed += 1
 	placed = 0
 	guard = 0
 	while placed < 520 and guard < 9000:   # 낮은 덤불
@@ -910,7 +969,8 @@ func _cretaceous_floor(n: Node3D) -> void:
 		if p.distance_to(VOLCANO_POS) < 27.0 or p.distance_to(LAKE_C) < LAKE_R + 2.0 or p.distance_to(TIME_GATE_POS) < 5.0:
 			continue
 		if placed < 70:
-			DinoFlora.floor_patch(n, p + Vector3(0, -0.13, 0), rng.randf_range(1.8, 3.6), cols[rng.randi() % cols.size()])
+			if not _place_patch(n, p, rng.randf_range(1.8, 3.6), cols[rng.randi() % cols.size()], CRETACEOUS_PATCH_TOP):
+				continue
 		elif dino_spot(p, 0.0):
 			continue
 		elif placed < 190:
@@ -1041,11 +1101,92 @@ func _build_time_gate() -> void:
 
 func _process(delta: float) -> void:
 	_frame_camera(delta)
+	declutter_tags()
 	if time_gate == null or Settings.reduce_motion:
 		return
 	var ring := time_gate.get_node_or_null("Ring") as Node3D
 	if ring:
 		ring.rotation.z += delta * 0.5
+
+
+# ================================================================ 3.12.4 이름표 겹침 숨기기
+
+## 이름표 사이 여백(화면 픽셀)
+const TAG_MARGIN := 4.0
+
+
+## 보이려는 이름표들을 화면 자리로 바꿔 겹치면 덜 중요한 쪽을 숨긴다(Windows 시험 3-4).
+## 우선순위: 망원경으로 보는 공룡 > 주인공에 가까운 공룡 > 관찰대 > 시간의 문(이름표·연대 글 한 묶음).
+## 망원경 보기 중에는 보는 공룡 이름표만 남긴다. 보이게 된 이름표 묶음 목록을 돌려준다(시험용).
+func declutter_tags() -> Array:
+	var cam: Camera3D = rig.camera if rig else null
+	if cam == null or not cam.is_inside_tree():
+		return []
+	var pp := player.global_position if player else Vector3.ZERO
+	var groups: Array = []   # [우선순위, 이름표 배열, 숨김 함수]
+	for c in dinos:
+		var d := c as DinoCreature
+		var t := d.tag_node()
+		if t == null:
+			continue
+		var want := d.tag_wanted()
+		var pri := 1.0 + d.global_position.distance_to(pp) / 1000.0
+		if watching():
+			want = d == _watch
+			pri = 0.0
+		groups.append([pri, [t], d, want])
+	for l in lookouts:
+		var lk := l as DinoLookout
+		if lk.tag:
+			groups.append([2.0 + lk.global_position.distance_to(pp) / 1000.0, [lk.tag], lk, not watching()])
+	if time_gate:
+		var gt := time_gate.get_node_or_null("GateTag") as Label3D
+		var ge := time_gate.get_node_or_null("GateEra") as Label3D
+		if gt and ge:
+			groups.append([3.0, [gt, ge], time_gate, not watching()])
+	groups.sort_custom(func(a, b): return float(a[0]) < float(b[0]))
+	var placed: Array = []
+	var shown: Array = []
+	for g in groups:
+		var show := bool(g[3])
+		var rects: Array = []
+		if show:
+			for t in g[1]:
+				var rr := _tag_rect(cam, t as Label3D)
+				if rr.size == Vector2.ZERO:
+					continue
+				rects.append(rr)
+			for rr in rects:
+				for q in placed:
+					if (rr as Rect2).grow(TAG_MARGIN * 0.5).intersects((q as Rect2).grow(TAG_MARGIN * 0.5)):
+						show = false
+		if show:
+			placed.append_array(rects)
+			shown.append(g[1])
+		var owner: Object = g[2]
+		if owner is DinoCreature:
+			(owner as DinoCreature).tag_hidden = not show
+			(owner as DinoCreature).tag_node().visible = show
+		else:
+			for t in g[1]:
+				(t as Label3D).visible = show
+	return shown
+
+
+## 이름표가 화면에서 차지하는 사각형(픽셀). 카메라 뒤면 빈 사각형.
+static func _tag_rect(cam: Camera3D, t: Label3D) -> Rect2:
+	var c := t.global_position
+	if cam.is_position_behind(c):
+		return Rect2()
+	var font := t.font if t.font else UiTheme.font("bold")
+	var w := font.get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, t.font_size).x + float(t.font_size) * 0.9
+	var h := float(t.font_size) * 1.35
+	var sc := t.global_transform.basis.get_scale().x
+	var right := cam.global_transform.basis.x * (w * t.pixel_size * sc * 0.5)
+	var up := cam.global_transform.basis.y * (h * t.pixel_size * sc * 0.5)
+	var a := cam.unproject_position(c - right - up)
+	var b := cam.unproject_position(c + right + up)
+	return Rect2(a, Vector2.ZERO).expand(b).abs()
 
 
 # ================================================================ 3.12.2 큰 공룡이 다 보이는 카메라
@@ -1064,18 +1205,117 @@ var _watch_left := 0.0
 var _watch_from := Vector3.ZERO
 
 
-## 관찰대에서 부른다: 그 종 가운데 관찰대에서 가장 가까운 공룡을 몇 초 화면 가득 보여 준다.
+## 3.12.4: 망원경 보기에서 가림을 피해 돌려 볼 카메라 각도(지금 각도부터)와 가려도 되는 몫
+const WATCH_YAWS := [0.0, 30.0, -30.0, 60.0, -60.0, 90.0, -90.0]
+const WATCH_OCCLUSION_OK := 0.05
+var watch_yaw_saved := NAN
+var _watch_yaw_set := NAN
+
+
+## 관찰대에서 부른다: 그 종 가운데 시간의 문·키 큰 나무에 가리지 않는 공룡을 몇 초 화면 가득 보여 준다.
+## 지금 카메라 각도에서 가까운 공룡부터 보고, 모두 가리면 카메라를 30°씩 90°까지 돌려 찾는다(Windows 시험 3-2).
+## 끝나면 아이가 쓰던 각도로 돌아간다.
 func watch(species: String, from: Vector3) -> void:
-	var best: DinoCreature = null
-	var bd := INF
+	var cands: Array = []
 	for c in dinos:
-		var d := c as DinoCreature
-		if d.species == species and d.global_position.distance_to(from) < bd:
-			bd = d.global_position.distance_to(from)
-			best = d
+		if (c as DinoCreature).species == species:
+			cands.append(c)
+	cands.sort_custom(func(a, b): return (a as Node3D).global_position.distance_to(from) < (b as Node3D).global_position.distance_to(from))
+	if cands.is_empty():
+		return
+	_end_watch()
+	var base_yaw: float = rig.yaw_deg if rig else 45.0
+	var best: DinoCreature = cands[0]
+	var best_yaw := base_yaw
+	var best_occ := INF
+	for off in WATCH_YAWS:
+		var yaw := wrapf(base_yaw + float(off), -180.0, 180.0)
+		for c in cands:
+			var occ := view_occlusion((c as DinoCreature).frame_points(), yaw)
+			if occ < best_occ - 0.001:
+				best_occ = occ
+				best = c
+				best_yaw = yaw
+		if best_occ <= WATCH_OCCLUSION_OK:
+			break
 	_watch = best
 	_watch_left = WATCH_SECS
 	_watch_from = player.global_position if player else Vector3.ZERO
+	if rig and absf(wrapf(best_yaw - base_yaw, -180.0, 180.0)) > 0.5:
+		watch_yaw_saved = base_yaw
+		rig.yaw_deg = best_yaw
+		_watch_yaw_set = best_yaw
+
+
+## 망원경 보기를 끝낸다. 카메라를 돌렸고 아이가 그새 직접 돌리지 않았으면 원래 각도로 돌린다.
+func _end_watch() -> void:
+	if rig and not is_nan(watch_yaw_saved) and absf(wrapf(rig.yaw_deg - _watch_yaw_set, -180.0, 180.0)) < 0.5:
+		rig.yaw_deg = watch_yaw_saved
+	watch_yaw_saved = NAN
+	_watch_yaw_set = NAN
+	_watch = null
+	_watch_left = 0.0
+
+
+## 내려다보기 카메라(직교, 35° 내려다봄)가 yaw 각도에서 target 점들을 볼 때 앞을 가리는 몫(0~1).
+## 가리개: 시간의 문, 키 큰 나무(target 25m 안). 화면 위 사각형이 겹치고 카메라에 더 가까우면 가린다고 본다.
+func view_occlusion(target: Array, yaw: float) -> float:
+	if target.is_empty():
+		return 0.0
+	var b := Basis(Vector3.UP, deg_to_rad(yaw))
+	var pitch := deg_to_rad(-CameraRig.PITCH_DEG)
+	var right := b * Vector3.RIGHT
+	var up := b * Vector3(0, cos(pitch), -sin(pitch))
+	var toward := b * Vector3(0, sin(pitch), cos(pitch))
+	var tr := _screen_rect(target, right, up)
+	var area := tr.get_area()
+	if area <= 0.0001:
+		return 0.0
+	var tdepth := 0.0
+	var ground := Vector3.ZERO
+	for q in target:
+		tdepth += (q as Vector3).dot(toward)
+		ground += q
+	tdepth /= float(target.size())
+	ground /= float(target.size())
+	var covered := 0.0
+	for occ in occluders_near(ground, 25.0):
+		var od := 0.0
+		for q in occ:
+			od += (q as Vector3).dot(toward)
+		if od / float(occ.size()) <= tdepth + 0.5:
+			continue   # 공룡과 같은 깊이거나 뒤에 있다
+		covered += tr.intersection(_screen_rect(occ, right, up)).get_area()
+	return clampf(covered / area, 0.0, 1.0)
+
+
+static func _screen_rect(pts: Array, right: Vector3, up: Vector3) -> Rect2:
+	var p0 := Vector2((pts[0] as Vector3).dot(right), (pts[0] as Vector3).dot(up))
+	var r := Rect2(p0, Vector2.ZERO)
+	for q in pts:
+		r = r.expand(Vector2((q as Vector3).dot(right), (q as Vector3).dot(up)))
+	return r
+
+
+## 가리개 점 묶음(월드): 시간의 문 상자, around 반경 안 키 큰 나무의 잎 상자
+func occluders_near(around: Vector3, radius: float) -> Array:
+	var out: Array = []
+	if time_gate:
+		var gate: Array = []
+		for i in 8:
+			gate.append(time_gate.global_transform * AABB(Vector3(-3.0, 0, -0.6), Vector3(6.0, 5.2, 1.2)).get_endpoint(i))
+		out.append(gate)
+	for t in tall_spots:
+		var g := to_global(t[0])
+		if Vector2(g.x - around.x, g.z - around.z).length() > radius:
+			continue
+		var top := float(t[1])
+		var cr := float(t[2])
+		var box: Array = []
+		for i in 8:
+			box.append(g + AABB(Vector3(-cr, maxf(top - cr * 2.0, 0.0), -cr), Vector3(cr * 2.0, minf(cr * 2.0, top), cr * 2.0)).get_endpoint(i))
+		out.append(box)
+	return out
 
 
 func watching() -> bool:
@@ -1101,6 +1341,8 @@ func nearest_big_dino(at: Vector3) -> DinoCreature:
 func _frame_camera(delta: float) -> void:
 	if rig == null or player == null:
 		return
+	if _watch != null and not watching():
+		_end_watch()
 	if watching():
 		_watch_left -= delta
 		var v := Vector2(player.velocity.x, player.velocity.z).length() if player is CharacterBody3D else 0.0

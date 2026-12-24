@@ -8,9 +8,10 @@ BASE = os.path.join(ROOT, "tools", "question_ids_baseline.json")
 
 
 def run(cdir, base):
-    env = dict(os.environ, MQ_CONTENT_DIR=cdir, MQ_BASELINE=base)
-    r = subprocess.run([sys.executable, VAL], env=env, capture_output=True, text=True)
-    return r.returncode, r.stdout
+    # 자식은 늘 UTF-8로 쓰고 부모도 늘 UTF-8로 읽는다(한국어 Windows의 cp949·PYTHONIOENCODING과 상관없이, 3.12.4)
+    env = dict(os.environ, MQ_CONTENT_DIR=cdir, MQ_BASELINE=base, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
+    r = subprocess.run([sys.executable, VAL], env=env, capture_output=True, encoding="utf-8", errors="replace")
+    return r.returncode, r.stdout or ""
 
 
 def case(name, mutate, expect):
