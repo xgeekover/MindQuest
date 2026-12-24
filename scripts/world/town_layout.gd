@@ -1,0 +1,52 @@
+class_name TownLayout
+## 3.11.1(docs/expansion/PLAN_P.md §2) 마인드 타운 배치: 광장 → 배움터 일곱 곳(바퀴살 길) → 둘레길 →
+## 바깥 일곱 곳(나들이 길). 배움터와 바깥 장소가 번갈아 놓여 서로 가리지 않고, 장소마다 땅 색과 길 표지가 있다.
+## 각도는 나침반 각도(북쪽 0°, 시계 방향, 북쪽은 -z)이고, 자리는 at(각도, 거리)로 구한다.
+
+const HALL_R := 23.0
+const RING_R := 17.6
+const RING_HALF := 1.0
+const TRAIL_HALF := 1.1
+const COURT_R := 6.6
+const CLEAR_R := 4.6
+const HALLS := ["math", "digital", "science", "library", "museum", "workshop", "english"]
+## 바깥 장소: id -> [각도, 땅 색, 공터 중심 거리, 길 끝 거리]. 문 넷은 30m(탐험 길 입구 규칙 20~30m), 내 집·항구·기차역은 크기에 맞춰 더 바깥.
+const PLACES := {
+	"adventure": [25.714, "#d9cdee", 30.0, 27.2],
+	"home": [77.143, "#efcfb4", 33.2, 30.0],
+	"harbor": [128.571, "#ecdfb2", 30.6, 29.6],
+	"seashore": [180.0, "#f1e4b5", 30.0, 27.2],
+	"maker": [231.429, "#c7e8de", 30.0, 27.2],
+	"station": [282.857, "#cfd0c9", 31.4, 30.4],
+	"forest": [334.286, "#bcd98f", 30.0, 27.2],
+}
+
+
+## 나침반 각도의 바깥쪽 방향(땅 위 단위 벡터).
+static func dir(theta_deg: float) -> Vector3:
+	var t := deg_to_rad(theta_deg)
+	return Vector3(sin(t), 0, -cos(t))
+
+
+## 바깥쪽을 볼 때 오른쪽 방향.
+static func side(theta_deg: float) -> Vector3:
+	var t := deg_to_rad(theta_deg)
+	return Vector3(cos(t), 0, sin(t))
+
+
+static func at(theta_deg: float, r: float, lateral := 0.0) -> Vector3:
+	return dir(theta_deg) * r + side(theta_deg) * lateral
+
+
+static func angle_of(p: Vector3) -> float:
+	return fposmod(rad_to_deg(atan2(p.x, -p.z)), 360.0)
+
+
+## 배움터 각도(일곱 곳을 같은 간격으로).
+static func hall_angle(fid: String) -> float:
+	var i := HALLS.find(fid)
+	return 360.0 * float(maxi(i, 0)) / float(HALLS.size())
+
+
+static func place_angle(id: String) -> float:
+	return float(PLACES[id][0])

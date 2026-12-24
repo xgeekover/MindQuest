@@ -66,6 +66,13 @@ static func place_labels(points: Array, area: Rect2, icon_r: float = 14.0, obsta
 			Vector2(at.x - g * 0.5 - sz.x, at.y - g - sz.y),
 			Vector2(at.x - sz.x * 0.5, at.y + g + sz.y + 2.0),
 			Vector2(at.x - sz.x * 0.5, at.y - g - sz.y * 2.0 - 2.0),
+			# 3.11.1: 가까운 자리가 모두 찼을 때 조금 더 먼 자리(광장 둘레처럼 표시가 모인 곳)
+			Vector2(at.x + g * 2.0, at.y - sz.y * 0.5),
+			Vector2(at.x - g * 2.0 - sz.x, at.y - sz.y * 0.5),
+			Vector2(at.x + g, at.y - g * 1.5 - sz.y),
+			Vector2(at.x - g - sz.x, at.y - g * 1.5 - sz.y),
+			Vector2(at.x + g, at.y + g * 1.5),
+			Vector2(at.x - g - sz.x, at.y + g * 1.5),
 		]
 		var best := Vector2.ZERO
 		var best_cost := INF

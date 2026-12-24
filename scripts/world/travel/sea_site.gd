@@ -64,10 +64,10 @@ static func build_body(fid: String, accent: Color, s: int) -> Node3D:
 	var win_col: Color = [Color("#5f6b73"), Color("#fff0a8"), Color("#ffe98a"), Color("#fff6c2")][s]
 	var win_glow: float = [0.0, 0.6, 1.0, 1.3][s]
 	# 모래 받침과 둘레 조약돌(모든 건물 공통)
-	n.add_child(MeshKit.cylinder(3.3, 0.16, Color("#bfa77a"), Vector3(0, 0.08, -0.3), -1.0, 24))
+	n.add_child(MeshKit.cylinder(3.3, 0.16, Color("#d8cfb4"), Vector3(0, 0.08, -0.3), -1.0, 24))
 	for k in 9:
 		var a := TAU * float(k) / 9.0
-		var pb := MeshKit.sphere(0.34, Color("#8a9aa3").lerp(Color("#c9b48a"), float(k % 2)), Vector3(cos(a) * 3.2, 0.12, sin(a) * 2.9 - 0.3), 0.0, 8)
+		var pb := MeshKit.sphere(0.34, Color("#8a9aa3").lerp(Color("#e6dcc2"), float(k % 2)), Vector3(cos(a) * 3.2, 0.12, sin(a) * 2.9 - 0.3), 0.0, 8)
 		pb.scale = Vector3(1.3, 0.55, 1.0)
 		n.add_child(pb)
 	match fid:

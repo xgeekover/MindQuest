@@ -27,7 +27,8 @@ func spawn_point(gate: String = "") -> Vector3:
 		var hb := TownWorld.HARBOR_POS
 		return hb - Vector3(hb.x, 0, hb.z).normalized() * 5.2
 	if gate == "home":   # 내 집에서 나오면 오두막 문 앞에 선다(E5)
-		return TownWorld.HOME_GATE_POS + Vector3(-2.2, 0, 0)
+		var hg := TownWorld.HOME_GATE_POS
+		return hg - Vector3(hg.x, 0, hg.z).normalized() * 2.2
 	if gate == MakerRegion.ID:   # 공방에서 돌아오면 공방 문 안쪽에 선다(M1)
 		var m := TownWorld.MAKER_GATE_POS
 		return m - Vector3(m.x, 0, m.z).normalized() * 2.6
@@ -67,7 +68,7 @@ func on_exit() -> void:
 
 # ------------------------------------------------------------------ 미니맵(N1)
 
-const MAP_BOUNDS := Rect2(-34, -32, 68, 62)
+const MAP_BOUNDS := Rect2(-40, -38, 80, 74)   # 3.11.1: 둘레길 바깥 장소(34m)와 기차역 선로까지
 const MAP_PPU := 4
 var _map_tex: ImageTexture
 
@@ -84,6 +85,18 @@ func _map_base() -> ImageTexture:
 			continue
 		var dir := t.normalized()
 		MinimapMath.segment(img, b, MAP_PPU, dir * 7.0, t - dir * 1.0, 3.2, Color("#d7c7a5"))
+	# 3.11.1: 둘레길·나들이 길·바깥 장소 공터·배움터 앞마당
+	var prev := Vector2(TownLayout.RING_R, 0)
+	for i in range(1, 73):
+		var a := TAU * float(i) / 72.0
+		var cur := Vector2(cos(a), sin(a)) * TownLayout.RING_R
+		MinimapMath.segment(img, b, MAP_PPU, prev, cur, TownLayout.RING_HALF * 2.0, Color("#d7c7a5"))
+		prev = cur
+	for pl in town._places:
+		var d3 := TownLayout.dir(float(pl[1]))
+		var d2 := Vector2(d3.x, d3.z)
+		MinimapMath.segment(img, b, MAP_PPU, d2 * TownLayout.RING_R, d2 * float(pl[4]), TownLayout.TRAIL_HALF * 2.0, Color("#c9bfa6"))
+		MinimapMath.disc(img, b, MAP_PPU, d2 * float(pl[3]), TownLayout.CLEAR_R, Color(String(pl[2])))
 	MinimapMath.disc(img, b, MAP_PPU, Vector2.ZERO, 7.9, Color("#cbb994"))
 	MinimapMath.disc(img, b, MAP_PPU, Vector2.ZERO, 7.0, Color("#e8dcc4"))
 	_map_tex = ImageTexture.create_from_image(img)

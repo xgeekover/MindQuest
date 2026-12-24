@@ -54,6 +54,9 @@ func _ready() -> void:
 	_build_decor()
 	_build_people()
 	_build_life()
+	add_child(SeaCaustics.build(RADIUS * 2.4, RADIUS + 4.0))   # 3.11.1: 바닥에 일렁이는 물결 빛
+	if not Settings.reduce_motion:
+		add_child(SeaCaustics.sea_snow(RADIUS))
 	station = SubmarineDock.new()
 	station.setup(ID, "sea")
 	station.position = STATION_POS
@@ -187,12 +190,12 @@ static func ground_kind(p: Vector2) -> String:
 static func ground_color(kind: String) -> Color:
 	match kind:
 		"plaza":
-			return Color("#c9a99b")
+			return Color("#d9c2c4")
 		"rim":
-			return Color("#5f8f99")
+			return Color("#4f93a3")
 		"path":
-			return Color("#d9bf86")
-	return Color("#c9aa72")
+			return Color("#ece2c6")
+	return Color("#dcd3b6")   # 3.11.1: 물빛에 누렇게 보이지 않게 옅고 차가운 모래
 
 
 ## 모래 바닥 색: 넓게 번지는 밝은 모래·물빛·자갈 얼룩(타일마다 조금씩 다르게)
@@ -202,11 +205,11 @@ static func sand_tint(p: Vector2) -> Color:
 	var v := sin(p.y * 0.15 + 1.3) + cos(p.x * 0.11 + p.y * 0.09)
 	var c := base
 	if u > 0.6:
-		c = base.lerp(Color("#d8bd84"), clampf((u - 0.6) * 0.9, 0.0, 1.0))
-	elif v > 0.7:
-		c = base.lerp(Color("#93ab9c"), clampf((v - 0.7) * 0.9, 0.0, 1.0))
+		c = base.lerp(Color("#efe6cc"), clampf((u - 0.6) * 0.9, 0.0, 1.0))
+	elif v > 0.4:
+		c = base.lerp(Color("#9fcfcf"), clampf((v - 0.4) * 0.8, 0.0, 0.85))   # 물빛 얼룩(더 넓게)
 	elif u < -0.9:
-		c = base.lerp(Color("#a98c5c"), clampf((-u - 0.9) * 0.9, 0.0, 1.0))
+		c = base.lerp(Color("#b9b6a0"), clampf((-u - 0.9) * 0.9, 0.0, 1.0))
 	return c
 
 
@@ -242,7 +245,7 @@ func _build_ground() -> void:
 	add_child(body)
 	# 마을 밖으로 이어지는 넓은 바다 바닥(조금 낮고 짙은 모래)
 	var n := Node3D.new()
-	n.add_child(MeshKit.cylinder(120.0, 0.2, Color("#9a845a"), Vector3(0, -0.25, 0), -1.0, 40))
+	n.add_child(MeshKit.cylinder(120.0, 0.2, Color("#7f9c98"), Vector3(0, -0.25, 0), -1.0, 40))
 	var sea_floor := MeshKit.bake(n)
 	sea_floor.name = "SeaFloor"
 	add_child(sea_floor)
