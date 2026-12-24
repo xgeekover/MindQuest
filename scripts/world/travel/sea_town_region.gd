@@ -436,21 +436,113 @@ func _build_seagrass() -> void:
 	add_child(mm)
 
 
-## 부채 산호: 납작한 부채(가는 가지 무늬)와 짧은 줄기
+## 부채 산호(3.11.3): 밑동에서 부채꼴로 퍼지는 얇은 막(가장자리는 물결 모양, 살짝 오목)과
+## 그 위를 지나는 가지·잔가지. 예전 둥근 판+막대는 가까이서 표지판처럼 보였다.
 static func fan_coral(n: Node3D, p: Vector3, sc: float, col: Color, turn: float) -> void:
 	var fan := Node3D.new()
 	fan.position = p
 	fan.rotation.y = turn
-	fan.add_child(MeshKit.cylinder(0.07 * sc, 0.35 * sc, col.darkened(0.2), Vector3(0, 0.17 * sc, 0), 0.06 * sc, 6))
-	var disc := MeshKit.cylinder(0.62 * sc, 0.06, col, Vector3(0, 0.85 * sc, 0), -1.0, 14)
-	disc.rotation.x = PI * 0.5
-	disc.scale = Vector3(1.0, 1.0, 0.85)
-	fan.add_child(disc)
-	for k in 4:
-		var rib := MeshKit.box(Vector3(0.04, 0.9 * sc, 0.075), col.lightened(0.25), Vector3((-0.33 + 0.22 * float(k)) * sc, 0.8 * sc, 0))
-		rib.rotation.z = (-0.35 + 0.23 * float(k))
-		fan.add_child(rib)
+	fan.rotation.z = sin(turn * 3.0) * 0.12          # 조금씩 기울어 줄 맞춰 선 느낌이 덜하게
+	fan.add_child(MeshKit.cylinder(0.11 * sc, 0.12 * sc, col.darkened(0.35), Vector3(0, 0.06 * sc, 0), 0.07 * sc, 8))
+	fan.add_child(MeshKit.cylinder(0.06 * sc, 0.22 * sc, col.darkened(0.25), Vector3(0, 0.2 * sc, 0), 0.045 * sc, 6))
+	var web := MeshInstance3D.new()
+	web.name = "FanWeb"
+	web.mesh = fan_web_mesh(sc, turn)
+	var wm := MeshKit.mat(col.lerp(Color.WHITE, 0.08))
+	wm.vertex_color_use_as_albedo = true
+	web.material_override = wm
+	fan.add_child(web)
+	var rib_col := col.lightened(0.3)
+	var rr := 0.024 * sc
+	for k in FAN_RIBS:
+		var th := lerpf(-FAN_SPREAD, FAN_SPREAD, (float(k) + 0.5) / float(FAN_RIBS))
+		var tip := fan_edge_r(th, turn) * sc * 0.97
+		var a := fan_point(0.0, th, sc)
+		for seg in 3:
+			var b := fan_point(tip * float(seg + 1) / 3.0, th + 0.05 * float(seg) * signf(th), sc)
+			fan.add_child(_rib(a, b, rr * (1.0 - 0.22 * float(seg)), rib_col))
+			if seg >= 1:
+				var tw := fan_point(tip * (float(seg) + 0.85) / 3.0, th + (0.22 if k % 2 == 0 else -0.22), sc)
+				fan.add_child(_rib(a.lerp(b, 0.4), tw, rr * 0.6, rib_col))
+			a = b
 	n.add_child(fan)
+
+
+const FAN_SPREAD := 1.1      # 부채가 퍼지는 각(라디안, 세로에서 좌우로)
+const FAN_RIBS := 6
+
+
+## 부채 가장자리까지의 길이(sc=1 기준): 물결 모양으로 들쭉날쭉
+static func fan_edge_r(th: float, phase: float) -> float:
+	return 1.05 * (0.9 + 0.07 * sin(th * 7.0 + phase) + 0.04 * sin(th * 13.0 + phase * 2.0)) * (1.0 - 0.18 * absf(th) / FAN_SPREAD)
+
+
+## 부채 막 위의 점: 밑동(0, 0.3sc)에서 각 th 방향으로 r만큼, 좌우 끝으로 갈수록 앞(z)으로 살짝 휜다
+static func fan_point(r: float, th: float, sc: float) -> Vector3:
+	var x := sin(th) * r
+	var y := 0.3 * sc + cos(th) * r
+	var z := 0.22 * (x * x) / maxf(sc, 0.01)
+	return Vector3(x, y, z)
+
+
+## 얇은 부채 막(앞뒤 두 겹, 밑동은 어둡고 끝은 밝게 정점 색)
+static func fan_web_mesh(sc: float, phase: float) -> ArrayMesh:
+	var na := 14
+	var nr := 5
+	var half := 0.014
+	var v := PackedVector3Array()
+	var nn := PackedVector3Array()
+	var c := PackedColorArray()
+	var idx := PackedInt32Array()
+	for side in 2:
+		var sgn := 1.0 if side == 0 else -1.0
+		var base := v.size()
+		for i in na + 1:
+			var th := lerpf(-FAN_SPREAD, FAN_SPREAD, float(i) / float(na))
+			var edge := fan_edge_r(th, phase) * sc
+			for j in nr + 1:
+				var t := float(j) / float(nr)
+				var q := fan_point(edge * t, th, sc)
+				var rn := maxf(edge * t, 0.1 * sc)   # 밑동 한 점에서도 법선이 정해지게
+				var q1 := fan_point(rn, th, sc)
+				var nor := (fan_point(rn, th + 0.02, sc) - q1).cross(fan_point(rn + 0.02, th, sc) - q1).normalized()
+				if nor.dot(Vector3.BACK) < 0.0:
+					nor = -nor
+				nor *= sgn
+				v.append(q + nor * half)
+				nn.append(nor)
+				var g := lerpf(0.62, 1.0, t)
+				c.append(Color(g, g, g))
+		for i in na:
+			for j in nr:
+				var a := base + i * (nr + 1) + j
+				var b := a + nr + 1
+				if side == 0:
+					idx.append_array([a, a + 1, b, b, a + 1, b + 1])
+				else:
+					idx.append_array([a, b, a + 1, b, b + 1, a + 1])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_NORMAL] = nn
+	arr[Mesh.ARRAY_COLOR] = c
+	arr[Mesh.ARRAY_INDEX] = idx
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return am
+
+
+## a에서 b로 가는 가는 가지(원기둥)
+static func _rib(a: Vector3, b: Vector3, r: float, col: Color) -> MeshInstance3D:
+	var len := maxf(a.distance_to(b), 0.01)
+	var m := MeshKit.cylinder(r, len, col, Vector3.ZERO, r * 0.7, 5)
+	var up := (b - a) / len
+	var side := up.cross(Vector3.FORWARD)
+	if side.length() < 0.01:
+		side = up.cross(Vector3.RIGHT)
+	side = side.normalized()
+	m.transform = Transform3D(Basis(side, up, side.cross(up)), (a + b) * 0.5)
+	return m
 
 
 ## 뇌 산호: 납작하고 둥근 덩어리와 둘레 홈

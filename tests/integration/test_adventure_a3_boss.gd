@@ -65,10 +65,13 @@ func _enter(assist = null) -> BossRegion:
 	main.close_all_modals()   # 앞 테스트가 열어 둔 카드(보스 방을 나간 뒤에 닫는다)
 	await _frames(2)
 	host.switch_to(AdvA3Boss.ID, "", true)
-	await _frames(3)
+	# 바로(같은 호출 안에서) 입력을 끈다. 프레임을 기다린 뒤에 끄면 그사이 물리 틱이 실제 시간만큼 걸음을 진행해
+	# (무거운 첫 프레임이면 한 프레임에 여러 틱) 피하기 시간이 컴퓨터 빠르기에 따라 달라진다.
 	var st := host.current as BossRegion
 	if st:
 		st.player.input_enabled = false   # 걸음은 테스트가 직접
+	await _frames(3)
+	if st:
 		if assist != null:
 			st.assist = bool(assist)
 			st.start_fight()
@@ -104,8 +107,7 @@ func test_01_registration_and_enter() -> void:
 	eq(int(Adventure.boss["cleared"]), 0)
 	ok(not st.assist, "3~4학년 기본은 도움 모드 꺼짐")
 	eq(st.phase(), BossRules.DODGE, "피하기 구간부터")
-	var dl := st.dodge_left
-	ok(dl <= BossRules.dodge_steps(2) and dl >= BossRules.dodge_steps(2) - 5, "피하기 7초 (%d걸음 남음)" % dl)
+	eq(st.dodge_left, BossRules.dodge_steps(2), "피하기 7초가 가득(걸음은 테스트만 진행)")
 	eq(st.boss_hud.total_cells(), 6, "게이지 막대 6칸")
 	eq(st.boss_hud.cleared_cells(), 0)
 	ok(st.boss_hud.caption.text.contains("6칸"), "게이지 글자: " + st.boss_hud.caption.text)
@@ -270,6 +272,38 @@ func test_08_exit_mid_fight() -> void:
 	ok(not Adventure.has_run() and not Adventure.has_boss(), "중간에 나가면 싸움이 사라짐")
 	eq(main.regions.current_id(), "town")
 	ok(main.hud.visible, "마을 HUD 다시 보임")
+
+
+func test_09_fade_in_pauses_fight() -> void:
+	# 실제 놀이처럼 페이드로 들어오면, 화면이 밝아지는 동안 안개 공과 피하기 시간이 멈춰 있다(3.11.3)
+	var host: RegionHost = main.regions
+	await _wait_idle()
+	if host.current is StageRegion:
+		host.switch_to("town", "", true)
+		await _frames(2)
+	main.close_all_modals()
+	await _frames(2)
+	var rm := Settings.reduce_motion
+	Settings.reduce_motion = false
+	ok(host.switch_to(AdvA3Boss.ID), "페이드로 보스 방에 들어감")
+	var seen := 0
+	var moved := 0
+	for i in 240:
+		if not host.busy:
+			break
+		var st := host.current as BossRegion
+		if st != null and st.phase() == BossRules.DODGE:
+			seen += 1
+			if st.dodge_left != BossRules.dodge_steps(2) or st.arena.frame != 0:
+				moved += 1
+		await tree.process_frame
+	Settings.reduce_motion = rm
+	ok(not host.busy, "페이드가 끝남")
+	ok(seen > 0, "페이드 중에 보스 방을 봄 (%d프레임)" % seen)
+	eq(moved, 0, "페이드 중에는 피하기 시간과 안개 공이 그대로")
+	var st2 := host.current as BossRegion
+	if st2:
+		st2.player.input_enabled = false
 
 
 # ------------------------------------------------------------ 봇: 처음부터 끝까지

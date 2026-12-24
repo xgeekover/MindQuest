@@ -130,6 +130,12 @@ func _start_landing(steps: int = LAND_STEPS) -> void:
 		say(Josa.i(Adventure.boss_name()) + " 지쳐서 내려앉았어요!", 3.0)
 
 
+## 지역 전환(페이드) 중인가
+func _arriving() -> bool:
+	var host := get_parent() as RegionHost
+	return host != null and host.busy
+
+
 func phase() -> String:
 	return String(Adventure.boss.get("phase", "")) if Adventure.has_boss() else ""
 
@@ -138,6 +144,10 @@ func _on_stepped(events: Array) -> void:
 	if "jump" in events:
 		Audio.play_sfx("pop")
 	if not Adventure.has_boss() or card != null or win_panel != null:
+		return
+	# 들어오는 화면 전환(페이드)이 끝나기 전에는 안개 공도 피하기 시간도 멈춘다.
+	# 화면이 어두운 동안 공에 맞거나 피하기 시간이 줄지 않게.
+	if _arriving():
 		return
 	var run := Adventure.run
 	match phase():
