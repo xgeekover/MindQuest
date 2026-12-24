@@ -178,12 +178,48 @@ func test_03_dino_town() -> void:
 		ok(sp.has(s), "공룡 %s가 삶" % s)
 	ok(r.dinos.size() >= 10, "공룡 %d마리" % r.dinos.size())
 	ok(r.volcano != null and r.volcano.find_child("Smoke", true, false) != null, "먼 화산에서 연기")
-	eq(r.lookouts.size(), 4, "관찰대 넷(3.12.1 시간의 문 앞 백악기 관찰대)")
+	eq(r.lookouts.size(), 5, "관찰대 다섯(3.12.1 트리케라톱스, 3.12.2 티라노사우루스)")
 	ok(r.time_gate != null and r.time_gate.get_node_or_null("Ring") != null, "시간의 문과 도는 고리")
 	for csp in DinoKit.CRETACEOUS:
 		ok(sp.has(csp), "백악기 공룡 %s가 나옴" % csp)
 	var flora := r.get_node("Flora")
 	ok(flora != null, "숲")
+	# 3.12.2: 숲 바닥 덤불이 빽빽하고, 큰 공룡 곁에서는 카메라가 몸 전체를 담는다
+	var fc := r.get_node("FernCover") as MultiMeshInstance3D
+	ok(fc.multimesh.instance_count > 1200, "양치식물 덤불 잎 %d장" % fc.multimesh.instance_count)
+	for c in r.dinos:
+		var d := c as DinoCreature
+		ok(d.local_box.size.y > 0.2, "%s 감싸는 상자" % d.species)
+	var stego: DinoCreature = null
+	for c2 in r.dinos:
+		if (c2 as DinoCreature).species == "stego":
+			stego = c2
+	ok(stego != null and stego.box_height() >= DinoTownRegion.BIG_DINO_H, "스테고사우루스는 큰 공룡(%.1f)" % stego.box_height())
+	var old_pos: Vector3 = r.player.global_position
+	r.player.global_position = stego.global_position + Vector3(4, 0, 0)
+	r._frame_camera(0.016)
+	eq(r.framed, stego, "가까이 가면 스테고사우루스를 담음")
+	ok(r.rig.auto_zoom_min > 1.0 and r.rig.focus_offset.length() > 1.0, "공룡과 아이를 함께 담게 바라보는 곳을 옮김(%.1f, 확대 %.1f)" % [r.rig.focus_offset.length(), r.rig.auto_zoom_min])
+	r.player.global_position = r.to_global(Vector3(0, 0, -12))
+	r._frame_camera(0.016)
+	ok(r.framed == null or r.framed.global_position.distance_to(r.player.global_position) < DinoTownRegion.FRAME_FAR, "멀어지면 놓음")
+	(r.lookouts[3] as DinoLookout).interact()
+	ok(r.watching() and r._watch.species == "trice", "관찰대: 트리케라톱스 망원경 보기")
+	r._frame_camera(0.016)
+	ok(r.rig.focus_offset.length() > 3.0, "카메라가 공룡 쪽으로 감(%.1f)" % r.rig.focus_offset.length())
+	r.player.velocity = Vector3(3.0, 0, 0)
+	r._frame_camera(0.016)
+	r.player.velocity = Vector3.ZERO
+	ok(not r.watching(), "걸으면 망원경 보기를 멈춤")
+	r.player.global_position = (r.lookouts[4] as DinoLookout).global_position
+	(r.lookouts[4] as DinoLookout).interact()
+	r._frame_camera(0.016)
+	ok(r.watching() and r._watch.species == "trex" and r.rig.focus_offset.length() > 15.0, "관찰대: 멀리 걷는 티라노사우루스를 망원경으로(%.1f)" % r.rig.focus_offset.length())
+	r.player.global_position += Vector3(3.0, 0, 0)
+	r._frame_camera(0.016)
+	ok(not r.watching(), "멀리 떠나도 멈춤")
+	r.player.global_position = old_pos
+	r._frame_camera(0.016)
 	ok((r.find_child("FernCover", true, false) as Node).get_meta("spots").size() > 200, "바닥 양치식물 잎")
 	ok(String(main.hud._grade_label.text).contains("잿빛 화산재 마을"), "HUD: %s" % main.hud._grade_label.text)
 	var ids := []

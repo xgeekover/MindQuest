@@ -29,9 +29,10 @@ const SPOTS := {"jr_science": Vector3(15.5, 0, 3.0), "jr_math": Vector3(5.0, 0, 
 ## J3 꾸미기 자리 여덟 곳(배움터·선생님·축제 자리·정류장 길과 떨어져 있다)
 const DECOR_SLOTS := [Vector3(3.7, 0, 9.1), Vector3(-7.0, 0, 7.0), Vector3(-9.1, 0, -3.7), Vector3(9.1, 0, -3.7),
 	Vector3(-2.9, 0, 14.0), Vector3(-7.9, 0, -11.9), Vector3(8.0, 0, -11.9), Vector3(11.9, 0, -7.9)]
-## 가장자리 관찰대 세 곳(바라보는 공룡)
+## 가장자리 관찰대(바라보는 공룡). 3.12.1 넷째 트리케라톱스, 3.12.2 다섯째 티라노사우루스
 const LOOKOUTS := [{"pos": Vector3(28.0, 0, 7.5), "species": "brachio"}, {"pos": Vector3(-27.5, 0, 9.5), "species": "diplo"},
-	{"pos": Vector3(-13.0, 0, 26.0), "species": "allo"}, {"pos": Vector3(17.57, 0, 24.56), "species": "trice"}]
+	{"pos": Vector3(-13.0, 0, 26.0), "species": "allo"}, {"pos": Vector3(17.57, 0, 24.56), "species": "trice"},
+	{"pos": Vector3(23.7, 0, 18.4), "species": "trex"}]   # 3.12.2: 멀리 걷는 티라노사우루스는 이 관찰대 망원경으로 본다
 ## 3.12.1 시간의 문(넷째 관찰대 바로 뒤, 마을 가장자리)과 그 너머 백악기 들판(방향 0.55~1.25 라디안, 38~58m)
 const TIME_GATE_POS := Vector3(19.95, 0, 28.06)
 const CRETACEOUS_FROM := 0.55
@@ -193,7 +194,7 @@ static func ground_color(kind: String) -> Color:
 			return Color("#9b8565")
 		"path":
 			return Color("#c9ad7e")
-	return Color("#93a95e")   # 이끼 낀 흙(풀이 아니다)
+	return Color("#7f9650")   # 이끼 낀 흙(풀이 아니다). 3.12.2: 숲 그늘처럼 조금 더 짙게
 
 
 ## 이끼 흙 바닥 색: 이끼 얼룩·맨흙·짙은 이끼가 넓게 번진다(타일마다 조금씩 다르게)
@@ -207,7 +208,12 @@ static func moss_tint(p: Vector2) -> Color:
 	elif v > 0.5:
 		c = base.lerp(Color("#6f8f45"), clampf((v - 0.5) * 0.9, 0.0, 0.9))   # 짙은 이끼
 	elif u < -1.0:
-		c = base.lerp(Color("#a8b56a"), clampf((-u - 1.0) * 0.9, 0.0, 1.0))
+		c = base.lerp(Color("#8c7a52"), clampf((-u - 1.0) * 0.9, 0.0, 0.8))   # 3.12.2 낙엽 쌓인 흙
+	var w := sin(p.x * 0.53 + p.y * 0.41) * cos(p.y * 0.47 - 1.3)   # 3.12.2 작은 얼룩(넓은 한 빛깔 풀밭처럼 보이지 않게)
+	if w > 0.55:
+		c = c.lerp(Color("#5f7a3a"), 0.45)
+	elif w < -0.6:
+		c = c.lerp(Color("#9a8458"), 0.35)
 	return c
 
 
@@ -243,7 +249,7 @@ func _build_ground() -> void:
 	add_child(body)
 	# 마을 밖으로 이어지는 넓은 숲 바닥과 동쪽 호수
 	var n := Node3D.new()
-	n.add_child(MeshKit.cylinder(140.0, 0.2, Color("#7c9150"), Vector3(0, -0.25, 0), -1.0, 40))
+	n.add_child(MeshKit.cylinder(140.0, 0.2, Color("#6f8546"), Vector3(0, -0.25, 0), -1.0, 40))
 	n.add_child(MeshKit.cylinder(LAKE_R + 1.2, 0.22, Color("#a89a72"), LAKE_C + Vector3(0, -0.12, 0), -1.0, 28))
 	n.add_child(MeshKit.cylinder(LAKE_R, 0.2, Color("#4f9fb3"), LAKE_C + Vector3(0, -0.04, 0), -1.0, 28, 0.08))
 	# 3.12.1 백악기 들판: 시간의 문 너머 조금 밝은 풀빛 땅(꽃 피는 식물이 자라는 곳)
@@ -341,6 +347,7 @@ func _build_scenery() -> void:
 		else:
 			DinoFlora.ginkgo(n, p3, rng.randf_range(1.4, 1.9))
 	_cretaceous_flora(n, rng)
+	_undergrowth(n)
 	var flora := BlockKit.bake_blocks(n)
 	flora.name = "Flora"
 	add_child(flora)
@@ -384,7 +391,7 @@ func _build_fern_cover() -> void:
 	var cs: Array = []
 	var patches := 0
 	var guard := 0
-	while patches < 90 and guard < 3500:
+	while patches < 220 and guard < 7000:   # 3.12.2: 90 → 220 무리(숲 바닥이 빈 풀밭처럼 보이지 않게)
 		guard += 1
 		var a := rng.randf() * TAU
 		var r := rng.randf_range(PLAZA_R + 1.8, RADIUS - 0.5)
@@ -701,6 +708,93 @@ func minimap_info() -> Dictionary:
 		"bg": Color("#5f7a3e"), "span": 38.0, "points": minimap_points(), "legend": "● 배움터·알 둥지   ▲ 타임머신 정류장   ◆ 꾸미기 자리·관찰대"}
 
 
+# ================================================================ 3.12.2 울창한 쥐라기 숲
+
+## 관찰대에서 바깥 공룡 쪽을 보는 길목인지(나무를 세우지 않는다)
+static func in_lookout_view(p: Vector3) -> bool:
+	var f := Vector2(p.x, p.z)
+	for lk in LOOKOUTS:
+		var lp: Vector3 = lk["pos"]
+		var l2 := Vector2(lp.x, lp.z)
+		if f.length() > l2.length() - 1.0 and absf(f.angle_to(l2)) < 0.2:
+			return true
+	return false
+
+
+## 숲을 더 빽빽하게: 가장자리 나무 띠, 안쪽 덤불(양치식물·속새·이끼 둔덕·소철·쓰러진 통나무), 마을 밖 겹겹 숲.
+## 꽃과 풀은 넣지 않는다(쥐라기, PLAN_J J-A6). 길·배움터·꾸미기 자리·관찰대 길목은 비운다. 앞 배치를 바꾸지 않게 따로 씨앗을 쓴다.
+func _undergrowth(n: Node3D) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261230
+	var placed := 0
+	var guard := 0
+	while placed < 64 and guard < 2500:   # 가장자리 나무 띠
+		guard += 1
+		var a := rng.randf() * TAU
+		var r := rng.randf_range(25.0, 35.8)
+		var p := Vector3(cos(a), 0, sin(a)) * r
+		if not clear_spot(p, 1.6) or _on_path(p, 1.0) or in_lookout_view(p):
+			continue
+		var roll := rng.randf()
+		if roll < 0.4:
+			DinoFlora.tree_fern(n, p, rng.randf_range(1.1, 1.5))
+		elif roll < 0.62:
+			DinoFlora.conifer(n, p, rng.randf_range(0.9, 1.25))
+		elif roll < 0.78:
+			DinoFlora.ginkgo(n, p, rng.randf_range(0.9, 1.2))
+		else:
+			DinoFlora.cycad(n, p, rng.randf_range(1.0, 1.4))
+		placed += 1
+	placed = 0
+	guard = 0
+	while placed < 150 and guard < 6000:   # 안쪽 덤불
+		guard += 1
+		var p2 := Vector3(rng.randf_range(-RADIUS, RADIUS), 0, rng.randf_range(-RADIUS, RADIUS))
+		var r2 := Vector2(p2.x, p2.z).length()
+		if r2 > 25.0 or r2 < PLAZA_R + 2.5 or not clear_spot(p2, 1.1) or _on_path(p2, 0.9):
+			continue
+		var roll2 := rng.randf()
+		if roll2 < 0.14 and r2 > 12.0 and clear_spot(p2, 1.8):
+			DinoFlora.tree_fern(n, p2, rng.randf_range(0.8, 1.1))   # 마을 안에도 키 큰 나무고사리
+		elif roll2 < 0.38:
+			DinoFlora.fern(n, p2, rng.randf_range(1.0, 1.5), rng.randf() * TAU)
+		elif roll2 < 0.58:
+			DinoFlora.horsetail(n, p2, rng.randf_range(0.8, 1.2), rng.randf() * TAU)
+		elif roll2 < 0.78:
+			DinoFlora.moss_mound(n, p2, rng.randf_range(0.7, 1.2))
+		elif roll2 < 0.92:
+			DinoFlora.cycad(n, p2, rng.randf_range(0.6, 0.9))
+		elif clear_spot(p2, 2.2) and not _on_path(p2, 2.0):
+			DinoFlora.fallen_log(n, p2, rng.randf_range(0.8, 1.0), rng.randf() * TAU)
+		else:
+			continue
+		placed += 1
+	for k in 110:   # 마을 밖 겹겹 숲(호수·화산·백악기 들판·관찰대 길목은 트여 있다)
+		var a3 := rng.randf() * TAU
+		var r3 := rng.randf_range(39.0, 82.0)
+		var p3 := Vector3(cos(a3), 0, sin(a3)) * r3
+		if p3.distance_to(LAKE_C) < LAKE_R + 6.0 or p3.distance_to(VOLCANO_POS) < 30.0 or in_lookout_view(p3):
+			continue
+		if absf(a3 - 0.12) < 0.22 and r3 < 60.0:
+			continue
+		if r3 < 66.0 and a3 > CRETACEOUS_FROM - 0.06 and a3 < CRETACEOUS_TO + 0.06:
+			continue
+		var bad := false
+		for d in dino_plan():   # 마을 밖 공룡 자리는 비운다
+			var dp: Vector3 = d.get("pos", Vector3.INF)
+			if dp != Vector3.INF and p3.distance_to(dp) < 6.0:
+				bad = true
+		if bad:
+			continue
+		var roll3 := rng.randf()
+		if roll3 < 0.45:
+			DinoFlora.conifer(n, p3, rng.randf_range(1.3, 2.1))
+		elif roll3 < 0.75:
+			DinoFlora.tree_fern(n, p3, rng.randf_range(1.5, 2.1))
+		else:
+			DinoFlora.ginkgo(n, p3, rng.randf_range(1.4, 2.0))
+
+
 # ================================================================ 3.12.1 시간의 문과 백악기 들판
 
 ## 시간의 문 너머 백악기 들판 안인지(마을 밖, 방향 0.55~1.25 라디안, 38~58m). pad만큼 넓혀 본다.
@@ -778,8 +872,81 @@ func _build_time_gate() -> void:
 
 
 func _process(delta: float) -> void:
+	_frame_camera(delta)
 	if time_gate == null or Settings.reduce_motion:
 		return
 	var ring := time_gate.get_node_or_null("Ring") as Node3D
 	if ring:
 		ring.rotation.z += delta * 0.5
+
+
+# ================================================================ 3.12.2 큰 공룡이 다 보이는 카메라
+
+## 이만큼 키가 크면 카메라가 몸 전체를 담는다(m)
+const BIG_DINO_H := 2.2
+## 이 거리 안(땅 위, m)에 들어온 큰 공룡을 담고, 멀어지면 놓는다(조금 더 멀리서 놓아 흔들리지 않게)
+const FRAME_NEAR := 15.0
+const FRAME_FAR := 19.0
+## 관찰대 망원경 보기 시간(초)
+const WATCH_SECS := 6.0
+
+var framed: DinoCreature
+var _watch: DinoCreature
+var _watch_left := 0.0
+var _watch_from := Vector3.ZERO
+
+
+## 관찰대에서 부른다: 그 종 가운데 관찰대에서 가장 가까운 공룡을 몇 초 화면 가득 보여 준다.
+func watch(species: String, from: Vector3) -> void:
+	var best: DinoCreature = null
+	var bd := INF
+	for c in dinos:
+		var d := c as DinoCreature
+		if d.species == species and d.global_position.distance_to(from) < bd:
+			bd = d.global_position.distance_to(from)
+			best = d
+	_watch = best
+	_watch_left = WATCH_SECS
+	_watch_from = player.global_position if player else Vector3.ZERO
+
+
+func watching() -> bool:
+	return _watch != null and _watch_left > 0.0
+
+
+## 아이 가까이 있는 가장 가까운 큰 공룡(없으면 null). 지금 담고 있는 공룡은 FRAME_FAR까지 그대로 둔다.
+func nearest_big_dino(at: Vector3) -> DinoCreature:
+	var best: DinoCreature = null
+	var bd := INF
+	for c in dinos:
+		var d := c as DinoCreature
+		if d.box_height() < BIG_DINO_H:
+			continue
+		var gd := Vector2(d.global_position.x - at.x, d.global_position.z - at.z).length()
+		var lim := FRAME_FAR if d == framed else FRAME_NEAR
+		if gd < lim and gd < bd:
+			bd = gd
+			best = d
+	return best
+
+
+func _frame_camera(delta: float) -> void:
+	if rig == null or player == null:
+		return
+	if watching():
+		_watch_left -= delta
+		var v := Vector2(player.velocity.x, player.velocity.z).length() if player is CharacterBody3D else 0.0
+		if v > 0.8 or player.global_position.distance_to(_watch_from) > 2.5:
+			_watch_left = 0.0   # 걸으면 바로 아이 쪽으로 돌아온다
+		else:
+			rig.frame_points(_watch.frame_points())
+			return
+	framed = nearest_big_dino(player.global_position)
+	if framed == null:
+		rig.clear_frame()
+		return
+	var pts: Array = framed.frame_points()
+	var pp := player.global_position
+	pts.append(pp)
+	pts.append(pp + Vector3(0, 1.9, 0))
+	rig.frame_points(pts)

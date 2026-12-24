@@ -2,6 +2,7 @@ class_name DinoLookout
 extends Node3D
 ## J2: 쥐라기 마을 가장자리 관찰대(PLAN_J §3). 나무 마루·난간·망원경과 "○○ 관찰대" 표지가 마을 밖 공룡 쪽을 본다.
 ## 누르면 그 공룡 이야기(DinoKit.FACTS)가 알림으로 뜨고, 처음 본 공룡은 "꼬마 공룡 박사" 업적에 센다(DinoCreature와 같은 길).
+## 3.12.2: 누르면 카메라가 망원경처럼 그 공룡 쪽으로 가서 몸 전체를 몇 초 보여 준다(움직이면 바로 돌아온다).
 
 var index := 0
 var species := "brachio"
@@ -67,6 +68,9 @@ func interact_info() -> Dictionary:
 
 func interact() -> void:
 	EventBus.toast.emit(fact(), "info")
+	var reg := get_parent()
+	if reg and reg.has_method("watch"):
+		reg.watch(species, global_position)   # 3.12.2: 망원경처럼 그 공룡을 잠깐 화면 가득 보여 준다
 	Audio.play_sfx("pop", 0.7)
 	if Game.has_profile() and not Game.read_only and TownTravel.mark("dino_town", "dino_" + species):
 		Game.add_stat("dino_watch")

@@ -87,6 +87,13 @@ func run() -> void:
 			Game.state.learning.set_facility_stage(String(f["id"]), 1)
 	main.world.refresh_all()
 	await _wait(10)
+	if only == "k2":   # 3.12.2 울창한 숲·큰 공룡 카메라
+		main.regions.switch_to("dino_town", TownTravel.ARRIVE_GATE, true)
+		await _settle()
+		await _wait(30)
+		await _k2_shots()
+		_finish()
+		return
 	if only == "dino":
 		main.regions.switch_to("dino_town", TownTravel.ARRIVE_GATE, true)
 		await _settle()
@@ -157,6 +164,38 @@ func _dino_shots() -> void:
 			(d as DinoCreature).set_process(true)
 			r.set_process(true)
 			break
+
+
+## 3.12.2: 아이가 실제로 걸을 수 있는 자리(걷는 반지름 안)에서 찍는다. 카메라는 지역이 정한 대로 둔다.
+func _k2_shots() -> void:
+	var r: DinoTownRegion = main.regions.current
+	await _look(Vector3(0, 0, -12.0), 180.0)
+	await rv._shot("m01_forest_station", 20)
+	await _look(Vector3(-14.0, 0, 8.0), 120.0)
+	await rv._shot("m02_forest_west", 20)
+	await _look(Vector3(10.0, 0, 18.0), 200.0)
+	await rv._shot("m03_forest_south", 20)
+	for c in r.dinos:
+		var d := c as DinoCreature
+		if d.species == "stego":
+			var sp: Vector3 = r.to_local(d.global_position)
+			await _look(sp + Vector3(3.5, 0, 2.0), 160.0)
+			await _wait(60)
+			await rv._shot("m04_stego_near", 10)
+			break
+	await _look(Vector3(28.5, 0, 22.0), 215.0)
+	await _wait(60)
+	await rv._shot("m05_parasaur_edge", 10)
+	await _look(Vector3(17.0, 0, 26.0), 210.0)
+	await _wait(60)
+	await rv._shot("m06_anky_trice_edge", 10)
+	for i in [4, 3, 0, 2]:
+		var lk := r.lookouts[i] as DinoLookout
+		await _look(r.to_local(lk.global_position) - r.to_local(lk.global_position).normalized() * 1.5, rad_to_deg(atan2(lk.position.x, lk.position.z)) + 180.0)
+		lk.interact()
+		r._watch_left = 60.0   # 찍는 동안만 길게(느린 화면에서는 6초가 몇십 장면 만에 지난다)
+		await _wait(40)
+		await rv._shot("m%02d_lookout_%s" % [7 + [4, 3, 0, 2].find(i), lk.species], 6)
 
 
 func _finish() -> void:

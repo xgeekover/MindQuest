@@ -79,6 +79,39 @@ static func conifer(n: Node3D, p: Vector3, sc: float) -> void:
 	n.add_child(MeshKit.cone(0.5 * sc, 0.9 * sc, CONIFER.lightened(0.1), p + Vector3(0, h + 0.3 * sc, 0), 8))
 
 
+## 3.12.2 속새 무리: 마디진 가는 초록 줄기가 곧게 솟는다(쥐라기 숲 아래쪽에 흔했던 식물, 풀이 아니다)
+static func horsetail(n: Node3D, p: Vector3, sc: float, seed_f: float) -> void:
+	for k in 7:
+		var a := seed_f + TAU * float(k) / 7.0
+		var r := (0.15 + 0.25 * float(k % 3)) * sc
+		var h := (0.9 + 0.35 * float((k * 5) % 4)) * sc
+		var q := p + Vector3(sin(a) * r, 0, cos(a) * r)
+		n.add_child(MeshKit.cylinder(0.05 * sc, h, Color("#6f9a3f").lerp(Color("#8db352"), float(k % 2)), q + Vector3(0, h * 0.5, 0), 0.035 * sc, 6))
+		for j in 3:
+			n.add_child(MeshKit.cylinder(0.065 * sc, 0.04 * sc, Color("#3f5a2a"), q + Vector3(0, h * (0.3 + 0.25 * float(j)), 0), -1.0, 6))
+		n.add_child(MeshKit.cone(0.06 * sc, 0.16 * sc, Color("#a08a4e"), q + Vector3(0, h + 0.08 * sc, 0), 6))
+
+
+## 3.12.2 쓰러진 통나무: 이끼 낀 줄기와 버섯 같은 혹, 끝에 나이테
+static func fallen_log(n: Node3D, p: Vector3, sc: float, turn: float) -> void:
+	var lg := MeshKit.cylinder(0.32 * sc, 3.0 * sc, BARK.darkened(0.12), p + Vector3(0, 0.3 * sc, 0), 0.28 * sc, 10)
+	lg.rotation = Vector3(0, turn, PI / 2.0)
+	n.add_child(lg)
+	var d := Vector3(cos(turn), 0, -sin(turn))
+	for k in 3:
+		var m := MeshKit.sphere(0.3 * sc, Color("#6f9a46"), p + d * (-0.9 + 0.9 * float(k)) * sc + Vector3(0, 0.55 * sc, 0), 0.0, 8)
+		m.scale = Vector3(1.3, 0.45, 1.0)
+		n.add_child(m)
+	n.add_child(MeshKit.sphere(0.26 * sc, Color("#cdb48a"), p + d * 1.5 * sc + Vector3(0, 0.3 * sc, 0), 0.0, 8))
+
+
+## 3.12.2 이끼 둔덕: 낮고 둥근 초록 언덕(빈 땅을 숲 바닥처럼)
+static func moss_mound(n: Node3D, p: Vector3, sc: float) -> void:
+	var m := MeshKit.sphere(0.9 * sc, Color("#6a9443").lerp(Color("#88ad55"), fposmod(p.x * 0.37, 1.0)), p + Vector3(0, -0.15 * sc, 0), 0.0, 10)
+	m.scale = Vector3(1.4, 0.5, 1.2)
+	n.add_child(m)
+
+
 ## 3.12.1 목련을 닮은 꽃 피는 나무(백악기 들판): 짧은 줄기 위 둥근 잎 덩어리 셋, 그 위에 분홍 또는 흰 꽃송이
 static func magnolia(n: Node3D, p: Vector3, sc: float, pink: bool) -> void:
 	var h := 2.6 * sc
