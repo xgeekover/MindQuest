@@ -74,6 +74,9 @@ func _ready() -> void:
 		if not Content.town(SeaTownRegion.ID).is_empty():   # O1: 마인드 타운 항구에서 잠수함으로 가는 바닷속 마을
 			regions.register(SubmarineRideRegion.ID, func(): return SubmarineRideRegion.new(), false)
 			regions.register(SeaTownRegion.ID, func(): return SeaTownRegion.new(), false)
+		if not Content.town(DinoTownRegion.ID).is_empty():   # J1: 마인드 타운 타임머신 정류장에서 타임머신으로 가는 쥐라기 마을
+			regions.register(TimeMachineRideRegion.ID, func(): return TimeMachineRideRegion.new(), false)
+			regions.register(DinoTownRegion.ID, func(): return DinoTownRegion.new(), false)
 	EventBus.region_changed.connect(_on_region_changed)
 	ui = CanvasLayer.new()
 	ui.layer = 5
@@ -116,6 +119,7 @@ func _ready() -> void:
 	EventBus.open_marker.connect(_on_open_marker)
 	EventBus.open_station.connect(_on_open_station)
 	EventBus.open_harbor.connect(_on_open_harbor)
+	EventBus.open_timeport.connect(_on_open_timeport)
 	EventBus.open_town_play.connect(_on_open_town_play)
 	EventBus.town_story.connect(_on_town_story)
 	EventBus.region_changed.connect(_on_region_for_towns)
@@ -430,7 +434,7 @@ func close_all_modals() -> void:
 ## 모험 스테이지(StageRegion)에서는 마을 HUD를 숨긴다. 스테이지는 자기 화면 버튼을 쓴다.
 func _hud_wanted() -> bool:
 	return not (regions.current is StageRegion or regions.current is AdventureMapRegion or regions.current is IslandRegion \
-		or regions.current is IslandBossRegion or regions.current is MakerRegion or regions.current is TrainRideRegion or regions.current is BalloonRideRegion or regions.current is SubmarineRideRegion)
+		or regions.current is IslandBossRegion or regions.current is MakerRegion or regions.current is TrainRideRegion or regions.current is BalloonRideRegion or regions.current is SubmarineRideRegion or regions.current is TimeMachineRideRegion)
 
 
 func _on_region_changed(_id: String) -> void:
@@ -558,6 +562,16 @@ func _on_open_harbor(town_id: String) -> void:
 	var p := TravelPanel.new()
 	p.from_town = town_id
 	p.via = "harbor"
+	open_modal(p)
+
+
+## J1: 마인드 타운 타임머신 정류장(같은 창, 제목만 "타임머신 정류장").
+func _on_open_timeport(town_id: String) -> void:
+	if not in_town or top_modal():
+		return
+	var p := TravelPanel.new()
+	p.from_town = town_id
+	p.via = "timeport"
 	open_modal(p)
 
 
@@ -702,6 +716,8 @@ func _on_request_screen(screen: String) -> void:
 func _on_stage_changed(facility_id: String, stage: int) -> void:
 	var f := Content.facility(facility_id)
 	var msg: String = ["", "%s에 불이 켜졌어요!", "%s에 꽃과 깃발이 생겼어요!", "%s 완전 복구! 지붕 장식이 반짝여요!"][clampi(stage, 0, 3)]
+	if String(f.get("region", "")) == "dino_town":   # J2: 쥐라기에는 꽃이 아직 없다. 배움터 단계 글(DinoSite)과 같은 말로
+		msg = ["", "%s에 새싹이 돋았어요!", "%s에 덩굴 등불이 켜졌어요!", "%s 완전 복구! 알 등불이 반짝여요!"][clampi(stage, 0, 3)]
 	if msg != "":
 		EventBus.toast.emit(msg % f.get("name", ""), "level")
 

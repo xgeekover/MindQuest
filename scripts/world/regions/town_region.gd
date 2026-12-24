@@ -26,6 +26,9 @@ func spawn_point(gate: String = "") -> Vector3:
 	if gate == TownTravel.HARBOR_GATE:   # O1: 잠수함에서 내리면 항구 앞(광장 쪽)에 선다
 		var hb := TownWorld.HARBOR_POS
 		return hb - Vector3(hb.x, 0, hb.z).normalized() * 5.2
+	if gate == TownTravel.TIMEPORT_GATE:   # J1: 타임머신에서 내리면 정류장 앞(광장 쪽)에 선다
+		var tp := TownWorld.TIMEPORT_POS
+		return tp - Vector3(tp.x, 0, tp.z).normalized() * 4.6
 	if gate == "home":   # 내 집에서 나오면 오두막 문 앞에 선다(E5)
 		var hg := TownWorld.HOME_GATE_POS
 		return hg - Vector3(hg.x, 0, hg.z).normalized() * 2.2
@@ -68,7 +71,7 @@ func on_exit() -> void:
 
 # ------------------------------------------------------------------ 미니맵(N1)
 
-const MAP_BOUNDS := Rect2(-40, -38, 80, 74)   # 3.11.1: 둘레길 바깥 장소(34m)와 기차역 선로까지
+const MAP_BOUNDS := Rect2(-40, -38, 80, 78)   # 3.11.1: 둘레길 바깥 장소(34m)와 기차역 선로까지, 3.12.0: 남쪽 타임머신 정류장 공터까지
 const MAP_PPU := 4
 var _map_tex: ImageTexture
 
@@ -142,6 +145,11 @@ func minimap_info() -> Dictionary:
 		var h_open := town.harbor.is_active()
 		pts.append({"id": "harbor", "pos": Vector2(hp.x, hp.z), "icon": "gate", "color": Color("#1f8fb3"),
 			"label": "잠수함 항구" if h_open else "잠수함 항구\n구름 마을 배움터 1단계에 떠나요", "dim": not h_open})
+	if town.timeport:   # J1 타임머신 정류장
+		var tpp := TownWorld.TIMEPORT_POS
+		var t_open := town.timeport.is_active()
+		pts.append({"id": "timeport", "pos": Vector2(tpp.x, tpp.z), "icon": "gate", "color": Color("#00897b"),
+			"label": "타임머신 정류장" if t_open else "타임머신 정류장\n바닷속 마을 배움터 1단계에 떠나요", "dim": not t_open})
 	for bd in [[TownWorld.BOARD_POS, "마을 게시판", "#8d6e63"], [TownWorld.PROJECT_BOARD_POS, "프로젝트 게시판", "#2e7d32"],
 			[TownWorld.GALLERY_POS, "우리 작품 게시판", "#bf360c"]]:
 		var bp: Vector3 = bd[0]

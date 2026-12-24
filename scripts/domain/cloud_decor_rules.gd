@@ -5,6 +5,7 @@ extends RefCounted
 ## 여러 자리에 놓을 수 있다. 확률형 없음, 성별 구분 없음(ADR-005).
 ## 저장 형식: towns.cloud_town.decor = {"0": {…}, "5": {…}} (빈 자리는 키 없음). 모르는 값은 버린다.
 ## O3: 바닷속 마을(sea_town)도 같은 규칙을 쓴다. 소품 id 앞말(sd_)·모델·색만 다르다(마을 id로 고른다, 기본은 구름 마을).
+## J3: 쥐라기 마을(dino_town)도 같은 규칙. 앞말 jd_, 공룡 소품 모델·흙빛 색.
 
 const SLOTS := 8
 ## 소품 모델 이름(scripts/world/travel/cloud_decor_kit.gd가 그릴 줄 아는 것). tools/validate_content.py와 같다.
@@ -16,23 +17,48 @@ const SEA_MODELS := ["shell_chair", "starfish_lamp", "bubble_pillar", "coral_tre
 const SEA_COLOR_NAMES := ["산호", "바다", "노랑", "보라"]
 const SEA_COLORS := ["#ff8a80", "#4fc3f7", "#ffe082", "#b39ddb"]
 const SEA_TOWN := "sea_town"
+## J3 쥐라기 마을 소품 모델(scripts/world/travel/dino_decor_kit.gd). tools/validate_content.py DINO_DECOR_MODELS와 같다.
+const DINO_MODELS := ["fossil_bench", "egg_lamp", "fern_arch", "volcano_fountain", "footprint_path", "bone_swing", "amber_lantern", "dino_slide"]
+const DINO_COLOR_NAMES := ["주황", "초록", "모래", "하늘"]
+const DINO_COLORS := ["#ffab66", "#8bc97a", "#e8cf9a", "#7fc4e8"]
+const DINO_TOWN := "dino_town"
 
 
 ## 그 마을 꾸미기의 소품 id 앞말
 static func prefix(town: String = "cloud_town") -> String:
-	return "sd_" if town == SEA_TOWN else "cd_"
+	match town:
+		SEA_TOWN:
+			return "sd_"
+		DINO_TOWN:
+			return "jd_"
+	return "cd_"
 
 
 static func models(town: String = "cloud_town") -> Array:
-	return SEA_MODELS if town == SEA_TOWN else MODELS
+	match town:
+		SEA_TOWN:
+			return SEA_MODELS
+		DINO_TOWN:
+			return DINO_MODELS
+	return MODELS
 
 
 static func colors(town: String = "cloud_town") -> Array:
-	return SEA_COLORS if town == SEA_TOWN else COLORS
+	match town:
+		SEA_TOWN:
+			return SEA_COLORS
+		DINO_TOWN:
+			return DINO_COLORS
+	return COLORS
 
 
 static func color_names(town: String = "cloud_town") -> Array:
-	return SEA_COLOR_NAMES if town == SEA_TOWN else COLOR_NAMES
+	match town:
+		SEA_TOWN:
+			return SEA_COLOR_NAMES
+		DINO_TOWN:
+			return DINO_COLOR_NAMES
+	return COLOR_NAMES
 
 
 static func color_of(i: int, town: String = "cloud_town") -> Color:
@@ -40,7 +66,7 @@ static func color_of(i: int, town: String = "cloud_town") -> Color:
 	return Color(cs[clampi(i, 0, cs.size() - 1)])
 
 
-## 소품 id 모양만 본다(cd_ 또는 sd_ + 영문 소문자·숫자·밑줄). 실제로 있는 소품인지는 CloudDecorCatalog가 본다(Domain은 콘텐츠를 읽지 않음).
+## 소품 id 모양만 본다(cd_·sd_·jd_ + 영문 소문자·숫자·밑줄). 실제로 있는 소품인지는 CloudDecorCatalog가 본다(Domain은 콘텐츠를 읽지 않음).
 static func valid_id(iid: String, town: String = "cloud_town") -> bool:
 	if not iid.begins_with(prefix(town)) or iid.length() > 40 or iid.length() < 4:
 		return false

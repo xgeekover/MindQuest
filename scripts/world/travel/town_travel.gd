@@ -10,10 +10,16 @@ const RIDE_REGION := "train_ride"
 const BALLOON_REGION := "balloon_ride"
 ## O1: 잠수함으로 가는 마을(towns.json travel "submarine")을 오갈 때의 장면 지역
 const SUB_REGION := "submarine_ride"
+## J1: 타임머신으로 가는 마을(towns.json travel "timemachine")을 오갈 때의 장면 지역
+const TIME_REGION := "timemachine_ride"
 ## 기차에서 내리면 도착 마을의 이 문 자리에 선다.
 const ARRIVE_GATE := "station"
 ## O1: 잠수함을 타고 항구 마을(port)로 돌아오면 이 문 자리(항구 앞)에 선다.
 const HARBOR_GATE := "harbor"
+## J1: 타임머신을 타고 정류장 마을(port)로 돌아오면 이 문 자리(타임머신 정류장 앞)에 선다.
+const TIMEPORT_GATE := "timeport"
+## 정류장 마을(port)과만 오가는 탈것(O1 잠수함, J1 타임머신)
+const PORT_TRAVELS := ["submarine", "timemachine"]
 
 
 static func enabled() -> bool:
@@ -29,16 +35,23 @@ static func region_of(town_id: String) -> String:
 	return String(Content.town(town_id).get("region", ""))
 
 
-## C1: 그 마을로 가는 탈것("train"·"balloon"·"submarine").
+## C1: 그 마을로 가는 탈것("train"·"balloon"·"submarine"·"timemachine").
 static func travel_of(town_id: String) -> String:
 	return String(Content.town(town_id).get("travel", "train"))
 
 
-## O1: 잠수함 마을이 떠나고 닿는 마을(towns.json "port"). 잠수함 마을이 아니면 "".
+## O1: 잠수함 마을이 떠나고 닿는 마을(towns.json "port"). J1 타임머신 마을도 같다. 그런 마을이 아니면 "".
 static func port_of(town_id: String) -> String:
-	if travel_of(town_id) != "submarine":
+	if not travel_of(town_id) in PORT_TRAVELS:
 		return ""
 	return String(Content.town(town_id).get("port", "town"))
+
+
+## 정류장 마을의 탈것 이름("잠수함"·"타임머신")과 정류장 이름("항구"·"타임머신 정류장")
+static func _port_words(town_id: String) -> Array:
+	if travel_of(town_id) == "timemachine":
+		return ["타임머신", "타임머신 정류장"]
+	return ["잠수함", "항구"]
 
 
 ## O1: 이 두 마을 사이를 오갈 수 있는 길인지(여는 조건과 따로). ""이면 갈 수 있다.
@@ -46,22 +59,26 @@ static func port_of(town_id: String) -> String:
 static func route_reason(from_town: String, to_town: String) -> String:
 	var to_port := port_of(to_town)
 	if to_port != "" and from_town != to_port:
-		return "%s 항구에서 잠수함을 타요." % String(Content.town(to_port).get("name", "마인드 타운"))
+		var w := _port_words(to_town)
+		return "%s %s에서 %s 타요." % [String(Content.town(to_port).get("name", "마인드 타운")), w[1], Josa.eul(String(w[0]))]
 	var from_port := port_of(from_town)
 	if from_port != "" and to_town != from_port:
-		return "잠수함은 %s 항구에만 닿아요." % String(Content.town(from_port).get("name", "마인드 타운"))
+		var w2 := _port_words(from_town)
+		return "%s %s %s에만 닿아요." % [Josa.eun(String(w2[0])), String(Content.town(from_port).get("name", "마인드 타운")), String(w2[1])]
 	return ""
 
 
-## O1: 도착 마을에서 설 문 자리. 잠수함을 타고 항구 마을에 닿으면 항구 앞, 그 밖은 역(정류장) 앞.
+## O1: 도착 마을에서 설 문 자리. 잠수함을 타고 항구 마을에 닿으면 항구 앞, J1 타임머신이면 타임머신 정류장 앞, 그 밖은 역(정류장) 앞.
 static func arrive_gate(from_town: String, to_town: String) -> String:
 	if port_of(from_town) != "" and port_of(from_town) == to_town:
-		return HARBOR_GATE
+		return TIMEPORT_GATE if travel_of(from_town) == "timemachine" else HARBOR_GATE
 	return ARRIVE_GATE
 
 
 ## C1: 두 마을 사이 장면 지역. 어느 한쪽이 잠수함 마을이면 잠수함(O1), 열기구 마을이면 열기구, 아니면 기차.
 static func ride_region(from_town: String, to_town: String) -> String:
+	if travel_of(from_town) == "timemachine" or travel_of(to_town) == "timemachine":
+		return TIME_REGION
 	if travel_of(from_town) == "submarine" or travel_of(to_town) == "submarine":
 		return SUB_REGION
 	if travel_of(from_town) == "balloon" or travel_of(to_town) == "balloon":

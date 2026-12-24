@@ -101,8 +101,13 @@ func test_roads_courts_and_signs() -> void:
 	for pl in w._places:
 		var th := float(pl[1])
 		var on_ring := TownLayout.at(th, TownLayout.RING_R)
-		eq(w._ground_kind(Vector2(on_ring.x, on_ring.z)), "path", "%s 앞 둘레길" % pl[0])
 		var tp := TownLayout.at(th, (TownLayout.RING_R + float(pl[4])) * 0.5)
+		if TownLayout.BEHIND_HALL.has(String(pl[0])):   # J1 타임머신 정류장: 박물관 앞마당을 지나 그 바깥에서 나들이 길
+			var hall := String(TownLayout.BEHIND_HALL[pl[0]])
+			eq(w._ground_kind(Vector2(on_ring.x, on_ring.z)), "court:" + hall, "%s 앞은 %s 앞마당" % [pl[0], hall])
+			tp = TownLayout.at(th, float(pl[4]) - 2.5)
+		else:
+			eq(w._ground_kind(Vector2(on_ring.x, on_ring.z)), "path", "%s 앞 둘레길" % pl[0])
 		eq(w._ground_kind(Vector2(tp.x, tp.z)), "trail", "%s로 가는 나들이 길" % pl[0])
 		var cp := TownLayout.at(th, float(pl[3]))
 		eq(w._ground_kind(Vector2(cp.x, cp.z)), "clear:" + String(pl[0]), "%s 공터" % pl[0])

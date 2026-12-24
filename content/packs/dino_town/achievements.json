@@ -1,0 +1,38 @@
+[
+ {
+  "id": "ach_dino_trip",
+  "name": "쥐라기 마을 손님",
+  "desc": "타임머신을 타고 쥐라기 마을에 갔어요.",
+  "kind": "stat",
+  "stat": "dino_visits",
+  "goal": 1,
+  "coins": 10
+ },
+ {
+  "id": "ach_dino_watch",
+  "name": "꼬마 공룡 박사",
+  "desc": "쥐라기 마을에서 공룡 다섯 종류를 살펴보았어요.",
+  "kind": "stat",
+  "stat": "dino_watch",
+  "goal": 5,
+  "coins": 15
+ },
+ {
+  "id": "ach_dino_decor",
+  "name": "쥐라기 꾸미기 달인",
+  "desc": "꾸미기 자리 여덟 곳 가운데 세 곳에 소품을 놓았어요.",
+  "kind": "stat",
+  "stat": "dino_decor",
+  "goal": 3,
+  "coins": 15
+ },
+ {
+  "id": "ach_dino_festival",
+  "name": "공룡 알 축제의 주인공",
+  "desc": "쥐라기 마을을 모두 밝혀 공룡 알 축제를 열었어요.",
+  "kind": "stat",
+  "stat": "dino_festivals",
+  "goal": 1,
+  "coins": 30
+ }
+]

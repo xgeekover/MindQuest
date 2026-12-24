@@ -5,10 +5,17 @@ extends RefCounted
 
 const ITEM_KIND := "cloud_decor"
 const SEA_KIND := "sea_decor"
+## J3 쥐라기 마을
+const DINO_KIND := "dino_decor"
 
 
 static func kind_of(town: String = "cloud_town") -> String:
-	return SEA_KIND if town == CloudDecorRules.SEA_TOWN else ITEM_KIND
+	match town:
+		CloudDecorRules.SEA_TOWN:
+			return SEA_KIND
+		CloudDecorRules.DINO_TOWN:
+			return DINO_KIND
+	return ITEM_KIND
 
 
 static func is_decor_id(iid: String, town: String = "cloud_town") -> bool:
