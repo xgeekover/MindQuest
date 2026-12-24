@@ -174,3 +174,42 @@ func test_sea_town_water_look() -> void:
 			ok(SeaTownRegion.clear_spot(Vector3(o.x, 0, o.z), 0.0), "바다풀이 길·배움터·꾸미기 자리 밖 %s" % str(o))
 	r.queue_free()
 	await _frames(2)
+
+
+func test_fan_coral_is_a_fan() -> void:
+	# 3.11.3: 부채 산호는 밑동에서 부채꼴로 퍼지는 앞뒤 두 겹 막과 가지. 네모 판(표지판처럼 보임)이 아님.
+	var root := Node3D.new()
+	SeaTownRegion.fan_coral(root, Vector3.ZERO, 1.0, Color("#b07ad0"), 0.7)
+	var fan := root.get_child(0) as Node3D
+	var web := fan.get_node_or_null("FanWeb") as MeshInstance3D
+	ok(web != null, "부채 막이 있음")
+	if web == null:
+		root.free()
+		return
+	var a: Array = web.mesh.surface_get_arrays(0)
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var nn: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	var aabb := web.mesh.get_aabb()
+	ok(aabb.size.x > 1.3 and aabb.size.y > 0.8, "부채가 넓게 퍼짐 %s" % str(aabb.size))
+	var base_w := 0.0
+	var top_w := 0.0
+	for p in v:
+		if p.y < 0.42:
+			base_w = maxf(base_w, absf(p.x))
+		if p.y > 0.9:
+			top_w = maxf(top_w, absf(p.x))
+	ok(base_w < 0.2 and top_w > 0.45, "밑동은 좁고 위로 갈수록 넓음 (밑 %.2f, 위 %.2f)" % [base_w, top_w])
+	var front := 0
+	var back := 0
+	for q in nn:
+		if q.z > 0.0:
+			front += 1
+		elif q.z < 0.0:
+			back += 1
+	ok(front > 0 and back > 0 and front == back, "앞뒤 두 겹이라 어느 쪽에서 봐도 보임 (%d/%d)" % [front, back])
+	var ribs := 0
+	for ch in fan.get_children():
+		if ch is MeshInstance3D and (ch as MeshInstance3D).mesh is CylinderMesh and ch.name != "FanWeb":
+			ribs += 1
+	ok(ribs >= SeaTownRegion.FAN_RIBS * 3, "가지와 잔가지 %d개" % ribs)
+	root.free()
