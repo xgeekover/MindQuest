@@ -25,6 +25,8 @@ var model_scale := 1.0
 ## 몸 색(투명이면 종마다 기본 색)
 var body_color := Color(0, 0, 0, 0)
 var parts: Dictionary = {}
+## 3.12.2: 모형 전체를 감싸는 상자(이 공룡 기준 좌표, 크기 배율 포함). 카메라가 큰 공룡을 다 담을 때 쓴다.
+var local_box := AABB()
 var _tag: Label3D
 var _t := 0.0
 var _u := 0.0
@@ -58,6 +60,7 @@ func _ready() -> void:
 	var root: Node3D = parts["root"]
 	root.scale = Vector3.ONE * model_scale
 	add_child(root)
+	local_box = _measure(root)
 	_tag = MeshKit.name_tag(tag_text(), 34, Color.WHITE, Color("#8a4b2a") if species in DinoKit.CRETACEOUS else Color("#4e6b2f"))
 	_tag.position = Vector3(0, float(parts["height"]) * model_scale + 0.5, 0)
 	_tag.visible = false
@@ -72,6 +75,43 @@ func _process(delta: float) -> void:
 		return
 	_t += delta
 	_place(delta)
+
+
+## 모형의 모든 그림 상자를 합친다(이 노드 기준). 처음 한 번만 잰다.
+func _measure(root: Node3D) -> AABB:
+	var box := AABB()
+	var first := true
+	var to_self := Transform3D.IDENTITY
+	for mi in root.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		if m.mesh == null:
+			continue
+		var tr := Transform3D.IDENTITY
+		var nd: Node = m
+		while nd != null and nd != self:
+			if nd is Node3D:
+				tr = (nd as Node3D).transform * tr
+			nd = nd.get_parent()
+		var b := tr * m.mesh.get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	if first:
+		var h := float(parts.get("height", 2.0)) * model_scale
+		box = AABB(Vector3(-h * 0.4, 0, -h * 0.6), Vector3(h * 0.8, h, h * 1.2))
+	return box
+
+
+## 카메라가 담을 점(월드): 감싸는 상자의 꼭짓점 여덟
+func frame_points() -> Array:
+	var out: Array = []
+	for i in 8:
+		out.append(global_transform * local_box.get_endpoint(i))
+	return out
+
+
+## 이 공룡의 키(감싸는 상자 높이)
+func box_height() -> float:
+	return local_box.size.y
 
 
 ## 이 공룡 가까이(dist 안)에 아이가 있는지

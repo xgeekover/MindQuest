@@ -105,3 +105,27 @@ func test_cretaceous_models() -> void:
 	c.species = "baby"
 	eq(c.tag_text(), "아기 공룡", "아기 공룡은 시대 없음")
 	c.free()
+
+
+## 3.12.2: 내려다보기 카메라가 큰 공룡을 위 HUD·아래 단추 줄에 가리지 않고 다 담는다
+func test_frame_for_keeps_points_inside() -> void:
+	var origin := Vector3(10, 0, 5)
+	for yaw in [45.0, -30.0, 160.0]:
+		var pts := [origin, origin + Vector3(0, 1.9, 0), origin + Vector3(6, 0, 4), origin + Vector3(6, 5.5, 4), origin + Vector3(9, 5.5, 7), origin + Vector3(3, 0, 1)]
+		var res := CameraRig.frame_for(pts, origin, yaw)
+		var z := maxf(CameraRig.ZOOM_DEFAULT, float(res["zoom"]))   # 실제 확대 = 아이가 고른 값과 담기에 필요한 값 중 큰 쪽
+		ok(float(res["zoom"]) > 1.0 and z <= CameraRig.ZOOM_MAX, "확대(%.1f)" % z)
+		var center: Vector3 = origin + (res["offset"] as Vector3)
+		var pitch := deg_to_rad(-CameraRig.PITCH_DEG)
+		var up := Vector3(0, cos(pitch), -sin(pitch))
+		var inv := Basis(Vector3.UP, deg_to_rad(yaw)).inverse()
+		for q in pts:
+			var l: Vector3 = inv * ((q as Vector3) - center)
+			var v := l.dot(up) / z
+			var h := l.x / (z * 16.0 / 9.0)
+			ok(absf(v) <= CameraRig.FRAME_USABLE_V * 0.5 + 0.001, "위아래 안(%.3f, 회전 %.0f)" % [v, yaw])
+			ok(absf(h) <= CameraRig.FRAME_USABLE_H * 0.5 + 0.001, "옆 안(%.3f)" % h)
+	var none := CameraRig.frame_for([origin], origin, 45.0)
+	ok(float(none["zoom"]) < 0.01 and (none["offset"] as Vector3).length() < 0.01, "점 하나면 그대로")
+	var big := [origin, origin + Vector3(0, 1.9, 0), origin + Vector3(14, 0, 9), origin + Vector3(14, 9, 9)]
+	ok(float(CameraRig.frame_for(big, origin, 45.0)["zoom"]) > CameraRig.ZOOM_DEFAULT, "아주 크거나 멀면 멀리 당겨 봄")

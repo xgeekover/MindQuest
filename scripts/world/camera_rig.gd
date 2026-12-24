@@ -25,6 +25,14 @@ var yaw_deg := 45.0
 var _yaw_current := 45.0
 var zoom := ZOOM_DEFAULT
 var _zoom_current := ZOOM_DEFAULT
+## 3.12.2: 큰 것(공룡 등)이 화면에 다 들어오게 지역이 잠깐 정하는 보기(내려다보기 전용). 비우면 아이가 고른 확대 그대로.
+## focus_offset: 바라보는 곳을 주인공에서 옮기는 거리(월드), auto_zoom_min: 이보다 가깝게 당기지 않는 확대.
+var focus_offset := Vector3.ZERO
+var auto_zoom_min := 0.0
+var _focus_current := Vector3.ZERO
+## 화면 위아래·옆에서 글과 단추가 차지하지 않는 몫(위 HUD·아래 단추 줄·옆 작은 지도를 비켜 담는다)
+const FRAME_USABLE_V := 0.62
+const FRAME_USABLE_H := 0.72
 var input_enabled := true
 ## W3: 보기 방식을 바꿀 수 있는 지역인가(내 땅)
 var allow_modes := false
@@ -296,9 +304,13 @@ func _process(delta: float) -> void:
 func _apply(k: float) -> void:
 	var diff := wrapf(yaw_deg - _yaw_current, -180.0, 180.0)
 	_yaw_current = wrapf(_yaw_current + diff * k, -180.0, 180.0)
-	_zoom_current = lerpf(_zoom_current, zoom, k)
+	var want_zoom := maxf(zoom, auto_zoom_min) if current_mode() == "iso" else zoom
+	_zoom_current = lerpf(_zoom_current, want_zoom, k * 0.6 if want_zoom > _zoom_current else k)
+	var want_focus := focus_offset if current_mode() == "iso" else Vector3.ZERO
+	_focus_current = _focus_current.lerp(want_focus, k * 0.6)
 	if target and is_instance_valid(target):
-		global_position = global_position.lerp(target.global_position, k) if k < 1.0 else target.global_position
+		var goal := target.global_position + _focus_current
+		global_position = global_position.lerp(goal, k) if k < 1.0 else goal
 	rotation_degrees = Vector3(0, _yaw_current, 0)
 	if camera == null:
 		return
@@ -326,3 +338,46 @@ func _apply(k: float) -> void:
 		# X9: 어깨 너머(오른쪽으로 조금)에서 본다. 가운데 조준점이 캐릭터 머리에 가리지 않고 앞 땅을 가리킨다.
 		camera.position = head + Vector3(SHOULDER, -sin(lp) * third_dist, cos(lp) * third_dist)
 		camera.rotation = Vector3(lp, 0, 0)
+
+
+## 3.12.2: 내려다보기에서 points(월드 좌표)가 위 HUD·아래 단추 줄에 가리지 않고 다 보이게 바라보는 곳과 확대를 정한다.
+## 해마다 부르면 부드럽게 따라간다. 아이가 더 멀리 본 확대는 그대로 둔다(auto_zoom_min은 최소값).
+func frame_points(points: Array) -> void:
+	if points.is_empty() or target == null or not is_instance_valid(target):
+		clear_frame()
+		return
+	var res := frame_for(points, target.global_position, _yaw_current)
+	focus_offset = res["offset"]
+	auto_zoom_min = res["zoom"]
+
+
+func clear_frame() -> void:
+	focus_offset = Vector3.ZERO
+	auto_zoom_min = 0.0
+
+
+## 순수 계산: 주인공 자리 origin, 회전 yaw(도)에서 points를 다 담는 {"offset": 바라보는 곳 이동, "zoom": 확대}.
+## 내려다보기 카메라는 직교 투영이고 35° 내려다본다. 화면 위쪽 = (0, cos35, -sin35), 오른쪽 = +x(회전 전).
+static func frame_for(points: Array, origin: Vector3, yaw: float) -> Dictionary:
+	var pitch := deg_to_rad(-PITCH_DEG)
+	var up := Vector3(0, cos(pitch), -sin(pitch))
+	var b := Basis(Vector3.UP, deg_to_rad(yaw))
+	var inv := b.inverse()
+	var vmin := INF
+	var vmax := -INF
+	var hmin := INF
+	var hmax := -INF
+	for q in points:
+		var l: Vector3 = inv * ((q as Vector3) - origin)
+		var v := l.dot(up)
+		vmin = minf(vmin, v)
+		vmax = maxf(vmax, v)
+		hmin = minf(hmin, l.x)
+		hmax = maxf(hmax, l.x)
+	var vc := (vmin + vmax) * 0.5
+	var hc := (hmin + hmax) * 0.5
+	var need := maxf((vmax - vmin) / FRAME_USABLE_V, (hmax - hmin) / FRAME_USABLE_H * 9.0 / 16.0)
+	var off_local := Vector3(hc, 0, 0) + up * vc
+	# 바라보는 곳은 땅 높이에서 옮긴다(같은 화면 자리, 위아래 대신 앞뒤로)
+	off_local = Vector3(off_local.x, 0, off_local.z - off_local.y * cos(pitch) / maxf(sin(pitch), 0.01))
+	return {"offset": b * off_local, "zoom": clampf(need, 0.0, ZOOM_MAX)}
