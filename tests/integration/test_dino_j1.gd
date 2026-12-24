@@ -184,6 +184,10 @@ func test_03_dino_town() -> void:
 		ok(sp.has(csp), "백악기 공룡 %s가 나옴" % csp)
 	var flora := r.get_node("Flora")
 	ok(flora != null, "숲")
+	# 3.12.3: 숲은 칸마다 구워 화면 밖 칸은 그리지 않고, 마을 바깥 바닥에도 양치식물 덮개가 있다
+	ok(flora.get_child_count() >= 30, "숲 칸 %d개" % flora.get_child_count())
+	var ofc := r.get_node("OuterFernCover")
+	ok(ofc != null and int(ofc.get_meta("patches")) >= 650 and ofc.get_child_count() >= 20, "바깥 양치식물 덮개 %d무리·%d칸" % [int(ofc.get_meta("patches")), ofc.get_child_count()])
 	# 3.12.2: 숲 바닥 덤불이 빽빽하고, 큰 공룡 곁에서는 카메라가 몸 전체를 담는다
 	var fc := r.get_node("FernCover") as MultiMeshInstance3D
 	ok(fc.multimesh.instance_count > 1200, "양치식물 덤불 잎 %d장" % fc.multimesh.instance_count)

@@ -112,6 +112,25 @@ static func moss_mound(n: Node3D, p: Vector3, sc: float) -> void:
 	n.add_child(m)
 
 
+## 3.12.3 땅 얼룩: 아주 얇은 둥근 판(이끼·낙엽·맨흙). 넓은 숲 바닥이 한 빛깔로 비어 보이지 않게.
+static func floor_patch(n: Node3D, p: Vector3, radius: float, col: Color) -> void:
+	var d := MeshKit.cylinder(radius, 0.03, col, p + Vector3(0, 0.015, 0), -1.0, 10)
+	d.scale = Vector3(1.0, 1.0, 0.7 + 0.5 * fposmod(p.x * 0.31 + p.z * 0.17, 1.0))
+	d.rotation.y = p.x * 0.7
+	n.add_child(d)
+
+
+## 3.12.3 낮은 꽃 무리(백악기 들판 전용): 작은 잎 덩이 위에 꽃잎 조각 몇 개
+static func flower_patch(n: Node3D, p: Vector3, sc: float, petal: Color) -> void:
+	var g := MeshKit.box(Vector3(0.9, 0.18, 0.7) * sc, Color("#5f9a46"), p + Vector3(0, 0.09 * sc, 0))
+	g.rotation.y = p.z * 0.9
+	n.add_child(g)
+	for k in 5:
+		var a := float(k) * 1.37 + p.x
+		var q := p + Vector3(sin(a) * 0.32, 0.22, cos(a) * 0.26) * sc
+		n.add_child(MeshKit.box(Vector3(0.14, 0.08, 0.14) * sc, petal.lerp(Color.WHITE, 0.25 * float(k % 2)), q))
+
+
 ## 3.12.1 목련을 닮은 꽃 피는 나무(백악기 들판): 짧은 줄기 위 둥근 잎 덩어리 셋, 그 위에 분홍 또는 흰 꽃송이
 static func magnolia(n: Node3D, p: Vector3, sc: float, pink: bool) -> void:
 	var h := 2.6 * sc

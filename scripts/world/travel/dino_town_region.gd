@@ -348,11 +348,14 @@ func _build_scenery() -> void:
 			DinoFlora.ginkgo(n, p3, rng.randf_range(1.4, 1.9))
 	_cretaceous_flora(n, rng)
 	_undergrowth(n)
-	var flora := BlockKit.bake_blocks(n)
+	_outer_floor(n)
+	_cretaceous_floor(n)
+	var flora := bake_chunks(n, FLORA_CELL)   # 3.12.3: 한 덩어리 대신 칸마다 굽는다(화면 밖 칸은 그리지 않는다)
 	flora.name = "Flora"
 	add_child(flora)
 	_build_rim()
 	_build_fern_cover()
+	_build_outer_fern_cover()
 
 
 ## 마을 가장자리를 두르는 이끼 바위 테두리(마을 땅과 바깥 숲이 나뉘어 보이게). 관찰대 자리는 비운다.
@@ -793,6 +796,171 @@ func _undergrowth(n: Node3D) -> void:
 			DinoFlora.tree_fern(n, p3, rng.randf_range(1.5, 2.1))
 		else:
 			DinoFlora.ginkgo(n, p3, rng.randf_range(1.4, 2.0))
+
+
+# ================================================================ 3.12.3 마을 바깥 숲 바닥·백악기 들판 바닥
+
+## 굽는 칸 크기(m). 내려다보기 카메라가 보는 넓이(약 ±12~20m)보다 조금 작게 해 화면 밖 칸을 빼고 그린다.
+const FLORA_CELL := 16.0
+## 마을 바깥 숲 바닥이 시작·끝나는 거리(m)
+const OUTER_R0 := RADIUS + 1.5
+const OUTER_R1 := 86.0
+
+
+## n의 자식들을 자리(땅 위 x·z)에 따라 cell 크기 칸으로 나눠 칸마다 한 덩어리로 굽는다. 돌려주는 노드 아래 칸 노드들이 붙는다.
+static func bake_chunks(n: Node3D, cell: float) -> Node3D:
+	var out := Node3D.new()
+	var groups := {}
+	for ch in n.get_children():
+		if not (ch is Node3D):
+			continue
+		var p := (ch as Node3D).position
+		var key := Vector2i(floori(p.x / cell), floori(p.z / cell))
+		if not groups.has(key):
+			groups[key] = Node3D.new()
+		n.remove_child(ch)
+		(groups[key] as Node3D).add_child(ch)
+	for key in groups.keys():
+		var baked := BlockKit.bake_blocks(groups[key])
+		baked.name = "Chunk_%d_%d" % [key.x, key.y]
+		out.add_child(baked)
+	n.free()
+	return out
+
+
+## 바깥 바닥에 아무것도 두지 않는 곳: 호수·화산·백악기 들판(따로 채움)·공룡이 서거나 걷는 자리
+static func outer_blocked(p: Vector3, gap: float) -> bool:
+	var r := Vector2(p.x, p.z).length()
+	var a := atan2(p.z, p.x)
+	if p.distance_to(LAKE_C) < LAKE_R + 1.5 + gap or p.distance_to(VOLCANO_POS) < 27.0:
+		return true
+	if in_cretaceous(p, 0.0) or (r < 66.0 and a > CRETACEOUS_FROM - 0.06 and a < CRETACEOUS_TO + 0.06):
+		return true
+	return dino_spot(p, gap)
+
+
+## 공룡이 서 있거나 걷는 길에 가까운지(발이 덤불에 묻히지 않게)
+static func dino_spot(p: Vector3, gap: float) -> bool:
+	var r := Vector2(p.x, p.z).length()
+	var a := atan2(p.z, p.x)
+	for d in dino_plan():
+		var mode := String(d["mode"])
+		if mode == "graze" and p.distance_to(d["pos"]) < 2.6 + gap:
+			return true
+		if mode == "walk" and float(d["radius"]) > RADIUS:
+			if absf(r - float(d["radius"])) < 1.8 + gap and a > float(d["from"]) - 0.08 and a < float(d["to"]) + 0.08:
+				return true
+	return false
+
+
+## 마을 바깥 숲 바닥: 땅 얼룩 판과 낮은 덤불(양치식물·속새·이끼 둔덕·바위·쓰러진 통나무·작은 소철). 꽃과 풀은 없다.
+func _outer_floor(n: Node3D) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261231
+	var cols := [Color("#5f7a3a"), Color("#8c7a52"), Color("#9a8458"), Color("#6f8f45"), Color("#57703a")]
+	var placed := 0
+	var guard := 0
+	while placed < 320 and guard < 5000:   # 땅 얼룩
+		guard += 1
+		var a := rng.randf() * TAU
+		var r := sqrt(rng.randf_range(OUTER_R0 * OUTER_R0, OUTER_R1 * OUTER_R1))
+		var p := Vector3(cos(a), -0.15, sin(a)) * Vector3(r, 1.0, r)
+		if outer_blocked(Vector3(p.x, 0, p.z), -2.0):
+			continue
+		DinoFlora.floor_patch(n, p, rng.randf_range(1.6, 3.8), cols[rng.randi() % cols.size()])
+		placed += 1
+	placed = 0
+	guard = 0
+	while placed < 520 and guard < 9000:   # 낮은 덤불
+		guard += 1
+		var a2 := rng.randf() * TAU
+		var r2 := sqrt(rng.randf_range(OUTER_R0 * OUTER_R0, 80.0 * 80.0))
+		var q := Vector3(cos(a2), 0, sin(a2)) * r2
+		if outer_blocked(q, 0.0):
+			continue
+		var roll := rng.randf()
+		if roll < 0.36:
+			DinoFlora.fern(n, q, rng.randf_range(1.1, 1.7), rng.randf() * TAU)
+		elif roll < 0.55:
+			DinoFlora.horsetail(n, q, rng.randf_range(0.9, 1.3), rng.randf() * TAU)
+		elif roll < 0.72:
+			DinoFlora.moss_mound(n, q, rng.randf_range(0.8, 1.5))
+		elif roll < 0.82:
+			DinoFlora.rock(n, q, rng.randf_range(0.7, 1.3))
+		elif roll < 0.9:
+			DinoFlora.fallen_log(n, q, rng.randf_range(0.9, 1.2), rng.randf() * TAU)
+		else:
+			DinoFlora.cycad(n, q, rng.randf_range(0.7, 1.0))
+		placed += 1
+
+
+## 백악기 들판 바닥: 밝은 땅 얼룩, 낮은 꽃 무리(꽃은 이 들판에만), 양치식물. 걷는 공룡 길·풀 뜯는 자리·시간의 문 앞은 비운다.
+func _cretaceous_floor(n: Node3D) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20270101
+	var cols := [Color("#9cb766"), Color("#b4a46c"), Color("#86a556"), Color("#a7b06a")]
+	var petals := [Color("#f2a7c3"), Color("#fff1a8"), Color("#f7f2ea"), Color("#e9a0d0")]
+	var placed := 0
+	var guard := 0
+	while placed < 230 and guard < 5000:
+		guard += 1
+		var a := rng.randf_range(CRETACEOUS_FROM, CRETACEOUS_TO)
+		var r := rng.randf_range(CRETACEOUS_R0 - 1.0, CRETACEOUS_R1 + 6.0)
+		var p := Vector3(cos(a), 0, sin(a)) * r
+		if p.distance_to(VOLCANO_POS) < 27.0 or p.distance_to(LAKE_C) < LAKE_R + 2.0 or p.distance_to(TIME_GATE_POS) < 5.0:
+			continue
+		if placed < 70:
+			DinoFlora.floor_patch(n, p + Vector3(0, -0.13, 0), rng.randf_range(1.8, 3.6), cols[rng.randi() % cols.size()])
+		elif dino_spot(p, 0.0):
+			continue
+		elif placed < 190:
+			DinoFlora.flower_patch(n, p, rng.randf_range(0.8, 1.3), petals[rng.randi() % petals.size()])
+		else:
+			DinoFlora.fern(n, p, rng.randf_range(0.9, 1.3), rng.randf() * TAU)
+		placed += 1
+
+
+## 마을 바깥 양치식물 덮개(낮은 잎 무리). 칸마다 따로 그려 화면 밖은 빼고 그린다.
+func _build_outer_fern_cover() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20270102
+	var groups := {}
+	var patches := 0
+	var guard := 0
+	while patches < 700 and guard < 12000:
+		guard += 1
+		var a := rng.randf() * TAU
+		var r := sqrt(rng.randf_range(OUTER_R0 * OUTER_R0, 80.0 * 80.0))
+		var c := Vector3(cos(a), 0, sin(a)) * r
+		if outer_blocked(c, -0.5):
+			continue
+		patches += 1
+		var key := Vector2i(floori(c.x / FLORA_CELL), floori(c.z / FLORA_CELL))
+		if not groups.has(key):
+			groups[key] = [[], []]
+		var fronds := rng.randi_range(5, 7)
+		var turn := rng.randf() * TAU
+		var sc := rng.randf_range(0.8, 1.3)
+		for k in fronds:
+			var fa := turn + TAU * float(k) / float(fronds)
+			var b := Basis(Vector3.UP, fa) * Basis(Vector3.RIGHT, -0.6)
+			var p := c + Vector3(sin(fa), 0, cos(fa)) * 0.32 * sc + Vector3(0, 0.22 * sc, 0)
+			groups[key][0].append(Transform3D(b.scaled(Vector3(1.0, 1.0, sc)), p))
+			groups[key][1].append(Color("#4f8a3e").lerp(Color("#8fbf5e"), rng.randf()))
+	var root := Node3D.new()
+	root.name = "OuterFernCover"
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.16, 0.03, 0.8)
+	var count := 0
+	for key in groups.keys():
+		var mm := MeshKit.multimesh(bm, groups[key][0], groups[key][1])
+		mm.material_override = BlockKit.plastic_glow_vc()
+		mm.name = "Cell_%d_%d" % [key.x, key.y]
+		count += (groups[key][0] as Array).size()
+		root.add_child(mm)
+	root.set_meta("patches", patches)
+	root.set_meta("leaves", count)
+	add_child(root)
 
 
 # ================================================================ 3.12.1 시간의 문과 백악기 들판

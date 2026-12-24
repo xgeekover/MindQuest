@@ -87,3 +87,10 @@
 - 큰 공룡(감싸는 상자 높이 2.2m 이상, DinoCreature.local_box) 15m 안이면 담고 19m 밖이면 놓는다. 관찰대 누르면 DinoTownRegion.watch — 6초 망원경 보기, 걷기(속도 0.8) 또는 2.5m 떠나면 멈춤.
 - 다섯째 관찰대 trex (23.7, 0, 18.4).
 - 시험: test_trip_k1 frame_for, test_dino_j1 덤불·감싸는 상자·담기·망원경. 화면 tools/capture_trip_k1_runner.gd --only=k2.
+
+## 10. 3.12.3 덧붙임 (Joon 2026-12-24, 아쉬운 점 고치기)
+
+- 마을 바깥 숲 바닥(OUTER_R0 37.5 ~ OUTER_R1 86): _outer_floor(씨앗 20261231) 땅 얼룩 DinoFlora.floor_patch 320, 낮은 덤불 520, _build_outer_fern_cover(20270102) 700무리를 16m 칸마다 MultiMesh로. outer_blocked: 호수·화산·백악기 들판·dino_spot(풀 뜯는 자리 2.6m, 바깥 걷는 길 ±1.8m).
+- 백악기 들판 바닥: _cretaceous_floor(20270101) 땅 얼룩 70, DinoFlora.flower_patch 120, 양치식물. 시간의 문 앞 5m 비움.
+- 숲 굽기: bake_chunks(n, FLORA_CELL 16) — 칸마다 한 덩어리, 화면 밖 칸은 빼고 그림.
+- 잰 값(tools/capture_trip_k1_runner.gd --only=k2, 1920×1080, llvmpipe): 삼각형 72만~82만 → 29만~53만, 그리기 67~182 → 85~192.
