@@ -13,6 +13,19 @@ const GINKGO := Color("#c7d65a")
 const CONIFER := Color("#3f7a4f")
 
 
+## 3.12.4 키 큰 나무(나무고사리·은행나무·침엽수·꽃나무) 거르개와 기록.
+## tall_filter가 있으면 false인 자리에는 심지 않는다. 심은 나무는 tall_log에 [자리, 꼭대기 높이, 잎 반지름]으로 남는다.
+static var tall_filter: Callable = Callable()
+static var tall_log: Array = []
+
+
+static func _tall_ok(p: Vector3, top: float, crown: float) -> bool:
+	if tall_filter.is_valid() and not bool(tall_filter.call(p)):
+		return false
+	tall_log.append([p, top, crown])
+	return true
+
+
 ## 양치식물 한 포기: 바닥에서 비스듬히 퍼지는 잎줄기 여섯(잎줄기마다 작은 잎 조각)
 static func fern(n: Node3D, p: Vector3, sc: float, turn: float) -> void:
 	for k in 6:
@@ -33,6 +46,8 @@ static func fern(n: Node3D, p: Vector3, sc: float, turn: float) -> void:
 ## 나무고사리: 털 많은 줄기 위에 둥글게 처진 큰 잎
 static func tree_fern(n: Node3D, p: Vector3, sc: float) -> void:
 	var h := 2.6 * sc
+	if not _tall_ok(p, h + 0.3 * sc, 1.5 * sc):
+		return
 	n.add_child(MeshKit.cylinder(0.2 * sc, h, BARK.darkened(0.1), p + Vector3(0, h * 0.5, 0), 0.16 * sc, 8))
 	for k in 7:
 		var a := TAU * float(k) / 7.0
@@ -61,6 +76,8 @@ static func cycad(n: Node3D, p: Vector3, sc: float) -> void:
 ## 은행나무: 곧은 줄기와 연둣빛 부채 잎 덩어리
 static func ginkgo(n: Node3D, p: Vector3, sc: float) -> void:
 	var h := 3.2 * sc
+	if not _tall_ok(p, h + 0.3 + 0.85 * sc, 1.6 * sc):
+		return
 	n.add_child(MeshKit.cylinder(0.22 * sc, h, BARK, p + Vector3(0, h * 0.5, 0), 0.15 * sc, 8))
 	for q in [Vector3(0, h + 0.3, 0), Vector3(0.7, h - 0.3, 0.2), Vector3(-0.65, h - 0.2, -0.2), Vector3(0.1, h - 0.6, 0.65)]:
 		n.add_child(MeshKit.sphere(0.85 * sc, GINKGO.lerp(Color("#a8c64a"), absf(q.x) * 0.5), p + q * Vector3(sc, 1.0, sc), 0.0, 10))
@@ -69,6 +86,8 @@ static func ginkgo(n: Node3D, p: Vector3, sc: float) -> void:
 ## 침엽수(아라우카리아처럼 키 큰 나무): 곧은 줄기 위쪽에 층층이 짧은 가지 덩어리
 static func conifer(n: Node3D, p: Vector3, sc: float) -> void:
 	var h := 5.0 * sc
+	if not _tall_ok(p, h + 0.75 * sc, 1.3 * sc):
+		return
 	n.add_child(MeshKit.cylinder(0.22 * sc, h, BARK.darkened(0.05), p + Vector3(0, h * 0.5, 0), 0.12 * sc, 8))
 	for k in 4:
 		var y := h * (0.55 + 0.13 * float(k))
@@ -134,6 +153,8 @@ static func flower_patch(n: Node3D, p: Vector3, sc: float, petal: Color) -> void
 ## 3.12.1 목련을 닮은 꽃 피는 나무(백악기 들판): 짧은 줄기 위 둥근 잎 덩어리 셋, 그 위에 분홍 또는 흰 꽃송이
 static func magnolia(n: Node3D, p: Vector3, sc: float, pink: bool) -> void:
 	var h := 2.6 * sc
+	if not _tall_ok(p, h + 0.4 + 0.95 * sc, 1.7 * sc):
+		return
 	var petal := Color("#f6a6c1") if pink else Color("#fbf3e4")
 	n.add_child(MeshKit.cylinder(0.2 * sc, h, BARK, p + Vector3(0, h * 0.5, 0), 0.14 * sc, 8))
 	var crowns := [Vector3(0, h + 0.4, 0), Vector3(0.75, h, 0.25), Vector3(-0.7, h + 0.1, -0.2)]

@@ -186,6 +186,33 @@ func test_03_dino_town() -> void:
 	ok(flora != null, "숲")
 	# 3.12.3: 숲은 칸마다 구워 화면 밖 칸은 그리지 않고, 마을 바깥 바닥에도 양치식물 덮개가 있다
 	ok(flora.get_child_count() >= 30, "숲 칸 %d개" % flora.get_child_count())
+	# 3.12.4: 바깥 공룡 길·자리 둘레에 키 큰 나무가 없다(Windows 시험 3-1 알로사우루스 머리를 가린 은행나무)
+	ok(r.tall_spots.size() >= 150, "키 큰 나무 %d그루" % r.tall_spots.size())
+	var near_allo := 0
+	var blocked := 0
+	for t in r.tall_spots:
+		var tp: Vector3 = t[0]
+		if DinoTownRegion.tall_blocked(tp):
+			blocked += 1
+		for k in 21:
+			var aa := lerpf(1.85, 2.25, float(k) / 20.0)
+			if Vector2(tp.x, tp.z).distance_to(Vector2(cos(aa), sin(aa)) * 62.0) < 8.0:
+				near_allo += 1
+				break
+	eq(blocked, 0, "공룡 길·자리 둘레 키 큰 나무 없음")
+	eq(near_allo, 0, "알로사우루스 길 8m 안 키 큰 나무 없음")
+	# 3.12.4: 겹치는 땅 판끼리 같은 높이가 없다(Windows 시험 3-3 빗살무늬)
+	var gp: Array = r.ground_patches
+	var clash := 0
+	var lows := {}
+	for i in gp.size():
+		lows[snappedf(float(gp[i][2]), 0.001)] = true
+		for j in range(i + 1, gp.size()):
+			if (gp[i][0] as Vector2).distance_to(gp[j][0]) < float(gp[i][1]) + float(gp[j][1]) and absf(float(gp[i][2]) - float(gp[j][2])) < DinoTownRegion.PATCH_GAP:
+				clash += 1
+	ok(gp.size() >= 380, "땅 판 %d개" % gp.size())
+	eq(clash, 0, "같은 높이로 겹친 땅 판 없음")
+	ok(lows.size() >= 3, "땅 판 높이 층 %d개" % lows.size())
 	var ofc := r.get_node("OuterFernCover")
 	ok(ofc != null and int(ofc.get_meta("patches")) >= 650 and ofc.get_child_count() >= 20, "바깥 양치식물 덮개 %d무리·%d칸" % [int(ofc.get_meta("patches")), ofc.get_child_count()])
 	# 3.12.2: 숲 바닥 덤불이 빽빽하고, 큰 공룡 곁에서는 카메라가 몸 전체를 담는다
@@ -222,6 +249,49 @@ func test_03_dino_town() -> void:
 	r.player.global_position += Vector3(3.0, 0, 0)
 	r._frame_camera(0.016)
 	ok(not r.watching(), "멀리 떠나도 멈춤")
+	# 3.12.4: 다섯 관찰대 모두 비추는 공룡이 시간의 문·키 큰 나무에 가리지 않는다(Windows 시험 3-1·3-2)
+	var trice_near: DinoCreature = null
+	for c3 in r.dinos:
+		if (c3 as DinoCreature).species == "trice" and (c3 as Node3D).global_position.distance_to(r.to_global(Vector3(23.0, 0, 32.0))) < 1.0:
+			trice_near = c3
+	var lk3 := r.lookouts[3] as DinoLookout
+	var out_yaw := rad_to_deg(atan2(lk3.position.x, lk3.position.z)) + 180.0
+	ok(trice_near != null and r.view_occlusion(trice_near.frame_points(), out_yaw) > 0.2, "가림 계산이 시간의 문 뒤 트리케라톱스를 알아챔(%.2f)" % r.view_occlusion(trice_near.frame_points(), out_yaw))
+	for i in r.lookouts.size():
+		var lk := r.lookouts[i] as DinoLookout
+		for yaw0 in [rad_to_deg(atan2(lk.position.x, lk.position.z)) + 180.0, 45.0]:
+			r.rig.yaw_deg = wrapf(yaw0, -180.0, 180.0)
+			r.player.global_position = lk.global_position
+			r.watch(lk.species, lk.global_position)   # interact와 같은 길(업적 셈은 다음 시험이 본다)
+			ok(r.watching(), "%s 관찰대 망원경" % lk.species)
+			var occ: float = r.view_occlusion(r._watch.frame_points(), r.rig.yaw_deg)
+			ok(occ <= DinoTownRegion.WATCH_OCCLUSION_OK, "%s 관찰대(카메라 %.0f°): 가림 %.2f" % [lk.species, yaw0, occ])
+			var turned := not is_nan(r.watch_yaw_saved)
+			r._watch_left = 0.0
+			r._frame_camera(0.016)
+			ok(not r.watching() and absf(wrapf(r.rig.yaw_deg - wrapf(yaw0, -180.0, 180.0), -180.0, 180.0)) < 0.5, "%s 관찰대: 끝나면 카메라 각도가 돌아옴(돌렸음 %s)" % [lk.species, turned])
+	r.rig.yaw_deg = 45.0
+	# 3.12.4: 시간의 문 앞 트리케라톱스 무리 곁에서 보이는 이름표끼리 화면에서 겹치지 않는다(Windows 시험 3-4)
+	for spot in [Vector3(22.0, 0, 29.5), Vector3(20.0, 0, 27.0), Vector3(25.0, 0, 33.0)]:
+		for yaw1 in [45.0, -140.0, 160.0]:
+			r.player.global_position = r.to_global(spot)
+			r.rig.yaw_deg = yaw1
+			r.rig._apply(1.0)
+			var shown: Array = r.declutter_tags()
+			var rects: Array = []
+			for grp in shown:
+				for t in grp:
+					var rr: Rect2 = DinoTownRegion._tag_rect(r.rig.camera, t)
+					if rr.size != Vector2.ZERO:
+						rects.append(rr)
+			var overl := 0
+			for i in rects.size():
+				for j in range(i + 1, rects.size()):
+					if (rects[i] as Rect2).intersects(rects[j]):
+						overl += 1
+			ok(shown.size() >= 2, "이름표 %d묶음 보임(%s, %.0f°)" % [shown.size(), str(spot), yaw1])
+			eq(overl, 0, "겹친 이름표 없음(%s, %.0f°)" % [str(spot), yaw1])
+	r.rig.yaw_deg = 45.0
 	r.player.global_position = old_pos
 	r._frame_camera(0.016)
 	ok((r.find_child("FernCover", true, false) as Node).get_meta("spots").size() > 200, "바닥 양치식물 잎")

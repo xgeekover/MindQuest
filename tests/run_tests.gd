@@ -31,6 +31,38 @@ class ErrorCatcher extends Logger:
 
 
 var catcher := ErrorCatcher.new()
+## 3.12.4: 시험은 이 PC에 저장된 설정(글자 크기·고대비·키 등)을 쓰지 않는다. 시작할 때 기본값으로, 끝나면 원래 값으로.
+const TEST_SETTINGS_PATH := "user://test_run_settings.cfg"
+var _saved_settings := {}
+
+
+func _isolate_settings() -> void:
+	var st := root.get_node_or_null("Settings")
+	if st == null:
+		return
+	var fresh: Object = st.get_script().new()
+	for p in st.get_property_list():
+		if int(p["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE == 0:
+			continue
+		var n := String(p["name"])
+		_saved_settings[n] = st.get(n)
+		if n != "config_path":
+			var v = fresh.get(n)
+			st.set(n, v.duplicate(true) if v is Dictionary or v is Array else v)
+	fresh.free()
+	st.config_path = TEST_SETTINGS_PATH
+	st.apply_keys()
+	st.apply_quality()
+
+
+func _restore_settings() -> void:
+	var st := root.get_node_or_null("Settings")
+	if st == null or _saved_settings.is_empty():
+		return
+	for n in _saved_settings.keys():
+		st.set(n, _saved_settings[n])
+	st.apply_keys()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS_PATH))
 
 
 func _initialize() -> void:
@@ -41,6 +73,7 @@ func _run() -> void:
 	OS.add_logger(catcher)
 	await process_frame
 	await process_frame
+	_isolate_settings()
 	var filter := ""
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 0:
@@ -97,6 +130,7 @@ func _run() -> void:
 		print("  ✗ ", e)
 	var summary := "총 %d 테스트 · %d 검사 · 실패 %d" % [total_tests, total_checks, all_fail.size()]
 	print(summary)
+	_restore_settings()
 	var fa := FileAccess.open("user://test_report.txt", FileAccess.WRITE)
 	if fa:
 		fa.store_string("\n".join(lines) + "\n" + "\n".join(all_fail) + "\n" + summary + "\n")

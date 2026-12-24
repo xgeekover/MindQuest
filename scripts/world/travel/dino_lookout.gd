@@ -6,6 +6,8 @@ extends Node3D
 
 var index := 0
 var species := "brachio"
+## 3.12.4: 이름표(겹치면 지역이 잠깐 숨긴다)
+var tag: Label3D
 
 
 func setup(i: int, pos: Vector3, p_species: String) -> void:
@@ -45,7 +47,7 @@ func _ready() -> void:
 	add_child(BlockKit.bake_blocks(n))
 	MeshKit.static_box(self, Vector3(3.2, 0.4, 2.4), Vector3(0, 0.2, 0))
 	var era := String(DinoKit.PERIOD.get(species, ""))
-	var tag := MeshKit.name_tag("%s 관찰대%s" % [String(DinoKit.NAMES.get(species, "공룡")), (" · " + era) if era != "" else ""], 32, Color.WHITE, Color("#8a4b2a") if species in DinoKit.CRETACEOUS else Color("#5d4c40"))
+	tag = MeshKit.name_tag("%s 관찰대%s" % [String(DinoKit.NAMES.get(species, "공룡")), (" · " + era) if era != "" else ""], 32, Color.WHITE, Color("#8a4b2a") if species in DinoKit.CRETACEOUS else Color("#5d4c40"))
 	tag.position = Vector3(0, 2.4, 0)
 	add_child(tag)
 

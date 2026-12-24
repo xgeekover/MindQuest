@@ -28,6 +28,8 @@ var parts: Dictionary = {}
 ## 3.12.2: 모형 전체를 감싸는 상자(이 공룡 기준 좌표, 크기 배율 포함). 카메라가 큰 공룡을 다 담을 때 쓴다.
 var local_box := AABB()
 var _tag: Label3D
+## 3.12.4: 다른 이름표와 화면에서 겹치면 지역이 이 값을 켜서 숨긴다
+var tag_hidden := false
 var _t := 0.0
 var _u := 0.0
 var _dir := 1.0
@@ -70,7 +72,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if _tag:
-		_tag.visible = near_player(10.0 + float(parts.get("height", 2.0)) * model_scale)
+		_tag.visible = tag_wanted() and not tag_hidden
 	if Settings.reduce_motion:
 		return
 	_t += delta
@@ -112,6 +114,15 @@ func frame_points() -> Array:
 ## 이 공룡의 키(감싸는 상자 높이)
 func box_height() -> float:
 	return local_box.size.y
+
+
+## 이름표를 보여 줄 만큼 아이가 가까운지(겹침은 따로 본다)
+func tag_wanted() -> bool:
+	return near_player(10.0 + float(parts.get("height", 2.0)) * model_scale)
+
+
+func tag_node() -> Label3D:
+	return _tag
 
 
 ## 이 공룡 가까이(dist 안)에 아이가 있는지

@@ -94,3 +94,11 @@
 - 백악기 들판 바닥: _cretaceous_floor(20270101) 땅 얼룩 70, DinoFlora.flower_patch 120, 양치식물. 시간의 문 앞 5m 비움.
 - 숲 굽기: bake_chunks(n, FLORA_CELL 16) — 칸마다 한 덩어리, 화면 밖 칸은 빼고 그림.
 - 잰 값(tools/capture_trip_k1_runner.gd --only=k2, 1920×1080, llvmpipe): 삼각형 72만~82만 → 29만~53만, 그리기 67~182 → 85~192.
+
+## 11. 3.12.4 덧붙임 (Joon 2026-12-25 Windows 시험 보고, "고치기 시작")
+
+- 키 큰 나무: DinoFlora.tall_filter·tall_log, DinoTownRegion.tall_blocked = dino_spot(p, TALL_GAP 6.2)(걷는 길 8m, 서 있는 자리 8.6m), tall_spots.
+- 망원경: watch()가 view_occlusion(직교 35° 화면 사각형, 가리개 = 시간의 문 상자·25m 안 나무 잎 상자)으로 공룡×각도(WATCH_YAWS 0,±30,±60,±90)를 골라 가림 WATCH_OCCLUSION_OK 0.05 이하, 끝나면 _end_watch가 각도를 되돌림.
+- 땅 판: _place_patch/_patch_top — 겹치는 판끼리 높이 PATCH_GAP 0.006 이상(PATCH_STEP 0.008, 8층). ground_patches 기록. 들판 큰 원 셋도 같은 규칙.
+- 이름표: declutter_tags()가 매 화면 이름표 화면 사각형(_tag_rect)으로 겹침을 보고 우선순위 낮은 쪽을 숨김.
+- 시험 도구: run_tests.gd _isolate_settings/_restore_settings(user://test_run_settings.cfg), test_popups_x4 눌린 글자 기준(한 줄 평균 2.5글자 이하로 3줄 이상), test_11 글자 크기. validator_selftest.py UTF-8 고정.
