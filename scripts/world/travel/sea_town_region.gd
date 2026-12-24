@@ -344,6 +344,130 @@ func _build_scenery() -> void:
 		kelp_patch(n, c + Vector3(-3.5, 0, 2.0), 6.0)
 	add_child(BlockKit.bake_blocks(n))
 	_build_rim()
+	_build_reef()
+	_build_seagrass()
+
+
+## 3.11.2(Joon "바닷속 마을의 빈 바닥을 산호와 해초로 더 채워 줘"): 광장과 가장자리 사이 빈 모래에 산호 정원 무리.
+## 무리마다 가지 산호·부채 산호·뇌 산호·관 해면·짧은 해초를 섞는다. 길·배움터·꾸미기 자리·사람 자리는 비운다. 한 덩어리로 굽는다.
+func _build_reef() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261225
+	var n := Node3D.new()
+	n.name = "ReefParts"
+	var cols := [Color("#ef7a6d"), Color("#f2a65a"), Color("#c47ad1"), Color("#4fc3c3"), Color("#ffd54f"), Color("#f48fb1")]
+	var made := 0
+	var guard := 0
+	var centers: Array = []
+	while made < 40 and guard < 2500:
+		guard += 1
+		var a := rng.randf() * TAU
+		var r := rng.randf_range(PLAZA_R + 3.2, RADIUS - 2.5)
+		var c := Vector3(cos(a), 0, sin(a)) * r
+		if not clear_spot(c, 1.9):
+			continue
+		var far := true
+		for q in centers:
+			if (q as Vector3).distance_to(c) < 3.3:
+				far = false
+		if not far:
+			continue
+		centers.append(c)
+		var parts := rng.randi_range(4, 6)
+		for k in parts:
+			var off := Vector3(rng.randf_range(-1.5, 1.5), 0, rng.randf_range(-1.5, 1.5)) if k > 0 else Vector3.ZERO
+			var p := c + off
+			if not clear_spot(p, 0.9):
+				continue
+			var col: Color = cols[rng.randi() % cols.size()]
+			match rng.randi() % 5:
+				0:
+					coral_bush(n, p, rng.randf_range(0.8, 1.25), col)
+				1:
+					fan_coral(n, p, rng.randf_range(1.1, 1.6), col, rng.randf() * TAU)
+				2:
+					brain_coral(n, p, rng.randf_range(0.65, 1.0), col)
+				3:
+					tube_sponge(n, p, rng.randf_range(0.95, 1.4), col)
+				_:
+					kelp_patch(n, p, rng.randf_range(1.8, 3.0))
+		made += 1
+	var reef := BlockKit.bake_blocks(n)
+	reef.name = "Reef"
+	add_child(reef)
+
+
+## 바닥을 덮는 짧은 바다풀 무리(가는 잎 수백 개를 MultiMesh 하나로). 네모 칸 바닥이 덜 비어 보이게.
+func _build_seagrass() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261226
+	var xs: Array = []
+	var cs: Array = []
+	var patches := 0
+	var guard := 0
+	while patches < 80 and guard < 3000:
+		guard += 1
+		var a := rng.randf() * TAU
+		var r := rng.randf_range(PLAZA_R + 1.8, RADIUS - 0.5)
+		var c := Vector3(cos(a), 0, sin(a)) * r
+		if not clear_spot(c, 0.7):
+			continue
+		patches += 1
+		var blades := rng.randi_range(14, 24)
+		for k in blades:
+			var p := c + Vector3(rng.randf_range(-1.1, 1.1), 0, rng.randf_range(-1.1, 1.1))
+			if not clear_spot(p, 0.3):
+				continue
+			var h := rng.randf_range(0.5, 1.1)
+			var b := Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, rng.randf_range(-0.25, 0.25))
+			xs.append(Transform3D(b.scaled(Vector3(1.0, h, 1.0)), p + Vector3(0, h * 0.5, 0)))
+			cs.append(Color("#4f9f6a").lerp(Color("#8fcf7f"), rng.randf()))
+	if xs.is_empty():
+		return
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.12, 1.0, 0.04)
+	var mm := MeshKit.multimesh(bm, xs, cs)
+	mm.material_override = BlockKit.plastic_glow_vc()
+	mm.name = "Seagrass"
+	var spots := PackedVector3Array()
+	for x in xs:
+		spots.append((x as Transform3D).origin)
+	mm.set_meta("spots", spots)   # 시험용(화면 없는 시험은 인스턴스 자리를 읽을 수 없다)
+	add_child(mm)
+
+
+## 부채 산호: 납작한 부채(가는 가지 무늬)와 짧은 줄기
+static func fan_coral(n: Node3D, p: Vector3, sc: float, col: Color, turn: float) -> void:
+	var fan := Node3D.new()
+	fan.position = p
+	fan.rotation.y = turn
+	fan.add_child(MeshKit.cylinder(0.07 * sc, 0.35 * sc, col.darkened(0.2), Vector3(0, 0.17 * sc, 0), 0.06 * sc, 6))
+	var disc := MeshKit.cylinder(0.62 * sc, 0.06, col, Vector3(0, 0.85 * sc, 0), -1.0, 14)
+	disc.rotation.x = PI * 0.5
+	disc.scale = Vector3(1.0, 1.0, 0.85)
+	fan.add_child(disc)
+	for k in 4:
+		var rib := MeshKit.box(Vector3(0.04, 0.9 * sc, 0.075), col.lightened(0.25), Vector3((-0.33 + 0.22 * float(k)) * sc, 0.8 * sc, 0))
+		rib.rotation.z = (-0.35 + 0.23 * float(k))
+		fan.add_child(rib)
+	n.add_child(fan)
+
+
+## 뇌 산호: 납작하고 둥근 덩어리와 둘레 홈
+static func brain_coral(n: Node3D, p: Vector3, sc: float, col: Color) -> void:
+	var dome := MeshKit.sphere(0.8 * sc, col, p + Vector3(0, 0.25 * sc, 0), 0.0, 14)
+	dome.scale = Vector3(1.0, 0.62, 1.0)
+	n.add_child(dome)
+	n.add_child(MeshKit.torus(0.55 * sc, 0.66 * sc, col.darkened(0.25), p + Vector3(0, 0.42 * sc, 0)))
+
+
+## 관 해면: 키가 다른 통 셋(위가 열린 느낌으로 안쪽을 어둡게)
+static func tube_sponge(n: Node3D, p: Vector3, sc: float, col: Color) -> void:
+	for k in 3:
+		var h := (0.55 + 0.3 * float(k)) * sc
+		var q := p + Vector3((-0.25 + 0.25 * float(k)) * sc, 0, (0.12 if k == 1 else -0.08) * sc)
+		n.add_child(MeshKit.cylinder(0.17 * sc, h, col, q + Vector3(0, h * 0.5, 0), 0.2 * sc, 10))
+		n.add_child(MeshKit.cylinder(0.11 * sc, 0.03, col.darkened(0.45), q + Vector3(0, h + 0.005, 0), -1.0, 10))
 
 
 ## 마을 가장자리를 두르는 바위·해초 테두리(마을 땅과 바깥 바다 바닥이 나뉘어 보이게)
