@@ -34,10 +34,12 @@ func _go(region: String, gate: String = "") -> void:
 func _shot(name: String, settle: int = 24) -> void:
 	await _wait(settle)
 	var dc := 0
+	var tris := 0
 	for i in 4:
 		await RenderingServer.frame_post_draw
 		dc = maxi(dc, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
-	stats[name] = {"draw": dc}
+		tris = maxi(tris, int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)))
+	stats[name] = {"draw": dc, "tris": tris}   # 3.12.3: 그리는 삼각형 수도 남긴다
 	get_tree().root.get_texture().get_image().save_png("%s/%s.png" % [out_dir, name])
 	print("saved ", name, " draw ", dc)
 

@@ -129,3 +129,22 @@ func test_frame_for_keeps_points_inside() -> void:
 	ok(float(none["zoom"]) < 0.01 and (none["offset"] as Vector3).length() < 0.01, "점 하나면 그대로")
 	var big := [origin, origin + Vector3(0, 1.9, 0), origin + Vector3(14, 0, 9), origin + Vector3(14, 9, 9)]
 	ok(float(CameraRig.frame_for(big, origin, 45.0)["zoom"]) > CameraRig.ZOOM_DEFAULT, "아주 크거나 멀면 멀리 당겨 봄")
+
+
+## 3.12.3: 마을 바깥 바닥은 호수·화산·백악기 들판·공룡 자리를 비운다
+func test_outer_floor_keeps_clear() -> void:
+	ok(DinoTownRegion.outer_blocked(DinoTownRegion.LAKE_C, 0.0), "호수는 비움")
+	ok(DinoTownRegion.outer_blocked(DinoTownRegion.VOLCANO_POS + Vector3(5, 0, 0), 0.0), "화산 둘레는 비움")
+	ok(DinoTownRegion.outer_blocked(Vector3(cos(0.9), 0, sin(0.9)) * 48.0, 0.0), "백악기 들판은 따로 채움")
+	for d in DinoTownRegion.dino_plan():
+		if String(d["mode"]) == "graze":
+			ok(DinoTownRegion.dino_spot(d["pos"] + Vector3(1.2, 0, 0), 0.0), "%s 풀 뜯는 자리는 비움" % d["species"])
+		elif String(d["mode"]) == "walk" and float(d["radius"]) > DinoTownRegion.RADIUS:
+			var a := (float(d["from"]) + float(d["to"])) * 0.5
+			ok(DinoTownRegion.dino_spot(Vector3(cos(a), 0, sin(a)) * float(d["radius"]), 0.0), "%s 걷는 길은 비움" % d["species"])
+	ok(not DinoTownRegion.outer_blocked(Vector3(cos(3.6), 0, sin(3.6)) * 45.0, 0.0), "빈 바깥 숲 바닥은 채울 수 있음")
+	var n := Node3D.new()
+	DinoFlora.floor_patch(n, Vector3(50, -0.15, 0), 2.0, Color("#5f7a3a"))
+	DinoFlora.flower_patch(n, Vector3(40, 0, 30), 1.0, Color("#f2a7c3"))
+	ok(n.get_child_count() == 7, "땅 얼룩 1 + 꽃 무리 6 조각(%d)" % n.get_child_count())
+	n.free()
