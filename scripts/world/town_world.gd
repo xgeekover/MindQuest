@@ -23,22 +23,23 @@ var home_gate: RegionGate
 ## E7 탐험 지역 입구: 지역 id -> {"gate": RegionGate, "closed": Node3D, "sign": Label3D}
 var region_gates := {}
 var project_outputs := {}
-const PROJECT_BOARD_POS := Vector3(-9.2, 0, 0)
-const GARDEN_POS := Vector3(8.5, 0, 15.5)   # 과학 연구소와 도서관 사이, 기본 카메라에서 가리지 않는 자리
+const PROJECT_BOARD_POS := Vector3(-9.36, 0, -2.14)   # 3.11.1: 광장 서쪽, 기차역 쪽 길 사이(TownLayout)
+const GARDEN_POS := Vector3(24.43, 0, 13.47)   # 3.11.1: 둘레길 바깥, 잠수함 항구 가는 길 옆(TownLayout)
 const LANTERN_RADIUS := 6.8
 ## E2 마을 소품: 마을 발전도 단계 -> 그 단계에서 생기는 소품을 한 메시로 구운 노드. 단계가 되면 보인다.
 var prop_levels := {}
 var _prop_shapes := {}     # 단계 -> [CollisionShape3D] (숨긴 소품은 길을 막지 않게 끈다)
-const BOARD_POS := Vector3(4.6, 0, -7.97)
+const BOARD_POS := Vector3(8.44, 0, 6.73)   # 3.11.1: 광장 남동쪽, 과학 연구소와 국어 도서관 길 사이
 ## 확장 E5: 동쪽 분수 뒤 '내 집' 오두막 문과 작품 게시판
-const HOME_GATE_POS := Vector3(25.5, 0, 1.5)
-const HOME_HOUSE_POS := Vector3(28.0, 0, 1.5)
-const GALLERY_POS := Vector3(24.5, 0, -4.2)
+## 3.11.1: 둘레길 바깥 동쪽(TownLayout "home"). 오두막은 광장 쪽을 보게 돌려 놓는다.
+const HOME_GATE_POS := Vector3(31.2, 0, -7.12)
+const HOME_HOUSE_POS := Vector3(33.64, 0, -7.68)
+const GALLERY_POS := Vector3(29.83, 0, -1.88)
 ## 모험 모드 A4: 모험 문(수학 탑과 디지털 센터 사이 가장자리, 초록 숲 입구와 마주 보는 자리).
 ## Adventure.enabled()일 때만 짓는다(2.1.0부터 배포 빌드에도 있다).
-const ADV_GATE_POS := Vector3(12, 0, -24)
+const ADV_GATE_POS := Vector3(13.02, 0, -27.03)   # 3.11.1: 북동쪽 바깥(TownLayout "adventure")
 ## M1(docs/maker/PLAN_MAKER.md §3.1): 모험 섬 공방 문. 도서관 서쪽 바깥 길(다른 입구와 같은 거리).
-const MAKER_GATE_POS := Vector3(-12, 0, 24)
+const MAKER_GATE_POS := Vector3(-23.45, 0, 18.7)   # 3.11.1: 남서쪽 바깥(TownLayout "maker")
 var adv_gate: RegionGate
 var _adv_closed: Node3D
 ## M1: 공방 문과 닫힘 밧줄
@@ -46,11 +47,11 @@ var maker_gate: RegionGate
 var _maker_closed: Node3D
 ## S1(docs/expansion/PLAN_S.md §3.1): 기차역. 박물관과 공방 사이 서쪽 끝, 선로 가운데 자리(승강장은 마을 쪽).
 ## 마을 목록(Content.towns)이 두 곳 이상일 때만 짓는다.
-const STATION_POS := Vector3(-33.81, 0, 9.06)
+const STATION_POS := Vector3(-35.1, 0, -8.01)   # 3.11.1: 서쪽 바깥(TownLayout "station")
 var station: StationGate
 ## O1(docs/expansion/PLAN_O.md §3): 잠수함 항구. 과학 연구소 바깥, 바닷가 길 동쪽(마을 가장자리 쪽에 물웅덩이).
 ## 잠수함으로 가는 마을(towns.json port "town")이 있을 때만 짓는다.
-const HARBOR_POS := Vector3(27.4, 0, 18.4)
+const HARBOR_POS := Vector3(26.58, 0, 21.2)   # 3.11.1: 남동쪽 바깥(TownLayout "harbor")
 var harbor: SubmarineDock
 ## A5: 보스와 친구가 되면 모험 문 옆에 작은 친구 모형이 선다(세계마다 하나, docs/adventure/01 §7.4 "마을 장식")
 var _adv_friends: Node3D
@@ -62,6 +63,11 @@ const LABEL_NEAR := 13.0
 var _label_t := 0.0
 ## V3 바닥: 길이 지나가는 선분(광장 가장자리 → 목적지) [시작 거리, 끝 점]
 var _roads: Array = []
+## 3.11.1 둘레길 바깥 장소(지금 지은 것만): [id, 각도, 땅 색, 공터 중심 거리, 길 끝 거리, 표지 글]
+var _places: Array = []
+## 3.11.1 꾸미기 자리 8곳: 배움터 길 사이 가운데(광장과 둘레길 사이). 남쪽 사이에는 두 자리.
+const PLOT_SPOTS := [Vector3(5.42, 0, -11.26), Vector3(12.19, 0, -2.78), Vector3(10.79, 0, 8.6), Vector3(-9.77, 0, 7.79),
+	Vector3(-12.19, 0, -2.78), Vector3(-5.42, 0, -11.26), Vector3(1.81, 0, 12.87), Vector3(-1.81, 0, 12.87)]
 var _lamp_core: MeshInstance3D
 var _lamp_light: OmniLight3D
 var _sun: DirectionalLight3D
@@ -79,21 +85,11 @@ func _ready() -> void:
 		add_child(site)
 		sites[f["id"]] = site
 		_build_road(site.position)
-	_roads.append(HOME_GATE_POS - Vector3(1.0, 0, 0))
-	for r in Content.regions():
-		_roads.append(region_gate_pos(String(r["id"])))
-	if Adventure.enabled():
-		_roads.append(ADV_GATE_POS)
-		_roads.append(MAKER_GATE_POS)
-	if TownTravel.enabled():
-		_roads.append(STATION_POS - STATION_POS.normalized() * 5.2)
-	if harbor_enabled():
-		_roads.append(HARBOR_POS - HARBOR_POS.normalized() * 2.6)
+	_places = active_places()
 	_build_ground()
 	for i in PLOT_COUNT:
-		var a := TAU * (float(i) + 0.5) / float(PLOT_COUNT) + deg_to_rad(8)
 		var plot := DecorPlot.new()
-		plot.setup(i, Vector3(cos(a) * 12.5, 0, sin(a) * 12.5))
+		plot.setup(i, PLOT_SPOTS[i])
 		add_child(plot)
 		plots.append(plot)
 	_build_nature()
@@ -108,6 +104,7 @@ func _ready() -> void:
 	_build_region_gates()
 	_build_station()
 	_build_harbor()
+	_build_signposts()
 	gallery_board = GalleryBoard.new()
 	gallery_board.setup(GALLERY_POS)
 	add_child(gallery_board)
@@ -503,7 +500,7 @@ func _build_ground() -> void:
 					same = false
 			if same and kinds[0] != "":
 				big_x.append(Transform3D(Basis.IDENTITY, Vector3(cx, 0, cz)))
-				big_c.append(_ground_color(String(kinds[0]), rng))
+				big_c.append(_ground_color(String(kinds[0]), rng, Vector2(cx, cz)))
 			else:
 				var subs := [Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(-0.5, 0.5), Vector2(0.5, 0.5)]
 				for i in 4:
@@ -511,7 +508,7 @@ func _build_ground() -> void:
 						continue
 					var sp: Vector2 = Vector2(cx, cz) + subs[i]
 					small_x.append(Transform3D(Basis.IDENTITY, Vector3(sp.x, 0, sp.y)))
-					small_c.append(_ground_color(String(kinds[i]), rng))
+					small_c.append(_ground_color(String(kinds[i]), rng, sp))
 	var mat := BlockKit.plastic_glow_vc()
 	var big := MeshKit.multimesh(BlockKit.tile_mesh(2.0, 0.5, 0.1), big_x, big_c)
 	big.material_override = mat
@@ -545,6 +542,23 @@ func _ground_kind(p: Vector2) -> String:
 		return "plaza"
 	if r <= 7.9:
 		return "rim"
+	# 3.11.1: 배움터 앞마당(배움터 색이 살짝 도는 돌바닥)과 바깥 장소 공터(장소마다 다른 색)
+	for fid in sites.keys():
+		var sp: Vector3 = (sites[fid] as Node3D).position
+		if p.distance_to(Vector2(sp.x, sp.z)) <= TownLayout.COURT_R:
+			return "court:" + String(fid)
+	for pl in _places:
+		var c := TownLayout.at(float(pl[1]), float(pl[3]))
+		if p.distance_to(Vector2(c.x, c.z)) <= TownLayout.CLEAR_R:
+			return "clear:" + String(pl[0])
+	if absf(r - TownLayout.RING_R) <= TownLayout.RING_HALF:   # 둘레길
+		return "path"
+	for pl in _places:   # 나들이 길(둘레길 → 바깥 장소, 조금 좁고 색이 다르다)
+		var d3 := TownLayout.dir(float(pl[1]))
+		var dir2 := Vector2(d3.x, d3.z)
+		var al := p.dot(dir2)
+		if al >= TownLayout.RING_R and al <= float(pl[4]) and absf(p.dot(Vector2(-dir2.y, dir2.x))) <= TownLayout.TRAIL_HALF:
+			return "trail"
 	for to in _roads:
 		var t := Vector2((to as Vector3).x, (to as Vector3).z)
 		var dir := t.normalized()
@@ -556,7 +570,7 @@ func _ground_kind(p: Vector2) -> String:
 	return "grass"
 
 
-func _ground_color(kind: String, rng: RandomNumberGenerator) -> Color:
+func _ground_color(kind: String, rng: RandomNumberGenerator, at := Vector2.ZERO) -> Color:
 	var base: Color
 	match kind:
 		"plaza":
@@ -565,10 +579,32 @@ func _ground_color(kind: String, rng: RandomNumberGenerator) -> Color:
 			base = Color("#cbb994")
 		"path":
 			base = Color("#d7c7a5")
+		"trail":
+			base = Color("#c9bfa6")
 		_:
-			base = Color("#9ccc65")
+			if kind.begins_with("court:"):
+				base = Color("#e6dcc6").lerp(Color(String(Content.facility(kind.substr(6)).get("color", "#e6dcc6"))), 0.2)
+			elif kind.begins_with("clear:"):
+				base = Color(String(TownLayout.PLACES.get(kind.substr(6), [0, "#d7c7a5"])[1]))
+			else:
+				base = _grass_tint(at)
+				# 3.11.1: 풀밭은 타일마다 흔들림을 줄이고(바둑판처럼 보이지 않게) 넓은 얼룩으로 결을 준다
+				var jg := rng.randf_range(-0.015, 0.015)
+				return base.lightened(jg) if jg > 0.0 else base.darkened(-jg)
 	var j := rng.randf_range(-0.035, 0.035)
 	return base.lightened(j) if j > 0.0 else base.darkened(-j)
+
+
+## 3.11.1: 풀밭 색 얼룩(넓게 번지는 밝은 풀·짙은 풀). 같은 자리는 늘 같은 색.
+static func _grass_tint(p: Vector2) -> Color:
+	var base := Color("#9ccc65")
+	var u := sin(p.x * 0.13 + 0.6) + cos(p.y * 0.11 - p.x * 0.04)
+	var v := sin(p.y * 0.17 + 2.1) * cos(p.x * 0.09 - 0.8)
+	if u > 0.7:
+		return base.lerp(Color("#addb72"), clampf((u - 0.7) * 1.2, 0.0, 1.0))
+	if v < -0.35:
+		return base.lerp(Color("#8cbf5a"), clampf((-v - 0.35) * 1.6, 0.0, 1.0))
+	return base
 
 
 ## V3 언덕(VR-32): 울타리 밖을 두르는 블록 계단 언덕(1~3층)과 멀리 큰 블록 덩어리.
@@ -654,7 +690,7 @@ func _build_road(to: Vector3) -> void:
 ## '내 집'으로 가는 문(E5). 작은 오두막 모양이고, 문 앞에서 누르면 내 집 지역으로 간다.
 func _build_home_gate() -> void:
 	var n := Node3D.new()
-	var d := HOME_HOUSE_POS - HOME_GATE_POS
+	var d := Vector3(HOME_GATE_POS.distance_to(HOME_HOUSE_POS), 0, 0)   # 3.11.1: 집 안쪽 기준(문은 -x, 광장 쪽)
 	n.add_child(MeshKit.box(Vector3(4.2, 0.2, 4.0), Color("#bcaaa4"), d + Vector3(0, 0.1, 0)))
 	n.add_child(MeshKit.box(Vector3(3.6, 2.4, 3.4), Color("#fff8e1"), d + Vector3(0, 1.4, 0)))
 	var roof := MeshKit.prism(Vector3(4.2, 1.4, 4.0), Color("#e57373"), d + Vector3(0, 3.3, 0))
@@ -669,11 +705,141 @@ func _build_home_gate() -> void:
 	home_gate.setup("to_home", "home", "from_town", "내 집에 들어가기")
 	home_gate.custom_model = BlockKit.bake_blocks(n)
 	home_gate.position = HOME_GATE_POS
+	var out := (HOME_HOUSE_POS - HOME_GATE_POS).normalized()
+	home_gate.rotation.y = atan2(-out.z, out.x)   # 로컬 +x가 바깥(오두막 쪽)을 본다
 	add_child(home_gate)
 	MeshKit.static_box(home_gate, Vector3(3.6, 2.4, 3.4), d + Vector3(0, 1.2, 0))
 	var label := MeshKit.text3d("내 집", 44, Color.WHITE, Color("#c62828"))
 	label.position = d + Vector3(0, 4.6, 0)
 	home_gate.add_child(label)
+
+
+## 3.11.1: 나무·덤불을 두지 않을 자리(길·둘레길·공터·앞마당, 소품·게시판·텃밭·꾸미기 자리 둘레).
+func _keep_clear(p: Vector3, pad: float) -> bool:
+	for off in [Vector2.ZERO, Vector2(pad, 0), Vector2(-pad, 0), Vector2(0, pad), Vector2(0, -pad)]:
+		if _ground_kind(Vector2(p.x, p.z) + off) != "grass":
+			return true
+	for tp in Content.town_props():
+		var q: Array = tp.get("pos", [0, 0])
+		if Vector2(float(q[0]), float(q[1])).distance_to(Vector2(p.x, p.z)) < 2.4 + pad:
+			return true
+	for q in [GARDEN_POS, GALLERY_POS, BOARD_POS, PROJECT_BOARD_POS]:
+		if (q as Vector3).distance_to(p) < 3.0 + pad:
+			return true
+	for q in PLOT_SPOTS:
+		if (q as Vector3).distance_to(p) < 2.0 + pad:
+			return true
+	return false
+
+
+## 3.11.1: 둘레길 양쪽 풀밭에 작은 꽃(길을 따라 둥글게 이어져 둘레길이 잘 보이게). MultiMesh 하나.
+func _build_ring_flowers() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261224
+	var xs: Array = []
+	var cs: Array = []
+	var cols := [Color("#ffd54f"), Color("#f48fb1"), Color("#ffffff"), Color("#ce93d8"), Color("#ffab91")]
+	for side_r in [TownLayout.RING_R - TownLayout.RING_HALF - 0.55, TownLayout.RING_R + TownLayout.RING_HALF + 0.55]:
+		for k in 90:
+			var a := TAU * (float(k) + rng.randf_range(-0.3, 0.3)) / 90.0
+			var p: Vector3 = Vector3(cos(a), 0, sin(a)) * (float(side_r) + rng.randf_range(-0.2, 0.2))
+			if _ground_kind(Vector2(p.x, p.z)) != "grass" or _keep_clear_props(p, 0.6):
+				continue
+			var sc := rng.randf_range(0.8, 1.2)
+			xs.append(Transform3D(Basis.from_scale(Vector3.ONE * sc), p + Vector3(0, 0.12, 0)))
+			cs.append(cols[rng.randi() % cols.size()])
+	if xs.is_empty():
+		return
+	var sm := SphereMesh.new()
+	sm.radius = 0.16
+	sm.height = 0.22
+	sm.radial_segments = 6
+	sm.rings = 3
+	var mm := MeshKit.multimesh(sm, xs, cs)
+	mm.material_override = BlockKit.plastic_glow_vc()
+	mm.name = "RingFlowers"
+	add_child(mm)
+
+
+## 소품·게시판·꾸미기 자리 둘레인지(꽃·나무를 두지 않는다).
+func _keep_clear_props(p: Vector3, pad: float) -> bool:
+	for tp in Content.town_props():
+		var q: Array = tp.get("pos", [0, 0])
+		if Vector2(float(q[0]), float(q[1])).distance_to(Vector2(p.x, p.z)) < 1.6 + pad:
+			return true
+	for q in PLOT_SPOTS:
+		if (q as Vector3).distance_to(p) < 1.6 + pad:
+			return true
+	return false
+
+
+## 3.11.1: 지금 마을에 지은 바깥 장소(TownLayout.PLACES 중 켜진 것). [id, 각도, 땅 색, 공터 거리, 길 끝 거리, 표지 글]
+static func active_places() -> Array:
+	var out: Array = []
+	for id in TownLayout.PLACES.keys():
+		var label := ""
+		if id == "adventure" or id == "maker":
+			if not Adventure.enabled():
+				continue
+			label = "모험 문" if id == "adventure" else "섬 공방"
+		elif id == "home":
+			label = "내 집"
+		elif id == "harbor":
+			if not harbor_enabled():
+				continue
+			label = "잠수함 항구"
+		elif id == "station":
+			if not TownTravel.enabled():
+				continue
+			label = "기차역"
+		else:
+			if Content.region(id).is_empty():
+				continue
+			label = "%s 길" % String(Content.region(id).get("name", id))
+		var pl: Array = TownLayout.PLACES[id]
+		out.append([id, float(pl[0]), String(pl[1]), float(pl[2]), float(pl[3]), label])
+	return out
+
+
+## 3.11.1: 둘레길에서 바깥 장소로 꺾는 자리마다 길 표지(장소 이름과 그 장소 땅 색 띠). 가까이 가면 글이 보인다.
+func _build_signposts() -> void:
+	var n := Node3D.new()
+	var labels: Array = []
+	for pl in _places:
+		var th := float(pl[1])
+		var p := TownLayout.at(th, TownLayout.RING_R + TownLayout.RING_HALF + 0.8, TownLayout.TRAIL_HALF + 0.7)
+		var col := Color(String(pl[2]))
+		var sign := Node3D.new()
+		sign.position = p
+		sign.rotation.y = deg_to_rad(-th)   # 앞면이 둘레길(광장 쪽)을 본다
+		sign.add_child(MeshKit.box(Vector3(0.18, 2.2, 0.18), Color("#8d6e63"), Vector3(0, 1.1, 0)))
+		sign.add_child(MeshKit.box(Vector3(1.9, 0.62, 0.12), Color("#fff8e1"), Vector3(0, 1.85, 0.12)))
+		sign.add_child(MeshKit.box(Vector3(1.9, 0.16, 0.13), col.darkened(0.25), Vector3(0, 1.48, 0.12)))
+		n.add_child(sign)
+		labels.append([String(pl[5]), p, col])
+	# 배움터 입구 깃발: 배움터 길이 둘레길과 만나는 자리 양옆에 배움터 색 깃발 두 개(멀리서도 어느 길인지 보이게)
+	for fid in sites.keys():
+		var th := TownLayout.angle_of((sites[fid] as Node3D).position)
+		var fc := Color(String(Content.facility(fid).get("color", "#888888")))
+		for lat in [-2.5, 2.5]:
+			var fp := TownLayout.at(th, TownLayout.RING_R + TownLayout.RING_HALF + 0.5, lat)
+			var flag := Node3D.new()
+			flag.position = fp
+			flag.rotation.y = deg_to_rad(-th)
+			flag.add_child(MeshKit.box(Vector3(0.14, 3.0, 0.14), Color("#eceff1"), Vector3(0, 1.5, 0)))
+			flag.add_child(MeshKit.sphere(0.13, Color("#ffd54f"), Vector3(0, 3.08, 0), 0.0, 8))
+			var sx := 0.48 if lat > 0.0 else -0.48
+			flag.add_child(MeshKit.box(Vector3(0.84, 1.1, 0.06), fc, Vector3(sx, 2.35, 0)))
+			flag.add_child(MeshKit.box(Vector3(0.84, 0.14, 0.07), fc.lightened(0.45), Vector3(sx, 1.86, 0)))
+			n.add_child(flag)
+	var baked := BlockKit.bake_blocks(n)
+	baked.name = "Signposts"
+	add_child(baked)
+	for lab in labels:
+		var t := MeshKit.text3d(String(lab[0]), 38, Color("#3e2723"), Color("#fff8e1"))
+		t.add_to_group(NEAR_LABEL)
+		t.position = (lab[1] as Vector3) + Vector3(0, 2.6, 0)
+		baked.add_child(t)
 
 
 ## 탐험 지역 입구 자리(E7). regions.json의 town_gate [x, z].
@@ -950,6 +1116,8 @@ func _build_nature() -> void:
 			continue
 		if _near_region_gate(p, 4.5):   # E7 탐험 지역 입구(같은 방식으로 건너뛴다)
 			continue
+		if _keep_clear(p, 2.2):   # 3.11.1: 길·공터·앞마당·소품 자리는 비운다
+			continue
 		var turn := Basis(Vector3.UP, a * 2.0)
 		var b := turn.scaled(Vector3.ONE * sc)
 		shadow_x.append(Transform3D(Basis.from_scale(Vector3(sc, 1, sc)), p + Vector3(0, 0.035, 0)))
@@ -971,6 +1139,7 @@ func _build_nature() -> void:
 		var lm := MeshKit.multimesh(_tree_leaf_mesh(k), leaf_x[k], leaf_c[k])
 		lm.material_override = gmat
 		add_child(lm)
+	_build_ring_flowers()
 	var bush_x: Array = []
 	var bush_c: Array = []
 	for i in 20:
@@ -984,6 +1153,8 @@ func _build_nature() -> void:
 		if p.distance_to(GARDEN_POS) < 3.8:   # E4 텃밭 자리
 			ok = false
 		if p.distance_to(HOME_GATE_POS) < 3.5 or p.distance_to(GALLERY_POS) < 3.0:   # E5 내 집 문·작품 게시판
+			ok = false
+		if _keep_clear(p, 1.2):   # 3.11.1
 			ok = false
 		if ok:
 			var bc := Color("#7cc36f").lerp(Color("#5aa65a"), rng.randf())

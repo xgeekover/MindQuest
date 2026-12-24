@@ -27,7 +27,7 @@ func _ready() -> void:
 	var n := Node3D.new()
 	if town_id == CloudDecorRules.SEA_TOWN:
 		# O3 바닷속 받침: 모래색 판 + 둘레 작은 조약돌·조개
-		n.add_child(MeshKit.cylinder(1.25, 0.14, Color("#c9b48a"), Vector3(0, 0.07, 0), -1.0, 20))
+		n.add_child(MeshKit.cylinder(1.25, 0.14, Color("#e6dcc2"), Vector3(0, 0.07, 0), -1.0, 20))   # 3.11.1: 차가운 옅은 모래
 		for k in 7:
 			var a2 := TAU * float(k) / 7.0
 			var pc: Color = [Color("#8fa3ad"), Color("#f3c9b5"), Color("#b0bec5")][k % 3]
