@@ -4,6 +4,8 @@ extends Node3D
 ## - 선로 가운데가 원점, 승강장은 +z 쪽(마을 쪽)이다. 마을에 놓을 때 +z가 마을 가운데를 보게 돌린다.
 ## - 갈 수 있는 마을이 없으면 기차는 회색으로 멈춰 있고 "멈춘 기차" 팻말이 보인다(창은 열려 닫힌 까닭을 보여 준다).
 ## - 선로 위로는 걸어 들어가지 못한다(보이지 않는 벽).
+## - 3.12.1: 기차는 기차 마을끼리만 오간다(TownTravel.destinations "train"). 예전에 역 옆에 매어 두던 열기구는 없앴고,
+##   구름 마을 열기구는 마인드 타운 열기구 정류장(BalloonPad "meadow")에서 떠난다.
 
 const TRACK_LEN := 30.0
 ## 세워 둔 기차 자리(선로 원점 기준, 기관차 가운데)
@@ -19,9 +21,6 @@ var _closed_sign: Label3D
 ## 닫힘 팻말을 담는 노드. 팻말 자체는 가까이 보이기 그룹이 켜고 끄므로 이 노드로 숨긴다.
 var _closed: Node3D
 var _steam: CPUParticles3D
-## C1: 구름 마을이 열리면 선로 건너편에 매어 둔 열기구(눌러도 같은 "어디로 갈까요?" 창)
-var _balloon: Node3D
-const BALLOON_POS := Vector3(-11.5, 0, -4.2)
 
 
 func setup(p_town_id: String, p_theme: String) -> void:
@@ -57,9 +56,8 @@ func _ready() -> void:
 
 ## 갈 수 있는 마을이 생기거나 없어지면 기차 색과 팻말을 바꾼다.
 func refresh() -> void:
-	var on := TownTravel.any_trip_open(town_id)
+	var on := TownTravel.any_trip_open(town_id, "train")
 	if _train != null and on == _active:
-		_refresh_balloon()
 		return
 	_active = on
 	if _train:
@@ -81,32 +79,6 @@ func refresh() -> void:
 		_train.add_child(_steam)
 	if _closed:
 		_closed.visible = not on
-	_refresh_balloon()
-
-
-func _refresh_balloon() -> void:
-	var want := town_id != "cloud_town" and not Content.town("cloud_town").is_empty() and TownTravel.is_open("cloud_town")
-	if want and _balloon == null:
-		_balloon = Node3D.new()
-		_balloon.name = "ParkedBalloon"
-		_balloon.position = BALLOON_POS
-		# 3.10.1: 그 마을 모습의 받침(나무·눈·사암 데크와 풍선 기둥) 위에 열기구를 맨다
-		var pad := Node3D.new()
-		BalloonRideRegion.build_ground_pad(pad, Vector3(0, -0.12, 0), theme)
-		var baked := BlockKit.bake_blocks(pad)
-		baked.scale = Vector3(0.62, 0.62, 0.62)
-		_balloon.add_child(baked)
-		var bal: Node3D = BalloonKit.build([], 0.7)["root"]
-		bal.position = Vector3(0, 0.2, 0)
-		_balloon.add_child(bal)
-		add_child(_balloon)
-	elif not want and _balloon != null:
-		_balloon.queue_free()
-		_balloon = null
-
-
-func has_balloon() -> bool:
-	return _balloon != null
 
 
 func is_active() -> bool:

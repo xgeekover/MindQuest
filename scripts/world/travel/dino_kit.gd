@@ -4,13 +4,23 @@ extends RefCounted
 ## build(species) → {"root", "body", "neck", "head", "tail", "legs": [앞왼·앞오·뒤왼·뒤오 또는 왼·오], "wings": [왼·오], "height"}.
 ## 몸 부분마다 따로 굽고 돌릴 수 있는 받침(pivot)에 붙인다. DinoCreature가 받침을 돌려 걷고, 고개를 숙이고, 꼬리를 흔든다.
 ## 앞이 +z, 발바닥이 y=0이다. 크기는 실제 공룡을 줄인 장난감 크기(브라키오사우루스가 가장 크다).
-## 살아 움직이는 공룡은 모두 쥐라기에 살던 동물이다(트리케라톱스·티라노사우루스는 백악기라 마을에 살지 않는다, PLAN_J §0).
+## 3.12.1(Joon 12-24 "백악기 시대의 공룡도 같이 출현하게"): 마을 안은 쥐라기 공룡, 시간의 문 너머 들판에는 백악기 공룡
+## (트리케라톱스·안킬로사우루스·파라사우롤로푸스·티라노사우루스·프테라노돈)이 산다. 이름표에 살던 시대(PERIOD)를 함께 적는다.
 
-const SPECIES := ["brachio", "diplo", "stego", "allo", "compy", "archae", "ptero", "baby"]
+const SPECIES := ["brachio", "diplo", "stego", "allo", "compy", "archae", "ptero", "baby",
+	"trice", "anky", "parasaur", "trex", "pteranodon"]
 const NAMES := {
 	"brachio": "브라키오사우루스", "diplo": "디플로도쿠스", "stego": "스테고사우루스", "allo": "알로사우루스",
 	"compy": "콤프소그나투스", "archae": "시조새", "ptero": "람포링쿠스", "baby": "아기 공룡",
+	"trice": "트리케라톱스", "anky": "안킬로사우루스", "parasaur": "파라사우롤로푸스", "trex": "티라노사우루스",
+	"pteranodon": "프테라노돈",
 }
+## 살던 시대(이름표·관찰대 글). 아기 공룡은 마을 안내 친구라 시대를 적지 않는다.
+const PERIOD := {
+	"brachio": "쥐라기", "diplo": "쥐라기", "stego": "쥐라기", "allo": "쥐라기", "compy": "쥐라기", "archae": "쥐라기",
+	"ptero": "쥐라기", "trice": "백악기", "anky": "백악기", "parasaur": "백악기", "trex": "백악기", "pteranodon": "백악기",
+}
+const CRETACEOUS := ["trice", "anky", "parasaur", "trex", "pteranodon"]
 ## 누르거나 관찰대에서 보면 나오는 짧은 설명(사실만, 교사 검수 대상)
 const FACTS := {
 	"brachio": "브라키오사우루스는 앞다리가 뒷다리보다 길어 어깨가 높이 솟은 목 긴 초식 공룡이에요. 높은 나무의 잎을 먹었어요.",
@@ -21,6 +31,11 @@ const FACTS := {
 	"archae": "시조새는 깃털과 날개가 있지만 입에 이빨이 있고 꼬리뼈가 길어요. 새와 공룡의 모습을 함께 가졌어요.",
 	"ptero": "람포링쿠스는 하늘을 날던 익룡이에요. 익룡은 공룡과 가까운 파충류지만 공룡은 아니에요.",
 	"baby": "공룡은 알을 낳았어요. 아기 공룡은 알을 깨고 나왔어요.",
+	"trice": "트리케라톱스는 백악기 끝 무렵에 살았던 초식 공룡이에요. 머리 뒤에 넓은 목 장식이 있고 뿔이 세 개예요.",
+	"anky": "안킬로사우루스는 백악기에 살았던 초식 공룡이에요. 등이 단단한 뼈 판으로 덮여 있고, 꼬리 끝에 뼈 곤봉이 있어요.",
+	"parasaur": "파라사우롤로푸스는 백악기에 살았던 초식 공룡이에요. 머리 뒤로 길게 뻗은 대롱 모양 볏이 있어요.",
+	"trex": "티라노사우루스는 백악기 끝 무렵에 살았던 아주 큰 육식 공룡이에요. 머리와 이빨이 크고 앞다리는 아주 짧았어요.",
+	"pteranodon": "프테라노돈은 백악기 하늘을 날던 익룡이에요. 머리 뒤로 긴 볏이 있고 부리에 이빨이 없었어요. 익룡은 공룡이 아니에요.",
 }
 const EYE := Color("#ffffff")
 const PUPIL := Color("#1b1b24")
@@ -94,6 +109,16 @@ static func build(species: String, col := Color(0, 0, 0, 0)) -> Dictionary:
 			return archae()
 		"ptero":
 			return ptero()
+		"trice":
+			return trice(col if col.a > 0.0 else Color("#b98f5e"))
+		"anky":
+			return anky(col if col.a > 0.0 else Color("#8f9a6a"))
+		"parasaur":
+			return parasaur(col if col.a > 0.0 else Color("#6fa3a0"))
+		"trex":
+			return trex(col if col.a > 0.0 else Color("#8a7a5c"))
+		"pteranodon":
+			return pteranodon()
 	return baby(col if col.a > 0.0 else Color("#9fd97a"))
 
 
@@ -222,7 +247,7 @@ static func stego(col: Color) -> Dictionary:
 
 
 ## 두 발로 걷는 공룡(수각류). big이면 알로사우루스(큰 머리, 눈 위 작은 뿔, 줄무늬), 아니면 콤프소그나투스(작고 날쌘 몸).
-static func theropod(col: Color, sc: float, big: bool) -> Dictionary:
+static func theropod(col: Color, sc: float, big: bool, rex := false) -> Dictionary:
 	var root := Node3D.new()
 	root.name = "Dino"
 	var belly := col.lightened(0.35)
@@ -235,12 +260,12 @@ static func theropod(col: Color, sc: float, big: bool) -> Dictionary:
 		for k in 5:   # 등 줄무늬
 			var z := lerpf(-0.6, 1.4, float(k) / 4.0) * sc
 			seg(b, hip + Vector3(-0.75 * sc, 0.6 * sc, z), hip + Vector3(0.75 * sc, 0.6 * sc, z), 0.09 * sc, 0.09 * sc, stripe, 8)
-	# 작은 팔(손가락 셋)
+	# 작은 팔(손가락 셋, 티라노사우루스는 아주 짧은 팔에 손가락 둘)
 	for sx in [-1.0, 1.0]:
 		var sp := hip + Vector3(sx * 0.6 * sc, 0.0, 1.55 * sc)
-		var ep := sp + Vector3(sx * 0.12 * sc, -0.45 * sc, 0.3 * sc)
+		var ep := sp + (Vector3(sx * 0.06 * sc, -0.22 * sc, 0.16 * sc) if rex else Vector3(sx * 0.12 * sc, -0.45 * sc, 0.3 * sc))
 		seg(b, sp, ep, 0.13 * sc, 0.1 * sc, col)
-		for f in 3:
+		for f in (2 if rex else 3):
 			seg(b, ep, ep + Vector3((float(f) - 1.0) * 0.08 * sc, -0.18 * sc, 0.12 * sc), 0.04 * sc, 0.02 * sc, Color("#efe6d2"), 6)
 	var body_pv := part(root, Vector3.ZERO, b, "Body")
 	# 다리 둘(넓적다리 → 정강이 → 발)
@@ -266,7 +291,15 @@ static func theropod(col: Color, sc: float, big: bool) -> Dictionary:
 	seg(nn, Vector3.ZERO, ntip, 0.45 * sc, 0.38 * sc, col, 12)
 	var neck := part(root, hip + Vector3(0, 0.45 * sc, 1.85 * sc), nn, "Neck")
 	var hn := Node3D.new()
-	if big:
+	if rex:
+		ell(hn, 0.78 * sc, col, Vector3(0, 0.12 * sc, 0.45 * sc), Vector3(0.9, 0.95, 1.5), 14)
+		ell(hn, 0.6 * sc, belly, Vector3(0, -0.3 * sc, 0.75 * sc), Vector3(0.85, 0.45, 1.35), 12)   # 아래턱
+		for t in 7:   # 이(무섭지 않게 짧고 둥글게)
+			var zr := lerpf(0.45, 1.3, float(t) / 6.0) * sc
+			for sxr in [-0.42, 0.42]:
+				hn.add_child(MeshKit.sphere(0.06 * sc, Color("#fffdf3"), Vector3(sxr * sc * (1.0 - 0.2 * float(t) / 6.0), -0.12 * sc, zr), 0.0, 6))
+		eyes(hn, Vector3(0, 0.5 * sc, 0.38 * sc), 0.5 * sc, 0.17 * sc)
+	elif big:
 		ell(hn, 0.6 * sc, col, Vector3(0, 0.12 * sc, 0.35 * sc), Vector3(0.9, 0.85, 1.45), 14)
 		ell(hn, 0.46 * sc, belly, Vector3(0, -0.22 * sc, 0.6 * sc), Vector3(0.85, 0.45, 1.3), 12)   # 아래턱
 		for t in 6:   # 작은 이(무섭지 않게 짧고 둥글게)
@@ -402,6 +435,171 @@ static func baby(col: Color) -> Dictionary:
 	seg(tn, Vector3(0, -0.15, -0.55), Vector3.ZERO, 0.06, 0.24, col, 10)
 	var tail := part(root, Vector3(0, 0.55, -0.45), tn, "Tail")
 	return {"root": root, "body": body_pv, "neck": null, "head": head, "tail": tail, "legs": legs, "wings": [], "height": 1.9}
+
+
+# ================================================================ 백악기 공룡(3.12.1)
+
+## 네 발 공룡 다리 넷(앞왼·앞오·뒤왼·뒤오). 높이 front_h·back_h, 옆 거리 sx, 앞뒤 자리 fz·bz.
+static func _quad_legs(root: Node3D, col: Color, front_h: float, back_h: float, sx: float, fz: float, bz: float, thick := 0.3) -> Array:
+	var legs: Array = []
+	for i in 4:
+		var front := i < 2
+		var x := -sx if i % 2 == 0 else sx
+		var h := front_h if front else back_h
+		var top := Vector3(x, h, fz if front else bz)
+		var ln := Node3D.new()
+		var t := thick * (0.85 if front else 1.0)
+		seg(ln, Vector3.ZERO, Vector3(0, -h * 0.55, 0.05), t, t * 0.85, col)
+		seg(ln, Vector3(0, -h * 0.55, 0.05), Vector3(0, -h + 0.14, 0), t * 0.85, t * 0.8, col)
+		ell(ln, t * 0.95, col, Vector3(0, -h * 0.55, 0.05), Vector3.ONE, 10)
+		ell(ln, t * 1.1, col, Vector3(0, -0.05, 0), Vector3(1.0, 1.1, 1.0), 10)
+		ell(ln, t, col.darkened(0.12), Vector3(0, -h + 0.12, 0.06), Vector3(1.05, 0.45, 1.2), 10)
+		legs.append(part(root, top, ln, "Leg%d" % i))
+	return legs
+
+
+## 트리케라톱스: 통통한 네 발 몸, 머리 뒤 넓은 목 장식(가장자리 돌기), 눈 위 긴 뿔 둘과 코 위 짧은 뿔, 앵무새 같은 부리
+static func trice(col: Color) -> Dictionary:
+	var root := Node3D.new()
+	root.name = "Dino"
+	var belly := col.lightened(0.3)
+	var horn := Color("#f3ead2")
+	var frill := Color("#e0874a")
+	var b := Node3D.new()
+	ell(b, 1.0, col, Vector3(0, 1.55, -0.2), Vector3(1.05, 0.95, 1.85), 20)
+	ell(b, 1.0, belly, Vector3(0, 1.25, -0.1), Vector3(0.9, 0.65, 1.55), 16)
+	var body_pv := part(root, Vector3.ZERO, b, "Body")
+	var legs := _quad_legs(root, col, 1.15, 1.45, 0.62, 1.0, -1.15, 0.32)
+	var nn := Node3D.new()
+	seg(nn, Vector3.ZERO, Vector3(0, -0.15, 0.55), 0.5, 0.45, col)
+	var neck := part(root, Vector3(0, 1.6, 1.4), nn, "Neck")
+	var hn := Node3D.new()
+	ell(hn, 0.55, col, Vector3(0, 0.0, 0.35), Vector3(0.9, 0.85, 1.3), 14)
+	ell(hn, 0.3, belly, Vector3(0, -0.25, 0.8), Vector3(0.9, 0.6, 0.9), 10)
+	seg(hn, Vector3(0, -0.1, 0.95), Vector3(0, -0.38, 1.18), 0.16, 0.03, Color("#6d5a45"), 8)   # 부리
+	var fr := MeshKit.sphere(1.0, frill, Vector3(0, 0.55, -0.15), 0.0, 18)   # 목 장식(납작한 반원판)
+	fr.scale = Vector3(1.05, 0.95, 0.14)
+	fr.rotation.x = -0.45
+	hn.add_child(fr)
+	for k in 9:   # 장식 가장자리 둥근 돌기
+		var a := PI * float(k) / 8.0
+		hn.add_child(MeshKit.sphere(0.12, horn, Vector3(cos(a) * 1.02, 0.55 + sin(a) * 0.9, -0.15 - sin(a) * 0.4), 0.0, 8))
+	for sx in [-0.3, 0.3]:   # 눈 위 긴 뿔 둘
+		seg(hn, Vector3(sx, 0.35, 0.45), Vector3(sx * 1.25, 1.05, 1.1), 0.12, 0.02, horn, 8)
+	seg(hn, Vector3(0, 0.08, 0.95), Vector3(0, 0.38, 1.12), 0.1, 0.02, horn, 8)   # 코 위 짧은 뿔
+	eyes(hn, Vector3(0, 0.22, 0.62), 0.38, 0.12)
+	var head := part(neck, Vector3(0, -0.15, 0.65), hn, "Head")
+	var tn := Node3D.new()
+	seg(tn, Vector3(0, -0.3, -1.4), Vector3.ZERO, 0.08, 0.45, col, 10)
+	var tail := part(root, Vector3(0, 1.5, -1.9), tn, "Tail")
+	return {"root": root, "body": body_pv, "neck": neck, "head": head, "tail": tail, "legs": legs, "wings": [], "height": 3.0}
+
+
+## 안킬로사우루스: 낮고 넓적한 몸, 등을 덮은 둥근 뼈 판 여러 줄과 옆구리 가시, 꼬리 끝 뼈 곤봉
+static func anky(col: Color) -> Dictionary:
+	var root := Node3D.new()
+	root.name = "Dino"
+	var plate := col.darkened(0.25)
+	var spike := Color("#efe2c2")
+	var b := Node3D.new()
+	ell(b, 1.0, col, Vector3(0, 1.05, -0.1), Vector3(1.35, 0.7, 1.9), 20)
+	ell(b, 1.0, col.lightened(0.25), Vector3(0, 0.85, 0.0), Vector3(1.15, 0.45, 1.6), 14)
+	for row in 5:   # 등 뼈 판(줄마다 다섯)
+		var z := lerpf(1.2, -1.5, float(row) / 4.0)
+		for k in 5:
+			var x := (float(k) - 2.0) * 0.5
+			var y := 1.05 + 0.68 * sqrt(maxf(0.0, 1.0 - pow(x / 1.4, 2.0) - pow((z + 0.1) / 2.0, 2.0)))
+			var bump := MeshKit.sphere(0.17, plate, Vector3(x, y, z), 0.0, 8)
+			bump.scale = Vector3(1.0, 0.55, 1.0)
+			b.add_child(bump)
+	for sx in [-1.0, 1.0]:   # 옆구리 가시
+		for k in 4:
+			var z2 := lerpf(0.9, -1.3, float(k) / 3.0)
+			seg(b, Vector3(sx * 1.2, 1.0, z2), Vector3(sx * 1.6, 0.95, z2 - 0.1), 0.12, 0.02, spike, 8)
+	var body_pv := part(root, Vector3.ZERO, b, "Body")
+	var legs := _quad_legs(root, col, 0.75, 0.85, 0.85, 1.0, -1.05, 0.3)
+	var nn := Node3D.new()
+	seg(nn, Vector3.ZERO, Vector3(0, -0.08, 0.4), 0.4, 0.36, col)
+	var neck := part(root, Vector3(0, 1.0, 1.55), nn, "Neck")
+	var hn := Node3D.new()
+	ell(hn, 0.42, col, Vector3(0, 0.0, 0.25), Vector3(1.15, 0.75, 1.05), 12)
+	for sx2 in [-0.42, 0.42]:   # 머리 뒤 작은 뿔
+		seg(hn, Vector3(sx2, 0.1, 0.0), Vector3(sx2 * 1.35, 0.2, -0.25), 0.1, 0.02, spike, 8)
+	eyes(hn, Vector3(0, 0.14, 0.42), 0.3, 0.1)
+	var head := part(neck, Vector3(0, -0.08, 0.5), hn, "Head")
+	var tn := Node3D.new()
+	seg(tn, Vector3(0, -0.15, -1.3), Vector3.ZERO, 0.14, 0.4, col, 10)
+	seg(tn, Vector3(0, -0.25, -2.0), Vector3(0, -0.15, -1.3), 0.1, 0.14, col, 8)
+	ell(tn, 0.38, plate, Vector3(0, -0.28, -2.2), Vector3(1.4, 0.7, 1.0), 12)   # 꼬리 곤봉
+	var tail := part(root, Vector3(0, 1.0, -1.85), tn, "Tail")
+	return {"root": root, "body": body_pv, "neck": neck, "head": head, "tail": tail, "legs": legs, "wings": [], "height": 2.0}
+
+
+## 파라사우롤로푸스(오리주둥이 공룡): 네 발로 서서 풀을 뜯는 몸(앞다리가 짧다), 넓적한 부리, 머리 뒤로 길게 휜 대롱 볏, 등 줄무늬
+static func parasaur(col: Color) -> Dictionary:
+	var root := Node3D.new()
+	root.name = "Dino"
+	var belly := col.lightened(0.35)
+	var stripe := col.darkened(0.22)
+	var crest := Color("#e0874a")
+	var b := Node3D.new()
+	ell(b, 1.0, col, Vector3(0, 1.9, -0.2), Vector3(0.85, 0.95, 1.75), 18)
+	ell(b, 1.0, belly, Vector3(0, 1.6, 0.0), Vector3(0.75, 0.65, 1.4), 14)
+	for k in 5:
+		var z := lerpf(1.0, -1.3, float(k) / 4.0)
+		seg(b, Vector3(-0.7, 2.45, z), Vector3(0.7, 2.45, z), 0.08, 0.08, stripe, 8)
+	var body_pv := part(root, Vector3.ZERO, b, "Body")
+	var legs := _quad_legs(root, col, 1.2, 1.85, 0.5, 0.95, -0.95, 0.3)
+	var nn := Node3D.new()
+	seg(nn, Vector3.ZERO, Vector3(0, 0.75, 0.7), 0.42, 0.3, col, 12)
+	var neck := part(root, Vector3(0, 2.15, 1.35), nn, "Neck")
+	var hn := Node3D.new()
+	ell(hn, 0.36, col, Vector3(0, 0.0, 0.25), Vector3(0.85, 0.85, 1.35), 12)
+	ell(hn, 0.26, belly, Vector3(0, -0.12, 0.72), Vector3(1.25, 0.45, 1.1), 10)   # 넓적한 부리
+	seg(hn, Vector3(0, 0.22, 0.2), Vector3(0, 0.55, -0.6), 0.14, 0.12, crest, 10)   # 대롱 볏
+	seg(hn, Vector3(0, 0.55, -0.6), Vector3(0, 0.5, -1.15), 0.12, 0.08, crest, 10)
+	eyes(hn, Vector3(0, 0.12, 0.36), 0.27, 0.1)
+	var head := part(neck, Vector3(0, 0.75, 0.7), hn, "Head")
+	var tn := Node3D.new()
+	seg(tn, Vector3(0, -0.2, -1.5), Vector3.ZERO, 0.1, 0.5, col, 10)
+	seg(tn, Vector3(0, -0.4, -2.6), Vector3(0, -0.2, -1.5), 0.04, 0.1, col, 8)
+	var tail := part(root, Vector3(0, 2.0, -1.8), tn, "Tail")
+	return {"root": root, "body": body_pv, "neck": neck, "head": head, "tail": tail, "legs": legs, "wings": [], "height": 3.9}
+
+
+## 티라노사우루스: 두 발 육식 공룡 몸을 크게 쓰고, 머리를 더 크고 깊게, 앞다리는 아주 짧게(손가락 둘) 바꾼다.
+## 마을 밖 먼 들판에서만 걷는다(아이를 쫓지 않는다).
+static func trex(col: Color) -> Dictionary:
+	var d := theropod(col, 1.0, true, true)
+	return d
+
+
+## 프테라노돈(익룡): 큰 가죽 날개, 이빨 없는 긴 부리, 머리 뒤로 길게 뻗은 볏, 꼬리는 아주 짧다
+static func pteranodon() -> Dictionary:
+	var root := Node3D.new()
+	root.name = "Dino"
+	var col := Color("#b0a596")
+	var mem := Color("#c99a7a")
+	var b := Node3D.new()
+	ell(b, 0.34, col, Vector3.ZERO, Vector3(0.75, 0.75, 1.4), 12)
+	ell(b, 0.25, Color("#efe9e0"), Vector3(0, -0.08, 0.05), Vector3(0.8, 0.6, 1.2), 10)
+	var body_pv := part(root, Vector3.ZERO, b, "Body")
+	var hn := Node3D.new()
+	ell(hn, 0.18, col, Vector3.ZERO, Vector3(0.85, 0.95, 1.2), 10)
+	seg(hn, Vector3(0, -0.02, 0.14), Vector3(0, -0.07, 0.95), 0.08, 0.01, Color("#e6c27a"), 8)   # 이빨 없는 긴 부리
+	seg(hn, Vector3(0, 0.08, -0.08), Vector3(0, 0.3, -0.72), 0.07, 0.015, Color("#e0573a"), 8)   # 뒤로 뻗은 볏
+	eyes(hn, Vector3(0, 0.06, 0.05), 0.13, 0.05)
+	var head := part(root, Vector3(0, 0.16, 0.5), hn, "Head")
+	var wings: Array = []
+	for sx in [-1.0, 1.0]:
+		var wn := Node3D.new()
+		seg(wn, Vector3.ZERO, Vector3(sx * 2.4, 0.08, -0.15), 0.07, 0.02, col, 6)
+		var m := MeshKit.sphere(0.5, mem, Vector3(sx * 1.2, 0, -0.32), 0.0, 14)
+		m.scale = Vector3(2.45, 0.05, 0.85)
+		m.rotation.y = sx * 0.1
+		wn.add_child(m)
+		wings.append(part(root, Vector3(sx * 0.2, 0.06, 0.12), wn, "Wing%d" % (0 if sx < 0 else 1)))
+	return {"root": root, "body": body_pv, "neck": null, "head": head, "tail": null, "legs": [], "wings": wings, "height": 0.8}
 
 
 ## 알(축제 전에는 둥지에서 자고, 축제 때 깨진다). 점무늬 알 하나

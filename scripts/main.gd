@@ -120,6 +120,7 @@ func _ready() -> void:
 	EventBus.open_station.connect(_on_open_station)
 	EventBus.open_harbor.connect(_on_open_harbor)
 	EventBus.open_timeport.connect(_on_open_timeport)
+	EventBus.open_balloonport.connect(_on_open_balloonport)
 	EventBus.open_town_play.connect(_on_open_town_play)
 	EventBus.town_story.connect(_on_town_story)
 	EventBus.region_changed.connect(_on_region_for_towns)
@@ -572,6 +573,16 @@ func _on_open_timeport(town_id: String) -> void:
 	var p := TravelPanel.new()
 	p.from_town = town_id
 	p.via = "timeport"
+	open_modal(p)
+
+
+## 3.12.1: 마인드 타운 열기구 정류장(같은 창, 열기구로 가는 구름 마을만).
+func _on_open_balloonport(town_id: String) -> void:
+	if not in_town or top_modal():
+		return
+	var p := TravelPanel.new()
+	p.from_town = town_id
+	p.via = "balloonport"
 	open_modal(p)
 
 

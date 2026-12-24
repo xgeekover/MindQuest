@@ -144,7 +144,7 @@ func refresh() -> void:
 
 func is_active() -> bool:
 	if theme == "sea":
-		return TownTravel.any_trip_open(town_id)
+		return TownTravel.any_trip_open(town_id, "submarine")
 	var tt := target_town()
 	return tt != "" and TownTravel.is_open(tt)
 

@@ -18,8 +18,13 @@ const ARRIVE_GATE := "station"
 const HARBOR_GATE := "harbor"
 ## J1: 타임머신을 타고 정류장 마을(port)로 돌아오면 이 문 자리(타임머신 정류장 앞)에 선다.
 const TIMEPORT_GATE := "timeport"
-## 정류장 마을(port)과만 오가는 탈것(O1 잠수함, J1 타임머신)
-const PORT_TRAVELS := ["submarine", "timemachine"]
+## 3.12.1: 열기구를 타고 마인드 타운에 닿으면 열기구 정류장 앞
+const BALLOONPORT_GATE := "balloonport"
+## 정류장 마을(port)과만 오가는 탈것(O1 잠수함, J1 타임머신, 3.12.1 열기구)
+const PORT_TRAVELS := ["submarine", "timemachine", "balloon"]
+## 탈것 이름과 마인드 타운 쪽 정류장 이름(3.12.1: 탈것마다 갈 수 있는 마을이 정해져 있다, Joon 12-24)
+const VEHICLE_WORDS := {"train": ["기차", "기차역"], "balloon": ["열기구", "열기구 정류장"],
+	"submarine": ["잠수함", "잠수함 항구"], "timemachine": ["타임머신", "타임머신 정류장"]}
 
 
 static func enabled() -> bool:
@@ -47,11 +52,41 @@ static func port_of(town_id: String) -> String:
 	return String(Content.town(town_id).get("port", "town"))
 
 
-## 정류장 마을의 탈것 이름("잠수함"·"타임머신")과 정류장 이름("항구"·"타임머신 정류장")
+## 정류장 마을의 탈것 이름("잠수함"·"타임머신"·"열기구")과 정류장 이름("잠수함 항구"·"타임머신 정류장"·"열기구 정류장")
 static func _port_words(town_id: String) -> Array:
-	if travel_of(town_id) == "timemachine":
-		return ["타임머신", "타임머신 정류장"]
-	return ["잠수함", "항구"]
+	return VEHICLE_WORDS.get(travel_of(town_id), VEHICLE_WORDS["submarine"])
+
+
+## 3.12.1: 그 마을 자기 정류장(기차역·구름 마을 열기구 정류장·바닷속 항구·쥐라기 정류장)이 쓰는 탈것.
+## 정류장 마을(port)은 자기 탈것, 그 밖의 마을은 기차.
+static func home_vehicle(town_id: String) -> String:
+	var tr := travel_of(town_id)
+	return tr if tr in PORT_TRAVELS else "train"
+
+
+## 3.12.1: from_town에서 이 탈것으로 갈 수 있는 마을 id(열렸는지와 따로, 마을 순서대로). 탈것마다 행선지가 정해져 있다.
+## - 기차: 기차 마을끼리(마인드 타운·눈꽃 마을·사막 마을). 열기구·잠수함·타임머신 마을에는 기차가 없다.
+## - 열기구·잠수함·타임머신: 정류장 마을(port, 마인드 타운)에서는 그 탈것 마을로만, 그 탈것 마을에서는 정류장 마을로만.
+static func destinations(from_town: String, vehicle: String) -> Array:
+	var out: Array = []
+	if vehicle in PORT_TRAVELS:
+		if travel_of(from_town) == vehicle:
+			var p := port_of(from_town)
+			if p != "" and p != from_town and not Content.town(p).is_empty():
+				out.append(p)
+			return out
+		for t in Content.towns():
+			var tid := String(t["id"])
+			if tid != from_town and travel_of(tid) == vehicle and port_of(tid) == from_town:
+				out.append(tid)
+		return out
+	if travel_of(from_town) in PORT_TRAVELS:
+		return out
+	for t in Content.towns():
+		var tid2 := String(t["id"])
+		if tid2 != from_town and not travel_of(tid2) in PORT_TRAVELS:
+			out.append(tid2)
+	return out
 
 
 ## O1: 이 두 마을 사이를 오갈 수 있는 길인지(여는 조건과 따로). ""이면 갈 수 있다.
@@ -68,10 +103,16 @@ static func route_reason(from_town: String, to_town: String) -> String:
 	return ""
 
 
-## O1: 도착 마을에서 설 문 자리. 잠수함을 타고 항구 마을에 닿으면 항구 앞, J1 타임머신이면 타임머신 정류장 앞, 그 밖은 역(정류장) 앞.
+## O1: 도착 마을에서 설 문 자리. 잠수함을 타고 항구 마을에 닿으면 항구 앞, J1 타임머신이면 타임머신 정류장 앞,
+## 3.12.1 열기구면 열기구 정류장 앞, 그 밖은 역(정류장) 앞.
 static func arrive_gate(from_town: String, to_town: String) -> String:
 	if port_of(from_town) != "" and port_of(from_town) == to_town:
-		return TIMEPORT_GATE if travel_of(from_town) == "timemachine" else HARBOR_GATE
+		match travel_of(from_town):
+			"timemachine":
+				return TIMEPORT_GATE
+			"balloon":
+				return BALLOONPORT_GATE
+		return HARBOR_GATE
 	return ARRIVE_GATE
 
 
@@ -145,7 +186,13 @@ static func is_open(town_id: String) -> bool:
 
 
 ## 지금 마을에서 갈 수 있는 다른 마을이 하나라도 있는지(역의 기차가 색을 띤다). 잠수함 길 규칙(O1)도 본다.
-static func any_trip_open(from_town: String) -> bool:
+## 3.12.1: vehicle을 주면 그 탈것으로 갈 수 있는 마을만 본다(기차역은 "train").
+static func any_trip_open(from_town: String, vehicle := "") -> bool:
+	if vehicle != "":
+		for tid0 in destinations(from_town, vehicle):
+			if is_open(String(tid0)):
+				return true
+		return false
 	for t in Content.towns():
 		var tid := String(t["id"])
 		if tid != from_town and is_open(tid) and route_reason(from_town, tid) == "":

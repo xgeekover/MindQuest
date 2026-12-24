@@ -113,7 +113,7 @@ func test_dino_models() -> void:
 		ok(parts["root"] is Node3D and parts["head"] is Node3D and parts["body"] is Node3D, "%s 모형" % sp)
 		ok(float(parts["height"]) > 0.2, "%s 키 %.1f" % [sp, float(parts["height"])])
 		ok(DinoKit.NAMES.has(sp) and String(DinoKit.FACTS.get(sp, "")).length() > 10, "%s 이름·설명" % sp)
-		if sp in ["archae", "ptero"]:
+		if sp in ["archae", "ptero", "pteranodon"]:
 			eq((parts["wings"] as Array).size(), 2, "%s 날개 둘" % sp)
 		elif sp != "baby":
 			ok((parts["legs"] as Array).size() >= 2, "%s 다리" % sp)
@@ -123,7 +123,7 @@ func test_dino_models() -> void:
 	ok(float(big["height"]) > float(small["height"]) * 4.0, "브라키오사우루스가 콤프소그나투스보다 훨씬 큼")
 	(big["root"] as Node3D).free()
 	(small["root"] as Node3D).free()
-	# 살아 움직이는 공룡은 모두 쥐라기 동물(백악기 공룡 없음)
+	# 3.12.1: 마을 안팎은 쥐라기 공룡, 시간의 문 너머는 백악기 공룡(test_trip_k1)
 	var plan := DinoTownRegion.dino_plan()
 	var kinds := []
 	for d in plan:

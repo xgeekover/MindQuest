@@ -132,7 +132,7 @@ func refresh() -> void:
 
 func is_active() -> bool:
 	if theme == "dino":
-		return TownTravel.any_trip_open(town_id)
+		return TownTravel.any_trip_open(town_id, "timemachine")
 	var tt := target_town()
 	return tt != "" and TownTravel.is_open(tt)
 

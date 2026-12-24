@@ -7,7 +7,10 @@ extends RegionBase
 ## - 북쪽(-z) 끝에 타임머신 정류장(TimeMachineDock "dino"). 광장 한가운데 커다란 알 둥지(EggNest)의 알이 생기 등급에 따라 깨어난다.
 ## - 마을 안팎에 여러 공룡(DinoCreature)이 산다: 마을 둘레를 걷는 스테고사우루스, 뛰노는 콤프소그나투스 무리,
 ##   나무에 앉은 시조새, 하늘을 나는 람포링쿠스, 마을 밖 호수의 브라키오사우루스·풀숲의 디플로도쿠스·먼 숲의 알로사우루스.
-##   모두 쥐라기에 살던 공룡이다(백악기 공룡은 넣지 않는다). 가장자리 관찰대 세 곳에서 멀리 있는 공룡 이야기를 본다.
+##   마을 안팎 공룡은 쥐라기 공룡이다. 가장자리 관찰대에서 멀리 있는 공룡 이야기를 본다.
+## - 3.12.1(Joon 12-24 "백악기 시대의 공룡도 같이 출현하게"): 남동쪽 가장자리 "시간의 문" 너머는 백악기 들판이다.
+##   트리케라톱스 무리·안킬로사우루스·파라사우롤로푸스·먼 들판의 티라노사우루스·하늘의 프테라노돈이 살고,
+##   백악기에 처음 나타난 꽃 피는 나무와 꽃덤불이 핀다. 시간의 문 앞 넷째 관찰대에서 본다. 이름표마다 살던 시대가 적혀 있다.
 ## - 숲은 양치식물·나무고사리·소철·은행나무·침엽수로만 꾸민다(쥐라기에는 꽃 피는 식물과 풀이 아직 거의 없었다).
 ## - 마을 곳곳 꾸미기 자리 여덟 곳(CloudDecorSpot, 공룡 소품)에 소품을 놓아 마을을 꾸민다(J3).
 ## 지역 안 좌표: 광장 가운데가 (0, 0), 정류장이 -z 쪽. 남쪽(+z) 먼 곳에 연기 나는 화산이 보인다.
@@ -28,7 +31,13 @@ const DECOR_SLOTS := [Vector3(3.7, 0, 9.1), Vector3(-7.0, 0, 7.0), Vector3(-9.1,
 	Vector3(-2.9, 0, 14.0), Vector3(-7.9, 0, -11.9), Vector3(8.0, 0, -11.9), Vector3(11.9, 0, -7.9)]
 ## 가장자리 관찰대 세 곳(바라보는 공룡)
 const LOOKOUTS := [{"pos": Vector3(28.0, 0, 7.5), "species": "brachio"}, {"pos": Vector3(-27.5, 0, 9.5), "species": "diplo"},
-	{"pos": Vector3(-13.0, 0, 26.0), "species": "allo"}]
+	{"pos": Vector3(-13.0, 0, 26.0), "species": "allo"}, {"pos": Vector3(17.57, 0, 24.56), "species": "trice"}]
+## 3.12.1 시간의 문(넷째 관찰대 바로 뒤, 마을 가장자리)과 그 너머 백악기 들판(방향 0.55~1.25 라디안, 38~58m)
+const TIME_GATE_POS := Vector3(19.95, 0, 28.06)
+const CRETACEOUS_FROM := 0.55
+const CRETACEOUS_TO := 1.25
+const CRETACEOUS_R0 := 38.0
+const CRETACEOUS_R1 := 58.0
 ## 마을 밖 공룡 자리
 const LAKE_C := Vector3(48.0, 0, 6.0)
 const LAKE_R := 10.0
@@ -48,6 +57,7 @@ var sites := {}
 var decor_spots: Array = []
 var dinos: Array = []
 var lookouts: Array = []
+var time_gate: Node3D
 var festival: Node3D
 var volcano: Node3D
 var env: Environment
@@ -69,6 +79,7 @@ func _ready() -> void:
 	_build_decor()
 	_build_people()
 	_build_lookouts()
+	_build_time_gate()
 	_build_dinos()
 	volcano = DinoFlora.volcano(VOLCANO_POS, 1.6, not Settings.reduce_motion)
 	add_child(volcano)
@@ -235,6 +246,9 @@ func _build_ground() -> void:
 	n.add_child(MeshKit.cylinder(140.0, 0.2, Color("#7c9150"), Vector3(0, -0.25, 0), -1.0, 40))
 	n.add_child(MeshKit.cylinder(LAKE_R + 1.2, 0.22, Color("#a89a72"), LAKE_C + Vector3(0, -0.12, 0), -1.0, 28))
 	n.add_child(MeshKit.cylinder(LAKE_R, 0.2, Color("#4f9fb3"), LAKE_C + Vector3(0, -0.04, 0), -1.0, 28, 0.08))
+	# 3.12.1 백악기 들판: 시간의 문 너머 조금 밝은 풀빛 땅(꽃 피는 식물이 자라는 곳)
+	for c in [Vector3(26.0, 0, 38.0), Vector3(36.0, 0, 30.0), Vector3(19.0, 0, 46.0)]:
+		n.add_child(MeshKit.cylinder(11.0, 0.21, Color("#8fae5a"), c + Vector3(0, -0.235, 0), -1.0, 28))
 	var outer := MeshKit.bake(n)
 	outer.name = "ForestFloor"
 	add_child(outer)
@@ -317,6 +331,8 @@ func _build_scenery() -> void:
 			continue
 		if absf(a3 - 0.12) < 0.22 and r3 < 60.0:   # 호수 너머로 이어지는 빈 들(브라키오사우루스가 보이게)
 			continue
+		if r3 < 66.0 and a3 > CRETACEOUS_FROM - 0.06 and a3 < CRETACEOUS_TO + 0.06:   # 3.12.1 백악기 들판과 티라노사우루스 길(56m)은 트여 있다
+			continue
 		var roll3 := rng.randf()
 		if roll3 < 0.5:
 			DinoFlora.conifer(n, p3, rng.randf_range(1.3, 2.0))
@@ -324,6 +340,7 @@ func _build_scenery() -> void:
 			DinoFlora.tree_fern(n, p3, rng.randf_range(1.4, 2.0))
 		else:
 			DinoFlora.ginkgo(n, p3, rng.randf_range(1.4, 1.9))
+	_cretaceous_flora(n, rng)
 	var flora := BlockKit.bake_blocks(n)
 	flora.name = "Flora"
 	add_child(flora)
@@ -340,7 +357,7 @@ func _build_rim() -> void:
 		var a := TAU * float(k) / 72.0 + rng.randf_range(-0.02, 0.02)
 		var r := RADIUS + rng.randf_range(-0.2, 0.9)
 		var p := Vector3(cos(a), 0, sin(a)) * r
-		var near_look := false
+		var near_look := Vector2(p.x, p.z).normalized().dot(Vector2(TIME_GATE_POS.x, TIME_GATE_POS.z).normalized()) > 0.993
 		for lk in LOOKOUTS:
 			var lp: Vector3 = lk["pos"]
 			if Vector2(p.x, p.z).normalized().dot(Vector2(lp.x, lp.z).normalized()) > 0.995:
@@ -441,6 +458,8 @@ static func clear_spot(p: Vector3, gap: float) -> bool:
 			return false
 	if p.distance_to(PERCH_TREE) < 1.6 + gap:
 		return false
+	if p.distance_to(TIME_GATE_POS) < 3.4 + gap:
+		return false
 	if p.distance_to(COMPY_C) < 4.6 + gap:
 		return false
 	var r := flat.length()   # 스테고사우루스가 걷는 둘레길(r 23, 남동쪽 호)
@@ -457,7 +476,7 @@ const STEGO_FROM := 0.35
 const STEGO_TO := 1.4
 
 
-## 공룡 자리표(시험과 미니맵이 같이 쓴다). 모두 쥐라기에 살던 공룡이다.
+## 공룡 자리표(시험과 미니맵이 같이 쓴다). 마을 안팎은 쥐라기 공룡, 3.12.1부터 시간의 문 너머는 백악기 공룡이다.
 static func dino_plan() -> Array:
 	return [
 		{"species": "stego", "mode": "walk", "center": Vector3.ZERO, "radius": STEGO_R, "from": STEGO_FROM, "to": STEGO_TO, "speed": 0.7, "interactive": true, "scale": 1.1},
@@ -472,6 +491,15 @@ static func dino_plan() -> Array:
 		{"species": "diplo", "mode": "graze", "pos": Vector3(-49.0, 0, 13.0), "face": 1.2, "scale": 1.1, "seed": 2.0},
 		{"species": "diplo", "mode": "graze", "pos": Vector3(-55.0, 0, 3.0), "face": 1.6, "scale": 0.8, "seed": 4.5},
 		{"species": "allo", "mode": "walk", "center": Vector3.ZERO, "radius": 62.0, "from": 1.85, "to": 2.25, "speed": 0.9, "scale": 1.2},
+		# 3.12.1 시간의 문 너머 백악기 들판
+		{"species": "trice", "mode": "graze", "pos": Vector3(23.0, 0, 32.0), "face": -2.4, "scale": 1.1, "seed": 0.5},
+		{"species": "trice", "mode": "graze", "pos": Vector3(29.0, 0, 28.0), "face": -2.2, "scale": 1.0, "seed": 3.1, "col": Color("#c4a070")},
+		{"species": "trice", "mode": "graze", "pos": Vector3(26.0, 0, 33.5), "face": -2.6, "scale": 0.55, "seed": 1.9, "col": Color("#cfae7c")},
+		{"species": "anky", "mode": "graze", "pos": Vector3(17.0, 0, 39.0), "face": -2.8, "scale": 1.1, "seed": 2.4},
+		{"species": "parasaur", "mode": "walk", "center": Vector3.ZERO, "radius": 43.0, "from": 0.57, "to": 0.72, "speed": 0.7, "scale": 1.0},
+		{"species": "parasaur", "mode": "walk", "center": Vector3.ZERO, "radius": 46.5, "from": 0.57, "to": 0.72, "speed": 0.7, "scale": 0.9, "start": 0.5, "col": Color("#7fb39a")},
+		{"species": "trex", "mode": "walk", "center": Vector3.ZERO, "radius": 56.0, "from": 0.56, "to": 0.88, "speed": 1.0, "scale": 1.3},
+		{"species": "pteranodon", "mode": "fly", "center": Vector3(26.0, 0, 38.0), "radius": 13.0, "from": 0.0, "speed": 3.2, "height": 15.0, "seed": 0.9},
 	]
 
 
@@ -671,3 +699,87 @@ func minimap_points() -> Array:
 func minimap_info() -> Dictionary:
 	return {"title": String(Content.town(ID).get("name", "쥐라기 마을")), "bounds": MAP_BOUNDS, "tex": _map_base(),
 		"bg": Color("#5f7a3e"), "span": 38.0, "points": minimap_points(), "legend": "● 배움터·알 둥지   ▲ 타임머신 정류장   ◆ 꾸미기 자리·관찰대"}
+
+
+# ================================================================ 3.12.1 시간의 문과 백악기 들판
+
+## 시간의 문 너머 백악기 들판 안인지(마을 밖, 방향 0.55~1.25 라디안, 38~58m). pad만큼 넓혀 본다.
+static func in_cretaceous(p: Vector3, pad := 0.0) -> bool:
+	var r := Vector2(p.x, p.z).length()
+	var a := atan2(p.z, p.x)
+	var da := pad / maxf(r, 1.0)
+	return r > CRETACEOUS_R0 - pad and r < CRETACEOUS_R1 + pad and a > CRETACEOUS_FROM - da and a < CRETACEOUS_TO + da
+
+
+## 백악기 들판 꽃 피는 나무(목련을 닮은 둥근 나무, 분홍·흰 꽃)와 꽃덤불. 쥐라기 숲에는 없는 꽃을 여기서만 보여 준다.
+func _cretaceous_flora(n: Node3D, rng: RandomNumberGenerator) -> void:
+	var spots: Array = []
+	for d in dino_plan():
+		if String(d["species"]) in DinoKit.CRETACEOUS and String(d["mode"]) == "graze":
+			spots.append(d["pos"])
+	var placed := 0
+	var guard := 0
+	while placed < 34 and guard < 900:
+		guard += 1
+		var a := rng.randf_range(CRETACEOUS_FROM, CRETACEOUS_TO)
+		var r := rng.randf_range(CRETACEOUS_R0 + 3.0, CRETACEOUS_R1)
+		var p := Vector3(cos(a), 0, sin(a)) * r
+		var bad := p.distance_to(VOLCANO_POS) < 28.0 or p.distance_to(LAKE_C) < LAKE_R + 3.0
+		for q in spots:
+			if p.distance_to(q) < 4.5:
+				bad = true
+		for d2 in dino_plan():   # 걷는 백악기 공룡 길(둥근 호)은 비운다
+			if String(d2["species"]) in ["parasaur", "trex"] and absf(r - float(d2["radius"])) < 2.2:
+				bad = true
+		if bad:
+			continue
+		if placed < 12:
+			if a > 0.68 and a < 1.08:   # 꽃나무는 들판 양옆에만(관찰대에서 가운데 공룡이 가리지 않게)
+				continue
+			DinoFlora.magnolia(n, p, rng.randf_range(1.0, 1.4), rng.randf() < 0.5)
+		else:
+			DinoFlora.flower_bush(n, p, rng.randf_range(0.8, 1.2), rng.randf() < 0.5)
+		placed += 1
+
+
+## 시간의 문: 이끼 낀 돌기둥 둘과 위 판돌, 기둥 사이에 청록빛으로 도는 둥근 고리. 문 위 표지와 시대 글.
+func _build_time_gate() -> void:
+	time_gate = Node3D.new()
+	time_gate.name = "TimeGate"
+	time_gate.position = TIME_GATE_POS
+	time_gate.rotation.y = atan2(-TIME_GATE_POS.x, -TIME_GATE_POS.z)   # 앞(+z)이 마을 가운데를 본다
+	var n := Node3D.new()
+	for x in [-2.3, 2.3]:
+		n.add_child(MeshKit.box(Vector3(0.9, 4.2, 0.9), Color("#9b8f7d"), Vector3(x, 2.1, 0)))
+		n.add_child(MeshKit.box(Vector3(1.1, 0.35, 1.1), Color("#6f8a52"), Vector3(x, 4.3, 0)))
+		n.add_child(MeshKit.box(Vector3(1.2, 0.4, 1.2), Color("#8a7f6e"), Vector3(x, 0.2, 0)))
+	n.add_child(MeshKit.box(Vector3(6.0, 0.7, 1.1), Color("#a89c88"), Vector3(0, 4.75, 0)))
+	n.add_child(MeshKit.sphere(0.32, Color("#7ff3e0"), Vector3(0, 5.3, 0), 1.0, 10))
+	add_child(time_gate)
+	time_gate.add_child(BlockKit.bake_blocks(n))
+	var ring := Node3D.new()
+	ring.name = "Ring"
+	for k in 18:
+		var a := TAU * float(k) / 18.0
+		ring.add_child(MeshKit.sphere(0.2, Color("#59d8c8").lerp(Color("#b6fff4"), float(k % 3) / 2.0), Vector3(cos(a) * 1.55, sin(a) * 1.55, 0), 0.9, 8))
+	var veil := MeshKit.sphere(1.45, Color("#9ff0e6"), Vector3.ZERO, 0.35, 18)
+	veil.scale = Vector3(1.0, 1.0, 0.06)
+	ring.add_child(veil)
+	ring.position = Vector3(0, 2.3, 0)
+	time_gate.add_child(ring)
+	var tag := MeshKit.name_tag("시간의 문 · 너머는 백악기", 34, Color.WHITE, Color("#00796b"))
+	tag.name = "GateTag"
+	tag.position = Vector3(0, 6.6, 0)
+	time_gate.add_child(tag)
+	var era := MeshKit.text3d("약 1억 4500만 ~ 6600만 년 전", 26, Color("#3e2723"), Color("#fff8e1"))
+	era.name = "GateEra"
+	era.position = Vector3(0, 7.7, 0)
+	time_gate.add_child(era)
+
+
+func _process(delta: float) -> void:
+	if time_gate == null or Settings.reduce_motion:
+		return
+	var ring := time_gate.get_node_or_null("Ring") as Node3D
+	if ring:
+		ring.rotation.z += delta * 0.5

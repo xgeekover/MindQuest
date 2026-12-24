@@ -97,16 +97,16 @@ func test_01_timeport_unlock() -> void:
 	ok(TownTravel.is_open("dino_town"), "바닷속 마을 네 곳 1단계 → 열림")
 	tp.refresh()
 	ok(tp.is_active() and not tp._closed.visible, "타임머신이 반짝임")
-	# 기차역 창에도 쥐라기 마을 카드(타임머신 타기)가 보인다
+	# 3.12.1(Joon 12-24): 기차역 창에는 기차 마을(눈꽃·사막)만 보인다. 쥐라기 마을은 타임머신 정류장에서만.
 	main.world.station.interact()
 	await _frames(2)
 	var p0: TravelPanel = main.top_modal()
-	eq((_find(_find(p0, "Town_dino_town"), "Ride") as Button).text, "타임머신 타기", "기차역에서도 타임머신으로")
-	eq((_find(_find(p0, "Town_sea_town"), "Ride") as Button).text, "잠수함 타기", "바닷속 마을은 그대로 잠수함")
-	await _frames(2)
-	var sc := _find(p0, "TownScroll") as ScrollContainer
-	ok(sc != null and (sc.get_child(0) as Control).get_combined_minimum_size().x <= sc.size.x + 1.0,
-		"보통 글자에서 마을 카드 여섯이 한 화면에 들어감(%.0f / %.0f)" % [(sc.get_child(0) as Control).get_combined_minimum_size().x, sc.size.x])
+	eq(p0.vehicle, "train", "기차역 창")
+	for tid in ["dino_town", "sea_town", "cloud_town", "town"]:
+		ok(_find(p0, "Town_" + tid) == null, "기차역 창에 %s 없음" % tid)
+	eq((_find(_find(p0, "Town_snow_town"), "Ride") as Button).text, "기차 타기", "눈꽃 마을은 기차")
+	ok(_find(p0, "Town_desert_town") != null, "사막 마을도 기차")
+	ok(String((_find(p0, "Tip") as Label).text).contains("타임머신 정류장(쥐라기 마을)"), "안내 글: %s" % (_find(p0, "Tip") as Label).text)
 	ok(p0.panel_size.x <= 1260.0, "창이 기본 화면 너비(1280) 안(%.0f)" % p0.panel_size.x)
 	main.close_all_modals()
 	await _frames(2)
@@ -114,6 +114,9 @@ func test_01_timeport_unlock() -> void:
 	await _frames(2)
 	var p: TravelPanel = main.top_modal()
 	ok(p is TravelPanel and p.title_text.contains("타임머신 정류장"), "정류장 창: %s" % p.title_text)
+	eq(p.shown_towns().size(), 1, "타임머신은 쥐라기 마을만")
+	for tid in ["snow_town", "desert_town", "cloud_town", "sea_town"]:
+		ok(_find(p, "Town_" + tid) == null, "타임머신 창에 %s 없음" % tid)
 	var ride := _find(_find(p, "Town_dino_town"), "Ride") as Button
 	eq(ride.text, "타임머신 타기")
 	ok(not ride.disabled, "탈 수 있음")
@@ -175,7 +178,12 @@ func test_03_dino_town() -> void:
 		ok(sp.has(s), "공룡 %s가 삶" % s)
 	ok(r.dinos.size() >= 10, "공룡 %d마리" % r.dinos.size())
 	ok(r.volcano != null and r.volcano.find_child("Smoke", true, false) != null, "먼 화산에서 연기")
-	eq(r.lookouts.size(), 3, "관찰대 셋")
+	eq(r.lookouts.size(), 4, "관찰대 넷(3.12.1 시간의 문 앞 백악기 관찰대)")
+	ok(r.time_gate != null and r.time_gate.get_node_or_null("Ring") != null, "시간의 문과 도는 고리")
+	for csp in DinoKit.CRETACEOUS:
+		ok(sp.has(csp), "백악기 공룡 %s가 나옴" % csp)
+	var flora := r.get_node("Flora")
+	ok(flora != null, "숲")
 	ok((r.find_child("FernCover", true, false) as Node).get_meta("spots").size() > 200, "바닥 양치식물 잎")
 	ok(String(main.hud._grade_label.text).contains("잿빛 화산재 마을"), "HUD: %s" % main.hud._grade_label.text)
 	var ids := []
@@ -265,9 +273,9 @@ func test_06_only_town_from_dino() -> void:
 	var p: TravelPanel = main.top_modal()
 	ok(p.title_text.contains("타임머신"), "제목: %s" % p.title_text)
 	for tid in ["snow_town", "cloud_town", "sea_town"]:
-		var card := _find(p, "Town_" + tid)
-		ok((_find(card, "Ride") as Button).disabled, "%s는 바로 못 감" % tid)
-		ok(String((_find(card, "Status") as Label).text) != "", "까닭: %s" % (_find(card, "Status") as Label).text)
+		ok(_find(p, "Town_" + tid) == null, "%s 카드는 없음(타임머신은 마인드 타운에만 닿음)" % tid)
+	eq(p.shown_towns().size(), 1, "카드는 마인드 타운 하나")
+	ok(String((_find(p, "Tip") as Label).text).contains("마인드 타운 타임머신 정류장에만"), "안내 글: %s" % (_find(p, "Tip") as Label).text)
 	var ride := _find(_find(p, "Town_town"), "Ride") as Button
 	eq(ride.text, "타임머신 타기", "마인드 타운으로는 타임머신")
 	ok(not ride.disabled)
@@ -293,9 +301,9 @@ func test_07_other_town_and_reduce_motion() -> void:
 	await _settle()
 	main.regions.current.station.interact()
 	await _frames(2)
-	var card := _find(main.top_modal(), "Town_dino_town")
-	ok((_find(card, "Ride") as Button).disabled, "눈꽃 마을에서는 못 감")
-	ok(String((_find(card, "Status") as Label).text).contains("타임머신"), "까닭: %s" % (_find(card, "Status") as Label).text)
+	ok(_find(main.top_modal(), "Town_dino_town") == null, "눈꽃 마을 기차역 창에는 쥐라기 마을이 없음")
+	ok(_find(main.top_modal(), "Town_town") != null and _find(main.top_modal(), "Town_desert_town") != null, "기차로는 마인드 타운·사막 마을")
+	ok(TownTravel.route_reason("snow_town", "dino_town").contains("타임머신"), "까닭: %s" % TownTravel.route_reason("snow_town", "dino_town"))
 	main.close_all_modals()
 	await _frames(2)
 	main.regions.switch_to("town", TownTravel.ARRIVE_GATE, true)

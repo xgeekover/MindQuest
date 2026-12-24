@@ -58,7 +58,7 @@ func _ready() -> void:
 	var root: Node3D = parts["root"]
 	root.scale = Vector3.ONE * model_scale
 	add_child(root)
-	_tag = MeshKit.name_tag(String(DinoKit.NAMES.get(species, species)), 34, Color.WHITE, Color("#4e6b2f"))
+	_tag = MeshKit.name_tag(tag_text(), 34, Color.WHITE, Color("#8a4b2a") if species in DinoKit.CRETACEOUS else Color("#4e6b2f"))
 	_tag.position = Vector3(0, float(parts["height"]) * model_scale + 0.5, 0)
 	_tag.visible = false
 	add_child(_tag)
@@ -167,6 +167,13 @@ func _flap(a: float, base: float) -> void:
 	var wings: Array = parts.get("wings", [])
 	for i in wings.size():
 		(wings[i] as Node3D).rotation.z = (base + a) * (1.0 if i == 0 else -1.0)
+
+
+## 이름표 글: 이름과 살던 시대(3.12.1, "트리케라톱스 · 백악기")
+func tag_text() -> String:
+	var nm := String(DinoKit.NAMES.get(species, species))
+	var era := String(DinoKit.PERIOD.get(species, ""))
+	return nm if era == "" else "%s · %s" % [nm, era]
 
 
 func fact() -> String:

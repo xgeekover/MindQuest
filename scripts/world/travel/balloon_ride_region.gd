@@ -469,4 +469,4 @@ func _try_finish() -> void:
 	finished = true
 	if _skip:
 		_skip.disabled = true
-	EventBus.region_travel_requested.emit(to_region, TownTravel.ARRIVE_GATE)
+	EventBus.region_travel_requested.emit(to_region, TownTravel.arrive_gate(String(route.get("from", "")), String(route.get("to", ""))))   # 3.12.1: 마인드 타운이면 열기구 정류장 앞

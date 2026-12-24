@@ -99,7 +99,7 @@ func test_01_station_in_town_locked() -> void:
 	ok(card != null, "눈꽃 마을 카드")
 	ok((_find(card, "Ride") as Button).disabled, "닫혀 있으면 기차 타기 못 함")
 	ok(String((_find(card, "Status") as Label).text).contains("여섯 배움터"), "여는 조건 안내")
-	ok((_find(_find(p, "Town_town"), "Ride") as Button).disabled, "지금 마을로는 못 감")
+	ok(_find(p, "Town_town") == null, "지금 마을 카드는 없음(3.12.1)")
 	main.close_all_modals()
 	await _frames(2)
 
@@ -166,7 +166,8 @@ func test_03_skip_back_to_town() -> void:
 	await _frames(2)
 	var p: TravelPanel = main.top_modal()
 	ok(p != null and p.from_town == "snow_town", "눈꽃 마을 역 창")
-	ok((_find(_find(p, "Town_snow_town"), "Ride") as Button).disabled, "지금 마을로는 못 감")
+	ok(_find(p, "Town_snow_town") == null, "지금 마을 카드는 없음(3.12.1)")
+	ok(_find(p, "Town_cloud_town") == null, "눈꽃 마을 역에는 구름 마을이 없음(열기구는 마인드 타운에서만)")
 	(_find(_find(p, "Town_town"), "Ride") as Button).pressed.emit()
 	await _settle()
 	eq(main.regions.current_id(), TrainRideRegion.ID)

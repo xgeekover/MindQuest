@@ -1,7 +1,8 @@
 extends "res://tests/test_case.gd"
 ## C1·C2(Joon 2026-12-23 "구름 마을도 추가해주세요. 여기는 기차가 아니라 열기구 타고 올라가는 것으로").
-## 사막 마을 배움터 1단계 → 기차역에 열기구가 매임 → "열기구 타기" → 열기구 장면(올라가기) → 구름 마을 →
-## 열기구 정류장 → 내려가기 장면 → 마인드 타운. 실제 main.tscn 위에서 돈다.
+## 사막 마을 배움터 1단계 → 마인드 타운 열기구 정류장에 불이 켜짐 → "열기구 타기" → 열기구 장면(올라가기) → 구름 마을 →
+## 열기구 정류장 → 내려가기 장면 → 마인드 타운 열기구 정류장 앞. 실제 main.tscn 위에서 돈다.
+## 3.12.1(Joon 12-24): 열기구는 구름 마을만 오가고, 기차역 창에는 구름 마을이 없다.
 
 var tree: SceneTree
 var main
@@ -74,28 +75,43 @@ func _set_town(tid: String, n: int) -> void:
 		Game.state.learning.set_facility_stage(String(f["id"]), n)
 
 
-func test_01_unlock_and_parked_balloon() -> void:
+func test_01_unlock_and_balloonport() -> void:
 	for f in Content.core_facilities():
 		Game.state.learning.set_facility_stage(String(f["id"]), 1)
 	_set_town("snow_town", 1)
 	main.world.refresh_all()
-	var st: StationGate = main.world.station
+	var bp: BalloonPad = main.world.balloonport
+	ok(bp != null and bp.theme == "meadow", "마인드 타운 열기구 정류장")
+	ok(bp.position.distance_to(TownWorld.BALLOONPORT_POS) < 0.01, "수학 회관 뒤 자리")
 	ok(not TownTravel.is_open("cloud_town"), "사막 마을 전에는 닫힘")
-	st.refresh()
-	ok(not st.has_balloon(), "닫혀 있으면 열기구도 없음")
+	bp.refresh()
+	ok(not bp.is_active(), "닫혀 있으면 버너 꺼짐")
+	ok((bp.get_node("Closed") as Node3D).visible, "닫힌 정류장 팻말")
 	_set_town("desert_town", 1)
 	ok(TownTravel.is_open("cloud_town"), "사막 마을 네 곳 1단계 → 열림")
-	st.refresh()
-	ok(st.has_balloon(), "기차역 옆에 열기구가 매임")
-	st.interact()
+	bp.refresh()
+	ok(bp.is_active() and not (bp.get_node("Closed") as Node3D).visible, "열리면 버너가 켜지고 팻말이 사라짐")
+	# 기차역 창에는 구름 마을이 없다(기차는 눈꽃·사막 마을만)
+	main.world.station.interact()
+	await _frames(2)
+	var sp: TravelPanel = main.top_modal()
+	ok(sp is TravelPanel and sp.vehicle == "train", "기차역 창")
+	ok(_find(sp, "Town_cloud_town") == null, "기차역 창에는 구름 마을이 없음")
+	ok(_find(sp, "Town_desert_town") != null and _find(sp, "Town_snow_town") != null, "기차역 창: 눈꽃·사막 마을")
+	main.close_all_modals()
+	await _frames(2)
+	bp.interact()
 	await _frames(2)
 	var p: TravelPanel = main.top_modal()
 	ok(p is TravelPanel, "어디로 갈까요 창")
+	eq(p.vehicle, "balloon", "열기구 창")
+	ok(p.title_text.begins_with("열기구 정류장"), "제목: %s" % p.title_text)
+	eq(p.shown_towns().size(), 1, "열기구로 가는 마을은 하나")
 	var card := _find(p, "Town_cloud_town")
 	ok(card != null, "구름 마을 카드")
+	ok(_find(p, "Town_desert_town") == null and _find(p, "Town_sea_town") == null, "다른 마을 카드는 없음")
 	var ride := _find(card, "Ride") as Button
 	eq(ride.text, "열기구 타기", "구름 마을은 열기구")
-	eq((_find(_find(p, "Town_desert_town"), "Ride") as Button).text, "기차 타기", "사막 마을은 기차")
 	ok(not ride.disabled, "탈 수 있음")
 	ride.pressed.emit()
 	await _settle()
@@ -194,6 +210,7 @@ func test_05_balloon_down() -> void:
 	ok(p.title_text.contains("열기구 정류장"), "제목: %s" % p.title_text)
 	var ride := _find(_find(p, "Town_town"), "Ride") as Button
 	eq(ride.text, "열기구 타기", "구름 마을에서 내려갈 때도 열기구")
+	eq(p.shown_towns().size(), 1, "구름 마을 열기구는 마인드 타운에만 닿음")
 	ride.pressed.emit()
 	await _settle()
 	var b: BalloonRideRegion = main.regions.current
@@ -209,12 +226,13 @@ func test_05_balloon_down() -> void:
 	b._tick(0.5)
 	await _settle()
 	eq(main.regions.current_id(), "town", "마인드 타운으로 돌아옴")
+	ok(main.world.player.global_position.distance_to(main.world.to_global(TownWorld.BALLOONPORT_POS)) < 6.5, "열기구 정류장 앞에 내림: %s" % str(main.world.player.global_position))
 	eq(Audio.step_sound, "step")
 
 
 func test_06_reduce_motion_direct_and_skip() -> void:
 	Settings.reduce_motion = true
-	main.world.station.interact()
+	main.world.balloonport.interact()
 	await _frames(2)
 	(_find(_find(main.top_modal(), "Town_cloud_town"), "Ride") as Button).pressed.emit()
 	await _settle()

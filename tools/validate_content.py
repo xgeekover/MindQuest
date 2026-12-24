@@ -20,7 +20,7 @@ KINDS = ["facilities", "questions", "codex", "items", "achievements", "missions"
 TOWN_THEMES = ("meadow", "snow", "desert", "cloud", "sea", "dino")
 TOWN_TRAVEL = ("train", "balloon", "submarine", "timemachine")   # C1: 구름 마을은 열기구로, O1: 바닷속 마을은 잠수함으로, J1: 쥐라기 마을은 타임머신으로 간다
 # 한 마을(port)에서만 떠나는 탈것(잠수함·타임머신): towns.json port가 필요하다
-PORT_TRAVEL = ("submarine", "timemachine")
+PORT_TRAVEL = ("submarine", "timemachine", "balloon")  # 3.12.1: 열기구도 정류장 마을(마인드 타운)과만 오간다
 SCRIPT_DIRS = ("res://scripts/ui/minigames/", "res://scripts/ui/activities/")
 # CP-03: 무작위 보상(확률형) 금지. CP-05: 연속 접속·스트릭 보상 금지. 콘텐츠 키 이름으로 막는다.
 PROB_KEYS = re.compile(r"(chance|probab|odds|drop_rate|droprate|random_reward|gacha|loot|lottery|weight_table)", re.I)
@@ -1757,9 +1757,9 @@ def check_towns(data):
             ids = {x["id"] for x in towns}
             port = t.get("port")
             if port not in ids or port == tid or next((x for x in towns if x["id"] == port), {}).get("travel", "train") in PORT_TRAVEL:
-                err("마을 %s: 잠수함·타임머신 마을은 port(탈것이 떠나는 다른 마을 id)가 필요" % tid)
+                err("마을 %s: 잠수함·타임머신·열기구 마을은 port(탈것이 떠나는 다른 마을 id)가 필요" % tid)
         elif "port" in t:
-            err("마을 %s: port는 잠수함·타임머신 마을에만 씀" % tid)
+            err("마을 %s: port는 잠수함·타임머신·열기구 마을에만 씀" % tid)
         g = t.get("grades")
         if g is not None and not (isinstance(g, list) and len(g) == 4 and all(isinstance(x, str) and 0 < len(x) <= 14 for x in g)):
             err("마을 %s: grades는 이름 네 개(14자 이하)" % tid)
