@@ -162,5 +162,15 @@ func test_sea_town_water_look() -> void:
 	ok(mat != null and mat.shader.code.contains("blend_add"), "물결 빛은 더하기 셰이더")
 	if Settings.reduce_motion:
 		eq(float(mat.get_shader_parameter("speed")), 0.0, "움직임 줄이기면 멈춤")
+	# 3.11.2(Joon "네, 더 채워 줘"): 빈 바닥을 채우는 산호 정원과 바다풀
+	ok(r.get_node_or_null("Reef") != null, "산호 정원")
+	var sg := r.get_node_or_null("Seagrass") as MultiMeshInstance3D
+	ok(sg != null and sg.multimesh.instance_count >= 600, "바다풀 잎 %d개" % (sg.multimesh.instance_count if sg else 0))
+	if sg:
+		var spots: PackedVector3Array = sg.get_meta("spots", PackedVector3Array())
+		eq(spots.size(), sg.multimesh.instance_count, "바다풀 자리 기록")
+		for i in range(0, spots.size(), 7):
+			var o := spots[i]
+			ok(SeaTownRegion.clear_spot(Vector3(o.x, 0, o.z), 0.0), "바다풀이 길·배움터·꾸미기 자리 밖 %s" % str(o))
 	r.queue_free()
 	await _frames(2)
