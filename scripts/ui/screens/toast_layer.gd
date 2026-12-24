@@ -18,7 +18,7 @@ var _pending: Array = []   # 창이 열려 있는 동안 차례를 기다리는 
 var _held := false         # Q7: 퀴즈를 푸는 동안은 모아 둔다(경고는 바로 보임)
 ## 3.10.1: 기차·열기구를 타는 동안과 주민과 이야기하는 동안도 모아 두었다가, 내리거나 창을 닫으면 차례로 보여 준다
 const TALK_GROUP := "toast_hold_talk"
-const RIDE_REGIONS := ["train_ride", "balloon_ride", "submarine_ride"]
+const RIDE_REGIONS := ["train_ride", "balloon_ride", "submarine_ride", "timemachine_ride"]
 var _riding := false
 var _was_quiet := false
 var _poll := 0.0

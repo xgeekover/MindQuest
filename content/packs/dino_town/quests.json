@@ -1,0 +1,176 @@
+[
+ {
+  "id": "q_daon_dino1",
+  "kind": "resident",
+  "giver": "npc_daon",
+  "title": "공룡 시대로 가는 타임머신",
+  "band": [
+   1,
+   2,
+   3
+  ],
+  "desc": "마인드 타운에 타임머신 정류장이 생겼대요. 타임머신을 타고 쥐라기 마을에 가 볼까요?",
+  "requires": [
+   {
+    "type": "all",
+    "of": [
+     {
+      "type": "facility_stage",
+      "id": "sea_science",
+      "n": 1
+     },
+     {
+      "type": "facility_stage",
+      "id": "sea_math",
+      "n": 1
+     },
+     {
+      "type": "facility_stage",
+      "id": "sea_port",
+      "n": 1
+     },
+     {
+      "type": "facility_stage",
+      "id": "sea_story",
+      "n": 1
+     }
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "id": "s1",
+    "text": "마인드 타운 타임머신 정류장에서 타임머신을 타고 쥐라기 마을에 가 봐요.",
+    "cond": {
+     "type": "flag",
+     "name": "dino_town_arrived"
+    }
+   },
+   {
+    "id": "s2",
+    "text": "쥐라기 마을 배움터 한 곳을 밝혀 줘요(1단계).",
+    "cond": {
+     "type": "any",
+     "of": [
+      {
+       "type": "facility_stage",
+       "id": "jr_science",
+       "n": 1
+      },
+      {
+       "type": "facility_stage",
+       "id": "jr_math",
+       "n": 1
+      },
+      {
+       "type": "facility_stage",
+       "id": "jr_history",
+       "n": 1
+      },
+      {
+       "type": "facility_stage",
+       "id": "jr_story",
+       "n": 1
+      }
+     ]
+    }
+   },
+   {
+    "id": "s3",
+    "text": "꾸미기 자리에 공룡 소품을 하나 놓아요.",
+    "cond": {
+     "type": "flag",
+     "name": "dino_town_decor"
+    }
+   },
+   {
+    "id": "s4",
+    "text": "다온에게 쥐라기 마을 이야기를 들려줘요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_daon"
+    }
+   }
+  ],
+  "rewards": [
+   {
+    "type": "give_coins",
+    "amount": 60
+   },
+   {
+    "type": "give_exp",
+    "amount": 80
+   },
+   {
+    "type": "set_flag",
+    "name": "done_q_daon_dino1"
+   }
+  ],
+  "intro": [
+   "역사 박물관 뒤에 타임머신 정류장이 생겼대! 아주 먼 옛날 공룡 시대까지 간대.",
+   "거기 사는 아기 공룡 콩이가 알들이 잠들어서 걱정이래."
+  ],
+  "outro": [
+   "배움터가 밝아졌구나! 콩이가 정말 기뻐했겠다.",
+   "공룡 소품으로 마을도 꾸몄다니, 나도 가 보고 싶어!"
+  ]
+ },
+ {
+  "id": "q_daon_dino2",
+  "kind": "resident",
+  "giver": "npc_daon",
+  "title": "공룡 알 축제 초대장",
+  "band": [
+   1,
+   2,
+   3
+  ],
+  "desc": "쥐라기 마을에서 공룡 알 축제를 열고 싶대요. 잠든 알을 모두 깨워 줘요.",
+  "requires": [
+   {
+    "type": "flag",
+    "name": "done_q_daon_dino1"
+   }
+  ],
+  "steps": [
+   {
+    "id": "s1",
+    "text": "쥐라기 마을 배움터 네 곳을 모두 밝혀 공룡 알 축제를 열어요.",
+    "cond": {
+     "type": "flag",
+     "name": "dino_town_festival"
+    }
+   },
+   {
+    "id": "s2",
+    "text": "다온에게 축제 소식을 전해요.",
+    "cond": {
+     "type": "talk",
+     "npc": "npc_daon"
+    }
+   }
+  ],
+  "rewards": [
+   {
+    "type": "give_coins",
+    "amount": 100
+   },
+   {
+    "type": "give_exp",
+    "amount": 120
+   },
+   {
+    "type": "set_flag",
+    "name": "done_q_daon_dino2"
+   }
+  ],
+  "intro": [
+   "쥐라기 마을에서 공룡 알 축제가 열린대! 알이 모두 깨어나야 열 수 있대.",
+   "배움터 네 곳을 모두 밝히면 알들이 깨어날 거야."
+  ],
+  "outro": [
+   "아기 공룡들이 태어났다니 정말 멋지다!",
+   "콩이에게 나도 축하한다고 전해 줘."
+  ]
+ }
+]

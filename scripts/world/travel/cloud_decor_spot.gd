@@ -34,6 +34,15 @@ func _ready() -> void:
 			var pb := MeshKit.sphere(0.22, pc, Vector3(cos(a2) * 1.18, 0.12, sin(a2) * 1.18), 0.0, 8)
 			pb.scale = Vector3(1.3, 0.55, 1.0)
 			n.add_child(pb)
+	elif town_id == CloudDecorRules.DINO_TOWN:
+		# J3 쥐라기 받침: 흙빛 둥근 판 + 둘레 이끼 돌·작은 양치식물 잎
+		n.add_child(MeshKit.cylinder(1.25, 0.14, Color("#d9c49b"), Vector3(0, 0.07, 0), -1.0, 20))
+		for k in 7:
+			var a3 := TAU * float(k) / 7.0
+			var pc3: Color = [Color("#8f8576"), Color("#7fae5a"), Color("#a89880")][k % 3]
+			var pb3 := MeshKit.sphere(0.22, pc3, Vector3(cos(a3) * 1.18, 0.12, sin(a3) * 1.18), 0.0, 8)
+			pb3.scale = Vector3(1.3, 0.55, 1.0)
+			n.add_child(pb3)
 	else:
 		n.add_child(MeshKit.cylinder(1.25, 0.14, Color("#e1d7f5"), Vector3(0, 0.07, 0), -1.0, 20))
 		for k in 6:

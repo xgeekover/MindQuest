@@ -8,17 +8,19 @@ extends ModalPanel
 ##   마인드 타운 항구(SubmarineDock)에서 열면 from_town "town", via "harbor"(제목만 다르다).
 
 var from_town := "town"
-## "harbor"면 마인드 타운 항구에서 연 창(제목이 "잠수함 항구")
+## "harbor"면 마인드 타운 항구에서 연 창(제목이 "잠수함 항구"), J1 "timeport"면 타임머신 정류장
 var via := ""
 
 
 func _ready() -> void:
 	# D1: 마을이 셋 이상이면 카드가 나란히 들어가게 넓힌다
 	var n := Content.towns().size()
-	panel_size = Vector2(980, 470) if n <= 2 else (Vector2(1240, 520) if n <= 4 else Vector2(1250, 560))
+	panel_size = Vector2(980, 470) if n <= 2 else (Vector2(1240, 520) if n <= 4 else (Vector2(1250, 560) if n <= 5 else Vector2(1440, 580)))   # J1: 여섯이면 더 넓게
 	var tr := TownTravel.travel_of(from_town)
 	if via == "harbor":
 		title_text = "잠수함 항구 · 어디로 갈까요?"
+	elif via == "timeport" or tr == "timemachine":
+		title_text = "타임머신 정류장 · 어디로 갈까요?"
 	elif tr == "submarine":
 		title_text = "잠수함 정류장 · 어디로 갈까요?"
 	elif tr == "balloon":
@@ -48,7 +50,7 @@ func _build() -> void:
 		body.add_child(row)
 	for t in Content.towns():
 		row.add_child(_town_card(t))
-	var tip := UiTheme.label("기차·열기구·잠수함을 타면 바깥 풍경을 보며 이동해요. 마을마다 배움터와 진행은 따로 저장돼요.", -2, "ink_soft")
+	var tip := UiTheme.label("기차·열기구·잠수함·타임머신을 타면 바깥 풍경을 보며 이동해요. 마을마다 배움터와 진행은 따로 저장돼요.", -2, "ink_soft")
 	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(tip)
 
@@ -63,10 +65,10 @@ func _town_card(t: Dictionary) -> Control:
 	var band := ColorRect.new()
 	band.custom_minimum_size = Vector2(0, 54)
 	var th := String(t.get("theme", ""))
-	band.color = {"snow": Color("#cfe3f5"), "desert": Color("#f2d49b"), "cloud": Color("#e3dcf7"), "sea": Color("#a6e3ee")}.get(th, Color("#b5dd8c"))
+	band.color = {"snow": Color("#cfe3f5"), "desert": Color("#f2d49b"), "cloud": Color("#e3dcf7"), "sea": Color("#a6e3ee"), "dino": Color("#c5dea0")}.get(th, Color("#b5dd8c"))
 	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(band)
-	var mark := UiTheme.label({"snow": "눈꽃 무늬 마을", "desert": "모래 언덕 마을", "cloud": "하늘 위 마을", "sea": "바다 밑 마을"}.get(th, "풀밭 마을"), -2, "ink", "bold")
+	var mark := UiTheme.label({"snow": "눈꽃 무늬 마을", "desert": "모래 언덕 마을", "cloud": "하늘 위 마을", "sea": "바다 밑 마을", "dino": "공룡 시대 마을"}.get(th, "풀밭 마을"), -2, "ink", "bold")
 	mark.add_theme_color_override("font_color", Color("#1f2a44"))   # 띠는 늘 밝은 색이라 고대비에서도 진한 글자
 	mark.position = Vector2(12, 12)
 	band.add_child(mark)
@@ -97,7 +99,7 @@ func _town_card(t: Dictionary) -> Control:
 	v.add_child(st)
 	# C1: 열기구 마을을 오갈 때는 열기구를 탄다
 	var ride := TownTravel.ride_region(from_town, tid)
-	var label := "잠수함 타기" if ride == TownTravel.SUB_REGION else ("열기구 타기" if ride == TownTravel.BALLOON_REGION else "기차 타기")
+	var label := "타임머신 타기" if ride == TownTravel.TIME_REGION else ("잠수함 타기" if ride == TownTravel.SUB_REGION else ("열기구 타기" if ride == TownTravel.BALLOON_REGION else "기차 타기"))
 	var b := UiTheme.button(label, _go.bind(tid), 0)
 	b.name = "Ride"
 	b.disabled = here or reason != ""

@@ -8,6 +8,7 @@ extends SubViewportContainer
 ## - stage_theme "desert"(3.9.0 사막 마을 놀이): 따뜻한 하늘, 모래 바닥, 모래 언덕·선인장, 내리는 눈 없음.
 ## - stage_theme "cloud"(3.10.0 구름 마을 꾸미기): 연분홍·하늘색 하늘, 구름 바닥, 뒤쪽 구름 더미, 내리는 눈 없음.
 ## - stage_theme "sea"(3.11.0 바닷속 마을 꾸미기): 위는 밝고 아래로 갈수록 짙은 바다색, 모래 바닥, 뒤쪽 바위·해초, 내리는 눈 없음.
+## - stage_theme "dino"(3.12.0 쥐라기 마을 꾸미기): 따뜻한 살굿빛 하늘, 이끼 흙 바닥, 뒤쪽 양치식물·소철·이끼 바위, 내리는 눈 없음.
 ## 외부 모델·텍스처 파일 없이 코드로 만든다.
 
 signal clicked(pos: Vector2)
@@ -54,6 +55,8 @@ func _init(p_night := false, decor := true, p_theme := "snow") -> void:
 			_build_clouds()
 		elif stage_theme == "sea":
 			_build_seabed()
+		elif stage_theme == "dino":
+			_build_jungle()
 		else:
 			_build_ground()
 	pivot = Node3D.new()
@@ -75,12 +78,18 @@ func _build_env() -> void:
 	var desert := stage_theme == "desert"
 	var cloud := stage_theme == "cloud"
 	var sea := stage_theme == "sea"
+	var dino := stage_theme == "dino"
 	var hc := Settings.high_contrast
 	if sea:
 		sm.sky_top_color = Color("#3fa7c9")
 		sm.sky_horizon_color = Color("#16607e")
 		sm.ground_horizon_color = Color("#16607e")
 		sm.ground_bottom_color = Color("#0d3f57")
+	elif dino:
+		sm.sky_top_color = Color("#6fb3d9")
+		sm.sky_horizon_color = Color("#f5d9a8")
+		sm.ground_horizon_color = Color("#f5d9a8")
+		sm.ground_bottom_color = Color("#c9b78a")
 	elif cloud:
 		sm.sky_top_color = Color("#7fb6ef")
 		sm.sky_horizon_color = Color("#fbe3f1")
@@ -106,13 +115,13 @@ func _build_env() -> void:
 	e.background_mode = Environment.BG_SKY
 	e.sky = sky
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color("#bfe9f2") if sea else Color("#f3e8ff") if cloud else (Color("#ffe6c4") if desert else (Color("#9fc3e8") if night else Color("#dcecfa")))
-	e.ambient_light_energy = 0.42 if sea else 0.34 if cloud else (0.3 if desert else (0.55 if night else 0.75))   # 3.10.1 사막 0.42→0.3: 진한 색이 바래지 않게
+	e.ambient_light_color = Color("#f2e6c8") if dino else Color("#bfe9f2") if sea else Color("#f3e8ff") if cloud else (Color("#ffe6c4") if desert else (Color("#9fc3e8") if night else Color("#dcecfa")))
+	e.ambient_light_energy = 0.36 if dino else 0.42 if sea else 0.34 if cloud else (0.3 if desert else (0.55 if night else 0.75))   # 3.10.1 사막 0.42→0.3: 진한 색이 바래지 않게
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	e.glow_enabled = true
 	e.glow_intensity = 0.12 if cloud else (0.25 if desert else 0.6)   # 모래·유리·흰 구름이 하얗게 바래지 않게
 	e.glow_bloom = 0.05
-	if cloud or desert or sea:
+	if cloud or desert or sea or dino:
 		# 밝은 하늘이 반들반들한 블록에 비쳐 색이 바래지 않게: 하늘 반사를 끄고 선형 톤으로 살짝 낮춘다
 		# (3.10.0 구름, 3.10.1 사막에도. 모래 병의 파랑이 연보라로, 물길 판이 하얗게 뜨던 것)
 		e.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
@@ -128,15 +137,15 @@ func _build_env() -> void:
 	world.add_child(env)
 	sun = DirectionalLight3D.new()
 	sun.rotation = Vector3(deg_to_rad(-48), deg_to_rad(35), 0)
-	sun.light_energy = 0.8 if sea else 0.72 if cloud else (0.8 if desert else (0.55 if night else 1.0))
-	sun.light_color = Color("#e6fbff") if sea else Color("#fff0d4") if desert else (Color("#cfe2ff") if night else Color("#fff6e8"))
+	sun.light_energy = 0.85 if dino else 0.8 if sea else 0.72 if cloud else (0.8 if desert else (0.55 if night else 1.0))
+	sun.light_color = Color("#fff0d0") if dino else Color("#e6fbff") if sea else Color("#fff0d4") if desert else (Color("#cfe2ff") if night else Color("#fff6e8"))
 	sun.shadow_enabled = true
 	world.add_child(sun)
 	# 뒤쪽 테두리 빛: 얼음·눈 가장자리가 반짝이게
 	var rim := DirectionalLight3D.new()
 	rim.rotation = Vector3(deg_to_rad(-20), deg_to_rad(200), 0)
 	rim.light_energy = 0.45 if night else 0.35
-	rim.light_color = Color("#7fe0d8") if sea else Color("#ffd8a0") if desert else (Color("#ffc8e8") if cloud else Color("#a8d8ff"))
+	rim.light_color = Color("#c8e6a0") if dino else Color("#7fe0d8") if sea else Color("#ffd8a0") if desert else (Color("#ffc8e8") if cloud else Color("#a8d8ff"))
 	world.add_child(rim)
 
 
@@ -270,6 +279,39 @@ func _build_seabed() -> void:
 			decor.add_child(MeshKit.cylinder(0.12, 0.9, cc, p + Vector3(0, 0.45, 0), -1.0, 8))
 			for q in [Vector3(0.3, 0.9, 0), Vector3(-0.25, 1.05, 0.1), Vector3(0.05, 1.25, -0.1)]:
 				decor.add_child(MeshKit.sphere(0.22, cc, p + q, 0.0, 8))
+	var baked := MeshKit.bake(decor)
+	baked.name = "Decor"
+	world.add_child(baked)
+
+
+## 3.12.0 쥐라기 무대: 이끼 흙 바닥(빛에 바래지 않게 한 단계 진한 흙색), 뒤쪽 양치식물·소철·나무고사리·이끼 바위(꽃·풀 없음).
+func _build_jungle() -> void:
+	var g := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 9.0
+	cyl.bottom_radius = 9.0
+	cyl.height = 0.1
+	cyl.radial_segments = 40
+	g.mesh = cyl
+	g.material_override = MeshKit.mat(Color("#7d6a40"), 0.0, 0.95)
+	g.position.y = -0.05
+	world.add_child(g)
+	var decor := Node3D.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3120
+	for k in 8:
+		var a := lerpf(-2.6, -0.5, float(k) / 7.0)
+		var r := rng.randf_range(5.0, 7.0)
+		var p := Vector3(cos(a) * r, 0, sin(a) * r)
+		match k % 4:
+			0:
+				DinoFlora.rock(decor, p, rng.randf_range(0.8, 1.1))
+			1:
+				DinoFlora.fern(decor, p, rng.randf_range(1.0, 1.4), rng.randf() * TAU)
+			2:
+				DinoFlora.cycad(decor, p, rng.randf_range(0.9, 1.2))
+			_:
+				DinoFlora.tree_fern(decor, p, rng.randf_range(0.8, 1.0))
 	var baked := MeshKit.bake(decor)
 	baked.name = "Decor"
 	world.add_child(baked)

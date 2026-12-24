@@ -67,3 +67,10 @@
 - **꾸미기 나눠 쓰기**: 구름 마을 꾸미기 규칙·목록·창·자리가 마을 id를 받는다(기본은 구름 마을이라 예전 호출·저장은 그대로). 저장은 `towns.<마을>.decor`.
 - 되돌리기: load_order에서 `sea_town`을 빼면 예전과 같다(항구·잠수함도 사라짐).
 
+## 덧붙임 (J1, 2026-12-24) — 여섯 번째 마을과 타임머신
+
+- **가는 길 하나 더함**: `travel: "timemachine"`(+ `port`). 잠수함과 같은 "한 마을(port)에서만 떠나는 탈것"으로 묶었다(`TownTravel.PORT_TRAVELS`, 검사기 `PORT_TRAVEL`). 한쪽이 타임머신 마을이면 `TownTravel.ride_region`이 시간 여행 장면 `timemachine_ride`를 고른다.
+- **도착 자리 하나 더함**: 타임머신으로 마인드 타운에 닿으면 `timeport`(정류장 앞).
+- **정류장**: 마인드 타운에 `TimeMachineDock`(타임머신 마을이 있을 때만, 역사 박물관 뒤 `TownLayout "timeport"`). 같은 창을 연다(`EventBus.open_timeport`, 제목만 "타임머신 정류장"). 배움터 사이 빈 자리가 모두 차서, 배치표에 `BEHIND_HALL`(나들이 길 앞쪽이 배움터 앞마당을 지나는 장소)을 더했다.
+- **꾸미기 나눠 쓰기**: 꾸미기 규칙·목록·창·자리·무대가 `dino_town`도 받는다(앞말 `jd_`, kind `dino_decor`). 구름·바닷속 동작·저장은 그대로.
+- 되돌리기: load_order에서 `dino_town`을 빼면 예전과 같다(정류장·타임머신도 사라짐).

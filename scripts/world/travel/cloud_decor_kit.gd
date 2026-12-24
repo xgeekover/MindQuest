@@ -17,6 +17,8 @@ static func _puff(n: Node3D, p: Vector3, r: float) -> void:
 static func build(model: String, col: Color) -> Node3D:
 	if model in CloudDecorRules.SEA_MODELS:   # O3 바닷속 마을 소품
 		return SeaDecorKit.build(model, col)
+	if model in CloudDecorRules.DINO_MODELS:   # J3 쥐라기 마을 소품
+		return DinoDecorKit.build(model, col)
 	var n := Node3D.new()
 	match model:
 		"bench":

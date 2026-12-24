@@ -1,0 +1,90 @@
+[
+ {
+  "id": "jd_fossil_bench",
+  "kind": "dino_decor",
+  "name": "화석 벤치",
+  "price": 15,
+  "params": {
+   "model": "fossil_bench"
+  },
+  "level": 1,
+  "desc": "쥐라기 마을 꾸미기 자리에 놓는 소품"
+ },
+ {
+  "id": "jd_egg_lamp",
+  "kind": "dino_decor",
+  "name": "알 가로등",
+  "price": 20,
+  "params": {
+   "model": "egg_lamp"
+  },
+  "level": 1,
+  "desc": "쥐라기 마을 꾸미기 자리에 놓는 소품"
+ },
+ {
+  "id": "jd_fern_arch",
+  "kind": "dino_decor",
+  "name": "양치식물 아치",
+  "price": 20,
+  "params": {
+   "model": "fern_arch"
+  },
+  "level": 1,
+  "desc": "쥐라기 마을 꾸미기 자리에 놓는 소품"
+ },
+ {
+  "id": "jd_footprint_path",
+  "kind": "dino_decor",
+  "name": "발자국 징검돌",
+  "price": 25,
+  "params": {
+   "model": "footprint_path"
+  },
+  "level": 1,
+  "desc": "쥐라기 마을 꾸미기 자리에 놓는 소품"
+ },
+ {
+  "id": "jd_amber_lantern",
+  "kind": "dino_decor",
+  "name": "호박 등불",
+  "price": 25,
+  "params": {
+   "model": "amber_lantern"
+  },
+  "level": 1,
+  "desc": "쥐라기 마을 꾸미기 자리에 놓는 소품"
+ },
+ {
+  "id": "jd_bone_swing",
+  "kind": "dino_decor",
+  "name": "뼈 그네",
+  "price": 30,
+  "params": {
+   "model": "bone_swing"
+  },
+  "level": 1,
+  "desc": "쥐라기 마을 꾸미기 자리에 놓는 소품"
+ },
+ {
+  "id": "jd_volcano_fountain",
+  "kind": "dino_decor",
+  "name": "화산 분수",
+  "price": 35,
+  "params": {
+   "model": "volcano_fountain"
+  },
+  "level": 1,
+  "desc": "쥐라기 마을 꾸미기 자리에 놓는 소품"
+ },
+ {
+  "id": "jd_dino_slide",
+  "kind": "dino_decor",
+  "name": "공룡 미끄럼틀",
+  "price": 40,
+  "params": {
+   "model": "dino_slide"
+  },
+  "level": 1,
+  "desc": "쥐라기 마을 꾸미기 자리에 놓는 소품"
+ }
+]

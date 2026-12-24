@@ -3,7 +3,7 @@ extends "res://tests/test_case.gd"
 
 func test_content_loaded() -> void:
 	eq(Content.load_errors.size(), 0, "로드 오류: " + str(Content.load_errors))
-	eq(Content.facilities().size(), 25, "core 6곳 + 지역 학습소 2곳(E7) + 영어 회관(R1) + 눈꽃 마을 배움터 4곳(S3) + 사막 마을 배움터 4곳(D1) + 구름 마을 배움터 4곳(C1) + 바닷속 마을 배움터 4곳(O2)")
+	eq(Content.facilities().size(), 29, "core 6곳 + 지역 학습소 2곳(E7) + 영어 회관(R1) + 눈꽃 마을 배움터 4곳(S3) + 사막 마을 배움터 4곳(D1) + 구름 마을 배움터 4곳(C1) + 바닷속 마을 배움터 4곳(O2) + 쥐라기 마을 배움터 4곳(J2)")
 	eq(Content.core_facilities().size(), 6)
 	eq(Content.town_facilities().size(), 7, "마을에 서는 건물은 core 6곳 + 영어 회관(core 아님)")
 	ok(not bool(Content.facility("english").get("core", true)), "영어 회관은 마을 등급에 세지 않음(ADR-008)")

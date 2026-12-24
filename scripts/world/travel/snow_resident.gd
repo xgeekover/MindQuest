@@ -5,6 +5,7 @@ extends Node3D
 ## D2: 사막 마을에서도 쓴다. 낙타 "도담이"(kind camel)는 블록 낙타 모형, 사람은 챙 넓은 햇볕 모자를 쓴다.
 ## C2: 구름 마을에서도 쓴다. 구름 양 "몽실이"(kind sheep)는 블록 양 모형, 사람은 별 달린 구름 모자를 쓴다.
 ## O2: 바닷속 마을에서도 쓴다. 바다거북 "느릿이"(kind turtle)는 블록 거북 모형, 사람은 물안경 얹은 수영모를 쓴다.
+## J2: 쥐라기 마을에서도 쓴다. 아기 공룡 "콩이"(kind dino)는 DinoKit 아기 공룡 모형, 사람은 둥근 탐험 모자를 쓴다.
 
 var town_id := ""
 var person: Dictionary = {}
@@ -33,14 +34,16 @@ func _ready() -> void:
 		_model = sheep_model()
 	elif kind == "turtle":
 		_model = turtle_model()
+	elif kind == "dino":
+		_model = dino_model(color)
 	else:
 		var seed_i := absi(hash(String(person.get("id", ""))))
 		_model = AvatarBuilder.build(BlockAvatarBuilder.npc_avatar(seed_i, "#" + color.to_html(false)))
 		var th := String(Content.town(town_id).get("theme", ""))
-		_model.add_child(sun_hat(color) if th == "desert" else cloud_cap(color) if th == "cloud" else sea_cap(color) if th == "sea" else winter_hat(color))
+		_model.add_child(sun_hat(color) if th == "desert" else cloud_cap(color) if th == "cloud" else sea_cap(color) if th == "sea" else explorer_hat(color) if th == "dino" else winter_hat(color))
 	add_child(_model)
 	var tag := MeshKit.name_tag(String(person.get("name", "")), 40, Color.WHITE, Color("#2b2b3a"))
-	tag.position = Vector3(0, 2.9 if kind == "camel" else 2.05 if kind == "sheep" else 1.75 if kind == "turtle" else 2.25, 0)
+	tag.position = Vector3(0, 2.9 if kind == "camel" else 2.05 if kind == "sheep" else 1.75 if kind == "turtle" else 1.95 if kind == "dino" else 2.25, 0)
 	add_child(tag)
 
 
@@ -146,6 +149,26 @@ static func turtle_model() -> Node3D:
 	for k in 5:
 		n.add_child(MeshKit.sphere(0.05, Color("#fff8f0"), Vector3(-0.16 + 0.08 * float(k), 0.46, 0.7), 0.2, 6))
 	return BlockKit.bake_blocks(n)
+
+
+## J2 쥐라기 마을 아기 공룡 콩이: DinoKit 아기 공룡(둥근 머리·큰 눈·짧은 팔, 새로 만든 모양). color는 몸 색.
+static func dino_model(color := Color("#8fd16a")) -> Node3D:
+	var parts := DinoKit.build("baby", color)
+	return parts["root"]
+
+
+## J2 쥐라기 마을 사람의 탐험 모자: 둥근 모래색 모자 + 그 사람 색 띠 + 작은 잎 장식
+static func explorer_hat(color: Color) -> Node3D:
+	var n := Node3D.new()
+	n.add_child(MeshKit.cylinder(0.5, 0.05, Color("#e6d3a3"), Vector3(0, 1.72, 0), -1.0, 14))
+	var dome := MeshKit.sphere(0.34, Color("#e6d3a3"), Vector3(0, 1.8, 0), 0.0, 12)
+	dome.scale = Vector3(1.0, 0.75, 1.05)
+	n.add_child(dome)
+	n.add_child(MeshKit.cylinder(0.345, 0.07, color, Vector3(0, 1.79, 0), -1.0, 14))
+	var leaf := MeshKit.box(Vector3(0.06, 0.03, 0.22), Color("#6fae4f"), Vector3(0.3, 1.86, 0.06))
+	leaf.rotation.z = -0.6
+	n.add_child(leaf)
+	return MeshKit.bake(n)
 
 
 ## O2 바닷속 마을 사람의 수영모: 그 사람 색 수영모 + 이마 위에 올린 물안경

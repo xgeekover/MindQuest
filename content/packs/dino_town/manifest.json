@@ -1,0 +1,41 @@
+{
+ "version": 1,
+ "review": "ai_reviewed",
+ "_doc": "쥐라기 마을(J, docs/expansion/PLAN_J.md) 팩. 여섯 번째 마을(마인드 타운 타임머신 정류장에서 타임머신으로 간다)·사람 6명·배움터 4곳(주제 12, 문항 240)·도감·꾸미기 소품. 배움터는 core가 아니라 마인드 타운 등급에 세지 않는다(ADR-008). review: ai_reviewed = AI 작성·AI 독립 검토(실제 교사 검수 아님).",
+ "requires": [
+  "core",
+  "town_life",
+  "character",
+  "quest_world",
+  "snow_town",
+  "desert_town",
+  "cloud_town",
+  "sea_town"
+ ],
+ "files": {
+  "towns": [
+   "towns.json"
+  ],
+  "facilities": [
+   "facilities.json"
+  ],
+  "questions": [
+   "questions/jr_science.json",
+   "questions/jr_math.json",
+   "questions/jr_history.json",
+   "questions/jr_story.json"
+  ],
+  "codex": [
+   "codex.json"
+  ],
+  "items": [
+   "items.json"
+  ],
+  "quests": [
+   "quests.json"
+  ],
+  "achievements": [
+   "achievements.json"
+  ]
+ }
+}

@@ -40,7 +40,7 @@ func target_town() -> String:
 	if theme == "sea":
 		return town_id
 	for t in Content.towns():
-		if String(t.get("port", "")) == town_id:
+		if String(t.get("port", "")) == town_id and String(t.get("travel", "")) == "submarine":
 			return String(t["id"])
 	return ""
 

@@ -1,0 +1,86 @@
+[
+ {
+  "id": "cx_jr_s1_dino",
+  "topic": "jr_s1_dino",
+  "facility": "jr_science",
+  "title": "공룡의 생김새와 먹이",
+  "body": "공룡은 긴 목, 뿔, 등의 판처럼 생김새가 저마다 달랐고, 뾰족한 이빨을 가진 공룡은 고기를 먹었어요. 공룡은 알을 낳았고 아주 오래전에 사라져 지금은 화석으로 만나요."
+ },
+ {
+  "id": "cx_jr_s2_volcano",
+  "topic": "jr_s2_volcano",
+  "facility": "jr_science",
+  "title": "화산과 암석",
+  "body": "화산이 분출하면 용암, 화산 가스, 화산재, 화산 암석 조각이 나와요. 현무암은 색이 어둡고 알갱이가 작으며, 화강암은 색이 밝고 알갱이가 커요."
+ },
+ {
+  "id": "cx_jr_s3_foodchain",
+  "topic": "jr_s3_foodchain",
+  "facility": "jr_science",
+  "title": "먹고 먹히는 생태계",
+  "body": "생태계는 생산자, 소비자, 분해자 같은 생물 요소와 햇빛, 물 같은 비생물 요소로 이루어져요. 먹이 그물이 얽혀 있어 한 생물이 줄어도 평형이 유지되기 쉬워요."
+ },
+ {
+  "id": "cx_jr_m1_calendar",
+  "topic": "jr_m1_calendar",
+  "facility": "jr_math",
+  "title": "시계와 달력 읽기",
+  "body": "1시간은 60분이고, 하루 24시간은 낮 12시를 기준으로 오전과 오후로 나뉘어요. 1주일은 7일, 1년은 12개월이며 한 달의 날수는 달마다 28일에서 31일까지 달라요."
+ },
+ {
+  "id": "cx_jr_m2_bignum",
+  "topic": "jr_m2_bignum",
+  "facility": "jr_math",
+  "title": "만, 억, 조",
+  "body": "1000이 10개이면 만, 1000만이 10개이면 억, 1000억이 10개이면 조예요. 큰 수는 오른쪽부터 네 자리씩 끊어 만, 억, 조를 붙여 읽으면 쉬워요."
+ },
+ {
+  "id": "cx_jr_m3_estimate",
+  "topic": "jr_m3_estimate",
+  "facility": "jr_math",
+  "title": "수의 범위와 어림",
+  "body": "이상과 이하는 기준이 되는 수를 넣고, 초과와 미만은 넣지 않아요. 반올림은 구하려는 자리 바로 아래 숫자가 0~4이면 버리고, 5~9이면 올려서 나타내요."
+ },
+ {
+  "id": "cx_jr_h1_time",
+  "topic": "jr_h1_time",
+  "facility": "jr_history",
+  "title": "어제, 오늘, 내일",
+  "body": "지나간 때는 과거, 지금은 현재, 앞으로 올 때는 미래라고 해요. 시간이 흐르며 나는 아기 때보다 키가 자랐고, 혼자 할 수 있는 일도 많아졌어요."
+ },
+ {
+  "id": "cx_jr_h2_heritage",
+  "topic": "jr_h2_heritage",
+  "facility": "jr_history",
+  "title": "자연유산과 화석 산지",
+  "body": "자연이 만든 귀한 동식물, 지형, 화석 산지는 자연유산이고, 옛사람이 만든 것은 문화유산이에요. 화석은 망가지면 되살릴 수 없어서 눈으로만 보며 지켜요."
+ },
+ {
+  "id": "cx_jr_h3_prehistory",
+  "topic": "jr_h3_prehistory",
+  "facility": "jr_history",
+  "title": "뗀석기에서 간석기로",
+  "body": "구석기 사람들은 뗀석기로 사냥하고 채집하며 동굴이나 막집에 머물며 옮겨 다녔어요. 신석기 사람들은 간석기와 빗살무늬 토기를 쓰고, 농사를 지으며 움집에 정착했어요."
+ },
+ {
+  "id": "cx_jr_l1_sequence",
+  "topic": "jr_l1_sequence",
+  "facility": "jr_story",
+  "title": "이야기의 차례",
+  "body": "이야기는 처음, 가운데, 끝의 차례로 일이 일어나요. '먼저', '그다음', '마지막으로' 같은 말을 넣어 말하면 일이 일어난 차례를 알기 쉬워요."
+ },
+ {
+  "id": "cx_jr_l2_cause",
+  "topic": "jr_l2_cause",
+  "facility": "jr_story",
+  "title": "원인과 결과",
+  "body": "원인은 어떤 일이 일어난 까닭이고, 결과는 그 원인 때문에 생긴 일이에요. '그래서' 뒤에는 결과가 오고, '왜냐하면' 뒤에는 '~때문이에요'로 끝나는 원인이 와요."
+ },
+ {
+  "id": "cx_jr_l3_present",
+  "topic": "jr_l3_present",
+  "facility": "jr_story",
+  "title": "자료를 활용한 발표",
+  "body": "변화는 꺾은선그래프, 비율은 원그래프, 움직임은 동영상처럼 내용에 맞는 자료를 골라요. 가져온 자료는 출처를 밝히고 듣는 사람을 생각해 발표해요."
+ }
+]
