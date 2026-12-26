@@ -32,6 +32,9 @@ func spawn_point(gate: String = "") -> Vector3:
 	if gate == TownTravel.BALLOONPORT_GATE:   # 3.12.1: 열기구에서 내리면 열기구 정류장 앞(광장 쪽)에 선다
 		var bp := TownWorld.BALLOONPORT_POS
 		return bp - Vector3(bp.x, 0, bp.z).normalized() * 5.0
+	if gate == TownTravel.TUNNELPORT_GATE:   # U1: 지하터널 열차에서 내리면 지하철역 앞(광장 쪽)에 선다
+		var up := TownWorld.TUNNELPORT_POS
+		return up - Vector3(up.x, 0, up.z).normalized() * 5.4
 	if gate == "home":   # 내 집에서 나오면 오두막 문 앞에 선다(E5)
 		var hg := TownWorld.HOME_GATE_POS
 		return hg - Vector3(hg.x, 0, hg.z).normalized() * 2.2
@@ -158,6 +161,11 @@ func minimap_info() -> Dictionary:
 		var b_open := town.balloonport.is_active()
 		pts.append({"id": "balloonport", "pos": Vector2(bpp.x, bpp.z), "icon": "gate", "color": Color("#7e57c2"),
 			"label": "열기구 정류장" if b_open else "열기구 정류장\n사막 마을 배움터 1단계에 떠나요", "dim": not b_open})
+	if town.tunnelport:   # U1 지하철역
+		var upp := TownWorld.TUNNELPORT_POS
+		var u_open := town.tunnelport.is_active()
+		pts.append({"id": "tunnelport", "pos": Vector2(upp.x, upp.z), "icon": "gate", "color": Color("#8d5a2b"),
+			"label": "지하철역" if u_open else "지하철역\n쥐라기 마을 배움터 1단계에 떠나요", "dim": not u_open})
 	for bd in [[TownWorld.BOARD_POS, "마을 게시판", "#8d6e63"], [TownWorld.PROJECT_BOARD_POS, "프로젝트 게시판", "#2e7d32"],
 			[TownWorld.GALLERY_POS, "우리 작품 게시판", "#bf360c"]]:
 		var bp: Vector3 = bd[0]

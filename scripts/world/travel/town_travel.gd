@@ -12,6 +12,8 @@ const BALLOON_REGION := "balloon_ride"
 const SUB_REGION := "submarine_ride"
 ## J1: 타임머신으로 가는 마을(towns.json travel "timemachine")을 오갈 때의 장면 지역
 const TIME_REGION := "timemachine_ride"
+## U1: 지하터널 열차로 가는 마을(towns.json travel "tunnel")을 오갈 때의 장면 지역
+const TUNNEL_REGION := "tunnel_ride"
 ## 기차에서 내리면 도착 마을의 이 문 자리에 선다.
 const ARRIVE_GATE := "station"
 ## O1: 잠수함을 타고 항구 마을(port)로 돌아오면 이 문 자리(항구 앞)에 선다.
@@ -20,11 +22,14 @@ const HARBOR_GATE := "harbor"
 const TIMEPORT_GATE := "timeport"
 ## 3.12.1: 열기구를 타고 마인드 타운에 닿으면 열기구 정류장 앞
 const BALLOONPORT_GATE := "balloonport"
-## 정류장 마을(port)과만 오가는 탈것(O1 잠수함, J1 타임머신, 3.12.1 열기구)
-const PORT_TRAVELS := ["submarine", "timemachine", "balloon"]
+## U1: 지하터널 열차를 타고 마인드 타운에 닿으면 지하철역 앞
+const TUNNELPORT_GATE := "tunnelport"
+## 정류장 마을(port)과만 오가는 탈것(O1 잠수함, J1 타임머신, 3.12.1 열기구, U1 지하터널 열차)
+const PORT_TRAVELS := ["submarine", "timemachine", "balloon", "tunnel"]
 ## 탈것 이름과 마인드 타운 쪽 정류장 이름(3.12.1: 탈것마다 갈 수 있는 마을이 정해져 있다, Joon 12-24)
 const VEHICLE_WORDS := {"train": ["기차", "기차역"], "balloon": ["열기구", "열기구 정류장"],
-	"submarine": ["잠수함", "잠수함 항구"], "timemachine": ["타임머신", "타임머신 정류장"]}
+	"submarine": ["잠수함", "잠수함 항구"], "timemachine": ["타임머신", "타임머신 정류장"],
+	"tunnel": ["지하터널 열차", "지하철역"]}
 
 
 static func enabled() -> bool:
@@ -40,7 +45,7 @@ static func region_of(town_id: String) -> String:
 	return String(Content.town(town_id).get("region", ""))
 
 
-## C1: 그 마을로 가는 탈것("train"·"balloon"·"submarine"·"timemachine").
+## C1: 그 마을로 가는 탈것("train"·"balloon"·"submarine"·"timemachine"·"tunnel").
 static func travel_of(town_id: String) -> String:
 	return String(Content.town(town_id).get("travel", "train"))
 
@@ -112,12 +117,16 @@ static func arrive_gate(from_town: String, to_town: String) -> String:
 				return TIMEPORT_GATE
 			"balloon":
 				return BALLOONPORT_GATE
+			"tunnel":
+				return TUNNELPORT_GATE
 		return HARBOR_GATE
 	return ARRIVE_GATE
 
 
 ## C1: 두 마을 사이 장면 지역. 어느 한쪽이 잠수함 마을이면 잠수함(O1), 열기구 마을이면 열기구, 아니면 기차.
 static func ride_region(from_town: String, to_town: String) -> String:
+	if travel_of(from_town) == "tunnel" or travel_of(to_town) == "tunnel":
+		return TUNNEL_REGION
 	if travel_of(from_town) == "timemachine" or travel_of(to_town) == "timemachine":
 		return TIME_REGION
 	if travel_of(from_town) == "submarine" or travel_of(to_town) == "submarine":

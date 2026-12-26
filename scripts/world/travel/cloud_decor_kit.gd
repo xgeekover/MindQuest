@@ -19,6 +19,8 @@ static func build(model: String, col: Color) -> Node3D:
 		return SeaDecorKit.build(model, col)
 	if model in CloudDecorRules.DINO_MODELS:   # J3 쥐라기 마을 소품
 		return DinoDecorKit.build(model, col)
+	if model in CloudDecorRules.CAVE_MODELS:   # U3 땅속 마을 소품
+		return CaveDecorKit.build(model, col)
 	var n := Node3D.new()
 	match model:
 		"bench":

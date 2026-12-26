@@ -16,7 +16,8 @@
   "desert_town",
   "cloud_town",
   "sea_town",
-  "dino_town"
+  "dino_town",
+  "cave_town"
  ],
  "optional": [
   "knowledge_world"

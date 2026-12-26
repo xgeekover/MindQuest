@@ -57,6 +57,8 @@ const TIMEPORT_POS := Vector3(-8.93, 0, 33.32)   # 3.12.0(J1): 역사 박물관 
 var timeport: TimeMachineDock
 const BALLOONPORT_POS := Vector3(-6.41, 0, -33.9)   # 3.12.1: 수학 회관 뒤 북북서쪽 바깥(TownLayout "balloonport" 349.3°·34.5m)
 var balloonport: BalloonPad
+const TUNNELPORT_POS := Vector3(22.5, 0, -26.15)   # 3.15.0(U1): 디지털 센터 뒤 북동쪽 바깥(TownLayout "tunnelport" 40.7°·34.5m)
+var tunnelport: TunnelDock
 ## A5: 보스와 친구가 되면 모험 문 옆에 작은 친구 모형이 선다(세계마다 하나, docs/adventure/01 §7.4 "마을 장식")
 var _adv_friends: Node3D
 var _adv_friend_key := "-"
@@ -110,6 +112,7 @@ func _ready() -> void:
 	_build_harbor()
 	_build_timeport()
 	_build_balloonport()
+	_build_tunnelport()
 	_build_signposts()
 	gallery_board = GalleryBoard.new()
 	gallery_board.setup(GALLERY_POS)
@@ -252,6 +255,8 @@ func _on_stage_changed(facility_id: String, stage: int) -> void:
 		timeport.refresh()
 	if balloonport:
 		balloonport.refresh()
+	if tunnelport:
+		tunnelport.refresh()
 
 
 func _refresh_plots() -> void:
@@ -806,6 +811,10 @@ static func active_places() -> Array:
 			if not balloonport_enabled():
 				continue
 			label = "열기구 정류장"
+		elif id == "tunnelport":
+			if not tunnelport_enabled():
+				continue
+			label = "지하철역"
 		elif id == "station":
 			if not TownTravel.enabled():
 				continue
@@ -882,6 +891,8 @@ func _near_region_gate(p: Vector3, dist: float) -> bool:
 		return true
 	if balloonport_enabled() and BALLOONPORT_POS.distance_to(p) < dist + 3.0:   # 3.12.1 열기구 정류장(나무 데크·열기구)
 		return true
+	if tunnelport_enabled() and TUNNELPORT_POS.distance_to(p) < dist + 3.0:   # U1 지하철역(언덕 터널·승강장)
+		return true
 	return false
 
 
@@ -952,6 +963,29 @@ func _build_balloonport() -> void:
 	var to_center := -Vector3(BALLOONPORT_POS.x, 0, BALLOONPORT_POS.z).normalized()
 	balloonport.rotation.y = atan2(to_center.x, to_center.z)
 	add_child(balloonport)
+
+
+## U1(3.15.0): 지하철역을 짓는지(마인드 타운에서 지하터널 열차로 가는 마을이 있을 때).
+static func tunnelport_enabled() -> bool:
+	if not TownTravel.enabled():
+		return false
+	for t in Content.towns():
+		if String(t.get("travel", "")) == "tunnel" and String(t.get("port", "")) == "town":
+			return true
+	return false
+
+
+## U1: 지하철역(TunnelDock "meadow"). +z(승강장 앞)가 광장을 본다.
+func _build_tunnelport() -> void:
+	if not tunnelport_enabled():
+		return
+	tunnelport = TunnelDock.new()
+	tunnelport.near_group = NEAR_LABEL
+	tunnelport.setup("town", "meadow")
+	tunnelport.position = TUNNELPORT_POS
+	var to_center := -Vector3(TUNNELPORT_POS.x, 0, TUNNELPORT_POS.z).normalized()
+	tunnelport.rotation.y = atan2(to_center.x, to_center.z)
+	add_child(tunnelport)
 
 
 ## S1: 기차역 네모 자리(선로 30m·승강장) 안인지. 역이 없으면 늘 false.
@@ -1151,6 +1185,8 @@ func refresh_region_gates() -> void:
 		timeport.refresh()
 	if balloonport:
 		balloonport.refresh()
+	if tunnelport:
+		tunnelport.refresh()
 	_refresh_adv_friends()
 	# 입구 앞에 서 있는 동안 길이 열리면 아래 안내 글이 "(닫힘)"으로 남지 않게 다시 보낸다.
 	if player:
