@@ -185,6 +185,8 @@ func _build_screen(content: VBoxContainer) -> void:
 	content.add_child(_choice_row("그래픽 품질", Settings.QUALITY_NAMES, Settings.graphics_quality, _set_quality))
 	content.add_child(_help("느린 컴퓨터에서는 낮음이 더 부드러워요. 캐릭터 모양은 다음에 만들 때 바뀌어요."))
 	content.add_child(_toggle("전체 화면", "fullscreen"))
+	content.add_child(UiTheme.section("업데이트", "next"))
+	content.add_child(_toggle("새 버전 알려 주기", "update_check", "켤 때 새 버전이 나왔는지 인터넷에서 확인해요. 이름과 기록은 보내지 않아요. 지금 버전은 %s이에요." % Game.app_version()))
 
 
 func _build_control(content: VBoxContainer) -> void:

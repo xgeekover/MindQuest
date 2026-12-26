@@ -44,10 +44,24 @@ func test_no_network_apis() -> void:
 	ok(files.size() > 50, "검사한 스크립트 %d개" % files.size())
 	for f in files:
 		for pair in _code_lines(f):
+			# 예외 하나(3.14.0, ADR-027): 새 버전 묻기와 받기는 이 스크립트에서 HTTPRequest로만 한다.
+			if f == "res://scripts/infra/update_service.gd" and (pair[1] as String).contains("HTTPRequest"):
+				continue
 			for api in NETWORK_APIS:
 				if (pair[1] as String).contains(api):
 					hits.append("%s:%d %s" % [f, pair[0], api])
 	eq(hits, [], "네트워크 API 없음(CP-01)")
+
+
+## 3.14.0(ADR-027): 업데이트가 말을 거는 곳은 이 저장소의 GitHub 주소뿐이고, 시험용 주소는 디버그 빌드에서만 고를 수 있다.
+func test_update_talks_only_to_our_releases() -> void:
+	ok(UpdateService.API_URL == "https://api.github.com/repos/xgeekover/MindQuest/releases/latest", UpdateService.API_URL)
+	ok(UpdateService.DOWNLOAD_PREFIX == "https://github.com/xgeekover/MindQuest/releases/download/", UpdateService.DOWNLOAD_PREFIX)
+	var src := FileAccess.get_file_as_string("res://scripts/infra/update_service.gd")
+	var gate := src.find("	if OS.is_debug_build():\n		for a in OS.get_cmdline_user_args():\n			if a.begins_with(\"--update-test=\"):")
+	ok(gate > 0, "시험용 주소는 is_debug_build 안에서만")
+	eq(src.count("--update-test="), 2, "그 밖에는 쓰지 않음")
+	ok(not src.contains("set_tls_options") and not src.contains("client_unsafe"), "TLS 인증서 확인을 끄지 않음")
 
 
 func test_no_game_data_outside_game() -> void:

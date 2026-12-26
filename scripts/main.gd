@@ -6,6 +6,7 @@ var world: TownWorld          # 마을(1.x 동작 그대로). TownRegion이 감�
 var regions: RegionHost       # 지역 전환 (ADR-011)
 var town_region: TownRegion
 var resume: ResumeSpot        # 3.13.0: 마지막 마을과 자리에서 이어 하기
+var updates: UpdateService    # 3.14.0: 새 버전 묻고 받기
 var ui: CanvasLayer
 var ui_root: Control
 var screen_holder: Control
@@ -28,9 +29,16 @@ var adv_a2_on_enter := OS.is_debug_build() and "--adv-a2" in OS.get_cmdline_user
 var adv_boss_on_enter := OS.is_debug_build() and "--adv-boss" in OS.get_cmdline_user_args()
 var _title_spin := true
 var _resume_t := 1.0
+var _update_quiet := false
 
 
 func _ready() -> void:
+	var apply := UpdateApply.target_from(OS.get_cmdline_user_args())
+	if apply != "":   # 3.14.0: 업데이트로 받은 새 실행 파일이 바꿔 끼우는 중(마을은 짓지 않는다)
+		set_process(false)
+		set_process_input(false)
+		add_child(UpdateApply.new(apply))
+		return
 	Settings.apply_display()
 	world = TownWorld.new()
 	regions = RegionHost.new()
@@ -82,6 +90,10 @@ func _ready() -> void:
 	EventBus.region_changed.connect(_on_region_changed)
 	resume = ResumeSpot.new(regions)
 	add_child(resume)
+	updates = UpdateService.new()
+	add_child(updates)
+	updates.found.connect(_on_update_found)
+	updates.restarting.connect(Game.request_quit)
 	ui = CanvasLayer.new()
 	ui.layer = 5
 	add_child(ui)
@@ -138,8 +150,21 @@ func _ready() -> void:
 	EventBus.project_result_ready.connect(func(): _show_story.call_deferred())
 	EventBus.codex_unlocked.connect(func(id): EventBus.toast.emit("새 도감 카드: %s" % Content.codex_entry(id).get("title", ""), "codex"))
 	show_title()
-	if "--smoke-test" in OS.get_cmdline_user_args():
+	_after_title(OS.get_cmdline_user_args())
+
+
+## 처음 화면이 뜬 뒤 한 번: 점검 실행이면 점검만, 아니면 지난 업데이트 뒤처리와 새 버전 묻기(3.14.0).
+func _after_title(args: PackedStringArray) -> void:
+	if "--smoke-test" in args:
 		_smoke_test.call_deferred()
+		return
+	if UpdateApply.DONE_ARG in args:
+		EventBus.toast.emit("새 버전 %s로 바꿨어요. 기록은 그대로예요!" % Game.app_version(), "info")
+	elif UpdateApply.FAILED_ARG in args:
+		_update_quiet = true   # 방금 안 된 것을 창으로 또 권하지 않는다(단추는 보인다)
+		EventBus.toast.emit("새 버전으로 바꾸지 못했어요. 게임 창이 하나인지, 저장 공간이 넉넉한지 보고 다시 해 보세요.", "warn")
+	updates.clean_leftovers()
+	updates.check_once()
 
 
 ## 배포 빌드 점검용(`MindQuest.exe -- --smoke-test`). 저장 파일은 만들지 않고 읽기만 한다.
@@ -282,7 +307,28 @@ func show_title() -> void:
 	t.start_pressed.connect(show_slots)
 	t.settings_pressed.connect(func(): open_modal(SettingsPanel.new()))
 	t.quit_pressed.connect(Game.request_quit)
+	t.update_pressed.connect(open_update)
+	t.update_version = String(updates.info.get("version", ""))
 	_set_screen(t)
+
+
+## 3.14.0: 새 버전이 있으면 처음 화면에 단추를 두고 창을 연다. 이미 놀이를 시작했거나 다른 창을 보고 있으면 끼어들지 않는다.
+func _on_update_found() -> void:
+	var t := current_screen as TitleScreen
+	if t == null:
+		return
+	t.update_version = String(updates.info["version"])
+	t.rebuild()
+	if top_modal() == null and not _update_quiet:
+		open_update()
+
+
+func open_update() -> void:
+	if not current_screen is TitleScreen or updates.info.is_empty():
+		return
+	var p := UpdatePanel.new()
+	p.updates = updates
+	open_modal(p)
 
 
 func show_slots() -> void:

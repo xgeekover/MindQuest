@@ -93,7 +93,7 @@ func test_01_tabs_and_switching() -> void:
 	eq(sp.current_tab(), "sound", "처음은 소리 탭")
 	ok(sp.find_children("*", "HSlider", true, false).size() == 3, "소리 탭: 슬라이더 3개")
 	var expect := {
-		"screen": ["고대비 화면", "움직임 줄이기", "전체 화면"],
+		"screen": ["고대비 화면", "움직임 줄이기", "전체 화면", "새 버전 알려 주기"],
 		"control": ["마우스로 바로 둘러보기"],
 		"explore": ["길 안내 화살표", "빛 조각 줍기", "문제 힌트", "보스 방패"],
 		"build": ["멀리 짓기"],

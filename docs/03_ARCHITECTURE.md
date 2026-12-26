@@ -100,7 +100,7 @@ mind-quest/
 
 ## 7. 2.0.0 구조 메모 (확장판 E1, 2026-12-17)
 
-- **정적 안전 검사**(`tests/unit/test_static_guards.gd`): `scripts/` 전체에서 네트워크 API 금지(CP-01), `game.gd` 밖의 `Game.data` 금지, Domain에서 노드·Autoload·파일 입출력·`get_tree()` 금지. 주석 줄은 건너뛴다.
+- **정적 안전 검사**(`tests/unit/test_static_guards.gd`): `scripts/` 전체에서 네트워크 API 금지(CP-01, 3.14.0부터 `update_service.gd`의 `HTTPRequest`만 예외: ADR-027), `game.gd` 밖의 `Game.data` 금지, Domain에서 노드·Autoload·파일 입출력·`get_tree()` 금지. 주석 줄은 건너뛴다.
 - **테스트 실행 결과 코드**: `tools/run_tests.sh`는 이제 테스트 실패 시 0이 아닌 코드로 끝난다(1.1.0까지는 늘 0이었다).
 - **지역 전환**: `RegionHost`가 지역 하나를 화면에 두고 페이드로 바꾼다. 마을은 처음부터 끝까지 메모리에 남고(숨김 + 처리 멈춤), 다른 지역은 들어갈 때 만들고 나올 때 지운다. 시험용 빈 지역(`test_empty`)은 디버그 빌드에서만 등록된다.
 - **창이 열린 동안 HUD 숨김**: 어두운 막 뒤의 HUD는 쓸 수 없어서 그리지 않는다(드로우콜 줄이기, R-15).

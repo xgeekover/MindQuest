@@ -34,6 +34,8 @@ var friend_hint := true
 var friend_shield := true
 ## X2: 바꾼 키(동작 id → 물리 키 코드). 비어 있는 동작은 KEY_DEFS의 기본 키.
 var keys := {}
+## 3.14.0: 처음 화면에서 새 버전이 나왔는지 GitHub에 물어보기(기본 켬, ADR-027)
+var update_check := true
 var config_path := PATH
 const CAMERA_MODES := ["iso", "third", "first"]
 const CAMERA_MODE_NAMES := ["위에서", "뒤에서", "내 눈으로"]
@@ -105,6 +107,7 @@ func load_settings() -> void:
 	friend_shards = bool(cfg.get_value("friend", "shards", friend_shards))
 	friend_hint = bool(cfg.get_value("friend", "hint", friend_hint))
 	friend_shield = bool(cfg.get_value("friend", "shield", friend_shield))
+	update_check = bool(cfg.get_value("update", "check", update_check))
 	keys = {}
 	var added: Array = []   # 이 설정 파일에 줄이 없는 동작(새 버전에서 생긴 키, X7)
 	for d in KEY_DEFS:
@@ -153,6 +156,7 @@ func save_settings() -> void:
 	cfg.set_value("friend", "shards", friend_shards)
 	cfg.set_value("friend", "hint", friend_hint)
 	cfg.set_value("friend", "shield", friend_shield)
+	cfg.set_value("update", "check", update_check)
 	for d in KEY_DEFS:
 		cfg.set_value("keys", String(d[0]), key_of(String(d[0])))
 	cfg.save(config_path)

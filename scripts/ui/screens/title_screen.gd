@@ -5,8 +5,12 @@ extends Control
 signal start_pressed
 signal settings_pressed
 signal quit_pressed
+signal update_pressed
 
 const LOGO := "MIND QUEST"
+
+## 새 버전이 있으면 그 버전(3.14.0). "나중에"를 눌러도 이 단추로 다시 열 수 있다.
+var update_version := ""
 
 
 func _ready() -> void:
@@ -37,6 +41,11 @@ func rebuild() -> void:
 	UiTheme.set_icon(start, "next")
 	start.custom_minimum_size = Vector2(0, 72)
 	v.add_child(start)
+	if update_version != "":
+		var up := UiTheme.ghost_button("새 버전 %s 받기" % update_version, func(): update_pressed.emit())
+		up.name = "UpdateButton"
+		UiTheme.set_icon(up, "star")
+		v.add_child(up)
 	# Y2: 설정·끝내기는 나란히 두어 시작하기가 가장 눈에 띄게
 	var row := UiTheme.hbox(12)
 	v.add_child(row)
