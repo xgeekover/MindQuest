@@ -159,7 +159,7 @@ func _after_title(args: PackedStringArray) -> void:
 		_smoke_test.call_deferred()
 		return
 	if UpdateApply.DONE_ARG in args:
-		EventBus.toast.emit("새 버전 %s로 바꿨어요. 기록은 그대로예요!" % Game.app_version(), "info")
+		EventBus.toast.emit("새 버전으로 바꿨어요(%s). 기록은 그대로예요!" % Game.app_version(), "info")
 	elif UpdateApply.FAILED_ARG in args:
 		_update_quiet = true   # 방금 안 된 것을 창으로 또 권하지 않는다(단추는 보인다)
 		EventBus.toast.emit("새 버전으로 바꾸지 못했어요. 게임 창이 하나인지, 저장 공간이 넉넉한지 보고 다시 해 보세요.", "warn")
