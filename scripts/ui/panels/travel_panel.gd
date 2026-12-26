@@ -6,14 +6,14 @@ extends ModalPanel
 ## - 단축키는 없다(눈에 보이는 버튼만, Joon 2026-12-19).
 ## - 3.12.1(Joon 12-24): 탈것마다 갈 수 있는 마을이 정해져 있다. 창은 그 정류장 탈것(vehicle)으로 갈 수 있는 마을만 보여 준다
 ##   (TownTravel.destinations). 기차는 마인드 타운·눈꽃·사막 마을끼리, 열기구는 구름 마을, 잠수함은 바닷속 마을, 타임머신은 쥐라기 마을.
-##   마인드 타운의 열기구 정류장·잠수함 항구·타임머신 정류장에서 열면 via가 "balloonport"·"harbor"·"timeport"다.
+##   마인드 타운의 열기구 정류장·잠수함 항구·타임머신 정류장에서 열면 via가 "balloonport"·"harbor"·"timeport"·"tunnelport"(U1 지하철역 → 땅속 마을)다.
 
 var from_town := "town"
 ## "harbor"면 마인드 타운 항구, "timeport"면 타임머신 정류장, "balloonport"면 열기구 정류장에서 연 창. 비면 그 마을 자기 정류장.
 var via := ""
 ## 이 창의 탈것("train"·"balloon"·"submarine"·"timemachine"). _ready에서 via와 마을로 정한다.
 var vehicle := ""
-const VIA_VEHICLE := {"harbor": "submarine", "timeport": "timemachine", "balloonport": "balloon"}
+const VIA_VEHICLE := {"harbor": "submarine", "timeport": "timemachine", "balloonport": "balloon", "tunnelport": "tunnel"}
 
 
 func _ready() -> void:
@@ -104,10 +104,10 @@ func _town_card(t: Dictionary) -> Control:
 	var band := ColorRect.new()
 	band.custom_minimum_size = Vector2(0, 54)
 	var th := String(t.get("theme", ""))
-	band.color = {"snow": Color("#cfe3f5"), "desert": Color("#f2d49b"), "cloud": Color("#e3dcf7"), "sea": Color("#a6e3ee"), "dino": Color("#c5dea0")}.get(th, Color("#b5dd8c"))
+	band.color = {"snow": Color("#cfe3f5"), "desert": Color("#f2d49b"), "cloud": Color("#e3dcf7"), "sea": Color("#a6e3ee"), "dino": Color("#c5dea0"), "cave": Color("#d9c6f0")}.get(th, Color("#b5dd8c"))
 	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(band)
-	var mark := UiTheme.label({"snow": "눈꽃 무늬 마을", "desert": "모래 언덕 마을", "cloud": "하늘 위 마을", "sea": "바다 밑 마을", "dino": "공룡 시대 마을"}.get(th, "풀밭 마을"), -2, "ink", "bold")
+	var mark := UiTheme.label({"snow": "눈꽃 무늬 마을", "desert": "모래 언덕 마을", "cloud": "하늘 위 마을", "sea": "바다 밑 마을", "dino": "공룡 시대 마을", "cave": "땅속 마을"}.get(th, "풀밭 마을"), -2, "ink", "bold")
 	mark.add_theme_color_override("font_color", Color("#1f2a44"))   # 띠는 늘 밝은 색이라 고대비에서도 진한 글자
 	mark.position = Vector2(12, 12)
 	band.add_child(mark)

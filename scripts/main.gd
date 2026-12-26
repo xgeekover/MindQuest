@@ -87,6 +87,9 @@ func _ready() -> void:
 		if not Content.town(DinoTownRegion.ID).is_empty():   # J1: 마인드 타운 타임머신 정류장에서 타임머신으로 가는 쥐라기 마을
 			regions.register(TimeMachineRideRegion.ID, func(): return TimeMachineRideRegion.new(), false)
 			regions.register(DinoTownRegion.ID, func(): return DinoTownRegion.new(), false)
+		if not Content.town(CaveTownRegion.ID).is_empty():   # U1: 마인드 타운 지하철역에서 지하터널 열차로 가는 땅속 마을
+			regions.register(TunnelRideRegion.ID, func(): return TunnelRideRegion.new(), false)
+			regions.register(CaveTownRegion.ID, func(): return CaveTownRegion.new(), false)
 	EventBus.region_changed.connect(_on_region_changed)
 	resume = ResumeSpot.new(regions)
 	add_child(resume)
@@ -137,6 +140,7 @@ func _ready() -> void:
 	EventBus.open_harbor.connect(_on_open_harbor)
 	EventBus.open_timeport.connect(_on_open_timeport)
 	EventBus.open_balloonport.connect(_on_open_balloonport)
+	EventBus.open_tunnelport.connect(_on_open_tunnelport)
 	EventBus.open_town_play.connect(_on_open_town_play)
 	EventBus.town_story.connect(_on_town_story)
 	EventBus.region_changed.connect(_on_region_for_towns)
@@ -292,6 +296,7 @@ func show_title() -> void:
 	if in_town:
 		resume.capture()   # 마을로 돌아가기 전에 지금 자리를 적는다(아래 Game.unload가 저장)
 	resume.active = false
+	_late_travel = []
 	_back_to_town()
 	if Game.has_profile():
 		Game.unload()
@@ -498,7 +503,7 @@ func close_all_modals() -> void:
 ## 모험 스테이지(StageRegion)에서는 마을 HUD를 숨긴다. 스테이지는 자기 화면 버튼을 쓴다.
 func _hud_wanted() -> bool:
 	return not (regions.current is StageRegion or regions.current is AdventureMapRegion or regions.current is IslandRegion \
-		or regions.current is IslandBossRegion or regions.current is MakerRegion or regions.current is TrainRideRegion or regions.current is BalloonRideRegion or regions.current is SubmarineRideRegion or regions.current is TimeMachineRideRegion)
+		or regions.current is IslandBossRegion or regions.current is MakerRegion or regions.current is TrainRideRegion or regions.current is BalloonRideRegion or regions.current is SubmarineRideRegion or regions.current is TimeMachineRideRegion or regions.current is TunnelRideRegion)
 
 
 func _on_region_changed(_id: String) -> void:
@@ -517,6 +522,8 @@ func _update_modal_state() -> void:
 	if in_town:
 		hud.visible = not open and _hud_wanted()
 	_update_minimap()
+	if not open and not _late_travel.is_empty():
+		_run_late_travel.call_deferred()
 	if not _wants_frozen_world():
 		_unfreeze_world()
 
@@ -604,10 +611,28 @@ func _back_to_town() -> void:
 		regions.switch_to("town", "", true)
 
 
+## 3.15.0: 탈것 장면이 끝나는 순간 창(가방·이야기)이 열려 있으면, 창을 닫은 뒤 도착 마을로 간다(장면에 갇히지 않게).
+var _late_travel: Array = []
+
+
 func _on_travel(region_id: String, gate: String) -> void:
-	if not in_town or top_modal():
+	if not in_town:
 		return
+	if top_modal():
+		if regions.current_id() in ToastLayer.RIDE_REGIONS:
+			_late_travel = [region_id, gate]
+		return
+	_late_travel = []
 	regions.switch_to(region_id, gate)
+
+
+func _run_late_travel() -> void:
+	if _late_travel.is_empty() or top_modal():
+		return
+	var go := _late_travel
+	_late_travel = []
+	if in_town and regions.current_id() in ToastLayer.RIDE_REGIONS:
+		regions.switch_to(String(go[0]), String(go[1]))
 
 
 ## S1: 기차역 "어디로 갈까요?" 창.
@@ -646,6 +671,16 @@ func _on_open_balloonport(town_id: String) -> void:
 	var p := TravelPanel.new()
 	p.from_town = town_id
 	p.via = "balloonport"
+	open_modal(p)
+
+
+## U1(3.15.0): 마인드 타운 지하철역(같은 창, 지하터널 열차로 가는 땅속 마을만).
+func _on_open_tunnelport(town_id: String) -> void:
+	if not in_town or top_modal():
+		return
+	var p := TravelPanel.new()
+	p.from_town = town_id
+	p.via = "tunnelport"
 	open_modal(p)
 
 
@@ -792,6 +827,8 @@ func _on_stage_changed(facility_id: String, stage: int) -> void:
 	var msg: String = ["", "%s에 불이 켜졌어요!", "%s에 꽃과 깃발이 생겼어요!", "%s 완전 복구! 지붕 장식이 반짝여요!"][clampi(stage, 0, 3)]
 	if String(f.get("region", "")) == "dino_town":   # J2: 쥐라기에는 꽃이 아직 없다. 배움터 단계 글(DinoSite)과 같은 말로
 		msg = ["", "%s에 새싹이 돋았어요!", "%s에 덩굴 등불이 켜졌어요!", "%s 완전 복구! 알 등불이 반짝여요!"][clampi(stage, 0, 3)]
+	elif String(f.get("region", "")) == "cave_town":   # U2: 땅속 배움터 단계 글(CaveSite)과 같은 말로
+		msg = ["", "%s에 등불이 켜졌어요!", "%s에 수정이 자랐어요!", "%s 완전 복구! 보석처럼 반짝여요!"][clampi(stage, 0, 3)]
 	if msg != "":
 		EventBus.toast.emit(msg % f.get("name", ""), "level")
 

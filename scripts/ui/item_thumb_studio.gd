@@ -158,6 +158,8 @@ func _model(it: Dictionary) -> Node3D:
 				return SnowResident.turtle_model()
 			if String(npc.get("kind", "person")) == "dino":   # J2 쥐라기 마을 아기 공룡 콩이
 				return SnowResident.dino_model(col)
+			if CaveFolk.is_kind(String(npc.get("kind", "person"))):   # U2 땅속 마을 동물 친구들
+				return CaveFolk.build(String(npc["kind"]), col, String(npc.get("id", "")))
 			var av_n := AvatarBuilder.build(BlockAvatarBuilder.npc_avatar(absi(hash(String(npc["id"]))), "#" + col.to_html(false)))
 			if bool(npc.get("winter_hat", false)):   # S2 눈꽃 마을 사람은 털모자(SnowResident와 같은 모습)
 				av_n.add_child(SnowResident.winter_hat(col))
@@ -190,6 +192,8 @@ func _model(it: Dictionary) -> Node3D:
 			return CloudDecorKit.build(String(p.get("model", "")), CloudDecorRules.color_of(0, CloudDecorRules.SEA_TOWN))
 		"dino_decor":   # 3.12.0 쥐라기 마을 꾸미기 소품(기본 주황)
 			return CloudDecorKit.build(String(p.get("model", "")), CloudDecorRules.color_of(0, CloudDecorRules.DINO_TOWN))
+		"cave_decor":   # 3.15.0 땅속 마을 꾸미기 소품(기본 보라)
+			return CloudDecorKit.build(String(p.get("model", "")), CloudDecorRules.color_of(0, CloudDecorRules.CAVE_TOWN))
 		"furniture", "floor":
 			return HomeKit.model(it)
 	return null
@@ -238,6 +242,8 @@ func _render(it: Dictionary) -> Texture2D:
 		box = AABB(Vector3(-0.6, 0.2, 0.2), Vector3(1.2, 0.9, 1.0))   # O2 거북 얼굴
 	elif kind == "_npc" and String(it["npc"].get("kind", "person")) == "dino":
 		box = AABB(Vector3(-0.6, 0.7, -0.2), Vector3(1.2, 1.2, 1.2))   # J2 아기 공룡 머리
+	elif kind == "_npc" and CaveFolk.is_kind(String(it["npc"].get("kind", "person"))):
+		box = CaveFolk.face_box(String(it["npc"]["kind"]))   # U2 땅속 친구들 얼굴
 	elif kind == "_npc" and String(it["npc"].get("kind", "person")) == "camel":
 		box = AABB(Vector3(-0.6, 1.55, 0.2), Vector3(1.2, 1.25, 1.4))   # D2 낙타 머리와 목
 	elif kind == "_npc" and String(it["npc"].get("kind", "person")) != "robot":

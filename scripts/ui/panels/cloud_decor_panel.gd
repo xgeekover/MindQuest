@@ -23,7 +23,7 @@ func _ready() -> void:
 				choice["item"] = String(it["id"])
 				break
 	title_text = "%s 꾸미기 · %d번 자리" % [String(Content.town(town_id).get("name", "구름 마을")), index + 1]
-	accent = Color("#26A69A") if is_sea() else (Color("#7CB342") if is_dino() else Color("#9575CD"))
+	accent = Color("#26A69A") if is_sea() else (Color("#7CB342") if is_dino() else (Color("#8E5BB5") if is_cave() else Color("#9575CD")))
 	panel_size = Vector2(1180, 660)
 	super._ready()
 
@@ -34,6 +34,10 @@ func is_sea() -> bool:
 
 func is_dino() -> bool:
 	return town_id == CloudDecorRules.DINO_TOWN
+
+
+func is_cave() -> bool:
+	return town_id == CloudDecorRules.CAVE_TOWN
 
 
 func occupied() -> bool:
@@ -48,7 +52,7 @@ func _build() -> void:
 	left.custom_minimum_size = Vector2(420, 0)
 	row.add_child(left)
 	if stage == null:
-		stage = SnowStage.new(false, true, "sea" if is_sea() else ("dino" if is_dino() else "cloud"))
+		stage = SnowStage.new(false, true, "sea" if is_sea() else ("dino" if is_dino() else ("cave" if is_cave() else "cloud")))
 		stage.name = "Stage"
 		stage.custom_minimum_size = Vector2(420, 400)
 		stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -189,6 +193,11 @@ func _tip() -> String:
 			1: return "마음에 드는 공룡 소품을 골라 마을을 꾸며요. 색과 방향도 바꿀 수 있어요."
 			2: return "돌리기를 한 번 누르면 직각(90°)만큼 돌아가요. 세 번 누르면 몇 도일까요?"
 		return "90°씩 네 번 돌리면 360°, 한 바퀴예요. 소품이 알 둥지를 보게 방향을 맞춰 보세요."
+	if is_cave():
+		match Game.band() if Game.has_profile() else 1:
+			1: return "마음에 드는 땅속 소품을 골라 마을을 꾸며요. 색과 방향도 바꿀 수 있어요."
+			2: return "돌리기를 한 번 누르면 직각(90°)만큼 돌아가요. 두 번 누르면 몇 도일까요?"
+		return "90°씩 네 번 돌리면 360°, 한 바퀴예요. 소품이 빛샘을 보게 방향을 맞춰 보세요."
 	match Game.band() if Game.has_profile() else 1:
 		1: return "마음에 드는 구름 소품을 골라 마을을 꾸며요. 색과 방향도 바꿀 수 있어요."
 		2: return "돌리기를 한 번 누르면 직각(90°)만큼 돌아가요. 몇 번 누르면 한 바퀴일까요?"
@@ -229,10 +238,11 @@ func _place() -> void:
 	var iid := String(choice["item"])
 	if not Game.has_profile() or iid == "" or not Game.has_item(iid):
 		return
-	var was_empty := not occupied()
 	Game.state.towns.set_decor_slot(town_id, index, choice)
-	if was_empty:
-		Game.add_stat(town_id.trim_suffix("_town") + "_decor")   # cloud_decor·sea_decor
+	# 꾸민 자리 수가 가장 많았던 때를 센다(같은 자리에 놓았다 치우기를 되풀이해도 늘지 않음)
+	var stat := town_id.trim_suffix("_town") + "_decor"   # cloud_decor·sea_decor
+	if Game.state.towns.decor(town_id).size() > Game.stat(stat):
+		Game.add_stat(stat)
 	Game.mark_dirty()
 	TownTravel.mark(town_id, "decor")
 	Game.save_now()

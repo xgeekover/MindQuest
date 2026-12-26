@@ -6,6 +6,7 @@ extends RefCounted
 ## 저장 형식: towns.cloud_town.decor = {"0": {…}, "5": {…}} (빈 자리는 키 없음). 모르는 값은 버린다.
 ## O3: 바닷속 마을(sea_town)도 같은 규칙을 쓴다. 소품 id 앞말(sd_)·모델·색만 다르다(마을 id로 고른다, 기본은 구름 마을).
 ## J3: 쥐라기 마을(dino_town)도 같은 규칙. 앞말 jd_, 공룡 소품 모델·흙빛 색.
+## U3: 땅속 마을(cave_town)도 같은 규칙. 앞말 ud_, 수정·버섯 소품 모델·보석 빛 색.
 
 const SLOTS := 8
 ## 소품 모델 이름(scripts/world/travel/cloud_decor_kit.gd가 그릴 줄 아는 것). tools/validate_content.py와 같다.
@@ -22,6 +23,11 @@ const DINO_MODELS := ["fossil_bench", "egg_lamp", "fern_arch", "volcano_fountain
 const DINO_COLOR_NAMES := ["주황", "초록", "모래", "하늘"]
 const DINO_COLORS := ["#ffab66", "#8bc97a", "#e8cf9a", "#7fc4e8"]
 const DINO_TOWN := "dino_town"
+## U3 땅속 마을 소품 모델(scripts/world/travel/cave_decor_kit.gd). tools/validate_content.py CAVE_DECOR_MODELS와 같다.
+const CAVE_MODELS := ["crystal_bench", "mushroom_lamp", "root_arch", "gem_path", "glow_jar", "mine_cart", "spring_fountain", "mole_slide"]
+const CAVE_COLOR_NAMES := ["보라", "청록", "호박", "분홍"]
+const CAVE_COLORS := ["#b388eb", "#4dd0c1", "#ffb74d", "#f48fb1"]
+const CAVE_TOWN := "cave_town"
 
 
 ## 그 마을 꾸미기의 소품 id 앞말
@@ -31,6 +37,8 @@ static func prefix(town: String = "cloud_town") -> String:
 			return "sd_"
 		DINO_TOWN:
 			return "jd_"
+		CAVE_TOWN:
+			return "ud_"
 	return "cd_"
 
 
@@ -40,6 +48,8 @@ static func models(town: String = "cloud_town") -> Array:
 			return SEA_MODELS
 		DINO_TOWN:
 			return DINO_MODELS
+		CAVE_TOWN:
+			return CAVE_MODELS
 	return MODELS
 
 
@@ -49,6 +59,8 @@ static func colors(town: String = "cloud_town") -> Array:
 			return SEA_COLORS
 		DINO_TOWN:
 			return DINO_COLORS
+		CAVE_TOWN:
+			return CAVE_COLORS
 	return COLORS
 
 
@@ -58,6 +70,8 @@ static func color_names(town: String = "cloud_town") -> Array:
 			return SEA_COLOR_NAMES
 		DINO_TOWN:
 			return DINO_COLOR_NAMES
+		CAVE_TOWN:
+			return CAVE_COLOR_NAMES
 	return COLOR_NAMES
 
 
@@ -66,7 +80,7 @@ static func color_of(i: int, town: String = "cloud_town") -> Color:
 	return Color(cs[clampi(i, 0, cs.size() - 1)])
 
 
-## 소품 id 모양만 본다(cd_·sd_·jd_ + 영문 소문자·숫자·밑줄). 실제로 있는 소품인지는 CloudDecorCatalog가 본다(Domain은 콘텐츠를 읽지 않음).
+## 소품 id 모양만 본다(cd_·sd_·jd_·ud_ + 영문 소문자·숫자·밑줄). 실제로 있는 소품인지는 CloudDecorCatalog가 본다(Domain은 콘텐츠를 읽지 않음).
 static func valid_id(iid: String, town: String = "cloud_town") -> bool:
 	if not iid.begins_with(prefix(town)) or iid.length() > 40 or iid.length() < 4:
 		return false

@@ -7,6 +7,8 @@ const ITEM_KIND := "cloud_decor"
 const SEA_KIND := "sea_decor"
 ## J3 쥐라기 마을
 const DINO_KIND := "dino_decor"
+## U3 땅속 마을
+const CAVE_KIND := "cave_decor"
 
 
 static func kind_of(town: String = "cloud_town") -> String:
@@ -15,6 +17,8 @@ static func kind_of(town: String = "cloud_town") -> String:
 			return SEA_KIND
 		CloudDecorRules.DINO_TOWN:
 			return DINO_KIND
+		CloudDecorRules.CAVE_TOWN:
+			return CAVE_KIND
 	return ITEM_KIND
 
 

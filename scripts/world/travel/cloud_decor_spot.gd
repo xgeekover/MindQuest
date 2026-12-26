@@ -25,6 +25,7 @@ func setup(i: int, pos: Vector3, p_town := "cloud_town") -> void:
 
 func _ready() -> void:
 	var n := Node3D.new()
+	var round_base := town_id == CloudDecorRules.CAVE_TOWN   # U3: 둥근 돌판 그대로 굽는다
 	if town_id == CloudDecorRules.SEA_TOWN:
 		# O3 바닷속 받침: 모래색 판 + 둘레 작은 조약돌·조개
 		n.add_child(MeshKit.cylinder(1.25, 0.14, Color("#e6dcc2"), Vector3(0, 0.07, 0), -1.0, 20))   # 3.11.1: 차가운 옅은 모래
@@ -43,6 +44,19 @@ func _ready() -> void:
 			var pb3 := MeshKit.sphere(0.22, pc3, Vector3(cos(a3) * 1.18, 0.12, sin(a3) * 1.18), 0.0, 8)
 			pb3.scale = Vector3(1.3, 0.55, 1.0)
 			n.add_child(pb3)
+	elif town_id == CloudDecorRules.CAVE_TOWN:
+		# U3 땅속 받침: 반들반들한 돌판 + 둘레 작은 수정·조약돌
+		n.add_child(MeshKit.cylinder(1.32, 0.12, Color("#8d7c92"), Vector3(0, 0.06, 0), 1.26, 28))
+		n.add_child(MeshKit.cylinder(1.12, 0.03, Color("#d6c6da"), Vector3(0, 0.13, 0), -1.0, 28))
+		for k in 8:
+			var a4 := TAU * float(k) / 8.0
+			var q4 := Vector3(cos(a4) * 1.18, 0.12, sin(a4) * 1.18)
+			if k % 2 == 0:
+				n.add_child(MeshKit.cylinder(0.11, 0.32, Color(CloudDecorRules.CAVE_COLORS[(k / 2) % 4]), q4 + Vector3(0, 0.06, 0), 0.03, 6, 0.35))
+			else:
+				var pb4 := MeshKit.sphere(0.2, Color("#8b7d70"), q4, 0.0, 8)
+				pb4.scale = Vector3(1.3, 0.55, 1.0)
+				n.add_child(pb4)
 	else:
 		n.add_child(MeshKit.cylinder(1.25, 0.14, Color("#e1d7f5"), Vector3(0, 0.07, 0), -1.0, 20))
 		for k in 6:
@@ -50,7 +64,7 @@ func _ready() -> void:
 			var s := MeshKit.sphere(0.32, Color("#ffffff"), Vector3(cos(a) * 1.2, 0.12, sin(a) * 1.2), 0.0, 10)
 			s.scale = Vector3(1.3, 0.6, 1.0)
 			n.add_child(s)
-	add_child(BlockKit.bake_blocks(n))
+	add_child(CaveKit.bake(n) if round_base else BlockKit.bake_blocks(n))
 	refresh()
 	if not EventBus.town_play_changed.is_connected(_on_changed):
 		EventBus.town_play_changed.connect(_on_changed)

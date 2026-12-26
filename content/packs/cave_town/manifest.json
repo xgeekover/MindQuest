@@ -1,0 +1,42 @@
+{
+ "version": 1,
+ "review": "ai_reviewed",
+ "_doc": "땅속 마을(U, docs/expansion/PLAN_U.md) 팩. 일곱 번째 마을(마인드 타운 지하철역에서 지하터널 열차로 간다)·땅속 친구 10명·배움터 4곳(주제 12, 문항 240)·도감·꾸미기 소품. 배움터는 core가 아니라 마인드 타운 등급에 세지 않는다(ADR-008). review: ai_reviewed = AI 작성·AI 독립 검토(실제 교사 검수 아님).",
+ "requires": [
+  "core",
+  "town_life",
+  "character",
+  "quest_world",
+  "snow_town",
+  "desert_town",
+  "cloud_town",
+  "sea_town",
+  "dino_town"
+ ],
+ "files": {
+  "towns": [
+   "towns.json"
+  ],
+  "facilities": [
+   "facilities.json"
+  ],
+  "questions": [
+   "questions/cv_science.json",
+   "questions/cv_math.json",
+   "questions/cv_society.json",
+   "questions/cv_story.json"
+  ],
+  "codex": [
+   "codex.json"
+  ],
+  "items": [
+   "items.json"
+  ],
+  "quests": [
+   "quests.json"
+  ],
+  "achievements": [
+   "achievements.json"
+  ]
+ }
+}

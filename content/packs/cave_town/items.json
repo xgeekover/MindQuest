@@ -1,0 +1,90 @@
+[
+ {
+  "id": "ud_crystal_bench",
+  "kind": "cave_decor",
+  "name": "수정 벤치",
+  "price": 15,
+  "params": {
+   "model": "crystal_bench"
+  },
+  "level": 1,
+  "desc": "땅속 마을 꾸미기 자리에 놓는 소품"
+ },
+ {
+  "id": "ud_mushroom_lamp",
+  "kind": "cave_decor",
+  "name": "버섯 등불",
+  "price": 20,
+  "params": {
+   "model": "mushroom_lamp"
+  },
+  "level": 1,
+  "desc": "땅속 마을 꾸미기 자리에 놓는 소품"
+ },
+ {
+  "id": "ud_root_arch",
+  "kind": "cave_decor",
+  "name": "나무뿌리 아치",
+  "price": 20,
+  "params": {
+   "model": "root_arch"
+  },
+  "level": 1,
+  "desc": "땅속 마을 꾸미기 자리에 놓는 소품"
+ },
+ {
+  "id": "ud_gem_path",
+  "kind": "cave_decor",
+  "name": "보석 징검돌",
+  "price": 25,
+  "params": {
+   "model": "gem_path"
+  },
+  "level": 1,
+  "desc": "땅속 마을 꾸미기 자리에 놓는 소품"
+ },
+ {
+  "id": "ud_glow_jar",
+  "kind": "cave_decor",
+  "name": "반딧불 병",
+  "price": 25,
+  "params": {
+   "model": "glow_jar"
+  },
+  "level": 1,
+  "desc": "땅속 마을 꾸미기 자리에 놓는 소품"
+ },
+ {
+  "id": "ud_mine_cart",
+  "kind": "cave_decor",
+  "name": "꽃 광차",
+  "price": 30,
+  "params": {
+   "model": "mine_cart"
+  },
+  "level": 1,
+  "desc": "땅속 마을 꾸미기 자리에 놓는 소품"
+ },
+ {
+  "id": "ud_spring_fountain",
+  "kind": "cave_decor",
+  "name": "샘물 분수",
+  "price": 35,
+  "params": {
+   "model": "spring_fountain"
+  },
+  "level": 1,
+  "desc": "땅속 마을 꾸미기 자리에 놓는 소품"
+ },
+ {
+  "id": "ud_mole_slide",
+  "kind": "cave_decor",
+  "name": "두더지 미끄럼틀",
+  "price": 40,
+  "params": {
+   "model": "mole_slide"
+  },
+  "level": 1,
+  "desc": "땅속 마을 꾸미기 자리에 놓는 소품"
+ }
+]

@@ -6,6 +6,7 @@ extends Node3D
 ## C2: 구름 마을에서도 쓴다. 구름 양 "몽실이"(kind sheep)는 블록 양 모형, 사람은 별 달린 구름 모자를 쓴다.
 ## O2: 바닷속 마을에서도 쓴다. 바다거북 "느릿이"(kind turtle)는 블록 거북 모형, 사람은 물안경 얹은 수영모를 쓴다.
 ## J2: 쥐라기 마을에서도 쓴다. 아기 공룡 "콩이"(kind dino)는 DinoKit 아기 공룡 모형, 사람은 둥근 탐험 모자를 쓴다.
+## U2: 땅속 마을에서도 쓴다. 두더지·고슴도치·토끼·개미·오소리·박쥐·도롱뇽·지렁이는 CaveFolk 모형.
 
 var town_id := ""
 var person: Dictionary = {}
@@ -36,6 +37,8 @@ func _ready() -> void:
 		_model = turtle_model()
 	elif kind == "dino":
 		_model = dino_model(color)
+	elif CaveFolk.is_kind(kind):
+		_model = CaveFolk.build(kind, color, String(person.get("id", "")))
 	else:
 		var seed_i := absi(hash(String(person.get("id", ""))))
 		_model = AvatarBuilder.build(BlockAvatarBuilder.npc_avatar(seed_i, "#" + color.to_html(false)))
@@ -43,7 +46,7 @@ func _ready() -> void:
 		_model.add_child(sun_hat(color) if th == "desert" else cloud_cap(color) if th == "cloud" else sea_cap(color) if th == "sea" else explorer_hat(color) if th == "dino" else winter_hat(color))
 	add_child(_model)
 	var tag := MeshKit.name_tag(String(person.get("name", "")), 40, Color.WHITE, Color("#2b2b3a"))
-	tag.position = Vector3(0, 2.9 if kind == "camel" else 2.05 if kind == "sheep" else 1.75 if kind == "turtle" else 1.95 if kind == "dino" else 2.25, 0)
+	tag.position = Vector3(0, CaveFolk.tag_height(kind, String(person.get("id", ""))) if CaveFolk.is_kind(kind) else 2.9 if kind == "camel" else 2.05 if kind == "sheep" else 1.75 if kind == "turtle" else 1.95 if kind == "dino" else 2.25, 0)
 	add_child(tag)
 
 

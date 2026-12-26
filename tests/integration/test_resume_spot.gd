@@ -105,7 +105,7 @@ func test_02_every_walkable_place_resumes_at_same_spot() -> void:
 	for t in Content.towns():
 		if not places.has(String(t["region"])):
 			places.append(String(t["region"]))
-	eq(places.size(), 8, "마을 여섯 곳과 숲·바닷가")
+	eq(places.size(), 9, "마을 일곱 곳과 숲·바닷가")
 	for rid in places:
 		if main.regions.current_id() != rid:
 			ok(main.regions.switch_to(rid, "", true), "가기 " + rid)

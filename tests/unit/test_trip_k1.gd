@@ -8,9 +8,10 @@ func test_destinations_by_vehicle() -> void:
 	eq(TownTravel.destinations("town", "balloon"), ["cloud_town"], "열기구: 구름 마을만")
 	eq(TownTravel.destinations("town", "submarine"), ["sea_town"], "잠수함: 바닷속 마을만")
 	eq(TownTravel.destinations("town", "timemachine"), ["dino_town"], "타임머신: 쥐라기 마을만")
+	eq(TownTravel.destinations("town", "tunnel"), ["cave_town"], "지하터널 열차: 땅속 마을만(U1)")
 	eq(TownTravel.destinations("snow_town", "train"), ["town", "desert_town"], "눈꽃 마을 기차: 마인드 타운·사막 마을")
 	eq(TownTravel.destinations("desert_town", "train"), ["town", "snow_town"], "사막 마을 기차: 마인드 타운·눈꽃 마을")
-	for tid in ["cloud_town", "sea_town", "dino_town"]:
+	for tid in ["cloud_town", "sea_town", "dino_town", "cave_town"]:
 		eq(TownTravel.destinations(tid, TownTravel.home_vehicle(tid)), ["town"], "%s에서는 마인드 타운으로만" % tid)
 		eq(TownTravel.destinations(tid, "train"), [], "%s에는 기차가 없음" % tid)
 	eq(TownTravel.destinations("snow_town", "balloon"), [], "눈꽃 마을에서 열기구는 안 떠남")
@@ -19,6 +20,7 @@ func test_destinations_by_vehicle() -> void:
 	eq(TownTravel.home_vehicle("cloud_town"), "balloon")
 	eq(TownTravel.home_vehicle("sea_town"), "submarine")
 	eq(TownTravel.home_vehicle("dino_town"), "timemachine")
+	eq(TownTravel.home_vehicle("cave_town"), "tunnel")
 
 
 func test_routes_and_gates() -> void:

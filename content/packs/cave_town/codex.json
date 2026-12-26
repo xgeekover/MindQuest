@@ -1,0 +1,86 @@
+[
+ {
+  "id": "cx_cv_s1_soil",
+  "topic": "cv_s1_soil",
+  "facility": "cv_science",
+  "title": "흙과 땅속 친구들",
+  "body": "흙은 알갱이가 작으면 보드랍고 크면 까슬까슬해요. 땅속에는 두더지, 지렁이, 개미가 살고 당근과 감자도 자라며, 관찰한 뒤에는 꼭 손을 씻어요."
+ },
+ {
+  "id": "cx_cv_s2_separate",
+  "topic": "cv_s2_separate",
+  "facility": "cv_science",
+  "title": "혼합물 나누기",
+  "body": "두 가지 이상의 물질이 성질이 변하지 않은 채 섞인 것이 혼합물이에요. 알갱이 크기, 자석에 붙는 성질, 물에 녹는 성질의 차이를 이용해 나누어요."
+ },
+ {
+  "id": "cx_cv_s3_energy",
+  "topic": "cv_s3_energy",
+  "facility": "cv_science",
+  "title": "모습을 바꾸는 에너지",
+  "body": "에너지는 열, 빛, 전기, 운동, 위치, 화학 에너지로 모습을 바꾸지만 전체 양은 그대로예요. 효율이 높은 기구를 쓰고 안 쓰는 전기를 끄면 에너지를 아껴요."
+ },
+ {
+  "id": "cx_cv_m1_thousand",
+  "topic": "cv_m1_thousand",
+  "facility": "cv_math",
+  "title": "백, 십, 일의 자리",
+  "body": "세 자리 수는 100이 몇 개, 10이 몇 개, 1이 몇 개인지로 나타내요. 두 수를 비교할 때는 백의 자리부터 보고, 같으면 십의 자리와 일의 자리를 차례로 비교해요."
+ },
+ {
+  "id": "cx_cv_m2_parallel",
+  "topic": "cv_m2_parallel",
+  "facility": "cv_math",
+  "title": "수직과 평행",
+  "body": "두 직선이 만나 이루는 각이 직각이면 서로 수직이고, 서로 만나지 않으면 평행하다고 해요. 평행선 사이의 거리는 두 평행선에 수직인 선분의 길이로 재요."
+ },
+ {
+  "id": "cx_cv_m3_prism",
+  "topic": "cv_m3_prism",
+  "facility": "cv_math",
+  "title": "각기둥과 각뿔",
+  "body": "각기둥은 합동인 두 밑면이 서로 평행하고 옆면이 모두 직사각형이에요. 각뿔은 밑면이 하나이고 옆면이 모두 삼각형이며, 옆면은 각뿔의 꼭짓점에서 만나요."
+ },
+ {
+  "id": "cx_cv_h1_home",
+  "topic": "cv_h1_home",
+  "facility": "cv_society",
+  "title": "우리 집과 이웃",
+  "body": "집에는 부엌, 거실, 침실처럼 저마다 하는 일이 다른 곳이 있고, 집의 모습도 아파트, 한옥, 단독 주택처럼 여러 가지예요. 이웃과는 인사하고 소리를 조심하며 서로 도와요."
+ },
+ {
+  "id": "cx_cv_h2_region",
+  "topic": "cv_h2_region",
+  "facility": "cv_society",
+  "title": "도시와 촌락",
+  "body": "촌락에는 농촌, 어촌, 산지촌이 있고, 도시에는 많은 사람이 모여 살아 높은 건물과 지하철이 있어요. 도시와 촌락은 농산물, 일손, 문화를 주고받으며 서로 도와요."
+ },
+ {
+  "id": "cx_cv_h3_disaster",
+  "topic": "cv_h3_disaster",
+  "facility": "cv_society",
+  "title": "자연재해와 안전",
+  "body": "여름에는 폭염과 홍수, 겨울에는 폭설처럼 계절마다 조심할 자연재해가 달라요. 예보와 재난 문자를 확인하고 미리 준비한 다음, 위험한 곳에서 멀리 떨어져 대피해요."
+ },
+ {
+  "id": "cx_cv_l1_listen",
+  "topic": "cv_l1_listen",
+  "facility": "cv_story",
+  "title": "바르게 듣고 말하기",
+  "body": "말하는 사람을 바라보며 끝까지 듣고, 내 차례가 되면 말해요. 목소리는 듣는 사람이 있는 곳에 맞추고, 잘 못 들었을 때는 다시 말해 달라고 부탁해요."
+ },
+ {
+  "id": "cx_cv_l2_predict",
+  "topic": "cv_l2_predict",
+  "facility": "cv_story",
+  "title": "이어질 내용 짐작하기",
+  "body": "제목과 그림, 앞에 나온 내용은 뒷이야기를 짐작하는 실마리가 돼요. 모르는 낱말의 뜻도 앞뒤 문장을 살펴 짐작하고, 왜 그렇게 짐작했는지 까닭을 말해요."
+ },
+ {
+  "id": "cx_cv_l3_words",
+  "topic": "cv_l3_words",
+  "facility": "cv_story",
+  "title": "낱말의 여러 가지 뜻",
+  "body": "'머리'처럼 서로 이어진 여러 뜻을 지닌 낱말은 다의어예요. 먹는 '배'와 타는 '배'처럼 글자만 같고 뜻이 관계없는 낱말은 동형이의어라고 해요."
+ }
+]
