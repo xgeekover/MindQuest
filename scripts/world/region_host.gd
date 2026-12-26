@@ -6,6 +6,9 @@ extends Node
 ## - "움직임 줄이기"가 켜져 있으면 페이드 없이 바로 바꾼다.
 ## - 시험용(hidden) 지역은 디버그 빌드에서만 등록할 수 있다.
 
+## 지금 지역을 떠나기 직전(이전 지역의 플레이어가 아직 제자리에 있을 때). 이어 하기가 자리를 적는다(3.13.0).
+signal leaving
+
 const FADE_TIME := 0.25
 
 ## id -> {"factory": Callable, "hidden": bool}
@@ -85,6 +88,7 @@ func switch_to(region_id: String, gate: String = "", instant: bool = false) -> b
 
 func _run(region_id: String, gate: String, animate: bool) -> void:
 	if current:
+		leaving.emit()
 		current.on_exit()
 	if animate:
 		await _fade_to(1.0)

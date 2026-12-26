@@ -43,8 +43,33 @@ func on_enter(gate: String = "") -> void:
 		p.forget_target()
 	var r := get_rig()
 	if r and r.camera:
-		r.global_position = p.global_position if p else r.global_position
+		_snap_rig()
 		r.camera.current = true
+
+
+## 이어 하기(3.13.0): on_enter 뒤에 지난번 자리(지역 기준)로 옮긴다. 그 자리가 막혔으면 가까운 빈 곳에 선다.
+## 걸을 수 있는 범위 밖이거나 빈 곳이 없으면 옮기지 않고(들어온 자리 그대로) false.
+func resume_at(local: Vector3, face: float) -> bool:
+	var p := get_player()
+	if p == null or not p.is_inside_tree():
+		return false
+	var at := to_global(Vector3(local.x, clampf(local.y, 0.0, 3.0), local.z))
+	# 가장자리에 붙어 서 있던 자리는 반올림으로 살짝 밖일 수 있다(걷기가 곧 안으로 당긴다)
+	if Vector2(at.x - p.bounds_center.x, at.z - p.bounds_center.z).length() > p.bounds_radius + 0.1:
+		return false
+	var free = p.free_spot_near(at)
+	if free == null:
+		return false
+	p.place_at(free, face)
+	_snap_rig()
+	return true
+
+
+## 카메라를 플레이어 자리로 바로 옮긴다.
+func _snap_rig() -> void:
+	var r := get_rig()
+	if r and get_player():
+		r.global_position = get_player().global_position
 
 
 ## 떠나기 직전. 입력을 끈다.

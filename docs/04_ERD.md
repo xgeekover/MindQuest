@@ -93,6 +93,7 @@ v1 키는 값 그대로 옮기고, 아래만 바뀌거나 더해진다. 자세�
 - `missions.main_index`(순서 번호)는 `main_done`(완료한 미션 id 목록)으로 바뀐다. 원래 값은 `legacy_main_index`로 남긴다.
 - `schema_version`이 2보다 크거나 `app.min_reader`가 2보다 크면 이 버전은 읽기 전용으로 연다(저장하지 않음).
 - 모르는 키는 지우지 않고 그대로 저장한다.
+- `world.resume`(3.13.0, 이어 하기): `{"region": 지역 id, "pos": [x, y, z], "face": 몸 각도}`. 자리는 지역 기준 m. 걸어 다니는 곳(마을·내 집·숲·바닷가)만 적고, 없거나 형식이 이상하면 마을 광장에서 시작한다. 3.12.4까지는 이 키가 없고, 있어도 그대로 둔다. `world.region`은 지금 있는 지역 이름(퀘스트 조건용)이고 불러올 때 자리를 정하지 않는다.
 - `world.visited_spots`(E7부터 사용): `{지역 id: [찾은 표식 id]}`. 예 `{"forest": ["fm_acorn"], "seashore": ["sm_shell"]}`. 키가 없거나 형식이 이상하면 빈 목록으로 읽는다. E1부터 기본값 `{}`로 있던 칸이라 마이그레이션은 바뀌지 않았다. 지역이 열렸는지는 저장하지 않고 마을 발전도에서 매번 계산한다.
 - `town`(E2, ADR-008·013): 값은 더하거나 켜기만 하고 줄이지 않는다. `td_points` 마을 발전도 점수, `td_seeded` 기존 기록 첫 계산 여부, `facility_upgrades` `{시설 id: 4|5}`(한 번 열리면 닫히지 않음), `hearts` `{주민 id: {pts, talk_day}}`(`talk_day`는 하루 한 번 대화 점수용 날짜), `requests` `{day, list{부탁 id: {counters, done, claimed}}}`(날짜가 바뀌면 새 목록으로 바꾼다. 지난 부탁은 불이익 없이 사라짐). 연속 일수(streak)는 저장하지 않는다.
 - `quests`·`flags`(E3, ADR-010): `quests.active` `{퀘스트 id: {step: 단계 id, counters: {조건 키: 횟수}}}`, `quests.done` `{퀘스트 id: 끝낸 시각}`, `quests.tracked` 화면 위 추적 칸에 보일 퀘스트 id(없으면 ""). 콘텐츠에서 정의가 사라진 퀘스트의 진행도 지우지 않는다. `flags`는 켠 이름만 `true`로 남는다. 1장(메인 미션)은 `missions.main_done`에 그대로 두고, 끝낸 미션마다 `mission_done:<미션 id>`, 1장을 다 끝내면 `ch1_done` 깃발을 켠다(T-E3-02, 이전하지 않음). 퀘스트 보상의 `done_<퀘스트 id>` 깃발은 다음 퀘스트의 시작 조건이 된다.
