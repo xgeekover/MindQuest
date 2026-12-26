@@ -5,6 +5,7 @@ extends Node
 var world: TownWorld          # 마을(1.x 동작 그대로). TownRegion이 감싼다.
 var regions: RegionHost       # 지역 전환 (ADR-011)
 var town_region: TownRegion
+var resume: ResumeSpot        # 3.13.0: 마지막 마을과 자리에서 이어 하기
 var ui: CanvasLayer
 var ui_root: Control
 var screen_holder: Control
@@ -26,6 +27,7 @@ var adv_a2_on_enter := OS.is_debug_build() and "--adv-a2" in OS.get_cmdline_user
 ## A3 보스 시험 방: 디버그 실행에서 `-- --adv-boss`로 켜면 마을에 들어오자마자 간다(한 번만).
 var adv_boss_on_enter := OS.is_debug_build() and "--adv-boss" in OS.get_cmdline_user_args()
 var _title_spin := true
+var _resume_t := 1.0
 
 
 func _ready() -> void:
@@ -78,6 +80,8 @@ func _ready() -> void:
 			regions.register(TimeMachineRideRegion.ID, func(): return TimeMachineRideRegion.new(), false)
 			regions.register(DinoTownRegion.ID, func(): return DinoTownRegion.new(), false)
 	EventBus.region_changed.connect(_on_region_changed)
+	resume = ResumeSpot.new(regions)
+	add_child(resume)
 	ui = CanvasLayer.new()
 	ui.layer = 5
 	add_child(ui)
@@ -242,6 +246,10 @@ func _layer(n: String) -> Control:
 func _process(delta: float) -> void:
 	if not in_town and _title_spin and world and world.rig and not Settings.reduce_motion:
 		world.rig.yaw_deg = wrapf(world.rig.yaw_deg + delta * 4.0, -180.0, 180.0)
+	_resume_t -= delta
+	if _resume_t <= 0.0:
+		_resume_t = 1.0
+		resume.check_moved()
 
 
 # ------------------------------------------------------------ screens
@@ -256,6 +264,9 @@ func _set_screen(s: Control) -> void:
 
 
 func show_title() -> void:
+	if in_town:
+		resume.capture()   # 마을로 돌아가기 전에 지금 자리를 적는다(아래 Game.unload가 저장)
+	resume.active = false
 	_back_to_town()
 	if Game.has_profile():
 		Game.unload()
@@ -313,6 +324,7 @@ func _show_create(slot: int, back: Callable) -> void:
 
 
 func enter_town() -> void:
+	resume.active = false
 	_set_screen(null)
 	_back_to_town()
 	in_town = true
@@ -321,14 +333,19 @@ func enter_town() -> void:
 	world.rig.zoom = CameraRig.ZOOM_DEFAULT
 	world.rig.yaw_deg = 45.0
 	world.set_input_enabled(true)
+	var at := resume.restore()
+	resume.active = true
 	hud.visible = _hud_wanted()
 	hud.refresh()
 	_update_minimap()
-	Audio.play_scene("town")
-	if not Game.tutorial_done():
+	if regions.current_id() == "town":   # 다른 곳에서 이어 하면 region_changed가 그곳 음악을 튼다
+		Audio.play_scene("town")
+	if not Game.tutorial_done() and regions.current_id() == "town":   # 미미는 마을에 있다
 		EventBus.toast.emit("안내 로봇 미미가 기다려요! 느낌표(!)가 있는 미미를 클릭해 보세요.", "info")
 	else:
 		EventBus.toast.emit("다시 만나서 반가워요, %s!" % Game.nickname(), "info")
+	if at != "" and at != "town":
+		EventBus.toast.emit("지난번에 있던 %s에서 이어서 시작해요." % ResumeSpot.place_name(at), "info")
 	# 버전 업데이트 안내(기록 옮김·읽기 전용·예전 버전에서 더 플레이함)는 한 번만 보여 준다.
 	for text in Game.take_notices():
 		EventBus.toast.emit(text, "info")

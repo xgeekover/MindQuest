@@ -244,6 +244,21 @@ func on_enter(gate_id: String = "") -> void:
 	ui.refresh()
 
 
+## 이어 하기(3.13.0): 땅은 칸 격자라 몸 모터가 막힌 자리를 스스로 비켜 선다. 멀리 있던 자리의 땅도 바로 짓는다.
+## 날다가 껐으면 그 아래 땅으로 내려선다.
+func resume_at(local: Vector3, face: float) -> bool:
+	local.y = minf(local.y, LandTerrain.MAX_Y)
+	if session == null or not LandTerrain.in_bounds(Vector3i(local.floor())):
+		return false
+	player.teleport_local(local)
+	player.rotation.y = face
+	player._bring_pet()
+	view.focus(player.position)
+	view.rebuild_now()
+	_snap_rig()
+	return true
+
+
 func on_exit() -> void:
 	if build_mode:
 		exit_build()

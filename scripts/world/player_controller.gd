@@ -76,6 +76,48 @@ func walk_to(target: Vector3, interact_with: Node = null) -> void:
 			_move_target = _path[_path.size() - 1]
 
 
+## 이 자리(전역)에 몸이 들어가면 그 자리, 막혔으면 3m 안의 가까운 빈 자리. 없으면 null(이어 하기, 3.13.0).
+## 지역 가운데 쪽 반원만 찾는다(바닷가 물가 벽처럼 막힌 것 너머 바깥쪽에 서지 않게).
+func free_spot_near(at: Vector3):
+	if _body_fits(at):
+		return at
+	var inward := Vector3(bounds_center.x - at.x, 0, bounds_center.z - at.z).normalized()
+	if inward == Vector3.ZERO:
+		inward = Vector3.BACK
+	for ring in range(1, 7):
+		for deg in [0, 30, -30, 60, -60, 90, -90]:
+			var q := at + inward.rotated(Vector3.UP, deg_to_rad(deg)) * 0.5 * ring
+			if _body_fits(q):
+				return q
+	return null
+
+
+## 캡슐 몸이 이 자리에서 아무것도 뚫지 않는가(바닥에 닿는 것은 빼려고 5cm 띄우고 조금 가늘게 본다).
+func _body_fits(at: Vector3) -> bool:
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.3
+	cap.height = 1.4
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = cap
+	q.transform = Transform3D(Basis.IDENTITY, at + Vector3(0, 0.75, 0))
+	q.collision_mask = collision_mask
+	q.exclude = [get_rid()]
+	return get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+
+
+## 바로 그 자리에 세우고 펫도 곁으로 데려온다.
+func place_at(at: Vector3, face: float) -> void:
+	global_position = at
+	velocity = Vector3.ZERO
+	rotation.y = face
+	_bring_pet()
+
+
+func _bring_pet() -> void:
+	if _pet and is_instance_valid(_pet) and _pet.is_inside_tree():
+		_pet.global_position = global_position - transform.basis.z * 1.2 + transform.basis.x * 0.8
+
+
 func avatar_node() -> Node3D:
 	return _avatar
 
