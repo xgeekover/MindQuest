@@ -145,10 +145,12 @@ func _process(delta: float) -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and not hold_close:
 		request_quit()
 
 
+## 업데이트로 실행 파일을 바꿔 끼우는 몇 초 동안만 창 닫기를 미룬다(3.14.0, UpdateApply).
+var hold_close := false
 var _quitting := false
 
 

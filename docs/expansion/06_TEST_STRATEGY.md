@@ -70,7 +70,7 @@
 
 | CP | 검사 방법 | 단계 |
 |---|---|---|
-| CP-01 네트워크 없음 | `scripts/**/*.gd`에서 `HTTPRequest`, `HTTPClient`, `StreamPeerTCP`, `PacketPeerUDP`, `WebSocketPeer`, `ENetMultiplayerPeer`, `OS.shell_open` 문자열 검색 = 0 | E1 |
+| CP-01 네트워크 없음 | `scripts/**/*.gd`에서 `HTTPRequest`, `HTTPClient`, `StreamPeerTCP`, `PacketPeerUDP`, `WebSocketPeer`, `ENetMultiplayerPeer`, `OS.shell_open` 문자열 검색 = 0(3.14.0부터 `update_service.gd`의 `HTTPRequest`만 예외, ADR-027) | E1 |
 | CP-02 자유 입력 필터 | 텍스트 입력 위젯이 하나뿐이고 필터를 거치는지(정적 검사 + 단위) | E1, E5 |
 | CP-03 무작위 보상 없음 | 검증기 + 보상 함수 단위 테스트(같은 입력 → 같은 보상) | E1~ |
 | CP-04 시간 손해 없음 | 슬롯 저장 → 날짜 +30일로 바꿔 불러오기 → 펫·하트·TD·코인·건물 동일 | E2, E6 |
